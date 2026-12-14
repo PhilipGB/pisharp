@@ -1,0 +1,6 @@
+.oracle/
+**/bin/
+**/obj/
+**/node_modules/
+.verify/
+*.user
