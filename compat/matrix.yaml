@@ -373,8 +373,9 @@ rows:
     package: ai
     source: packages/ai/src/api/azure-openai-responses.ts, packages/ai/src/api/azure-openai-config.ts
     spec: spec/providers-openai.md#azure
-    tests: conformance/tests/test_provider_openai.py
-    status: Open
+    tests: conformance/fixtures/azure_responses_basic
+    evidence: ['conformance/fixtures/azure_responses_basic', 'conformance/fixtures/azure_completions_basic', 'conformance/fixtures/azure_missing_key']
+    status: Verified
   - id: AI-009
     title: 'OpenAI Codex Responses transport (SSE/WebSocket/cached, auth headers)'
     package: ai

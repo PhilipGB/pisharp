@@ -14,6 +14,12 @@ documented ambient cloud credentials. Anthropic also accepts `ANTHROPIC_OAUTH_TO
 `ANTHROPIC_AUTH_TOKEN`. Provider `headers` values resolve `$VAR`/`!command`; missing env values
 omit headers; command values trim stdout and require exit 0 with non-empty output.
 
+When no credential resolves for a selected model at prompt preflight, the CLI fails with
+`No API key found for <provider>.` followed by a blank line and login guidance:
+`Use /login to log into a provider via OAuth or API key. See:` then `<packageDir>/docs/providers.md`
+and `<packageDir>/docs/models.md` (package dir from `PI_PACKAGE_DIR` or the installed package).
+Fixtures `azure_missing_key`.
+
 `auth.json` maps provider IDs to credentials:
 - `{"type":"api_key","key":"...","env":{...}?}` (`key` may be a `!command` reference resolved at use)
 - `{"type":"oauth","access":"...","refresh":"...","expires":<ms>}`.

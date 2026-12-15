@@ -65,7 +65,8 @@ public sealed partial class AgentSession
     private string? _lastAssistantEntryId;
     private bool _overflowRecoveryAttempted;
     private CancellationTokenSource? _retryDelayCts;
-    private TaskCompletionSource? _retryDelayDone;
+    private TaskCompletionSource? _retryAbortedSignal;
+    private TaskCompletionSource? _retryAbortRelease;
     private readonly object _retryLock = new();
 
     public AgentSession(AgentSessionOptions options)
@@ -296,7 +297,7 @@ public sealed partial class AgentSession
         // Validate model/auth before starting run, matching Pi's prompt preflight.
         if (Model is null) throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
         var auth = ModelRuntime.GetAuth(Model);
-        if (auth is null) throw new InvalidOperationException($"No API key found for provider \"{Model.Provider}\". Set the environment variable or run '/login {Model.Provider}'.");
+        if (auth is null) throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(Model.Provider));
         onPreflight?.Invoke("started");
         await StartRunAsync(userMessage);
     }
@@ -351,7 +352,6 @@ public sealed partial class AgentSession
                     {
                         _retryAttempt++;
                         var delay = RetryBaseDelayMs * (int)Math.Pow(2, _retryAttempt - 1);
-                        TaskCompletionSource retryDone;
                         CancellationTokenSource retryCts;
                         lock (_retryLock)
                         {
@@ -366,23 +366,32 @@ public sealed partial class AgentSession
                             OmitRecoveryAttempt(assistantFinal);
                             retryCts = CancellationTokenSource.CreateLinkedTokenSource(_runCts.Token);
                             _retryDelayCts = retryCts;
-                            retryDone = new TaskCompletionSource();
-                            _retryDelayDone = retryDone;
+                            _retryAbortedSignal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+                            _retryAbortRelease = null;
                         }
                         try { await Task.Delay(delay, retryCts.Token); }
                         catch (OperationCanceledException)
                         {
                             Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = false, ["attempt"] = _retryAttempt, ["finalError"] = "Retry cancelled" });
                             _retryAttempt = 0;
-                            retryDone.TrySetResult();
+                            TaskCompletionSource? release;
+                            lock (_retryLock)
+                            {
+                                _retryAbortedSignal?.TrySetResult();
+                                release = _retryAbortRelease;
+                            }
+                            if (release is not null) await release.Task;
                             break;
                         }
                         finally
                         {
-                            _retryDelayCts.Dispose();
-                            _retryDelayCts = null;
-                            retryDone.TrySetResult();
-                            if (ReferenceEquals(_retryDelayDone, retryDone)) _retryDelayDone = null;
+                            lock (_retryLock)
+                            {
+                                _retryDelayCts?.Dispose();
+                                _retryDelayCts = null;
+                                _retryAbortedSignal = null;
+                                _retryAbortRelease = null;
+                            }
                         }
                         // Rebuild canonical context (omitted failed attempt is not replayed).
                         _transcript.Clear();
@@ -506,7 +515,7 @@ public sealed partial class AgentSession
 
     private async Task<(JsonObject? Final, List<JsonObject> ToolResults, bool Terminated)> RunTurnAsync(List<JsonObject> context, List<JsonObject> runMessages, ModelInfo model, string thinkingLevel, CancellationToken ct)
     {
-        var auth = ModelRuntime.GetAuth(model) ?? throw new InvalidOperationException($"No API key found for provider \"{model.Provider}\".");
+        var auth = ModelRuntime.GetAuth(model) ?? throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(model.Provider));
         var requestOptions = new LlmRequestOptions
         {
             ApiKey = auth.ApiKey,
@@ -826,15 +835,30 @@ public sealed partial class AgentSession
         lock (_retryLock) _retryDelayCts?.Cancel();
     }
 
-    public async Task AbortRetryAsync()
+    /// <summary>
+    /// Cancels retry backoff, waits for auto_retry_end to be emitted, then invokes
+    /// <paramref name="onAborted"/> before allowing the run to emit agent_settled.
+    /// </summary>
+    public async Task AbortRetryAsync(Action onAborted)
     {
-        TaskCompletionSource? done;
+        TaskCompletionSource? aborted;
+        TaskCompletionSource release;
         lock (_retryLock)
         {
-            _retryDelayCts?.Cancel();
-            done = _retryDelayDone;
+            if (_retryDelayCts is null)
+            {
+                onAborted();
+                return;
+            }
+            _retryAbortedSignal ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            _retryAbortRelease ??= new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+            aborted = _retryAbortedSignal;
+            release = _retryAbortRelease;
+            _retryDelayCts.Cancel();
         }
-        if (done is not null) await done.Task;
+        await aborted.Task;
+        try { onAborted(); }
+        finally { release.TrySetResult(); }
     }
 
     public void AbortBash()

@@ -86,7 +86,33 @@ to toolUse when tool calls exist. `response.failed`/`error` events throw provide
 stream without terminal event or with unfinished tool call fails; HTTP error status uses
 `<Provider> API error (<status>): <body>` (provider "openai" displays "OpenAI"). (`AI-007`)
 
-## Azure OpenAI and Codex {#azure}
+## Azure OpenAI (`AI-008`)
 
-Pending implementation: Azure Responses/Completions URL/deployment/API-version configuration and
-Codex Responses transport (SSE/WebSocket/cached, auth headers). (`AI-008`, `AI-009`)
+Azure models resolve per request because one resource serves all models. Base URL precedence:
+`AZURE_OPENAI_BASE_URL` (trimmed) > `AZURE_OPENAI_RESOURCE_NAME` ->
+`https://<resource>.openai.azure.com/openai/v1` > `model.baseUrl`; missing all throws
+`Azure OpenAI base URL is required. Set AZURE_OPENAI_BASE_URL or AZURE_OPENAI_RESOURCE_NAME, or pass azureBaseUrl, azureResourceName, or model.baseUrl.`
+Hosts ending `.openai.azure.com`, `.cognitiveservices.azure.com` or `.ai.azure.com` with empty or
+`/openai` or `/openai/v1/responses` paths normalize to `/openai/v1`; other URLs keep their path.
+Deployment name precedence: explicit option > `AZURE_OPENAI_DEPLOYMENT_NAME_MAP` comma-separated
+`modelId=deployment` entries (first matching model id) > model id. API version is
+`AZURE_OPENAI_API_VERSION` or `v1`.
+
+- `azure-openai-responses`: sends `POST <baseUrl>/responses?api-version=<version>` with header
+  `api-key: <key>` (not `Authorization`) and no session-affinity headers; payload `model` is the
+  deployment name. Strict tool mode defaults on (`compat.supportsStrictMode` may disable it) and
+  strict schemas convert every object property to `required`, set `additionalProperties:false`,
+  and wrap non-nullable optional properties in `anyOf:[schema,{type:"null"}]`; `strict` is emitted
+  on each function tool (`true` when constrained json_schema sampling or strict conversion).
+  Errors use prefix `Azure OpenAI API error (<status>): <body>`; stream-end errors say
+  `Azure OpenAI Responses stream ended ...`. Fixtures `azure_responses_basic`,
+  `azure_completions_basic`.
+- `openai-completions` under provider `azure`: resolves base URL and deployment with the same
+  rules, sends the deployment as payload `model` while preserving catalog id in messages, and
+  otherwise uses standard Chat Completions headers (`Authorization: Bearer`). Missing API key
+  fails before starting a stream with `No API key found for azure.` and login guidance using
+  `<packageDir>/docs/providers.md` and `models.md` (`azure_missing_key`).
+
+## Codex Responses (`AI-009`)
+
+Pending implementation: Codex Responses transport (SSE/WebSocket/cached, auth headers).

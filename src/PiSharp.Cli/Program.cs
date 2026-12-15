@@ -268,7 +268,7 @@ public static class Program
         if (startupDiagnostics.Any(d => d.Type == "error")) return 1;
         if (selectedModel is null && appMode != "interactive")
         {
-            Console.Error.WriteLine("No models available. Run '/login' to authenticate, or configure a provider in models.json.");
+            Console.Error.WriteLine(AuthGuidance.FormatNoModelsAvailableMessage());
             return 1;
         }
 
@@ -460,7 +460,7 @@ public static class Program
         var models = runtime.GetAvailable().ToList();
         if (models.Count == 0)
         {
-            Console.Out.WriteLine("No models available. Run '/login' to authenticate, or configure a provider in models.json.");
+            Console.Out.WriteLine(AuthGuidance.FormatNoModelsAvailableMessage());
             return;
         }
         if (!string.IsNullOrEmpty(search))

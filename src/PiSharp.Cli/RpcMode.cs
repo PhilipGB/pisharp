@@ -255,6 +255,11 @@ public sealed class RpcServer
                 }, TaskScheduler.Default);
                 return;
             }
+            if (type == "abort_retry")
+            {
+                await _session.AbortRetryAsync(() => WriteRecord(Success(command, "abort_retry")));
+                return;
+            }
             var response = await HandleCommandAsync(command, type);
             if (response is not null) WriteRecord(response);
         }
@@ -384,9 +389,6 @@ public sealed class RpcServer
             case "set_auto_retry":
                 _session.AutoRetryEnabled = PiJson.Bool(command, "enabled") ?? true;
                 return Success(command, "set_auto_retry");
-            case "abort_retry":
-                await _session.AbortRetryAsync();
-                return Success(command, "abort_retry");
             case "abort_bash":
                 _session.AbortBash();
                 return Success(command, "abort_bash");

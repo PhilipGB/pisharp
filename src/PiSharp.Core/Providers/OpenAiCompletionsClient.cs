@@ -162,11 +162,13 @@ public sealed class OpenAiCompletionsClient : ILlmClient
         var blocksFinished = false;
         var blocksRef = (JsonArray)output["content"]!;
         var toolArgsRaw = new Dictionary<JsonObject, string>();
+        var isAzure = model.Provider == "azure";
         try
         {
             var hasAuthHeader = options.Headers is not null && options.Headers.Keys.Any(k => k.Equals("authorization", StringComparison.OrdinalIgnoreCase) || k.Equals("cf-aig-authorization", StringComparison.OrdinalIgnoreCase));
             apiKey = !string.IsNullOrEmpty(options.ApiKey) ? options.ApiKey : hasAuthHeader ? "unused" : throw new InvalidOperationException($"No API key for provider: {model.Provider}");
-            requestHeaders = IdentityHeaders.ForTarget(model.Provider, model.BaseUrl);
+            var effectiveBaseUrl = isAzure ? AzureOpenAiConfig.ResolveBaseUrl(model, options) : model.BaseUrl;
+            requestHeaders = IdentityHeaders.ForTarget(model.Provider, effectiveBaseUrl);
             if (model.Headers is not null)
                 foreach (var (k, v) in model.Headers) requestHeaders[k] = v;
             var cacheRetention = options.CacheRetention ?? (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true ? cr : null) ?? "short";
@@ -190,7 +192,8 @@ public sealed class OpenAiCompletionsClient : ILlmClient
             requestHeaders["Sec-Fetch-Mode"] = "cors";
 
             var parameters = BuildParams(model, compat, collapsed, requestMessages, requestTools, options, cacheRetention);
-            var url = model.BaseUrl.TrimEnd('/') + "/chat/completions";
+            if (isAzure) parameters["model"] = AzureOpenAiConfig.ResolveDeployment(model, options);
+            var url = effectiveBaseUrl.TrimEnd('/') + "/chat/completions";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             using var request = new HttpRequestMessage(HttpMethod.Post, url);
             foreach (var (k, v) in requestHeaders)

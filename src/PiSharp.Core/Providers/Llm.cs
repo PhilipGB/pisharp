@@ -49,6 +49,7 @@ public static class LlmClients
         "openai-completions" => new OpenAiCompletionsClient(),
         "anthropic-messages" => new AnthropicMessagesClient(),
         "openai-responses" => new OpenAiResponsesClient(),
+        "azure-openai-responses" => new OpenAiResponsesClient(true),
         "pi-messages" => new PiMessagesClient(),
         "google-generative-ai" => new GoogleGenerativeAiClient(),
         "mistral-conversations" => new MistralConversationsClient(),

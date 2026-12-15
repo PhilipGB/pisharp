@@ -1,0 +1,16 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "No API key found for azure.\n\nUse /login to log into a provider via OAuth or API key. See:\n  /home/philip/Projects/PiSharp/.verify/pi-package/docs/providers.md\n  /home/philip/Projects/PiSharp/.verify/pi-package/docs/models.md\n",
+  "stdout_records": [
+    {
+      "cwd": "<PROJ>",
+      "id": "<SESSION_ID>",
+      "timestamp": "<ISO>",
+      "type": "session",
+      "version": 3
+    }
+  ]
+}

@@ -25,11 +25,12 @@ internal sealed class ResponsesCompat
     public bool OmitUnsupportedFields;
     public string? ConfigurationUpdateEffort;
 
-    public static ResponsesCompat Resolve(ModelInfo model, string? apiKey)
+    public static ResponsesCompat Resolve(ModelInfo model, string? apiKey, bool azure = false)
     {
         var c = new ResponsesCompat
         {
             SessionAffinityFormat = model.Provider == "openrouter" || model.BaseUrl.Contains("openrouter.ai") ? "openrouter" : "openai",
+            SupportsStrictMode = azure,
         };
         if (model.Compat is { } compat)
         {
@@ -57,7 +58,10 @@ internal sealed class ResponsesCompat
 
 public sealed class OpenAiResponsesClient : ILlmClient
 {
-    private static readonly HashSet<string> OpenAiToolCallProviders = ["openai", "openai-codex", "opencode"];
+    private readonly bool _azure;
+    public OpenAiResponsesClient() { }
+    public OpenAiResponsesClient(bool azure) { _azure = azure; }
+    private static readonly HashSet<string> OpenAiToolCallProviders = ["openai", "openai-codex", "opencode", "azure"];
 
     public async IAsyncEnumerable<ProviderEvent> StreamAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, [EnumeratorCancellation] CancellationToken ct)
     {
@@ -84,11 +88,104 @@ public sealed class OpenAiResponsesClient : ILlmClient
         }
     }
 
+    private static bool SchemaAllowsNull(JsonNode? schema)
+    {
+        if (schema is not JsonObject obj) return false;
+        if (PiJson.Str(obj, "type") == "null") return true;
+        if (obj["type"] is JsonArray ta && ta.Any(x => x is JsonValue v && v.TryGetValue<string>(out var s) && s == "null")) return true;
+        if (obj["const"] is null && obj.ContainsKey("const")) return true;
+        if (obj["enum"] is JsonArray ea && ea.Any(x => x is null)) return true;
+        if (obj["anyOf"] is JsonArray aa && aa.Any(SchemaAllowsNull)) return true;
+        return false;
+    }
+
+    private static bool IsStructuredSchema(JsonNode? schema)
+    {
+        if (schema is not JsonObject obj) return false;
+        if (obj["type"] is JsonValue tv && tv.TryGetValue<string>(out var ts) && (ts == "object" || ts == "array")) return true;
+        if (obj["type"] is JsonArray ta && ta.Any(x => x is JsonValue v && v.TryGetValue<string>(out var s) && (s == "object" || s == "array"))) return true;
+        return obj.ContainsKey("properties") || obj.ContainsKey("items");
+    }
+
+    private static readonly string[] UnsupportedStrictKeys = ["$ref", "$defs", "definitions", "allOf", "oneOf", "patternProperties", "dependentSchemas", "dependencies", "unevaluatedProperties", "propertyNames", "contains", "prefixItems", "not", "if", "then", "else"];
+
+    private static void MakeStrictNode(JsonNode? node)
+    {
+        if (node is not JsonObject schema) throw new InvalidOperationException("boolean schemas are unsupported");
+        foreach (var key in UnsupportedStrictKeys)
+            if (schema[key] is not null) throw new InvalidOperationException($"{key} schemas are unsupported");
+        if (schema["type"] is null && schema["anyOf"] is null && schema["enum"] is null)
+            throw new InvalidOperationException("schemas without a type are unsupported");
+        if (schema["anyOf"] is { } anyOfNode)
+        {
+            if (anyOfNode is not JsonArray anyOf || anyOf.Count == 0) throw new InvalidOperationException("anyOf must contain at least one schema");
+            foreach (var variant in anyOf)
+            {
+                if (IsStructuredSchema(variant)) throw new InvalidOperationException("object and array unions are unsupported");
+                MakeStrictNode(variant);
+            }
+        }
+        if (schema["items"] is { } items)
+        {
+            if (items is JsonArray) throw new InvalidOperationException("tuple schemas are unsupported");
+            MakeStrictNode(items);
+        }
+        var isObjectSchema = PiJson.Str(schema, "type") == "object";
+        if (schema["properties"] is not null && !isObjectSchema) throw new InvalidOperationException("properties require type object");
+        if (!isObjectSchema) return;
+        if (schema["additionalProperties"] is not null && !(schema["additionalProperties"] is JsonValue apv && apv.TryGetValue<bool>(out var apb) && !apb))
+            throw new InvalidOperationException("schema-valued or true additionalProperties is unsupported");
+        if (schema["properties"] is not null && schema["properties"] is not JsonObject) throw new InvalidOperationException("object properties must be a schema map");
+        if (schema["required"] is not null && (schema["required"] is not JsonArray reqA || reqA.Any(x => x is not JsonValue v || !v.TryGetValue<string>(out _))))
+            throw new InvalidOperationException("object required must be a string array");
+        var properties = schema["properties"] as JsonObject ?? new JsonObject();
+        var propertyNames = properties.Select(kv => kv.Key).ToList();
+        var required = new HashSet<string>((schema["required"] as JsonArray ?? new JsonArray()).Select(x => x!.GetValue<string>()));
+        if (required.Any(k => !propertyNames.Contains(k))) throw new InvalidOperationException("required contains an unknown property");
+        foreach (var name in propertyNames)
+        {
+            var property = properties[name]!;
+            MakeStrictNode(property);
+            if (!required.Contains(name) && !SchemaAllowsNull(property))
+                properties[name] = new JsonObject { ["anyOf"] = new JsonArray(property.DeepClone(), new JsonObject { ["type"] = "null" }) };
+        }
+        schema["properties"] = properties;
+        schema["required"] = new JsonArray(propertyNames.Select(n => (JsonNode?)JsonValue.Create(n)).ToArray());
+        schema["additionalProperties"] = false;
+    }
+
+    private static JsonNode? MakeStrictSchema(JsonNode? schema)
+    {
+        var clone = schema?.DeepClone();
+        if (clone is not JsonObject obj) throw new InvalidOperationException("root schema must have type object");
+        MakeStrictNode(obj);
+        if (PiJson.Str(obj, "type") != "object") throw new InvalidOperationException("root schema must have type object");
+        return obj;
+    }
+
+    private static bool? ResolveStrictSampling(JsonObject tool, bool supportsStrictMode)
+    {
+        var config = PiJson.Obj(tool, "constrainedSampling");
+        if (config is null || PiJson.Str(config, "type") != "json_schema") return null;
+        if (supportsStrictMode)
+        {
+            try { MakeStrictSchema(tool["parameters"]); return true; }
+            catch (InvalidOperationException)
+            {
+                if (PiJson.Str(config, "strict") != "require") return null;
+                throw;
+            }
+        }
+        if (PiJson.Str(config, "strict") == "require")
+            throw new InvalidOperationException($"Tool \"{PiJson.Str(tool, "name")}\" requires JSON-schema constrained sampling, but strict tools are unsupported.");
+        return null;
+    }
+
     private async Task StreamToEventsAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, CancellationToken ct, List<ProviderEvent> events)
     {
         var started = System.Diagnostics.Stopwatch.StartNew();
         var output = Transcript.CreateAssistantMessage(model, "pending");
-        var compat = ResponsesCompat.Resolve(model, options.ApiKey);
+        var compat = ResponsesCompat.Resolve(model, options.ApiKey, _azure);
         var llmMessages = Transcript.ConvertToLlm(agentMessages);
         var collapsed = compat.SupportsMidConvoSystemMessages ? llmMessages : Transcript.CollapseSystemMessages(llmMessages);
         string? errorText = null;
@@ -99,14 +196,17 @@ public sealed class OpenAiResponsesClient : ILlmClient
             var apiKey = options.ApiKey;
             var hasAuthHeader = options.Headers is not null && options.Headers.Keys.Any(k =>
                 k.Equals("authorization", StringComparison.OrdinalIgnoreCase) || k.Equals("cf-aig-authorization", StringComparison.OrdinalIgnoreCase));
-            if (string.IsNullOrEmpty(apiKey) && !hasAuthHeader) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
+            if (string.IsNullOrEmpty(apiKey) && !(!_azure && hasAuthHeader)) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
             if (string.IsNullOrEmpty(apiKey)) apiKey = "unused";
             var cacheRetention = options.CacheRetention ??
                 (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true ? cr : null) ?? "short";
             var cacheSessionId = cacheRetention == "none" ? null : options.SessionId;
-            var headers = IdentityHeaders.ForTarget(model.Provider, model.BaseUrl);
+            var effectiveBaseUrl = _azure ? AzureOpenAiConfig.ResolveBaseUrl(model, options) : model.BaseUrl;
+            var azureDeployment = _azure ? AzureOpenAiConfig.ResolveDeployment(model, options) : model.Id;
+            var azureApiVersion = _azure ? AzureOpenAiConfig.ResolveApiVersion(options) : null;
+            var headers = IdentityHeaders.ForTarget(model.Provider, effectiveBaseUrl);
             if (model.Headers is not null) foreach (var (k, v) in model.Headers) headers[k] = v;
-            if (cacheSessionId is not null)
+            if (!_azure && cacheSessionId is not null)
             {
                 if (compat.SessionAffinityFormat == "openrouter") headers["x-session-id"] = cacheSessionId;
                 else
@@ -116,7 +216,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 }
             }
             if (options.Headers is not null) foreach (var (k, v) in options.Headers) headers[k] = v;
-            if (!headers.Keys.Any(k => k.Equals("authorization", StringComparison.OrdinalIgnoreCase)) && !string.IsNullOrEmpty(apiKey))
+            if (_azure) headers["api-key"] = apiKey;
+            else if (!headers.Keys.Any(k => k.Equals("authorization", StringComparison.OrdinalIgnoreCase)) && !string.IsNullOrEmpty(apiKey))
                 headers["Authorization"] = $"Bearer {apiKey}";
             headers["Content-Type"] = "application/json";
             headers["Accept"] = "application/json";
@@ -127,22 +228,33 @@ public sealed class OpenAiResponsesClient : ILlmClient
             maxTokens = Math.Max(1, maxTokens);
             var parameters = new JsonObject
             {
-                ["model"] = model.Id,
+                ["model"] = azureDeployment,
                 ["input"] = input,
                 ["stream"] = true,
                 ["store"] = false,
             };
-            if (cacheRetention != "none" && compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+            if (_azure)
             {
-                var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
-                parameters["prompt_cache_key"] = key;
+                if (compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+                {
+                    var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
+                    parameters["prompt_cache_key"] = key;
+                }
             }
-            if (!compat.OmitUnsupportedFields && cacheRetention == "long" && compat.SupportsLongCacheRetention && !compat.SupportsExplicitPromptCacheMode)
-                parameters["prompt_cache_retention"] = "24h";
-            if (!compat.OmitUnsupportedFields && compat.SupportsExplicitPromptCacheMode)
+            else
             {
-                if (cacheRetention == "none") parameters["prompt_cache_options"] = new JsonObject { ["mode"] = "explicit" };
-                else if (cacheRetention == "long" && compat.SupportsLongCacheRetention) parameters["prompt_cache_options"] = new JsonObject { ["ttl"] = "30m" };
+                if (cacheRetention != "none" && compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+                {
+                    var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
+                    parameters["prompt_cache_key"] = key;
+                }
+                if (!compat.OmitUnsupportedFields && cacheRetention == "long" && compat.SupportsLongCacheRetention && !compat.SupportsExplicitPromptCacheMode)
+                    parameters["prompt_cache_retention"] = "24h";
+                if (!compat.OmitUnsupportedFields && compat.SupportsExplicitPromptCacheMode)
+                {
+                    if (cacheRetention == "none") parameters["prompt_cache_options"] = new JsonObject { ["mode"] = "explicit" };
+                    else if (cacheRetention == "long" && compat.SupportsLongCacheRetention) parameters["prompt_cache_options"] = new JsonObject { ["ttl"] = "30m" };
+                }
             }
             if (compat.SupportsMaxOutputTokens && !compat.OmitUnsupportedFields)
                 parameters["max_output_tokens"] = Math.Max(16, maxTokens);
@@ -152,14 +264,16 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 var tools = new JsonArray();
                 foreach (var tool in requestTools)
                 {
+                    var strict = ResolveStrictSampling(tool, compat.SupportsStrictMode);
+                    var parametersNode = strict == true ? MakeStrictSchema(tool["parameters"]) : tool["parameters"]?.DeepClone();
                     var t = new JsonObject
                     {
                         ["type"] = "function",
                         ["name"] = PiJson.Str(tool, "name"),
                         ["description"] = PiJson.Str(tool, "description"),
-                        ["parameters"] = tool["parameters"]?.DeepClone(),
+                        ["parameters"] = parametersNode,
                     };
-                    if (compat.SupportsStrictMode) t["strict"] = false;
+                    if (compat.SupportsStrictMode) t["strict"] = strict ?? false;
                     tools.Add(t);
                 }
                 parameters["tools"] = tools;
@@ -190,7 +304,9 @@ public sealed class OpenAiResponsesClient : ILlmClient
             if (model.SamplingParams is { } sp) foreach (var (k, v) in sp) parameters[k] = v?.DeepClone();
             if (options.SamplingParams is { } rp) foreach (var (k, v) in rp) parameters[k] = v?.DeepClone();
 
-            var url = model.BaseUrl.TrimEnd('/') + "/responses";
+            var url = _azure
+                ? $"{effectiveBaseUrl.TrimEnd('/')}/responses?api-version={Uri.EscapeDataString(azureApiVersion!)}"
+                : model.BaseUrl.TrimEnd('/') + "/responses";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             var maxRetries = options.MaxRetries ?? 0;
             var json = PiJson.Stringify(parameters);
@@ -522,8 +638,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                     throw new InvalidOperationException(msg);
                 }
             }
-            if (!sawTerminal) throw new InvalidOperationException("OpenAI Responses stream ended before a terminal response event");
-            if (PiJson.Str(output, "stopReason") == "pending") throw new InvalidOperationException("OpenAI Responses stream ended without a stop reason");
+            if (!sawTerminal) throw new InvalidOperationException((_azure ? "Azure OpenAI" : "OpenAI") + " Responses stream ended before a terminal response event");
+            if (PiJson.Str(output, "stopReason") == "pending") throw new InvalidOperationException((_azure ? "Azure OpenAI" : "OpenAI") + " Responses stream ended without a stop reason");
             if (PiJson.Str(output, "stopReason") == "toolUse")
             {
                 foreach (var tc in pendingToolCalls)
@@ -547,7 +663,7 @@ public sealed class OpenAiResponsesClient : ILlmClient
             var httpError = errorText is not null && errorText.Contains(": ", StringComparison.Ordinal)
                 ? errorText[(errorText.IndexOf(": ", StringComparison.Ordinal) + 2)..]
                 : errorText;
-            var providerPrefix = model.Provider == "openai" ? "OpenAI" : model.Provider;
+            var providerPrefix = _azure ? "Azure OpenAI" : model.Provider == "openai" ? "OpenAI" : model.Provider;
             output["errorMessage"] = isAbort ? "Request was aborted"
                 : errorStatus > 0 ? $"{providerPrefix} API error ({errorStatus}): {httpError}"
                 : ex.Message;
