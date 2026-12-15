@@ -170,6 +170,11 @@ public sealed class SettingsManager
     public int GetCompactionKeepRecentTokens() => (int)(PiJson.Long(PiJson.Obj(Settings, "compaction"), "keepRecentTokens") ?? 20000);
     public string GetSteeringMode() => PiJson.Str(Settings, "steeringMode") ?? "one-at-a-time";
     public string GetFollowUpMode() => PiJson.Str(Settings, "followUpMode") ?? "one-at-a-time";
+    public string GetCacheWarmingMode()
+    {
+        var mode = PiJson.Str(Global, "cacheWarming");
+        return mode is "off" or "streaming" or "idle" ? mode : "idle";
+    }
     public string? GetShellPath() => PiJson.Str(Settings, "shellPath");
     public string? GetShellCommandPrefix() => PiJson.Str(Settings, "shellCommandPrefix");
 }

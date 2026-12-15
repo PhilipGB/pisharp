@@ -343,6 +343,7 @@ public static class Program
             RetryBaseDelayMs = settingsManager.GetRetryBaseDelayMs(),
             SteeringMode = settingsManager.GetSteeringMode(),
             FollowUpMode = settingsManager.GetFollowUpMode(),
+            CacheWarmingMode = settingsManager.GetCacheWarmingMode(),
         });
 
         // stdin and initial message

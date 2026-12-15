@@ -234,6 +234,9 @@ def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float
                 elif rec[k] != v: return False
             return True
         for item in scenario["rpc_script"]:
+            if "sleep" in item:
+                import time as _time
+                _time.sleep(float(item["sleep"]))
             if "wait_file" in item:
                 import time as _time
                 deadline = _time.time() + scenario.get("timeout", 30)

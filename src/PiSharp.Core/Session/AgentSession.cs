@@ -27,6 +27,7 @@ public sealed partial class AgentSessionOptions
     public int RetryBaseDelayMs { get; set; } = 2000;
     public string SteeringMode { get; set; } = "one-at-a-time";
     public string FollowUpMode { get; set; } = "one-at-a-time";
+    public string CacheWarmingMode { get; set; } = "idle";
 }
 
 public sealed partial class AgentSession
@@ -47,6 +48,7 @@ public sealed partial class AgentSession
     public int RetryBaseDelayMs { get; set; }
     public string SteeringMode { get; set; }
     public string FollowUpMode { get; set; }
+    public string CacheWarmingMode { get; set; }
     public bool IsStreaming { get; private set; }
     public bool IsCompacting { get; private set; }
     public string? RetryInProgress { get; private set; }
@@ -68,6 +70,7 @@ public sealed partial class AgentSession
     private TaskCompletionSource? _retryAbortedSignal;
     private TaskCompletionSource? _retryAbortRelease;
     private readonly object _retryLock = new();
+    private readonly CacheWarmer _cacheWarmer;
 
     public AgentSession(AgentSessionOptions options)
     {
@@ -86,6 +89,12 @@ public sealed partial class AgentSession
         RetryBaseDelayMs = options.RetryBaseDelayMs;
         SteeringMode = options.SteeringMode;
         FollowUpMode = options.FollowUpMode;
+        CacheWarmingMode = options.CacheWarmingMode;
+        _cacheWarmer = new CacheWarmer(
+            () => CacheWarmingMode,
+            () => SessionManager.GetBranch(),
+            (kind, provider, modelId, usage, note) => SessionManager.AppendUsage(kind, provider, modelId, usage, note));
+        _cacheWarmer.OnWarmed = entry => Emit(new JsonObject { ["type"] = "entry_appended", ["entry"] = entry.DeepClone() });
         if (SessionManager.BuildSessionContext().Messages.Count > 0)
         {
             _transcript = SessionManager.BuildSessionContext().Messages;
@@ -134,6 +143,7 @@ public sealed partial class AgentSession
     public int PendingMessageCount => _steering.Count + _followUp.Count;
     public IReadOnlyList<string> GetSteeringMessages() => _steering.Select(s => s.Text).ToList();
     public IReadOnlyList<string> GetFollowUpMessages() => _followUp.Select(s => s.Text).ToList();
+    public JsonObject? CacheWarmingStatus => _cacheWarmer.Status();
 
     public Func<JsonObject, Task<JsonObject?>>? BeforeToolCallHook { get; set; }
     public Func<JsonObject, Task<JsonObject?>>? AfterToolCallHook { get; set; }
@@ -481,6 +491,7 @@ public sealed partial class AgentSession
             if (!agentEndEmitted)
                 Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
             FlushPendingBashMessages();
+            _cacheWarmer.OnAgentSettled();
             Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
         }
         catch (Exception ex)
@@ -493,6 +504,7 @@ public sealed partial class AgentSession
             Emit(new JsonObject { ["type"] = "message_end", ["message"] = assistant.DeepClone() });
             Emit(new JsonObject { ["type"] = "turn_end", ["message"] = assistant.DeepClone(), ["toolResults"] = new JsonArray() });
             Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+            _cacheWarmer.OnAgentSettled();
             Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
         }
         finally
@@ -527,6 +539,11 @@ public sealed partial class AgentSession
             CacheRetention = Environment.GetEnvironmentVariable("PI_CACHE_RETENTION"),
         };
         var client = LlmClients.ForApi(model.Api);
+        var requestRefs = context.ToArray();
+        _cacheWarmer.Start(model, context, requestOptions, () =>
+            Model is not null && Model.Provider == model.Provider && Model.Id == model.Id &&
+            context.Count >= requestRefs.Length &&
+            Enumerable.Range(0, requestRefs.Length).All(i => ReferenceEquals(context[i], requestRefs[i])));
         JsonObject final = Transcript.CreateAssistantMessage(model, "pending");
         var sawStart = false;
         try

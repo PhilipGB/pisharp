@@ -98,6 +98,7 @@ public sealed class RpcServer
             RetryBaseDelayMs = old.RetryBaseDelayMs,
             SteeringMode = old.SteeringMode,
             FollowUpMode = old.FollowUpMode,
+            CacheWarmingMode = old.CacheWarmingMode,
         });
         return session;
     }

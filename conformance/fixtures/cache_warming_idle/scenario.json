@@ -1,0 +1,120 @@
+{
+  "category": "caching",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 4096,
+            "promptCache": {
+              "short": 11
+            },
+            "cost": {
+              "input": 10,
+              "output": 2,
+              "cacheRead": 0.5,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"cacheWarming\": \"idle\"}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--session-dir",
+    "{AGENT}/sessions",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hello"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 100000,
+            "completion_tokens": 5,
+            "total_tokens": 100005
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c2",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": ""
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 100000,
+            "completion_tokens": 1,
+            "total_tokens": 100001,
+            "prompt_tokens_details": {
+              "cached_tokens": 100000
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "prompt",
+        "message": "Hello"
+      },
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "until": {
+        "type": "entry_appended"
+      }
+    }
+  ]
+}
