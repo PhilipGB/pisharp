@@ -309,6 +309,8 @@ public sealed class AnthropicMessagesClient : ILlmClient
                 errorText = bodyText;
                 return new ProviderHttpFailure(bodyText) { Status = errorStatus, Headers = ProviderRetry.HeaderDict(resp), Body = body };
             }, options, ct);
+            errorStatus = 0;
+            errorText = null;
             Write(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             var blocks = (JsonArray)output["content"]!;
@@ -487,7 +489,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
         {
             var isAbort = ct.IsCancellationRequested || ex is OperationCanceledException;
             output["stopReason"] = isAbort ? "aborted" : "error";
-            output["errorMessage"] = isAbort ? "Request was aborted" : (errorStatus > 0 ? errorText : ex.Message);
+            output["errorMessage"] = isAbort ? "Request was aborted" : (errorStatus > 0 ? errorText : ProviderHelpers.NodeConnectionError(ex, "anthropic") ?? ex.Message);
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
             Write(new ProviderEvent
             {

@@ -475,8 +475,8 @@ rows:
     source: packages/ai/src/utils/retry.ts, packages/ai/src/utils/error.ts, packages/ai/src/utils/provider-retry.ts
     spec: spec/retries.md
     tests: conformance/tests/test_errors.py
-    evidence: ['conformance/fixtures/provider_timeout_openai', 'conformance/fixtures/provider_timeout_anthropic', 'conformance/fixtures/provider_retry_internal', 'conformance/fixtures/provider_retry_success', 'conformance/fixtures/provider_retry_nonretryable']
-    status: Open
+    evidence: ['conformance/fixtures/provider_timeout_openai', 'conformance/fixtures/provider_timeout_anthropic', 'conformance/fixtures/provider_timeout_mistral', 'conformance/fixtures/provider_timeout_google_interactions', 'conformance/fixtures/provider_retry_internal', 'conformance/fixtures/provider_retry_google', 'conformance/fixtures/provider_retry_google_interactions', 'conformance/fixtures/provider_retry_success', 'conformance/fixtures/provider_retry_nonretryable', 'conformance/fixtures/provider_connection_error_openai', 'conformance/fixtures/provider_connection_error_responses', 'conformance/fixtures/provider_connection_error_anthropic', 'conformance/fixtures/provider_connection_error_google', 'conformance/fixtures/provider_connection_error_mistral', 'conformance/fixtures/provider_http_error_json', 'conformance/fixtures/rpc_abort_stream']
+    status: Verified
   - id: AI-020
     title: 'Prompt cache retention, cache control markers, cache warming eligibility and usage entries'
     package: ai

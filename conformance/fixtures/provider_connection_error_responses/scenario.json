@@ -1,0 +1,43 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "http://127.0.0.1:45999/v1",
+        "api": "openai-responses",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false, \"provider\": {\"maxRetries\": 0}}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": []
+}

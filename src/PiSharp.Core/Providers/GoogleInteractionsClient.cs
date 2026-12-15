@@ -366,24 +366,45 @@ public sealed class GoogleInteractionsClient : ILlmClient
             if (options.Headers is not null) foreach (var (k, v) in options.Headers) headers[k] = v;
 
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            using var http = new HttpRequestMessage(HttpMethod.Post, url);
-            foreach (var (k, v) in headers)
+            var json = PiJson.Stringify(request);
+            using var response = await ProviderRetry.SendAsync(async attemptCt =>
             {
-                if (k.Equals("content-type", StringComparison.OrdinalIgnoreCase)) continue;
-                http.Headers.TryAddWithoutValidation(k, v);
-            }
-            var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(PiJson.Stringify(request)));
-            content.Headers.TryAddWithoutValidation("content-type", "application/json");
-            http.Content = content;
-            using var response = await client.SendAsync(http, HttpCompletionOption.ResponseHeadersRead, ct);
-            if (!response.IsSuccessStatusCode)
+                var http = new HttpRequestMessage(HttpMethod.Post, url);
+                foreach (var (k, v) in headers)
+                {
+                    if (k.Equals("content-type", StringComparison.OrdinalIgnoreCase)) continue;
+                    http.Headers.TryAddWithoutValidation(k, v);
+                }
+                var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
+                content.Headers.TryAddWithoutValidation("content-type", "application/json");
+                http.Content = content;
+                using var headerCts = CancellationTokenSource.CreateLinkedTokenSource(attemptCt);
+                var timeoutMs = options.TimeoutMs;
+                if (timeoutMs is > 0) headerCts.CancelAfter(timeoutMs.Value);
+                try
+                {
+                    var sent = await client.SendAsync(http, HttpCompletionOption.ResponseHeadersRead, headerCts.Token);
+                    http.Dispose();
+                    return sent;
+                }
+                catch (OperationCanceledException) when (!attemptCt.IsCancellationRequested)
+                {
+                    http.Dispose();
+                    throw new ProviderTimeoutException($"Google response headers timed out after {timeoutMs}ms");
+                }
+                catch
+                {
+                    http.Dispose();
+                    throw;
+                }
+            }, async (resp, failCt) =>
             {
-                var body = await response.Content.ReadAsStringAsync(ct);
-                var responseHeaders = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                foreach (var h in response.Headers) responseHeaders[h.Key] = string.Join(",", h.Value);
-                var (message, _) = ClassifyError((int)response.StatusCode, responseHeaders, body, model.Id);
-                throw new InvalidOperationException(message);
-            }
+                var body = await resp.Content.ReadAsStringAsync(failCt);
+                var responseHeaders = ProviderRetry.HeaderDict(resp);
+                var (message, isFinal) = ClassifyError((int)resp.StatusCode, responseHeaders, body, model.Id);
+                if (isFinal) throw new InvalidOperationException(message);
+                return new ProviderHttpFailure(message) { Status = (int)resp.StatusCode, Headers = responseHeaders, Body = body };
+            }, options, ct);
             if (response.Content is null) throw new InvalidOperationException($"{model.Provider} response has no body");
 
             events.Add(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });

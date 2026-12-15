@@ -408,20 +408,25 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
                 ? BuildVertexUrl(model, options)
                 : model.BaseUrl.TrimEnd('/') + $"/models/{model.Id}:streamGenerateContent?alt=sse";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
-            foreach (var (k, v) in headers)
+            var json = PiJson.Stringify(parameters);
+            using var response = await ProviderRetry.SendAsync(async attemptCt =>
             {
-                if (k.Equals("content-type", StringComparison.OrdinalIgnoreCase)) continue;
-                request.Headers.TryAddWithoutValidation(k, v);
-            }
-            var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(PiJson.Stringify(parameters)));
-            content.Headers.TryAddWithoutValidation("content-type", "application/json");
-            request.Content = content;
-            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
-            if (!response.IsSuccessStatusCode)
+                var request = new HttpRequestMessage(HttpMethod.Post, url);
+                foreach (var (k, v) in headers)
+                {
+                    if (k.Equals("content-type", StringComparison.OrdinalIgnoreCase)) continue;
+                    request.Headers.TryAddWithoutValidation(k, v);
+                }
+                var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
+                content.Headers.TryAddWithoutValidation("content-type", "application/json");
+                request.Content = content;
+                var sent = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, attemptCt);
+                request.Dispose();
+                return sent;
+            }, async (resp, failCt) =>
             {
-                var body = await response.Content.ReadAsStringAsync(ct);
-                errorStatus = (int)response.StatusCode;
+                var body = await resp.Content.ReadAsStringAsync(failCt);
+                errorStatus = (int)resp.StatusCode;
                 errorBodyText = body;
                 string? parsedMessage = null;
                 try
@@ -431,8 +436,10 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
                         parsedMessage = PiJson.Str(err, "message") ?? PiJson.Stringify(err);
                 }
                 catch { }
-                throw new InvalidOperationException(parsedMessage ?? body);
-            }
+                return new ProviderHttpFailure(parsedMessage ?? body) { Status = errorStatus, Headers = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase), Body = body };
+            }, options, ct);
+            errorStatus = 0;
+            errorBodyText = null;
             events.Add(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
             JsonObject? currentBlock = null;
             var receivedChunks = 0;
@@ -606,7 +613,7 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
                 }
                 catch { errorMessage = errorBodyText ?? ex.Message; }
             }
-            else errorMessage = ex.Message;
+            else errorMessage = ProviderHelpers.NodeConnectionError(ex, "google") ?? ex.Message;
             output["errorMessage"] = errorMessage;
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
             events.Add(new ProviderEvent

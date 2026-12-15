@@ -376,6 +376,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 errorText = bodyText is null ? $"{errorStatus} status code (no body)" : $"{errorStatus}: {bodyText}";
                 return new ProviderHttpFailure(errorText) { Status = errorStatus, Headers = ProviderRetry.HeaderDict(resp), Body = body };
             }, options, ct);
+            errorStatus = 0;
+            errorText = null;
             events.Add(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             var slots = new Dictionary<int, ResponseSlot>();
@@ -699,7 +701,7 @@ public sealed class OpenAiResponsesClient : ILlmClient
             var providerPrefix = _azure ? "Azure OpenAI" : model.Provider == "openai" ? "OpenAI" : model.Provider;
             output["errorMessage"] = isAbort ? "Request was aborted"
                 : errorStatus > 0 ? $"{providerPrefix} API error ({errorStatus}): {httpError}"
-                : ex.Message;
+                : ProviderHelpers.NodeConnectionError(ex, "openai") ?? ex.Message;
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
             events.Add(new ProviderEvent
             {

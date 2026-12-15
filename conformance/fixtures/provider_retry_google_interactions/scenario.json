@@ -1,0 +1,139 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "google-interactions",
+        "apiKey": "sk-test",
+        "headers": {
+          "Authorization": "Bearer sk-test"
+        },
+        "models": [
+          {
+            "id": "gemini-4-test",
+            "name": "Gemini 4 Test",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false, \"maxRetries\": 0, \"provider\": {\"maxRetries\": 2, \"maxRetryDelayMs\": 60000}}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "gemini-4-test",
+    "--thinking",
+    "low",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "retry-after-ms": "0"
+      },
+      "json": {
+        "error": {
+          "code": "rate_limit_exceeded",
+          "message": "Rate limited"
+        }
+      }
+    },
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "event_type": "interaction.start",
+          "interaction": {
+            "id": "int_1",
+            "status": "in_progress",
+            "model": "gemini-4-test"
+          }
+        },
+        {
+          "event_type": "step.start",
+          "index": 0,
+          "step": {
+            "type": "thought"
+          }
+        },
+        {
+          "event_type": "step.delta",
+          "index": 0,
+          "delta": {
+            "type": "thought_summary",
+            "content": {
+              "type": "text",
+              "text": "Thinking."
+            }
+          }
+        },
+        {
+          "event_type": "step.stop",
+          "index": 0
+        },
+        {
+          "event_type": "step.start",
+          "index": 1,
+          "step": {
+            "type": "model_output"
+          }
+        },
+        {
+          "event_type": "step.delta",
+          "index": 1,
+          "delta": {
+            "type": "text",
+            "text": "Hello "
+          }
+        },
+        {
+          "event_type": "step.delta",
+          "index": 1,
+          "delta": {
+            "type": "text",
+            "text": "world"
+          }
+        },
+        {
+          "event_type": "step.stop",
+          "index": 1
+        },
+        {
+          "event_type": "interaction.completed",
+          "interaction": {
+            "id": "int_1",
+            "status": "completed",
+            "usage": {
+              "total_input_tokens": 10,
+              "total_output_tokens": 2,
+              "total_thought_tokens": 0,
+              "total_cached_tokens": 0,
+              "total_tokens": 12
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

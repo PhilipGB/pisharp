@@ -280,7 +280,16 @@ public sealed class MistralConversationsClient : ILlmClient
             var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(PiJson.Stringify(wire)));
             content.Headers.TryAddWithoutValidation("content-type", "application/json");
             request.Content = content;
-            using var response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct);
+            var headerTimeoutMs = options.TimeoutMs ?? 60_000;
+            using var headerCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            if (headerTimeoutMs > 0) headerCts.CancelAfter(headerTimeoutMs);
+            HttpResponseMessage response;
+            try { response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, headerCts.Token); }
+            catch (OperationCanceledException) when (!ct.IsCancellationRequested)
+            {
+                throw new InvalidOperationException($"Mistral response headers timed out after {headerTimeoutMs}ms");
+            }
+            using var responseScope = response;
             if (!response.IsSuccessStatusCode)
             {
                 var body = await response.Content.ReadAsStringAsync(ct);
@@ -466,7 +475,7 @@ public sealed class MistralConversationsClient : ILlmClient
             }
             else if (ex is MistralHttpException he2)
                 output["errorMessage"] = $"Mistral API error ({he2.StatusCode}): {he2.Message}";
-            else output["errorMessage"] = ex.Message;
+            else output["errorMessage"] = ProviderHelpers.NodeConnectionError(ex, "mistral") ?? ex.Message;
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
             events.Add(new ProviderEvent
             {

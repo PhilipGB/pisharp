@@ -249,6 +249,8 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                 errorText = bodyText is null ? $"{errorStatus} status code (no body)" : $"{errorStatus}: {bodyText}";
                 return new ProviderHttpFailure(errorText) { Status = errorStatus, Headers = ProviderRetry.HeaderDict(resp), Body = body };
             }, options, ct);
+            errorStatus = 0;
+            errorText = null;
             Write(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             // Streaming state
@@ -493,7 +495,7 @@ public sealed class OpenAiCompletionsClient : ILlmClient
             output["stopReason"] = isAbort ? "aborted" : "error";
             output["errorMessage"] = isAbort
                 ? (response is null && errorStatus == 0 && errorText is null ? "This operation was aborted" : "Request was aborted")
-                : (errorStatus > 0 ? errorText : ex.Message);
+                : (errorStatus > 0 ? errorText : ProviderHelpers.NodeConnectionError(ex, "openai") ?? ex.Message);
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
             Write(new ProviderEvent {
                 Type = "error",

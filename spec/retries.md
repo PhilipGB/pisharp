@@ -49,8 +49,13 @@ pending.
   metadata on response failure.
 - Aborted requests finalize assistant messages with `stopReason:"aborted"` and
   `errorMessage:"Request was aborted"`; timeouts/cancellation preserve partial output where
-  available. Network connection error detail normalization across runtimes remains a future
-  parity refinement.
+  available. Connection failures normalize the Node/undici cause wording per adapter:
+  OpenAI Chat Completions, OpenAI Responses and Anthropic report
+  `Connection error.: connect ECONNREFUSED <ip>:<port>` (or `getaddrinfo ENOTFOUND` for DNS);
+  Google Generative AI reports `fetch failed: <cause>`; Mistral reports `fetch failed`.
+  Fixtures `provider_connection_error_openai`, `provider_connection_error_responses`,
+  `provider_connection_error_anthropic`, `provider_connection_error_google`,
+  `provider_connection_error_mistral`.
 
 ## Provider request timeout and retry (`AI-019`)
 
@@ -65,8 +70,12 @@ Request options built for a session request carry:
 The timeout applies to waiting for HTTP response headers on each attempt; after headers arrive the
 stream body is governed by cancellation (not by the timeout). A headers timeout produces an error
 assistant message with `stopReason:"error"`: OpenAI Chat Completions and Responses use
-`Request timed out.: This operation was aborted (20)`; Anthropic uses `Request timed out.`.
-Fixtures `provider_timeout_openai`, `provider_timeout_anthropic`.
+`Request timed out.: This operation was aborted (20)`; Anthropic uses
+`Request timed out.`; Mistral uses `Mistral response headers timed out after <ms>ms`;
+Google Interactions uses `Google response headers timed out after <ms>ms`. Google Generative AI
+and Pi Messages do not apply a header timeout. Fixtures `provider_timeout_openai`,
+`provider_timeout_anthropic`, `provider_timeout_mistral`,
+`provider_timeout_google_interactions`.
 
 Provider-level retries wrap each HTTP attempt in `retryProviderRequest`: a failure is retried when
 status is 408, 409, 429, or >=500 (or `x-should-retry: true` overrides; `x-should-retry: false`
@@ -74,5 +83,9 @@ disables), while remaining attempts > 0. Backoff delay uses `retry-after-ms`, th
 (seconds or HTTP date), else exponential `min(0.5 * 2^retryIndex, 8) * 1000` with 0-25% jitter.
 A server-requested delay greater than `maxRetryDelayMs` fails immediately with
 `Server requested <ceil(delay/1000)>s retry delay (max: <ceil(max/1000)>s). <provider error>`.
-Retries are invisible to session events; only the final success or error is emitted. Fixture
-`provider_retry_internal` (429 with `retry-after-ms: 0` then success, outer retries disabled).
+Retries are invisible to session events; only the final success or error is emitted. This policy
+applies to OpenAI Chat Completions, OpenAI Responses, Anthropic, Google Interactions and Google
+Generative AI (the Google GenAI SDK error exposes no headers, so header hints are absent and
+backoff is the exponential default). Fixtures `provider_retry_internal`,
+`provider_retry_google`, `provider_retry_google_interactions` (429 with `retry-after-ms: 0` then
+success, outer retries disabled).

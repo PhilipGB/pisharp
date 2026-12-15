@@ -112,6 +112,41 @@ public sealed class UnsupportedApiClient : ILlmClient
 
 internal static class ProviderHelpers
 {
+    private static System.Net.Sockets.SocketException? FindSocket(Exception? ex)
+    {
+        while (ex is not null)
+        {
+            if (ex is System.Net.Sockets.SocketException se) return se;
+            ex = ex.InnerException;
+        }
+        return null;
+    }
+
+    public static string? NodeConnectionError(Exception ex, string style)
+    {
+        if (ex is ProviderTimeoutException || ex is OperationCanceledException) return null;
+        var socket = FindSocket(ex);
+        if (socket is null && ex is not HttpRequestException) return null;
+        var text = ex.Message;
+        for (var inner = ex.InnerException; inner is not null; inner = inner.InnerException)
+            if (!string.IsNullOrEmpty(inner.Message) && inner.Message != text) text += " " + inner.Message;
+        var match = System.Text.RegularExpressions.Regex.Match(text, @"\(([^()\s]+):(\d+)\)");
+        string cause;
+        if (socket?.SocketErrorCode == System.Net.Sockets.SocketError.ConnectionRefused || text.Contains("Connection refused", StringComparison.OrdinalIgnoreCase))
+            cause = match.Success ? $"connect ECONNREFUSED {match.Groups[1].Value}:{match.Groups[2].Value}" : "connect ECONNREFUSED";
+        else if (socket?.SocketErrorCode == System.Net.Sockets.SocketError.HostNotFound)
+            cause = "getaddrinfo ENOTFOUND";
+        else
+            cause = socket?.Message ?? ex.Message;
+        return style switch
+        {
+            "openai" or "anthropic" => $"Connection error.: {cause}",
+            "google" => $"fetch failed: {cause}",
+            "mistral" => "fetch failed",
+            _ => cause,
+        };
+    }
+
     public static JsonArray ContentToArray(JsonNode? content)
     {
         if (content is JsonArray arr) return (JsonArray)arr.DeepClone();

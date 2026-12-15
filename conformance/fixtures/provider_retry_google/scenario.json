@@ -1,0 +1,107 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "google-generative-ai",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "gemini-2.5-flash",
+            "name": "Gemini 2.5 Flash",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false, \"maxRetries\": 0, \"provider\": {\"maxRetries\": 2, \"maxRetryDelayMs\": 60000}}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "gemini-2.5-flash",
+    "--thinking",
+    "low",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "retry-after-ms": "0"
+      },
+      "json": {
+        "error": {
+          "code": 429,
+          "message": "Rate limited",
+          "status": "RESOURCE_EXHAUSTED"
+        }
+      }
+    },
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "text": "Hello"
+                  }
+                ]
+              }
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 10,
+            "candidatesTokenCount": 1,
+            "totalTokenCount": 11
+          },
+          "responseId": "resp_g"
+        },
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "text": " world"
+                  }
+                ]
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 10,
+            "candidatesTokenCount": 2,
+            "totalTokenCount": 12
+          },
+          "responseId": "resp_g"
+        }
+      ]
+    }
+  ]
+}
