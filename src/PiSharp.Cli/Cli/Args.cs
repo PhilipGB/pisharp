@@ -355,9 +355,9 @@ public static class ArgsParser
         sb.AppendLine("Extensions can register additional flags (e.g., --plan from plan-mode extension).");
         if (extensionFlags is { Length: > 0 })
         {
-            sb.AppendLine();
             sb.AppendLine("Extension CLI Flags:");
-            foreach (var flag in extensionFlags) sb.AppendLine("  " + flag);
+            foreach (var flag in extensionFlags) sb.AppendLine(flag);
+            sb.AppendLine();
         }
         sb.AppendLine();
         sb.AppendLine("Examples:");

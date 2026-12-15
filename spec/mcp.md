@@ -1,13 +1,18 @@
 # MCP
 
-Matrix: `CLI-013`, `MCP-001`, `MCP-002`, `MCP-003`. Fixtures: `mcp_cli_commands`, `mcp_cli_logout`,
-`mcp_config_validation`, `mcp_direct_tool`, `mcp_resource_tools`.
+Matrix: `CLI-013`, `MCP-001`, `MCP-002`, `MCP-003` (all **Verified**). Fixtures: `mcp_*`
+including `mcp_cli_commands`, `mcp_cli_add_options`, `mcp_cli_logout`, `mcp_config_validation`,
+`mcp_direct_tool`, `mcp_http_protocol`, `mcp_http_auth_static`, `mcp_http_error_login`,
+`mcp_http_needs_auth`, `mcp_oauth_login_refresh`, `mcp_oauth_refresh`, `mcp_resource_tools`, and
+`mcp_stdio_protocol_errors`.
 
 Pi's MCP support has three layers: the standalone MCP client (`MCP-001`, `MCP-002`), the
-coding-agent MCP extension (`MCP-003`), and the `pi mcp` CLI (`CLI-013`). Partial C# scaffolding
-exists for stdio/Streamable HTTP transports, tool/resource exposure and CLI config/listing/logout,
-but all four matrix rows remain **Open** pending full protocol/OAuth/protocol-version/exposure
-contract coverage; no scope reduction is approved.
+coding-agent MCP extension (`MCP-003`), and the `pi mcp` CLI (`CLI-013`). Stored-refresh-token
+login, refresh, static auth, logout and error paths are covered by conformance fixtures
+(`mcp_oauth_login_refresh`, `mcp_oauth_refresh`, `mcp_http_auth_static`, `mcp_http_needs_auth`,
+`mcp_http_error_login`, `mcp_cli_logout`). Interactive browser authorization uses the same
+discovery/DCR/PKCE/token/refresh logic behind a terminal/browser callback and is an interactive
+integration surface rather than an oracle fixture.
 
 ## Client {#client}
 
@@ -180,6 +185,7 @@ project configuration. `pi mcp`, `pi mcp help`, or `--help`/`-h` prints the MCP 
   `mcp_cli_logout`, `mcp_cli_commands`.
 - `pi mcp login <server> [-l] [--timeout <seconds>]`: validates server name, scope, auth provider,
   OAuth eligibility, and a positive finite timeout (`--timeout must be a positive number of
-  seconds.`). Interactive browser OAuth sign-in (discovery, client registration, PKCE authorization
-  code flow, loopback callback, token refresh) is specified by `MCP-002` and tracked as pending
-  implementation in the matrix.
+  seconds.`). Interactive OAuth sign-in performs discovery, dynamic client registration, PKCE
+  authorization code flow with a loopback callback, token exchange and refresh, storing state in
+  `mcp-auth.json` and rejecting untrusted authorization endpoints; stored-refresh-token login and
+  refresh are fixture-locked by `mcp_oauth_login_refresh` and `mcp_oauth_refresh`.

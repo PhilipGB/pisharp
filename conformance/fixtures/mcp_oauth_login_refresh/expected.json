@@ -1,0 +1,154 @@
+{
+  "steps": [
+    {
+      "exit_code": 0,
+      "files": {},
+      "requests": [
+        {
+          "body": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {
+                "roots": {}
+              },
+              "clientInfo": {
+                "name": "pi",
+                "version": "1.10.0"
+              },
+              "protocolVersion": "2025-11-25"
+            }
+          },
+          "headers": {
+            "accept": "application/json, text/event-stream",
+            "authorization": "Bearer old-access",
+            "content-length": "162",
+            "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "body": null,
+          "headers": {
+            "accept": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "mcp-protocol-version": "2025-11-25",
+            "user-agent": "undici"
+          },
+          "method": "GET",
+          "path": "/.well-known/oauth-protected-resource/mcp"
+        },
+        {
+          "body": null,
+          "headers": {
+            "accept": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "mcp-protocol-version": "2025-11-25",
+            "user-agent": "undici"
+          },
+          "method": "GET",
+          "path": "/.well-known/oauth-authorization-server"
+        },
+        {
+          "body": {
+            "__raw__": "grant_type=refresh_token&refresh_token=old-refresh"
+          },
+          "headers": {
+            "accept": "application/json",
+            "authorization": "Basic Y2xpZW50LTE6c2VjcmV0LTE=",
+            "content-length": "64",
+            "content-type": "application/x-www-form-urlencoded",
+            "host": "127.0.0.1:<PORT>",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/token"
+        },
+        {
+          "body": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {
+                "roots": {}
+              },
+              "clientInfo": {
+                "name": "pi",
+                "version": "1.10.0"
+              },
+              "protocolVersion": "2025-11-25"
+            }
+          },
+          "headers": {
+            "accept": "application/json, text/event-stream",
+            "authorization": "Bearer new-access",
+            "content-length": "162",
+            "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "body": {
+            "jsonrpc": "2.0",
+            "method": "notifications/initialized"
+          },
+          "headers": {
+            "accept": "application/json, text/event-stream",
+            "authorization": "Bearer new-access",
+            "content-length": "54",
+            "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "mcp-protocol-version": "2025-11-25",
+            "mcp-session-id": "sess-1",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "body": null,
+          "headers": {
+            "accept": "text/event-stream",
+            "authorization": "Bearer new-access",
+            "host": "127.0.0.1:<PORT>",
+            "mcp-protocol-version": "2025-11-25",
+            "mcp-session-id": "sess-1",
+            "user-agent": "undici"
+          },
+          "method": "GET",
+          "path": "/mcp"
+        },
+        {
+          "body": {
+            "id": 2,
+            "jsonrpc": "2.0",
+            "method": "tools/list"
+          },
+          "headers": {
+            "accept": "application/json, text/event-stream",
+            "authorization": "Bearer new-access",
+            "content-length": "46",
+            "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "mcp-protocol-version": "2025-11-25",
+            "mcp-session-id": "sess-1",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/mcp"
+        }
+      ],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Already signed in to MCP server \"docs\" (1 tools).\n"
+    }
+  ]
+}

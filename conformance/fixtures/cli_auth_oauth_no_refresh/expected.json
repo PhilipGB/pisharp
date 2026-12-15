@@ -1,0 +1,11 @@
+{
+  "agent_files": {
+    "auth.json": "{\n  \"kimi-coding\": {\n    \"type\": \"oauth\",\n    \"access\": \"old-access\",\n    \"refresh\": \"old-refresh\",\n    \"expires\": 1\n  }\n}"
+  },
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_text": "{\"status\":\"ready\",\"provider\":\"kimi-coding\",\"authType\":\"oauth\",\"credentials\":\"old-access\"}\n"
+}

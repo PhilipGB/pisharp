@@ -25,6 +25,7 @@ def _load_script(name: str):
 matrix_mod = _load_script("check-matrix-final.py")
 audit_mod = _load_script("check-audit.py")
 specs_mod = _load_script("check-specs.py")
+evidence_mod = _load_script("verify_evidence.py")
 
 
 def make_minimal_root(root: Path, rows: list[dict] | None = None, specs: dict[str, str] | None = None) -> None:
@@ -69,6 +70,17 @@ def make_minimal_root(root: Path, rows: list[dict] | None = None, specs: dict[st
                 rendered = str(val)
             lines.append(f"    {key}: {rendered}")
     (root / "compat" / "matrix.yaml").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    lock = {
+        "version": 1,
+        "referenceCommit": PINNED_REFERENCE_SHA,
+        "rows": [
+            {"id": row["id"], "title": row["title"], "package": row["package"], "source": row["source"]}
+            for row in rows
+        ],
+    }
+    (root / "compat" / "inventory.lock.json").write_text(
+        json.dumps(lock, indent=2) + "\n", encoding="utf-8"
+    )
 
 
 def add_valid_fixture(root: Path, name: str = "demo", category: str = "modes") -> None:
@@ -128,6 +140,131 @@ class VerificationScriptTests(unittest.TestCase):
             make_minimal_root(root)
             errors, _, _ = matrix_mod.validate_matrix(root)
             self.assertTrue(any("missing expected.json" in e for e in errors), errors)
+
+    def test_inventory_lock_rejects_silent_row_deletion_or_identity_change(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            add_valid_fixture(root)
+            two_rows = [
+                {"id": "X-001", "title": "Test", "package": "x", "source": "internal",
+                 "spec": "spec/foo.md#prompt", "status": "Verified",
+                 "tests": "conformance/tests/test_modes.py",
+                 "evidence": ["conformance/fixtures/demo"]},
+                {"id": "X-002", "title": "Second", "package": "x", "source": "internal",
+                 "spec": "spec/foo.md#prompt", "status": "Verified",
+                 "tests": "conformance/tests/test_modes.py",
+                 "evidence": ["conformance/fixtures/demo"]},
+            ]
+            make_minimal_root(root, rows=two_rows)
+            # Silent deletion: rewrite matrix with only one row without updating the lock.
+            make_minimal_root(root, rows=[two_rows[0]])
+            (root / "compat" / "inventory.lock.json").write_text(
+                json.dumps({"version": 1, "referenceCommit": PINNED_REFERENCE_SHA,
+                            "rows": [{"id": r["id"], "title": r["title"], "package": r["package"],
+                                      "source": r["source"]} for r in two_rows]}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            errors, _, _ = matrix_mod.validate_matrix(root)
+            self.assertTrue(any("inventory row removed: X-002" in e for e in errors), errors)
+            # Identity rewrite without updating lock is also rejected.
+            changed = [dict(two_rows[0], source="rewritten"), two_rows[1]]
+            make_minimal_root(root, rows=changed)
+            (root / "compat" / "inventory.lock.json").write_text(
+                json.dumps({"version": 1, "referenceCommit": PINNED_REFERENCE_SHA,
+                            "rows": [{"id": r["id"], "title": r["title"], "package": r["package"],
+                                      "source": r["source"]} for r in two_rows]}, indent=2) + "\n",
+                encoding="utf-8",
+            )
+            errors, _, _ = matrix_mod.validate_matrix(root)
+            self.assertTrue(any("changed source without updating compat/inventory.lock.json" in e for e in errors), errors)
+
+    def test_current_run_evidence_required_and_workspace_bound(self):
+        import argparse
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            (root / "src").mkdir()
+            (root / "compat").mkdir()
+            (root / "docs" / "audits").mkdir(parents=True)
+            (root / ".verify" / "logs").mkdir(parents=True)
+            (root / "src" / "main.cs").write_text("class C {}\n", encoding="utf-8")
+            (root / "compat" / "matrix.yaml").write_text("rows: []\n", encoding="utf-8")
+            (root / "compat" / "inventory.lock.json").write_text("{}\n", encoding="utf-8")
+            old_root = evidence_mod.ROOT
+            evidence_mod.ROOT = root
+            try:
+                ev = root / ".verify" / "evidence.json"
+                ns = argparse.Namespace
+                self.assertEqual(evidence_mod.cmd_begin(ns(evidence=str(ev), mode="default")), 0)
+                log = root / ".verify" / "logs" / "step.log"
+                log.write_text("ok\n", encoding="utf-8")
+                for name in ["oracle", "build", "isolation", "specs"]:
+                    self.assertEqual(evidence_mod.cmd_record(ns(evidence=str(ev), step=name, exit_code=0,
+                                                                log=str(log), summary_json="{}")), 0)
+                self.assertEqual(evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="dotnet-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"projects": 2, "failed": 0, "passed": 17, "skipped": 0, "total": 17}))), 0)
+                self.assertEqual(evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="conformance-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"testsRun": 47, "failures": 0, "errors": 0, "skipped": 0,
+                                             "successful": True}))), 0)
+                self.assertEqual(evidence_mod.cmd_complete(ns(evidence=str(ev), status="passed", reason=None)), 0)
+                self.assertEqual(evidence_mod.cmd_check(ns(evidence=str(ev), mode="default")), 0)
+                # Workspace change makes the evidence stale.
+                (root / "src" / "main.cs").write_text("class C { int x; }\n", encoding="utf-8")
+                self.assertNotEqual(evidence_mod.cmd_check(ns(evidence=str(ev), mode="default")), 0)
+                # Fresh run but failed/skipped tests are rejected.
+                (root / "src" / "main.cs").write_text("class C {}\n", encoding="utf-8")
+                ev.unlink()
+                self.assertEqual(evidence_mod.cmd_begin(ns(evidence=str(ev), mode="default")), 0)
+                for name in ["oracle", "build", "isolation", "specs"]:
+                    evidence_mod.cmd_record(ns(evidence=str(ev), step=name, exit_code=0, log=str(log), summary_json="{}"))
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="dotnet-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"projects": 2, "failed": 0, "passed": 17, "skipped": 1, "total": 17})))
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="conformance-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"testsRun": 47, "failures": 0, "errors": 0, "skipped": 0,
+                                             "successful": True})))
+                evidence_mod.cmd_complete(ns(evidence=str(ev), status="passed", reason=None))
+                self.assertNotEqual(evidence_mod.cmd_check(ns(evidence=str(ev), mode="default")), 0)
+                # Missing required step is rejected.
+                ev.unlink()
+                evidence_mod.cmd_begin(ns(evidence=str(ev), mode="default"))
+                for name in ["oracle", "build", "isolation"]:
+                    evidence_mod.cmd_record(ns(evidence=str(ev), step=name, exit_code=0, log=str(log), summary_json="{}"))
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="dotnet-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"projects": 2, "failed": 0, "passed": 17, "skipped": 0, "total": 17})))
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="conformance-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"testsRun": 47, "failures": 0, "errors": 0, "skipped": 0,
+                                             "successful": True})))
+                evidence_mod.cmd_complete(ns(evidence=str(ev), status="passed", reason=None))
+                self.assertNotEqual(evidence_mod.cmd_check(ns(evidence=str(ev), mode="default")), 0)
+                # Final mode requires final markers/matrix/audit evidence in the same run.
+                ev.unlink()
+                self.assertEqual(evidence_mod.cmd_begin(ns(evidence=str(ev), mode="final")), 0)
+                for name in ["oracle", "build", "isolation", "specs", "final-markers"]:
+                    evidence_mod.cmd_record(ns(evidence=str(ev), step=name, exit_code=0, log=str(log), summary_json="{}"))
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="dotnet-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"projects": 2, "failed": 0, "passed": 17, "skipped": 0, "total": 17})))
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="conformance-tests", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"testsRun": 47, "failures": 0, "errors": 0, "skipped": 0,
+                                             "successful": True})))
+                evidence_mod.cmd_complete(ns(evidence=str(ev), status="passed", reason=None))
+                self.assertNotEqual(evidence_mod.cmd_check(ns(evidence=str(ev), mode="final")), 0)
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="final-matrix", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"verified": 130, "total": 130, "open": 0, "na": 0, "blocked": 0})))
+                evidence_mod.cmd_record(ns(
+                    evidence=str(ev), step="final-audit", exit_code=0, log=str(log),
+                    summary_json=json.dumps({"findingsResolved": 1})))
+                evidence_mod.cmd_complete(ns(evidence=str(ev), status="passed", reason=None))
+                self.assertEqual(evidence_mod.cmd_check(ns(evidence=str(ev), mode="final")), 0)
+            finally:
+                evidence_mod.ROOT = old_root
 
     def test_open_and_partial_modes_require_approval_and_do_not_claim_parity(self):
         with tempfile.TemporaryDirectory() as td:

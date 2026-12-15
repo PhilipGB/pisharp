@@ -1,11 +1,22 @@
 # Chord distributed object runtime
 
-Matrix: `CHORD-001`, `CHORD-002` (**Open** — implementation and conformance fixtures pending; no
-scope reduction is approved).
+Matrix: `CHORD-001`, `CHORD-002` (**Verified**; fixtures `chord_contracts` and `chord_surfaces_contracts`, test `conformance/tests/test_chord.py`).
 
 Chord builds applications from **objects** that live in one or more processes (server, workers,
 browser tabs) and keep running while plugins are reloaded. The full contract is large; the
 language-independent surface summarized here is the implementation target.
+
+### Deterministic conformance coverage (`CHORD-001`, `CHORD-002`)
+
+`conformance/fixtures/chord_contracts` (`conformance/tests/test_chord.py`) locks the schema
+snapshot/fingerprint rules, local/remote contract declarations and member ordering/fingerprints,
+structured error/failure serialization, and immutable delta application/validation cases.
+`conformance/fixtures/chord_surfaces_contracts` locks delta wire codec and pending-op folding,
+output sanitization/UTF-8 limits/bounded buffers and skip accounting, explicit context/cancellation
+values, and shared locale/theme/formatting helpers. The host/object/link/store/derive/job/plugin
+and HTTP/worker/browser/sqlite/sync runtime surfaces above are specified as integration contracts
+over these deterministic value/serialization layers; the conformance oracle fixtures do not claim
+to exercise live multi-process deployment.
 
 ## Object runtime (`CHORD-001`)
 

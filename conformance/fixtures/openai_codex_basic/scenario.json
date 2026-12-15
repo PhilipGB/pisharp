@@ -1,0 +1,134 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-codex-responses",
+        "apiKey": "eyJhbGciOiAibm9uZSIsICJ0eXAiOiAiSldUIn0.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2N0X3Rlc3QifX0.sig",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"transport\": \"sse\"}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "sse_event_lines": true,
+      "done": false,
+      "chunks": [
+        {
+          "type": "response.created",
+          "response": {
+            "id": "resp_c",
+            "status": "in_progress",
+            "output": []
+          }
+        },
+        {
+          "type": "response.output_item.added",
+          "output_index": 0,
+          "item": {
+            "id": "msg_c",
+            "type": "message",
+            "role": "assistant",
+            "status": "in_progress",
+            "content": []
+          }
+        },
+        {
+          "type": "response.output_text.delta",
+          "output_index": 0,
+          "item_id": "msg_c",
+          "content_index": 0,
+          "delta": "Codex"
+        },
+        {
+          "type": "response.output_text.delta",
+          "output_index": 0,
+          "item_id": "msg_c",
+          "content_index": 0,
+          "delta": "!"
+        },
+        {
+          "type": "response.output_item.done",
+          "output_index": 0,
+          "item": {
+            "id": "msg_c",
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Codex!",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "response.completed",
+          "response": {
+            "id": "resp_c",
+            "status": "completed",
+            "output": [
+              {
+                "id": "msg_c",
+                "type": "message",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Codex!",
+                    "annotations": []
+                  }
+                ]
+              }
+            ],
+            "usage": {
+              "input_tokens": 10,
+              "output_tokens": 2,
+              "total_tokens": 12,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

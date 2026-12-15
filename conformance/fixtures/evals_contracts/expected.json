@@ -1,0 +1,486 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "name": "parse_valid",
+        "ok": true,
+        "value": [
+          {
+            "caseId": "case one",
+            "evalSet": "Suite",
+            "file": "a.ts",
+            "fullName": "Suite > case one"
+          },
+          {
+            "caseId": "case2 ",
+            "evalSet": " Suite2",
+            "file": "b.ts",
+            "fullName": " Suite2 > case2 "
+          }
+        ]
+      },
+      {
+        "error": "Discovered eval cases must be an array.",
+        "name": "parse_nonarray",
+        "ok": false
+      },
+      {
+        "error": "Discovered eval case is invalid.",
+        "name": "parse_bad_item",
+        "ok": false
+      },
+      {
+        "error": "Documentation eval must use \"<eval set> > <case>\": No separator",
+        "name": "parse_bad_name",
+        "ok": false
+      },
+      {
+        "error": "Documentation eval must use \"<eval set> > <case>\": A > B > C",
+        "name": "parse_extra_parts",
+        "ok": false
+      },
+      {
+        "error": "Duplicate eval case identity: A > B",
+        "name": "parse_duplicate",
+        "ok": false
+      },
+      {
+        "name": "plan_basic",
+        "ok": true,
+        "value": [
+          {
+            "caseId": "Case",
+            "evalSet": "Set",
+            "file": "x.ts",
+            "fullName": "Set > Case",
+            "model": "stub/model",
+            "runNumber": 1,
+            "variant": "without_docs"
+          },
+          {
+            "caseId": "Case",
+            "evalSet": "Set",
+            "file": "x.ts",
+            "fullName": "Set > Case",
+            "model": "stub/model",
+            "runNumber": 1,
+            "variant": "with_docs"
+          },
+          {
+            "caseId": "Case",
+            "evalSet": "Set",
+            "file": "x.ts",
+            "fullName": "Set > Case",
+            "model": "stub/model",
+            "runNumber": 2,
+            "variant": "with_docs"
+          },
+          {
+            "caseId": "Case",
+            "evalSet": "Set",
+            "file": "x.ts",
+            "fullName": "Set > Case",
+            "model": "stub/model",
+            "runNumber": 2,
+            "variant": "without_docs"
+          }
+        ]
+      },
+      {
+        "error": "Model identity must contain a provider and model.",
+        "name": "plan_bad_model",
+        "ok": false
+      },
+      {
+        "error": "Runs per variant must be a positive integer.",
+        "name": "plan_bad_runs",
+        "ok": false
+      },
+      {
+        "name": "summarize_full",
+        "ok": true,
+        "value": {
+          "blockedPairs": [],
+          "comparisons": [
+            {
+              "blockedPairs": 0,
+              "controlPassRate": 0.5,
+              "eligiblePairs": 2,
+              "estimatedCostUsd": {
+                "controlMean": 0.009000000000000001,
+                "eligiblePairs": 2,
+                "meanDelta": 0.0025,
+                "treatmentMean": 0.0115
+              },
+              "evalSet": "alpha",
+              "flags": [
+                "treatment-saturated"
+              ],
+              "lift": 0.5,
+              "toolCalls": {
+                "controlMean": 1.5,
+                "eligiblePairs": 2,
+                "meanDelta": 1,
+                "treatmentMean": 2.5
+              },
+              "totalMs": {
+                "controlMean": 950,
+                "eligiblePairs": 2,
+                "meanDelta": 200,
+                "treatmentMean": 1150
+              },
+              "totalPairs": 2,
+              "totalTokens": {
+                "controlMean": 95,
+                "eligiblePairs": 2,
+                "meanDelta": 20,
+                "treatmentMean": 115
+              },
+              "treatmentPassRate": 1
+            },
+            {
+              "blockedPairs": 0,
+              "controlPassRate": 0,
+              "eligiblePairs": 1,
+              "estimatedCostUsd": {
+                "controlMean": 0.005,
+                "eligiblePairs": 1,
+                "meanDelta": 0.001,
+                "treatmentMean": 0.006
+              },
+              "evalSet": "beta",
+              "flags": [
+                "no-lift"
+              ],
+              "lift": 0,
+              "toolCalls": {
+                "controlMean": 1,
+                "eligiblePairs": 1,
+                "meanDelta": 0,
+                "treatmentMean": 1
+              },
+              "totalMs": {
+                "controlMean": 800,
+                "eligiblePairs": 1,
+                "meanDelta": 50,
+                "treatmentMean": 850
+              },
+              "totalPairs": 1,
+              "totalTokens": {
+                "controlMean": 80,
+                "eligiblePairs": 1,
+                "meanDelta": 5,
+                "treatmentMean": 85
+              },
+              "treatmentPassRate": 0
+            }
+          ],
+          "control": "without_docs",
+          "operationalTotals": [
+            {
+              "cacheReadTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "cacheWriteTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "estimatedCostUsd": {
+                "availableRuns": 3,
+                "total": 0.023000000000000003
+              },
+              "inputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "outputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "runs": 3,
+              "toolCalls": {
+                "availableRuns": 3,
+                "total": 4
+              },
+              "totalMs": {
+                "availableRuns": 3,
+                "total": 2700
+              },
+              "totalTokens": {
+                "availableRuns": 3,
+                "total": 270
+              },
+              "variant": "without_docs"
+            },
+            {
+              "cacheReadTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "cacheWriteTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "estimatedCostUsd": {
+                "availableRuns": 3,
+                "total": 0.028999999999999998
+              },
+              "inputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "outputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "runs": 3,
+              "toolCalls": {
+                "availableRuns": 3,
+                "total": 6
+              },
+              "totalMs": {
+                "availableRuns": 3,
+                "total": 3150
+              },
+              "totalTokens": {
+                "availableRuns": 3,
+                "total": 315
+              },
+              "variant": "with_docs"
+            }
+          ],
+          "protocolDigest": "digest-1",
+          "schemaVersion": 3,
+          "treatment": "with_docs"
+        }
+      },
+      {
+        "name": "summarize_blocked",
+        "ok": true,
+        "value": {
+          "blockedPairs": [
+            {
+              "caseId": "case1",
+              "evalSet": "gamma",
+              "model": "stub/model",
+              "reasons": [
+                "without_docs: errored"
+              ],
+              "runNumber": 1
+            }
+          ],
+          "comparisons": [
+            {
+              "blockedPairs": 1,
+              "controlPassRate": null,
+              "eligiblePairs": 1,
+              "estimatedCostUsd": {
+                "controlMean": null,
+                "eligiblePairs": 0,
+                "meanDelta": null,
+                "treatmentMean": null
+              },
+              "evalSet": "gamma",
+              "flags": [],
+              "lift": null,
+              "toolCalls": {
+                "controlMean": null,
+                "eligiblePairs": 0,
+                "meanDelta": null,
+                "treatmentMean": null
+              },
+              "totalMs": {
+                "controlMean": null,
+                "eligiblePairs": 0,
+                "meanDelta": null,
+                "treatmentMean": null
+              },
+              "totalPairs": 2,
+              "totalTokens": {
+                "controlMean": null,
+                "eligiblePairs": 0,
+                "meanDelta": null,
+                "treatmentMean": null
+              },
+              "treatmentPassRate": null
+            }
+          ],
+          "control": "without_docs",
+          "operationalTotals": [
+            {
+              "cacheReadTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "cacheWriteTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "estimatedCostUsd": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "inputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "outputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "runs": 2,
+              "toolCalls": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "totalMs": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "totalTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "variant": "without_docs"
+            },
+            {
+              "cacheReadTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "cacheWriteTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "estimatedCostUsd": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "inputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "outputTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "runs": 2,
+              "toolCalls": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "totalMs": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "totalTokens": {
+                "availableRuns": 1,
+                "total": 50
+              },
+              "variant": "with_docs"
+            }
+          ],
+          "protocolDigest": "digest-2",
+          "schemaVersion": 3,
+          "treatment": "with_docs"
+        }
+      },
+      {
+        "name": "format_report",
+        "ok": true,
+        "value": "Documentation Eval Comparisons\n  alpha\n         Pairs  2/2 eligible\n     Pass rate  +50.0 pp (with 100.0%, without 50.0%)\n         Flags  treatment-saturated\n        Tokens  +20.0 (with 115.0, without 95.0, 2 pairs)\n         Tools  +1.0 (with 2.5, without 1.5, 2 pairs)\n       Latency  +200.0ms (with 1150.0ms, without 950.0ms, 2 pairs)\n     Est. cost  +$0.0025 (with $0.0115, without $0.0090, 2 pairs)\n  gamma\n         Pairs  0/2 eligible\n     Pass rate  withheld because pairs are blocked\n        Tokens  unavailable\n         Tools  unavailable\n       Latency  unavailable\n     Est. cost  unavailable\n  Operational totals\n    without_docs: 4 runs, 400 tokens, 6 tools, 4.00s, $0.0400 cost\n    with_docs: 4 runs, 450 tokens, 7 tools, 4.50s, $0.0450 cost\n  Blocked pairs\n    gamma/case1/stub/model/run-1: without_docs: errored; with_docs: design expected 1 run, found 1"
+      },
+      {
+        "name": "errored_task",
+        "ok": true,
+        "value": {
+          "caseId": "b",
+          "evalSet": "a",
+          "model": "p/m",
+          "outcome": "errored",
+          "runNumber": 3,
+          "variant": "with_docs"
+        }
+      },
+      {
+        "name": "model_explicit",
+        "ok": true,
+        "value": {
+          "id": "gpt",
+          "provider": "openai"
+        }
+      },
+      {
+        "name": "model_env",
+        "ok": true,
+        "value": {
+          "id": "claude",
+          "provider": "anthropic"
+        }
+      },
+      {
+        "error": "Select a harness model explicitly or set both PI_PROVIDER and PI_MODEL as defaults.",
+        "name": "model_missing_both",
+        "ok": false
+      },
+      {
+        "name": "model_missing_one",
+        "ok": true,
+        "value": {
+          "id": "x",
+          "provider": "openai"
+        }
+      },
+      {
+        "name": "doc_variant_without",
+        "ok": true,
+        "value": "without_docs"
+      },
+      {
+        "name": "doc_variant_with",
+        "ok": true,
+        "value": "with_docs"
+      },
+      {
+        "error": "PI_EVAL_VARIANT must be \"without_docs\" or \"with_docs\".",
+        "name": "doc_variant_bad",
+        "ok": false
+      },
+      {
+        "name": "exclude_docs",
+        "ok": true,
+        "value": "before\n<cwd>\n/work\n</cwd>\nafter"
+      },
+      {
+        "error": "Default Pi system prompt has no Pi documentation section.",
+        "name": "exclude_docs_missing",
+        "ok": false
+      },
+      {
+        "error": "Default Pi system prompt has no complete Pi documentation section.",
+        "name": "exclude_docs_incomplete",
+        "ok": false
+      },
+      {
+        "error": "Default Pi system prompt has no working-directory section.",
+        "name": "exclude_docs_no_cwd",
+        "ok": false
+      },
+      {
+        "name": "doc_tools",
+        "ok": true,
+        "value": [
+          "read",
+          "write",
+          "edit",
+          "grep",
+          "find",
+          "ls"
+        ]
+      }
+    ]
+  },
+  "stderr": ""
+}

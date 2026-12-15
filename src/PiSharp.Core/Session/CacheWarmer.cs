@@ -59,7 +59,7 @@ public static class CacheWarmingPolicy
     public static bool IsReplayable(ModelInfo model, LlmRequestOptions? options)
     {
         var reasoning = options?.Reasoning;
-        if (string.IsNullOrEmpty(reasoning) || reasoning == "off") return true;
+        if (string.IsNullOrEmpty(reasoning)) return true;
         if (model.Api != "anthropic-messages") return true;
         return PiJson.Bool(model.Compat, "forceAdaptiveThinking") == true;
     }

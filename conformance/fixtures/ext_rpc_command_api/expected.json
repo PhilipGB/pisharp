@@ -1,0 +1,339 @@
+{
+  "exit_code": 0,
+  "files": {
+    ".pi/extensions/api.ts": "\nexport default function (pi) {\n  pi.registerFlag(\"plan\", { description: \"Plan\", type: \"boolean\", default: false });\n  pi.registerFlag(\"label\", { description: \"Label\", type: \"string\", default: \"d\" });\n  pi.registerCommand(\"setname\", {\n    description: \"Name the session\",\n    handler: async (args, ctx) => {\n      pi.setSessionName(args);\n      const syncName = pi.getSessionName();\n      pi.appendEntry(\"cmd\", {\n        args,\n        syncName,\n        plan: pi.getFlag(\"plan\"),\n        label: pi.getFlag(\"label\"),\n        mode: ctx.mode,\n        hasUI: ctx.hasUI,\n        hasNewSession: typeof ctx.newSession === \"function\",\n        hasWaitForIdle: typeof ctx.waitForIdle === \"function\",\n        hasSystemPrompt: typeof ctx.getSystemPrompt() === \"string\",\n        cwd: ctx.cwd,\n      });\n      pi.appendUsage({ kind: \"cmd\", provider: \"stub\", model: \"test-model\", usage: { input: 1, output: 2, cacheRead: 0, cacheWrite: 0, totalTokens: 3, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } }, note: \"n\" });\n      pi.sendMessage({ customType: \"note\", content: \"from-command\", display: true, details: { n: 1 } });\n    },\n  });\n  pi.registerShortcut(\"ctrl+k\", { description: \"Shortcut\", handler: (ctx) => pi.appendEntry(\"shortcut\", { mode: ctx.mode }) });\n  pi.on(\"session_start\", (e, ctx) => pi.appendEntry(\"started\", { reason: e.reason, mode: ctx.mode, hasUI: ctx.hasUI }));\n  pi.on(\"session_info_changed\", (e) => pi.appendEntry(\"info\", { name: e.name }));\n}\n"
+  },
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_records": [
+    {
+      "entry": {
+        "customType": "started",
+        "data": {
+          "hasUI": true,
+          "mode": "rpc",
+          "reason": "startup"
+        },
+        "id": "<ID1>",
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "command": "get_commands",
+      "data": {
+        "commands": [
+          {
+            "description": "Name the session",
+            "name": "setname",
+            "source": "extension",
+            "sourceInfo": {
+              "baseDir": "<PROJ>/.pi",
+              "origin": "top-level",
+              "path": "<PROJ>/.pi/extensions/api.ts",
+              "scope": "project",
+              "source": "auto"
+            }
+          },
+          {
+            "description": "Manage llama.cpp router models",
+            "name": "llama",
+            "source": "extension",
+            "sourceInfo": {
+              "origin": "top-level",
+              "path": "builtin:llama.cpp",
+              "scope": "temporary",
+              "source": "builtin"
+            }
+          },
+          {
+            "description": "Manage MCP servers: sign in, reconnect, enable or disable, and change exposure",
+            "name": "mcp",
+            "source": "extension",
+            "sourceInfo": {
+              "origin": "top-level",
+              "path": "builtin:mcp",
+              "scope": "temporary",
+              "source": "builtin"
+            }
+          }
+        ]
+      },
+      "id": "1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "name": "My Session",
+      "type": "session_info_changed"
+    },
+    {
+      "entry": {
+        "customType": "info",
+        "data": {
+          "name": "My Session"
+        },
+        "id": "<ID3>",
+        "parentId": "<ID4>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "cmd",
+        "data": {
+          "args": "My Session",
+          "cwd": "<PROJ>",
+          "hasNewSession": true,
+          "hasSystemPrompt": true,
+          "hasUI": true,
+          "hasWaitForIdle": true,
+          "label": "cli-label",
+          "mode": "rpc",
+          "plan": true,
+          "syncName": "My Session"
+        },
+        "id": "<ID5>",
+        "parentId": "<ID3>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "id": "<ID6>",
+        "kind": "cmd",
+        "model": "test-model",
+        "note": "n",
+        "parentId": "<ID5>",
+        "provider": "stub",
+        "timestamp": "<ISO>",
+        "type": "usage",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 1,
+          "output": 2,
+          "totalTokens": 3
+        }
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": "from-command",
+        "customType": "note",
+        "details": {
+          "n": 1
+        },
+        "display": true,
+        "role": "custom",
+        "timestamp": "<TS>"
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": "from-command",
+        "customType": "note",
+        "details": {
+          "n": 1
+        },
+        "display": true,
+        "role": "custom",
+        "timestamp": "<TS>"
+      },
+      "type": "message_end"
+    },
+    {
+      "command": "prompt",
+      "data": {
+        "disposition": "handled"
+      },
+      "id": "p1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_state",
+      "data": {
+        "autoCompactionEnabled": true,
+        "followUpMode": "one-at-a-time",
+        "isCompacting": false,
+        "isStreaming": false,
+        "messageCount": 1,
+        "model": {
+          "api": "openai-completions",
+          "baseUrl": "http://127.0.0.1:<PORT>/v1",
+          "contextWindow": 32000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "id": "test-model",
+          "input": [
+            "text"
+          ],
+          "maxTokens": 4096,
+          "name": "Test Model",
+          "provider": "stub",
+          "reasoning": false
+        },
+        "pendingMessageCount": 0,
+        "sessionFile": "<AGENT>/sessions/<SESSION_FILE>.jsonl",
+        "sessionId": "<SESSION_ID>",
+        "sessionName": "My Session",
+        "steeringMode": "one-at-a-time",
+        "thinkingLevel": "off"
+      },
+      "id": "2",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_entries",
+      "data": {
+        "entries": [
+          {
+            "id": "<ID7>",
+            "modelId": "test-model",
+            "parentId": null,
+            "provider": "stub",
+            "timestamp": "<ISO>",
+            "type": "model_change"
+          },
+          {
+            "id": "<ID2>",
+            "parentId": "<ID7>",
+            "thinkingLevel": "off",
+            "timestamp": "<ISO>",
+            "type": "thinking_level_change"
+          },
+          {
+            "customType": "started",
+            "data": {
+              "hasUI": true,
+              "mode": "rpc",
+              "reason": "startup"
+            },
+            "id": "<ID1>",
+            "parentId": "<ID2>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "id": "<ID4>",
+            "name": "My Session",
+            "parentId": "<ID1>",
+            "timestamp": "<ISO>",
+            "type": "session_info"
+          },
+          {
+            "customType": "info",
+            "data": {
+              "name": "My Session"
+            },
+            "id": "<ID3>",
+            "parentId": "<ID4>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "customType": "cmd",
+            "data": {
+              "args": "My Session",
+              "cwd": "<PROJ>",
+              "hasNewSession": true,
+              "hasSystemPrompt": true,
+              "hasUI": true,
+              "hasWaitForIdle": true,
+              "label": "cli-label",
+              "mode": "rpc",
+              "plan": true,
+              "syncName": "My Session"
+            },
+            "id": "<ID5>",
+            "parentId": "<ID3>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "id": "<ID6>",
+            "kind": "cmd",
+            "model": "test-model",
+            "note": "n",
+            "parentId": "<ID5>",
+            "provider": "stub",
+            "timestamp": "<ISO>",
+            "type": "usage",
+            "usage": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "input": 0,
+                "output": 0,
+                "total": 0
+              },
+              "input": 1,
+              "output": 2,
+              "totalTokens": 3
+            }
+          },
+          {
+            "content": "from-command",
+            "customType": "note",
+            "details": {
+              "n": 1
+            },
+            "display": true,
+            "id": "<ID8>",
+            "parentId": "<ID6>",
+            "timestamp": "<ISO>",
+            "type": "custom_message"
+          }
+        ],
+        "leafId": "<ID8>"
+      },
+      "id": "3",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_messages",
+      "data": {
+        "messages": [
+          {
+            "content": "from-command",
+            "customType": "note",
+            "details": {
+              "n": 1
+            },
+            "display": true,
+            "role": "custom",
+            "timestamp": "<TS>"
+          }
+        ]
+      },
+      "id": "4",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

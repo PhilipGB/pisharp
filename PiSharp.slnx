@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/PiSharp.Cli/PiSharp.Cli.csproj" />
     <Project Path="src/PiSharp.Core/PiSharp.Core.csproj" />
+    <Project Path="src/PiSharp.Tui/PiSharp.Tui.csproj" />
   </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/PiSharp.Architecture.Tests/PiSharp.Architecture.Tests.csproj" />

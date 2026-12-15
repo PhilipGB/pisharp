@@ -4745,9 +4745,9 @@
           ]
         },
         "serverRoots": [
-          "http://127.0.0.1:<PORT>",
+          "http://127.0.0.1:9931",
           "https://example.com/prefix",
-          "http://127.0.0.1:<PORT>"
+          "http://127.0.0.1:9931"
         ]
       },
       {

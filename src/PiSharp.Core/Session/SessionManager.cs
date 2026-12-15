@@ -423,7 +423,11 @@ public sealed class SessionManager
     public string AppendSessionInfo(string? name)
     {
         var entry = BaseEntry("session_info", GenerateId());
-        if (!string.IsNullOrEmpty(name)) entry["name"] = name;
+        if (name is not null)
+        {
+            var sanitized = System.Text.RegularExpressions.Regex.Replace(name, "[\r\n]+", " ").Trim();
+            entry["name"] = sanitized;
+        }
         return AppendEntry(entry);
     }
 

@@ -3274,6 +3274,56 @@ try
             result = ProbeToolSearch.Run(input);
             break;
         }
+        case "tui":
+        {
+            result = ProbeTui.Run(input);
+            break;
+        }
+        case "tool-renderers":
+        {
+            result = ProbeToolRenderers.Run(input);
+            break;
+        }
+        case "interactive":
+        {
+            result = ProbeInteractive.Run(input);
+            break;
+        }
+        case "evals":
+        {
+            result = ProbeEvals.Run(input);
+            break;
+        }
+        case "env":
+        {
+            result = ProbeEnv.Run(input);
+            break;
+        }
+        case "durable":
+        {
+            result = ProbeDurable.Run(input);
+            break;
+        }
+        case "oauth":
+        {
+            result = await ProbeOAuth.RunAsync(input);
+            break;
+        }
+        case "chord":
+        {
+            result = ProbeChord.Run(input);
+            break;
+        }
+        case "apps":
+        {
+            result = ProbeApps.Run(input);
+            break;
+        }
+        case "cache-warming":
+        {
+            result = ProbeCacheWarming.Run(input);
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }

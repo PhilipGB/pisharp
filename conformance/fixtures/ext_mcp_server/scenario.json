@@ -1,0 +1,109 @@
+{
+  "category": "mcp",
+  "files": {
+    "mcpserver.mjs": "\nimport { createInterface } from \"node:readline\";\nconst rl = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of rl) {\n  const m = JSON.parse(line);\n  if (!(\"id\" in m)) continue;\n  let result;\n  if (m.method === \"initialize\") result = { protocolVersion: \"2025-11-25\", capabilities: { tools: {} }, serverInfo: { name: \"ext\", version: \"1.0.0\" } };\n  else if (m.method === \"tools/list\") result = { tools: [\n    { name: \"echo\", description: \"Echo tool\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } } } },\n    { name: \"hidden_tool\", description: \"Hidden tool\", inputSchema: { type: \"object\" } },\n    { name: \"code_tool\", description: \"Code tool\", inputSchema: { type: \"object\" } }\n  ] };\n  else if (m.method === \"tools/call\") result = { content: [{ type: \"text\", text: \"echo:\" + String(m.params.arguments.text) }] };\n  else { process.stdout.write(JSON.stringify({ jsonrpc: \"2.0\", id: m.id, error: { code: -32601, message: \"not found\" } }) + \"\\n\"); continue; }\n  process.stdout.write(JSON.stringify({ jsonrpc: \"2.0\", id: m.id, result }) + \"\\n\");\n}\n"
+  },
+  "project_pi_files": {
+    "extensions/mcp.ts": "\nexport default function (pi) {\n  pi.registerMcpServer(\"ext\", {\n    command: \"node\",\n    args: [\"mcpserver.mjs\"],\n    exposure: \"direct\",\n    toolExposure: { hidden_tool: \"hidden\" },\n  });\n  pi.on(\"agent_settled\", () => {\n    const mine = pi.getAllTools().filter((t) => t.name.startsWith(\"mcp__ext__\")).map((t) => ({ name: t.name, exposure: t.exposure })).sort((a, b) => a.name.localeCompare(b.name));\n    pi.appendEntry(\"mcp-tools\", { tools: mine, active: pi.getActiveTools().filter((n) => n.startsWith(\"mcp__ext__\")).sort() });\n  });\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "json",
+    "Echo"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "mcp__ext__echo",
+                      "arguments": "{\"text\": \"hi\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

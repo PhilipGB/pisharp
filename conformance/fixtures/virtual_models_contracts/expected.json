@@ -189,7 +189,7 @@
               "role": "assistant",
               "stopReason": "error",
               "thinkingLevel": "high",
-              "timestamp": "<TS>",
+              "timestamp": 10,
               "usage": {
                 "cacheRead": 0,
                 "cacheWrite": 0,

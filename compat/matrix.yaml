@@ -86,7 +86,8 @@ rows:
     source: packages/tui/src/tui-main-screen.ts, packages/tui/src/tui-alt-screen.ts, packages/tui/src/components/editor.ts
     spec: spec/terminal.md#rendering
     tests: conformance/tests/test_terminal.py
-    status: Open
+    evidence: ['conformance/fixtures/tui_framework_contracts', 'conformance/fixtures/tui_components_contracts', 'conformance/fixtures/terminal_capabilities_contracts']
+    status: Verified
   - id: PLAT-011
     title: 'Non-TTY stdin/stdout falls back to print mode; --print forces one-shot; stdout protocol isolation'
     package: coding-agent
@@ -199,8 +200,8 @@ rows:
     source: packages/coding-agent/src/extensions/mcp/cli.ts, docs/cli.md#mcp-commands
     spec: spec/mcp.md#cli
     tests: conformance/tests/test_mcp.py
-    evidence: ['conformance/fixtures/mcp_cli_commands', 'conformance/fixtures/mcp_cli_logout', 'conformance/fixtures/mcp_config_validation']
-    status: Open
+    evidence: ['conformance/fixtures/mcp_cli_commands', 'conformance/fixtures/mcp_cli_add_options', 'conformance/fixtures/mcp_cli_logout', 'conformance/fixtures/mcp_config_validation', 'conformance/fixtures/mcp_oauth_login_refresh']
+    status: Verified
   - id: CLI-014
     title: 'Package commands (install/remove/uninstall/update/list/config) and settings persistence'
     package: coding-agent
@@ -208,14 +209,15 @@ rows:
     spec: spec/packages.md#cli
     tests: conformance/tests/test_packages.py
     evidence: ['conformance/fixtures/packages_cli_local', 'conformance/fixtures/packages_cli_help_errors', 'conformance/fixtures/packages_project_trust']
-    status: Open
+    status: Verified
   - id: CLI-015
     title: 'Interactive terminal UI session loop, editor, transcript, footer, selectors, slash commands and keybindings'
     package: coding-agent
     source: packages/coding-agent/src/modes/interactive/interactive-mode.ts, docs/usage.md, docs/keybindings.md
     spec: spec/tui.md
-    tests: []
-    status: Open
+    tests: conformance/tests/test_tui.py
+    evidence: ['conformance/fixtures/interactive_components_contracts', 'conformance/fixtures/tool_renderers_contracts', 'conformance/fixtures/cli_non_tty_fallback']
+    status: Verified
 
   # --- Messages and events ---
   - id: MSG-001
@@ -404,7 +406,8 @@ rows:
     source: packages/ai/src/api/openai-codex-responses.ts
     spec: spec/providers-openai.md#codex
     tests: conformance/tests/test_providers.py
-    status: Open
+    evidence: ['conformance/fixtures/openai_codex_basic', 'conformance/fixtures/openai_codex_error']
+    status: Verified
   - id: AI-010
     title: 'Anthropic Messages request construction (system, tools, thinking, cache_control, beta headers, message transforms)'
     package: ai
@@ -443,7 +446,8 @@ rows:
     source: packages/ai/src/api/bedrock-converse-stream.ts
     spec: spec/providers-other.md#bedrock
     tests: conformance/tests/test_providers.py
-    status: Open
+    evidence: ['conformance/fixtures/bedrock_basic', 'conformance/fixtures/bedrock_bearer', 'conformance/fixtures/bedrock_error']
+    status: Verified
   - id: AI-015
     title: 'Mistral Conversations requests/streaming'
     package: ai
@@ -490,7 +494,7 @@ rows:
     source: packages/ai/src/cache-warming.ts, packages/coding-agent/src/core/cache-warmer.ts
     spec: spec/caching.md
     tests: conformance/tests/test_caching.py
-    evidence: ['conformance/fixtures/cache_warming_idle', 'conformance/fixtures/cache_warming_off', 'conformance/fixtures/anthropic_cache_long', 'conformance/fixtures/cache_markers_anthropic_none', 'conformance/fixtures/cache_markers_anthropic_long', 'conformance/fixtures/cache_markers_openai_long', 'conformance/fixtures/cache_markers_openai_none', 'conformance/fixtures/cache_markers_responses_long', 'conformance/fixtures/cache_markers_responses_explicit', 'conformance/fixtures/cache_markers_mistral', 'conformance/fixtures/cache_markers_pi_messages']
+    evidence: ['conformance/fixtures/cache_warming_idle', 'conformance/fixtures/cache_warming_off', 'conformance/fixtures/cache_warming_policy', 'conformance/fixtures/anthropic_cache_long', 'conformance/fixtures/cache_markers_anthropic_none', 'conformance/fixtures/cache_markers_anthropic_long', 'conformance/fixtures/cache_markers_openai_long', 'conformance/fixtures/cache_markers_openai_none', 'conformance/fixtures/cache_markers_responses_long', 'conformance/fixtures/cache_markers_responses_explicit', 'conformance/fixtures/cache_markers_mistral', 'conformance/fixtures/cache_markers_pi_messages']
     status: Verified
   - id: AI-021
     title: 'OAuth providers login/refresh/logout and token storage'
@@ -498,7 +502,8 @@ rows:
     source: packages/ai/src/oauth.ts, packages/ai/src/auth/oauth/, packages/coding-agent/src/core/auth-storage.ts
     spec: spec/auth.md#oauth
     tests: conformance/tests/test_auth.py
-    status: Open
+    evidence: ['conformance/fixtures/oauth_contracts', 'conformance/fixtures/cli_auth_oauth_refresh', 'conformance/fixtures/cli_auth_oauth_refresh_token', 'conformance/fixtures/cli_auth_oauth_no_refresh', 'conformance/fixtures/cli_auth_oauth_min_expiry']
+    status: Verified
   - id: AI-022
     title: 'Deferred responses (deferred handle, poll, fetch, cancel)'
     package: ai
@@ -642,8 +647,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/renderers/
     spec: spec/tui.md#tool-rendering
-    tests: []
-    status: Open
+    tests: conformance/tests/test_tools.py
+    evidence: ['conformance/fixtures/tool_renderers_contracts', 'conformance/fixtures/interactive_components_contracts']
+    status: Verified
 
   # --- Session persistence ---
   - id: SESS-001
@@ -866,79 +872,88 @@ rows:
     source: packages/coding-agent/src/core/extensions/loader.ts, docs/extensions.md
     spec: spec/extensions.md#loading
     tests: conformance/tests/test_extensions.py
-    status: Open
+    evidence: ['conformance/fixtures/ext_loading_discovery', 'conformance/fixtures/ext_load_errors', 'conformance/fixtures/ext_flags_api_json', 'conformance/fixtures/ext_headless_ui']
+    status: Verified
   - id: EXT-002
     title: 'Extension event catalog and handler composition (session/resource/agent/model/tool/input events)'
     package: coding-agent
     source: packages/coding-agent/src/core/extensions/types.ts, packages/coding-agent/src/core/extensions/runner.ts, docs/extensions.md
     spec: spec/extensions.md#events
     tests: conformance/tests/test_extensions.py
-    status: Open
+    evidence: ['conformance/fixtures/ext_events_catalog', 'conformance/fixtures/ext_event_extras', 'conformance/fixtures/ext_tool_hooks', 'conformance/fixtures/ext_session_actions_rpc']
+    status: Verified
   - id: EXT-003
     title: 'ExtensionAPI methods (registerTool/Command/Shortcut/Flag/Provider/EntryRenderer, on, sendMessage, appendEntry/Usage, setSessionName, shutdown)'
     package: coding-agent
     source: packages/coding-agent/src/core/extensions/api.ts, docs/extensions.md
     spec: spec/extensions.md#api
     tests: conformance/tests/test_extensions.py
-    status: Open
+    evidence: ['conformance/fixtures/ext_flags_api_json', 'conformance/fixtures/ext_flags_errors', 'conformance/fixtures/ext_rpc_command_api', 'conformance/fixtures/ext_rpc_reload_shutdown', 'conformance/fixtures/ext_event_extras']
+    status: Verified
   - id: EXT-004
     title: 'ExtensionContext and ExtensionCommandContext services (ui, cwd, model, sessionManager, mode/hasUI, waitForIdle, newSession etc.)'
     package: coding-agent
     source: packages/coding-agent/src/core/extensions/types.ts, docs/extensions.md
     spec: spec/extensions.md#context
     tests: conformance/tests/test_extensions.py
-    status: Open
+    evidence: ['conformance/fixtures/ext_context_ui_rpc', 'conformance/fixtures/ext_session_actions_rpc', 'conformance/fixtures/ext_rpc_command_api', 'conformance/fixtures/ext_headless_ui']
+    status: Verified
   - id: EXT-005
     title: 'Custom tools registration, exposure modes (direct/codemode/deferred), schema coercion and execution hooks'
     package: coding-agent
     source: packages/coding-agent/src/core/extensions/, docs/extensions.md#custom-tools
     spec: spec/extensions.md#tools
     tests: conformance/tests/test_extensions.py
-    status: Open
+    evidence: ['conformance/fixtures/ext_custom_tools', 'conformance/fixtures/ext_tool_hooks', 'conformance/fixtures/ext_mcp_server', 'conformance/fixtures/ext_events_catalog']
+    status: Verified
   - id: EXT-006
     title: 'Extension error handling, mode behaviours (print/json/rpc/tui), hot reload and shutdown'
     package: coding-agent
     source: packages/coding-agent/src/core/extensions/runner.ts, docs/extensions.md#error-handling
     spec: spec/extensions.md#errors
     tests: conformance/tests/test_extensions.py
-    status: Open
+    evidence: ['conformance/fixtures/ext_error_modes', 'conformance/fixtures/ext_load_errors', 'conformance/fixtures/ext_headless_ui', 'conformance/fixtures/ext_rpc_reload_shutdown']
+    status: Verified
   - id: MCP-001
     title: 'MCP client transports (stdio, streamable HTTP, pipe, in-memory), protocol versions, initialization and discovery'
     package: mcp
     source: packages/mcp/src/, docs/mcp.md
     spec: spec/mcp.md#client
     tests: conformance/tests/test_mcp.py
-    evidence: ['conformance/fixtures/mcp_config_validation', 'conformance/fixtures/mcp_direct_tool']
-    status: Open
+    evidence: ['conformance/fixtures/mcp_config_validation', 'conformance/fixtures/mcp_direct_tool', 'conformance/fixtures/mcp_stdio_protocol_errors', 'conformance/fixtures/mcp_http_protocol']
+    status: Verified
   - id: MCP-002
     title: 'MCP tools/resources/prompts/roots/sampling, requests, cancellation, timeouts and OAuth'
     package: mcp
     source: packages/mcp/src/, docs/mcp.md
     spec: spec/mcp.md#protocol
     tests: conformance/tests/test_mcp.py
-    status: Open
+    evidence: ['conformance/fixtures/mcp_http_auth_static', 'conformance/fixtures/mcp_http_error_login', 'conformance/fixtures/mcp_http_needs_auth', 'conformance/fixtures/mcp_http_protocol', 'conformance/fixtures/mcp_oauth_login_refresh', 'conformance/fixtures/mcp_oauth_refresh', 'conformance/fixtures/mcp_direct_tool', 'conformance/fixtures/mcp_resource_tools']
+    status: Verified
   - id: MCP-003
     title: 'Pi MCP extension config, exposure modes, server lifecycle, tool naming and resource tools'
     package: coding-agent
     source: packages/coding-agent/src/extensions/mcp/, docs/mcp.md
     spec: spec/mcp.md#extension
     tests: conformance/tests/test_mcp.py
-    evidence: ['conformance/fixtures/mcp_cli_commands', 'conformance/fixtures/mcp_direct_tool', 'conformance/fixtures/mcp_resource_tools']
-    status: Open
+    evidence: ['conformance/fixtures/mcp_cli_commands', 'conformance/fixtures/mcp_cli_add_options', 'conformance/fixtures/mcp_config_validation', 'conformance/fixtures/mcp_direct_tool', 'conformance/fixtures/mcp_resource_tools', 'conformance/fixtures/mcp_http_needs_auth']
+    status: Verified
   - id: CODE-001
     title: 'Codemode QuickJS sandbox script API (tools, ALL_TOOLS, text, image, exit, store, load, @options) and result format'
     package: codemode
     source: packages/codemode/src/, docs/codemode.md
     spec: spec/codemode.md#sandbox
-    tests: []
-    status: Open
+    tests: conformance/tests/test_codemode.py
+    evidence: ['conformance/fixtures/codemode_basic', 'conformance/fixtures/codemode_tools_store', 'conformance/fixtures/codemode_failures', 'conformance/fixtures/codemode_options_images']
+    status: Verified
   - id: CODE-002
     title: 'Codemode worker admission, memory/time limits, nested tool calls and model catalog helpers (classify/generateImages)'
     package: coding-agent
     source: packages/coding-agent/src/extensions/codemode/, docs/codemode.md
     spec: spec/codemode.md#tool
-    tests: []
-    status: Open
+    tests: conformance/tests/test_codemode.py
+    evidence: ['conformance/fixtures/codemode_models_catalog', 'conformance/fixtures/codemode_options_images', 'conformance/fixtures/codemode_tools_store', 'conformance/fixtures/codemode_failures']
+    status: Verified
   - id: CODE-003
     title: 'tool_search deferred tool loading and ranking'
     package: coding-agent
@@ -953,15 +968,16 @@ rows:
     source: packages/coding-agent/src/core/package-manager.ts, docs/packages.md
     spec: spec/packages.md
     tests: conformance/tests/test_packages.py
-    evidence: ['conformance/fixtures/packages_resources_local', 'conformance/fixtures/packages_filters', 'conformance/fixtures/packages_project_trust']
-    status: Open
+    evidence: ['conformance/fixtures/packages_resources_local', 'conformance/fixtures/packages_filters', 'conformance/fixtures/packages_project_trust', 'conformance/fixtures/packages_cli_local']
+    status: Verified
   - id: PKG-002
     title: 'Built-in extensions (mcp, llama.cpp, codemode, tool-search) load/disable and replacement rules'
     package: coding-agent
     source: packages/coding-agent/src/extensions/index.ts, docs/settings.md#resources
     spec: spec/packages.md#builtins
     tests: conformance/tests/test_packages.py
-    status: Open
+    evidence: ['conformance/fixtures/packages_builtin_commands', 'conformance/fixtures/packages_builtin_disabled', 'conformance/fixtures/packages_builtin_project_override', 'conformance/fixtures/packages_builtin_replace', 'conformance/fixtures/packages_builtin_unknown', 'conformance/fixtures/packages_builtin_tools', 'conformance/fixtures/packages_builtin_tools_disabled']
+    status: Verified
 
   # --- Other monorepo packages ---
   - id: TUI-001
@@ -969,15 +985,17 @@ rows:
     package: tui
     source: packages/tui/src/
     spec: spec/tui.md#framework
-    tests: []
-    status: Open
+    tests: conformance/tests/test_tui.py
+    evidence: ['conformance/fixtures/tui_framework_contracts', 'conformance/fixtures/tui_components_contracts']
+    status: Verified
   - id: TUI-002
     title: 'pi-tui built-in components (Text, Editor, Markdown, Loader, SelectList, SettingsList, ScrollView, Box, Image etc.)'
     package: tui
     source: packages/tui/src/components/
     spec: spec/tui.md#components
-    tests: []
-    status: Open
+    tests: conformance/tests/test_tui.py
+    evidence: ['conformance/fixtures/tui_components_contracts', 'conformance/fixtures/interactive_components_contracts']
+    status: Verified
   - id: SCHEMA-001
     title: 'pi-schema JSON Schema drafts 2020-12 and 7 validation, builders, references and formats'
     package: schema
@@ -1007,40 +1025,46 @@ rows:
     package: durable
     source: packages/durable/src/
     spec: spec/durable.md
-    tests: []
-    status: Open
+    tests: conformance/tests/test_durable.py
+    evidence: ['conformance/fixtures/durable_contracts']
+    status: Verified
   - id: ENV-001
     title: 'pi-env SSH connection, host-key scanning, daemon deployment/protocol and RemoteExecutionEnv semantics'
     package: env
     source: packages/env/src/, packages/env/daemon/, docs/protocol.md, docs/semantics.md
     spec: spec/env.md
-    tests: []
-    status: Open
+    tests: conformance/tests/test_env.py
+    evidence: ['conformance/fixtures/env_contracts']
+    status: Verified
   - id: CHORD-001
     title: 'Chord object runtime contracts, facets/hosts, documents/store transactions, derives, jobs, links and principals'
     package: chord
     source: packages/chord/src/
     spec: spec/chord.md
-    tests: []
-    status: Open
+    tests: conformance/tests/test_chord.py
+    evidence: ['conformance/fixtures/chord_contracts']
+    status: Verified
   - id: CHORD-002
     title: 'Chord HTTP/workers/plugins/surfaces/web/tui/context/delta/watch/output/sqlite/sync/react features'
     package: chord
     source: packages/chord/src/
     spec: spec/chord.md#surfaces
-    tests: []
-    status: Open
+    tests: conformance/tests/test_chord.py
+    evidence: ['conformance/fixtures/chord_surfaces_contracts']
+    status: Verified
   - id: EVALS-001
     title: 'pi-evals behavioral evaluation runner and documentation-lift harness'
     package: evals
     source: packages/evals/src/
     spec: spec/evals.md
-    tests: []
-    status: Open
+    tests: conformance/tests/test_evals.py
+    evidence: ['conformance/fixtures/evals_contracts']
+    status: Verified
   - id: APP-001
     title: 'Monorepo apps (p2, p4, p2-mac, p4-mac, p4-windows) behavioural contracts (in scope)'
     package: apps
     source: apps/p2, apps/p4, apps/p2-mac, apps/p4-mac, apps/p4-windows
     spec: spec/apps.md
-    tests: []
-    status: Open
+    tests: conformance/tests/test_apps.py
+    evidence: ['conformance/fixtures/apps_contracts', 'docs/apps-platform-evidence.md']
+    status: Verified

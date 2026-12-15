@@ -1,0 +1,53 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-codex-responses",
+        "apiKey": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2N0X3Rlc3QifX0.sig",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"transport\": \"sse\"}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "status": 401,
+      "json": {
+        "error": {
+          "code": "invalid_api_key",
+          "message": "Incorrect API key provided"
+        }
+      }
+    }
+  ]
+}

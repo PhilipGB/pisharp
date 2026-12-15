@@ -59,8 +59,10 @@ internal sealed class ResponsesCompat
 public sealed class OpenAiResponsesClient : ILlmClient
 {
     private readonly bool _azure;
+    private readonly bool _codex;
     public OpenAiResponsesClient() { }
     public OpenAiResponsesClient(bool azure) { _azure = azure; }
+    internal OpenAiResponsesClient(bool azure, bool codex) { _azure = azure; _codex = codex; }
     private static readonly HashSet<string> OpenAiToolCallProviders = ["openai", "openai-codex", "opencode", "azure"];
 
     public async IAsyncEnumerable<ProviderEvent> StreamAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, [EnumeratorCancellation] CancellationToken ct)
@@ -233,6 +235,11 @@ public sealed class OpenAiResponsesClient : ILlmClient
         var started = System.Diagnostics.Stopwatch.StartNew();
         var output = Transcript.CreateAssistantMessage(model, "pending");
         var compat = ResponsesCompat.Resolve(model, options.ApiKey, _azure);
+        if (_codex)
+        {
+            compat.SupportsStrictMode = model.Compat is null || !model.Compat.ContainsKey("supportsStrictMode") || compat.SupportsStrictMode;
+            compat.SessionAffinityFormat = "openai";
+        }
         var llmMessages = Transcript.ConvertToLlm(agentMessages);
         var collapsed = compat.SupportsMidConvoSystemMessages ? llmMessages : Transcript.CollapseSystemMessages(llmMessages);
         string? errorText = null;
@@ -243,8 +250,10 @@ public sealed class OpenAiResponsesClient : ILlmClient
             var apiKey = options.ApiKey;
             var hasAuthHeader = options.Headers is not null && options.Headers.Keys.Any(k =>
                 k.Equals("authorization", StringComparison.OrdinalIgnoreCase) || k.Equals("cf-aig-authorization", StringComparison.OrdinalIgnoreCase));
-            if (string.IsNullOrEmpty(apiKey) && !(!_azure && hasAuthHeader)) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
+            if (string.IsNullOrEmpty(apiKey) && !(!_azure && !_codex && hasAuthHeader)) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
             if (string.IsNullOrEmpty(apiKey)) apiKey = "unused";
+            string? codexAccountId = null;
+            if (_codex) codexAccountId = ExtractCodexAccountId(apiKey!);
             var cacheRetention = options.CacheRetention ??
                 (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true && cr == "long" ? "long" : null) ?? "short";
             var cacheSessionId = cacheRetention == "none" ? null : options.SessionId;
@@ -252,22 +261,43 @@ public sealed class OpenAiResponsesClient : ILlmClient
             var azureDeployment = _azure ? AzureOpenAiConfig.ResolveDeployment(model, options) : model.Id;
             var azureApiVersion = _azure ? AzureOpenAiConfig.ResolveApiVersion(options) : null;
             var headers = IdentityHeaders.ForTarget(model.Provider, effectiveBaseUrl);
-            if (model.Headers is not null) foreach (var (k, v) in model.Headers) headers[k] = v;
-            if (!_azure && cacheSessionId is not null)
+            if (_codex)
             {
-                if (compat.SessionAffinityFormat == "openrouter") headers["x-session-id"] = cacheSessionId;
-                else
+                headers["originator"] = "pi";
+                if (model.Headers is not null) foreach (var (k, v) in model.Headers) headers[k] = v;
+                if (options.Headers is not null) foreach (var (k, v) in options.Headers) headers[k] = v;
+                headers["Authorization"] = $"Bearer {apiKey}";
+                headers["chatgpt-account-id"] = codexAccountId!;
+                headers["OpenAI-Beta"] = "responses=experimental";
+                headers["accept"] = "text/event-stream";
+                headers["content-type"] = "application/json";
+                var codexSession = options.CacheRetention == "none" ? null : options.SessionId;
+                if (!string.IsNullOrEmpty(codexSession))
                 {
-                    if (compat.SessionAffinityFormat == "openai") headers["session-id"] = cacheSessionId;
-                    headers["x-client-request-id"] = cacheSessionId;
+                    var clamped = codexSession!.Length > 64 ? codexSession[..64] : codexSession;
+                    headers["session-id"] = clamped;
+                    headers["x-client-request-id"] = clamped;
                 }
             }
-            if (options.Headers is not null) foreach (var (k, v) in options.Headers) headers[k] = v;
-            if (_azure) headers["api-key"] = apiKey;
-            else if (!headers.Keys.Any(k => k.Equals("authorization", StringComparison.OrdinalIgnoreCase)) && !string.IsNullOrEmpty(apiKey))
-                headers["Authorization"] = $"Bearer {apiKey}";
-            headers["Content-Type"] = "application/json";
-            headers["Accept"] = "application/json";
+            else
+            {
+                if (model.Headers is not null) foreach (var (k, v) in model.Headers) headers[k] = v;
+                if (!_azure && cacheSessionId is not null)
+                {
+                    if (compat.SessionAffinityFormat == "openrouter") headers["x-session-id"] = cacheSessionId;
+                    else
+                    {
+                        if (compat.SessionAffinityFormat == "openai") headers["session-id"] = cacheSessionId;
+                        headers["x-client-request-id"] = cacheSessionId;
+                    }
+                }
+                if (options.Headers is not null) foreach (var (k, v) in options.Headers) headers[k] = v;
+                if (_azure) headers["api-key"] = apiKey;
+                else if (!headers.Keys.Any(k => k.Equals("authorization", StringComparison.OrdinalIgnoreCase)) && !string.IsNullOrEmpty(apiKey))
+                    headers["Authorization"] = $"Bearer {apiKey}";
+                headers["Content-Type"] = "application/json";
+                headers["Accept"] = "application/json";
+            }
 
             var requestTools = Transcript.GetCurrentTools(collapsed);
             var grammarInputProperties = ConstrainedSampling.GrammarInputProperties(requestTools, compat.SupportsOpenAIGrammarTools);
@@ -281,75 +311,127 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 ["stream"] = true,
                 ["store"] = false,
             };
-            if (_azure)
+            if (_codex)
             {
-                if (compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+                var codexSession = options.CacheRetention == "none" ? null : options.SessionId;
+                if (!string.IsNullOrEmpty(codexSession))
+                    parameters["prompt_cache_key"] = codexSession!.Length > 64 ? codexSession[..64] : codexSession;
+                parameters["text"] = new JsonObject { ["verbosity"] = "low" };
+                parameters["include"] = new JsonArray("reasoning.encrypted_content");
+                parameters["tool_choice"] = string.IsNullOrEmpty(options.ToolChoice) ? "auto" : options.ToolChoice;
+                parameters["parallel_tool_calls"] = true;
+                if (compat.SupportsMaxOutputTokens && maxTokens > 0)
+                    parameters["max_output_tokens"] = Math.Max(16, maxTokens);
+                if (options.Temperature is not null) parameters["temperature"] = options.Temperature.Value;
+                if (requestTools.Count > 0)
+                    parameters["tools"] = ConvertTools(requestTools, compat.SupportsStrictMode, compat.SupportsOpenAIGrammarTools);
+                var codexEffort = options.Reasoning == "off" ? null : options.Reasoning;
+                if (codexEffort is not null && model.Reasoning)
                 {
-                    var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
-                    parameters["prompt_cache_key"] = key;
+                    var clamped = ThinkingLevels.Clamp(model, codexEffort);
+                    codexEffort = clamped == "off" ? null : clamped;
                 }
-            }
-            else
-            {
-                if (cacheRetention != "none" && compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+                if (codexEffort is not null)
                 {
-                    var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
-                    parameters["prompt_cache_key"] = key;
-                }
-                if (!compat.OmitUnsupportedFields && cacheRetention == "long" && compat.SupportsLongCacheRetention && !compat.SupportsExplicitPromptCacheMode)
-                    parameters["prompt_cache_retention"] = "24h";
-                if (!compat.OmitUnsupportedFields && compat.SupportsExplicitPromptCacheMode)
-                {
-                    if (cacheRetention == "none") parameters["prompt_cache_options"] = new JsonObject { ["mode"] = "explicit" };
-                    else if (cacheRetention == "long" && compat.SupportsLongCacheRetention) parameters["prompt_cache_options"] = new JsonObject { ["ttl"] = "30m" };
-                }
-            }
-            if (compat.SupportsMaxOutputTokens && !compat.OmitUnsupportedFields)
-                parameters["max_output_tokens"] = Math.Max(16, maxTokens);
-            if (options.Temperature is not null && !compat.OmitUnsupportedFields) parameters["temperature"] = options.Temperature.Value;
-            if (requestTools.Count > 0)
-                parameters["tools"] = ConvertTools(requestTools, compat.SupportsStrictMode, compat.SupportsOpenAIGrammarTools);
-            if (!string.IsNullOrEmpty(options.ToolChoice)) parameters["tool_choice"] = options.ToolChoice;
-            var reasoningEffort = options.Reasoning == "off" ? null : options.Reasoning;
-            if (model.Reasoning && reasoningEffort is not null)
-            {
-                var clamped = ThinkingLevels.Clamp(model, reasoningEffort);
-                if (clamped == "off") reasoningEffort = null; else reasoningEffort = clamped;
-            }
-            if (model.Reasoning)
-            {
-                if (reasoningEffort is not null)
-                {
-                    var optionEffort = options.ThinkingDisplay is not null ? reasoningEffort : reasoningEffort;
-                    var mapped = model.ThinkingLevelMap?[reasoningEffort] is JsonValue ev && ev.TryGetValue<string>(out var es) ? es : optionEffort;
+                    var mapped = model.ThinkingLevelMap?[codexEffort] is JsonValue ev && ev.TryGetValue<string>(out var es) ? es : codexEffort;
                     parameters["reasoning"] = new JsonObject { ["effort"] = mapped, ["summary"] = options.ThinkingDisplay ?? "auto" };
-                    parameters["include"] = new JsonArray("reasoning.encrypted_content");
                 }
-                else if (model.Provider != "github-copilot" && !(model.ThinkingLevelMap is not null && model.ThinkingLevelMap.TryGetPropertyValue("off", out var offNode) && offNode is null))
+                else if (model.Reasoning && !(model.ThinkingLevelMap is not null && model.ThinkingLevelMap.TryGetPropertyValue("off", out var offNode) && offNode is null))
                 {
                     var off = model.ThinkingLevelMap?["off"] is JsonValue ov && ov.TryGetValue<string>(out var os) ? os : "none";
                     parameters["reasoning"] = new JsonObject { ["effort"] = off };
                 }
-                if (model.Provider == "xai" && parameters["include"] is null) parameters["include"] = new JsonArray("reasoning.encrypted_content");
+                if (model.SamplingParams is { } csp) foreach (var (k, v) in csp) parameters[k] = v?.DeepClone();
+                if (options.SamplingParams is { } crp) foreach (var (k, v) in crp) parameters[k] = v?.DeepClone();
             }
-            if (model.SamplingParams is { } sp) foreach (var (k, v) in sp) parameters[k] = v?.DeepClone();
-            if (options.SamplingParams is { } rp) foreach (var (k, v) in rp) parameters[k] = v?.DeepClone();
+            else
+            {
+                if (_azure)
+                {
+                    if (compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+                    {
+                        var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
+                        parameters["prompt_cache_key"] = key;
+                    }
+                }
+                else
+                {
+                    if (cacheRetention != "none" && compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+                    {
+                        var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
+                        parameters["prompt_cache_key"] = key;
+                    }
+                    if (!compat.OmitUnsupportedFields && cacheRetention == "long" && compat.SupportsLongCacheRetention && !compat.SupportsExplicitPromptCacheMode)
+                        parameters["prompt_cache_retention"] = "24h";
+                    if (!compat.OmitUnsupportedFields && compat.SupportsExplicitPromptCacheMode)
+                    {
+                        if (cacheRetention == "none") parameters["prompt_cache_options"] = new JsonObject { ["mode"] = "explicit" };
+                        else if (cacheRetention == "long" && compat.SupportsLongCacheRetention) parameters["prompt_cache_options"] = new JsonObject { ["ttl"] = "30m" };
+                    }
+                }
+                if (compat.SupportsMaxOutputTokens && !compat.OmitUnsupportedFields)
+                    parameters["max_output_tokens"] = Math.Max(16, maxTokens);
+                if (options.Temperature is not null && !compat.OmitUnsupportedFields) parameters["temperature"] = options.Temperature.Value;
+                if (requestTools.Count > 0)
+                    parameters["tools"] = ConvertTools(requestTools, compat.SupportsStrictMode, compat.SupportsOpenAIGrammarTools);
+                if (!string.IsNullOrEmpty(options.ToolChoice)) parameters["tool_choice"] = options.ToolChoice;
+                var reasoningEffort = options.Reasoning == "off" ? null : options.Reasoning;
+                if (model.Reasoning && reasoningEffort is not null)
+                {
+                    var clamped = ThinkingLevels.Clamp(model, reasoningEffort);
+                    if (clamped == "off") reasoningEffort = null; else reasoningEffort = clamped;
+                }
+                if (model.Reasoning)
+                {
+                    if (reasoningEffort is not null)
+                    {
+                        var mapped = model.ThinkingLevelMap?[reasoningEffort] is JsonValue ev && ev.TryGetValue<string>(out var es) ? es : reasoningEffort;
+                        parameters["reasoning"] = new JsonObject { ["effort"] = mapped, ["summary"] = options.ThinkingDisplay ?? "auto" };
+                        parameters["include"] = new JsonArray("reasoning.encrypted_content");
+                    }
+                    else if (model.Provider != "github-copilot" && !(model.ThinkingLevelMap is not null && model.ThinkingLevelMap.TryGetPropertyValue("off", out var offNode) && offNode is null))
+                    {
+                        var off = model.ThinkingLevelMap?["off"] is JsonValue ov && ov.TryGetValue<string>(out var os) ? os : "none";
+                        parameters["reasoning"] = new JsonObject { ["effort"] = off };
+                    }
+                    if (model.Provider == "xai" && parameters["include"] is null) parameters["include"] = new JsonArray("reasoning.encrypted_content");
+                }
+                if (model.SamplingParams is { } sp) foreach (var (k, v) in sp) parameters[k] = v?.DeepClone();
+                if (options.SamplingParams is { } rp) foreach (var (k, v) in rp) parameters[k] = v?.DeepClone();
+            }
 
-            var url = _azure
+            var url = _codex
+                ? ResolveCodexUrl(model.BaseUrl)
+                : _azure
                 ? $"{effectiveBaseUrl.TrimEnd('/')}/responses?api-version={Uri.EscapeDataString(azureApiVersion!)}"
                 : model.BaseUrl.TrimEnd('/') + "/responses";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             var json = PiJson.Stringify(parameters);
+            byte[] requestBodyBytes;
+            if (_codex)
+            {
+                var compressedBody = ZstdCompression.TryCompress(new UTF8Encoding(false).GetBytes(json), 3);
+                if (compressedBody is not null)
+                {
+                    headers["content-encoding"] = "zstd";
+                    requestBodyBytes = compressedBody;
+                }
+                else requestBodyBytes = new UTF8Encoding(false).GetBytes(json);
+            }
+            else requestBodyBytes = new UTF8Encoding(false).GetBytes(json);
             response = await ProviderRetry.SendAsync(async attemptCt =>
             {
                 var req = new HttpRequestMessage(HttpMethod.Post, url);
+                string? contentEncoding = null;
                 foreach (var (k, v) in headers)
                 {
                     if (k.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (k.Equals("content-encoding", StringComparison.OrdinalIgnoreCase)) { contentEncoding = v; continue; }
                     req.Headers.TryAddWithoutValidation(k, v);
                 }
-                var bodyContent = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
+                var bodyContent = new ByteArrayContent(requestBodyBytes);
                 bodyContent.Headers.TryAddWithoutValidation("Content-Type", "application/json");
+                if (contentEncoding is not null) bodyContent.Headers.TryAddWithoutValidation("Content-Encoding", contentEncoding);
                 req.Content = bodyContent;
                 using var headersCts = CancellationTokenSource.CreateLinkedTokenSource(attemptCt);
                 if (options.TimeoutMs is { } timeoutMs && timeoutMs > 0) headersCts.CancelAfter(timeoutMs);
@@ -373,6 +455,11 @@ public sealed class OpenAiResponsesClient : ILlmClient
             {
                 var body = await resp.Content.ReadAsStringAsync(failCt);
                 errorStatus = (int)resp.StatusCode;
+                if (_codex)
+                {
+                    errorText = ParseCodexErrorMessage(body, errorStatus, resp.ReasonPhrase ?? "");
+                    return new ProviderHttpFailure(errorText) { Status = errorStatus, Headers = ProviderRetry.HeaderDict(resp), Body = body };
+                }
                 string? bodyText = null;
                 if (!string.IsNullOrWhiteSpace(body))
                 {
@@ -480,6 +567,22 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 catch { continue; }
                 if (ev is null) continue;
                 var type = PiJson.Str(ev, "type") ?? "";
+                if (_codex && type == "error")
+                {
+                    var nested = PiJson.Obj(ev, "error");
+                    var msg = PiJson.Str(ev, "message") ?? PiJson.Str(nested, "message") ?? PiJson.Str(ev, "code") ?? PiJson.Str(nested, "code") ?? PiJson.Stringify(ev);
+                    throw new InvalidOperationException($"Codex error: {msg}");
+                }
+                if (_codex && type == "response.done") type = "response.completed";
+                if (_codex && type == "response.failed")
+                {
+                    sawTerminal = true;
+                    var respObj = PiJson.Obj(ev, "response") ?? new JsonObject();
+                    output["rawStopReason"] = PiJson.Str(respObj, "status");
+                    var errObj = PiJson.Obj(respObj, "error");
+                    var msg = PiJson.Str(errObj, "message") ?? "Codex response failed";
+                    throw new InvalidOperationException(msg);
+                }
                 if (type == "response.created" && PiJson.Obj(ev, "response") is { } created && PiJson.Str(created, "id") is { } rid)
                     output["responseId"] = rid;
                 else if (type == "response.output_item.added" && PiJson.Obj(ev, "item") is { } item)
@@ -615,6 +718,13 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 {
                     sawTerminal = true;
                     var resp = PiJson.Obj(ev, "response") ?? new JsonObject();
+                    if (_codex)
+                    {
+                        if (resp["end_turn"] is JsonValue endTurn && endTurn.TryGetValue<bool>(out var endTurnBool)) output["endTurn"] = endTurnBool;
+                        var rawStatus = PiJson.Str(resp, "status");
+                        if (rawStatus is not null && rawStatus is not ("completed" or "incomplete" or "failed" or "cancelled" or "queued" or "in_progress"))
+                            resp.Remove("status");
+                    }
                     if (PiJson.Str(resp, "id") is { } respId) output["responseId"] = respId;
                     if (PiJson.Obj(resp, "usage") is { } usage)
                     {
@@ -706,6 +816,7 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 : errorText;
             var providerPrefix = _azure ? "Azure OpenAI" : model.Provider == "openai" ? "OpenAI" : model.Provider;
             output["errorMessage"] = isAbort ? "Request was aborted"
+                : _codex && errorStatus > 0 ? (errorText ?? ex.Message)
                 : errorStatus > 0 ? $"{providerPrefix} API error ({errorStatus}): {httpError}"
                 : ProviderHelpers.NodeConnectionError(ex, "openai") ?? ex.Message;
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
@@ -792,6 +903,66 @@ public sealed class OpenAiResponsesClient : ILlmClient
             }
             catch { }
             return new JsonObject();
+        }
+    }
+
+    private static string ParseCodexErrorMessage(string raw, int status, string statusText)
+    {
+        var message = string.IsNullOrEmpty(raw) ? (string.IsNullOrEmpty(statusText) ? "Request failed" : statusText) : raw;
+        string? friendly = null;
+        try
+        {
+            var parsed = PiJson.Parse(raw) as JsonObject;
+            var err = PiJson.Obj(parsed, "error");
+            if (err is not null)
+            {
+                var code = PiJson.Str(err, "code") ?? PiJson.Str(err, "type") ?? "";
+                if (status == 429 || System.Text.RegularExpressions.Regex.IsMatch(code, "usage_limit_reached|usage_not_included|rate_limit_exceeded", System.Text.RegularExpressions.RegexOptions.IgnoreCase))
+                {
+                    var planType = PiJson.Str(err, "plan_type");
+                    var plan = !string.IsNullOrEmpty(planType) ? $" ({planType!.ToLowerInvariant()} plan)" : "";
+                    string when = "";
+                    if (PiJson.Double(err, "resets_at") is { } resets)
+                    {
+                        var mins = Math.Max(0, (long)Math.Round((resets * 1000 - PiJson.NowMs()) / 60000.0));
+                        when = $" Try again in ~{mins} min.";
+                    }
+                    friendly = $"You have hit your ChatGPT usage limit{plan}.{when}".Trim();
+                }
+                message = PiJson.Str(err, "message") ?? friendly ?? message;
+            }
+        }
+        catch { }
+        return friendly ?? message;
+    }
+
+    internal static string ResolveCodexUrl(string? baseUrl)
+    {
+        var raw = string.IsNullOrWhiteSpace(baseUrl) ? "https://chatgpt.com/backend-api" : baseUrl.Trim();
+        var normalized = raw.TrimEnd('/');
+        if (normalized.EndsWith("/codex/responses", StringComparison.Ordinal)) return normalized;
+        if (normalized.EndsWith("/codex", StringComparison.Ordinal)) return normalized + "/responses";
+        return normalized + "/codex/responses";
+    }
+
+    internal static string ExtractCodexAccountId(string token)
+    {
+        try
+        {
+            var parts = token.Split('.');
+            if (parts.Length != 3) throw new InvalidOperationException("Invalid token");
+            var payload = parts[1].Replace('-', '+').Replace('_', '/');
+            payload = payload.PadRight(payload.Length + (4 - payload.Length % 4) % 4, '=');
+            var json = Encoding.UTF8.GetString(Convert.FromBase64String(payload));
+            var obj = PiJson.Parse(json) as JsonObject;
+            var auth = PiJson.Obj(obj, "https://api.openai.com/auth");
+            var accountId = PiJson.Str(auth, "chatgpt_account_id");
+            if (string.IsNullOrEmpty(accountId)) throw new InvalidOperationException("No account ID in token");
+            return accountId;
+        }
+        catch
+        {
+            throw new InvalidOperationException("Failed to extract accountId from token");
         }
     }
 

@@ -1,5 +1,6 @@
 using System.Reflection;
 using System.Text.Json.Nodes;
+using PiSharp.Core.Auth;
 using PiSharp.Core.Config;
 using PiSharp.Core.Json;
 using PiSharp.Core.Paths;
@@ -716,6 +717,147 @@ public sealed partial class ModelRuntime
     }
 
     public bool IsUsingOAuth(string provider) => GetAuthForProvider(provider)?.Type == "oauth";
+
+    private static JsonObject ReadAuthFileRoot(string path)
+    {
+        if (!File.Exists(path)) return new JsonObject();
+        JsonNode? node;
+        try { node = PiJson.Parse(ModelConfig.StripBom(File.ReadAllText(path))); }
+        catch (Exception ex) { throw new InvalidOperationException($"Failed to read auth.json: {ex.Message}", ex); }
+        if (node is not JsonObject root) throw new InvalidOperationException("Invalid auth.json: expected an object");
+        foreach (var (providerId, value) in root)
+        {
+            if (value is not JsonObject cred) throw new InvalidOperationException($"Invalid auth.json credential for provider \"{providerId}\"");
+            var type = PiJson.Str(cred, "type");
+            if (type == "api_key") continue;
+            if (type == "oauth" && PiJson.Str(cred, "access") is not null && PiJson.Str(cred, "refresh") is not null && PiJson.Double(cred, "expires") is not null) continue;
+            throw new InvalidOperationException($"Invalid auth.json credential for provider \"{providerId}\"");
+        }
+        return root;
+    }
+
+    private static void WriteAuthFileRoot(string path, JsonObject root)
+    {
+        var dir = Path.GetDirectoryName(path);
+        if (!string.IsNullOrEmpty(dir)) Directory.CreateDirectory(dir);
+        var json = root.ToJsonString(new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        File.WriteAllText(path, json, new System.Text.UTF8Encoding(false));
+        if (!OperatingSystem.IsWindows())
+        {
+            try { File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite); } catch { }
+        }
+    }
+
+    private OAuthCredentialStore CreateFileCredentialStore(string providerId)
+    {
+        var authPath = Path.Combine(AgentDir, "auth.json");
+        return new OAuthCredentialStore(
+            read: id =>
+            {
+                var root = ReadAuthFileRoot(authPath);
+                return root[id] is JsonObject o ? (JsonObject)o.DeepClone() : null;
+            },
+            write: (id, cred) =>
+            {
+                var root = ReadAuthFileRoot(authPath);
+                if (cred is null) root.Remove(id);
+                else root[id] = cred.DeepClone();
+                WriteAuthFileRoot(authPath, root);
+            },
+            lockKey: authPathKey(authPath));
+    }
+
+    private static string authPathKey(string path) => Path.GetFullPath(path);
+
+    private void UpdateConfiguredFromOAuth(string providerId, JsonObject credential, OAuthResolvedAuth resolved)
+    {
+        var availableModelIds = ReadStringSet(credential, "availableModelIds");
+        var availableClassifierModelIds = ReadStringSet(credential, "availableClassifierModelIds");
+        var enterpriseUrl = PiJson.Str(credential, "enterpriseUrl");
+        _configured[providerId] = new AuthResult
+        {
+            ApiKey = resolved.ApiKey,
+            Headers = resolved.Headers,
+            BaseUrl = resolved.BaseUrl,
+            Source = "OAuth",
+            Type = "oauth",
+            AvailableModelIds = availableModelIds,
+            AvailableClassifierModelIds = availableClassifierModelIds,
+            EnterpriseUrl = enterpriseUrl,
+        };
+        _storedCredentials[providerId] = new StoredCredentialMeta
+        {
+            Type = "oauth", AvailableModelIds = availableModelIds,
+            AvailableClassifierModelIds = availableClassifierModelIds,
+        };
+    }
+
+    /// <summary>Resolve auth including OAuth refresh-on-expiry, matching pi-ai Models.getAuth().</summary>
+    public async Task<AuthResult?> GetAuthAsync(ModelInfo model, long? minValidityMs = null, IOAuthTransport? transport = null, CancellationToken ct = default)
+    {
+        var result = await GetAuthForProviderAsync(model.Provider, minValidityMs, transport, ct);
+        if (result is null || model.Headers is null || model.Headers.Count == 0) return result;
+        var headers = result.Headers is null ? new Dictionary<string, string>() : new Dictionary<string, string>(result.Headers);
+        foreach (var kv in model.Headers) headers[kv.Key] = kv.Value;
+        return new AuthResult
+        {
+            ApiKey = result.ApiKey, Headers = headers, BaseUrl = result.BaseUrl, Env = result.Env,
+            Source = result.Source, Type = result.Type,
+            AvailableModelIds = result.AvailableModelIds, AvailableClassifierModelIds = result.AvailableClassifierModelIds,
+            EnterpriseUrl = result.EnterpriseUrl,
+        };
+    }
+
+    public async Task<AuthResult?> GetAuthForProviderAsync(string provider, long? minValidityMs = null, IOAuthTransport? transport = null, CancellationToken ct = default)
+    {
+        if (_runtimeKeys.TryGetValue(provider, out var runtimeKey)) return runtimeKey;
+        if (!_configured.TryGetValue(provider, out var storedMeta) || storedMeta.Type != "oauth")
+            return GetAuthForProvider(provider);
+        // Read the current stored credential from disk (or use in-memory). A logged-out provider returns
+        // undefined and must not fall through to environment/config keys.
+        string authPath = Path.Combine(AgentDir, "auth.json");
+        JsonObject? storedRaw;
+        try { storedRaw = File.Exists(authPath) ? ReadAuthFileRoot(authPath)[provider] as JsonObject : null; }
+        catch { storedRaw = null; }
+        if (storedRaw is null) return null;
+        if (!PiSharp.Core.Auth.OAuthRuntime.IsOAuthProvider(provider)) return GetAuthForProvider(provider);
+        var store = CreateFileCredentialStore(provider);
+        var overrides = new PiSharp.Core.Auth.OAuthOverrides
+        {
+            MinOAuthValidityMs = minValidityMs,
+            Transport = transport ?? new PiSharp.Core.Auth.HttpOAuthTransport(),
+        };
+        var resolved = await PiSharp.Core.Auth.OAuthRuntime.ResolveAsync(store, provider, overrides, ct);
+        if (resolved is null)
+        {
+            _configured.Remove(provider);
+            _storedCredentials.Remove(provider);
+            return null;
+        }
+        // Re-read after refresh to update metadata (e.g. availableModelIds).
+        JsonObject updated;
+        try { updated = (File.Exists(authPath) ? ReadAuthFileRoot(authPath)[provider] as JsonObject : null) ?? storedRaw; }
+        catch { updated = storedRaw; }
+        UpdateConfiguredFromOAuth(provider, updated, resolved);
+        return new AuthResult
+        {
+            ApiKey = resolved.ApiKey,
+            Headers = resolved.Headers,
+            BaseUrl = resolved.BaseUrl,
+            Source = "OAuth",
+            Type = "oauth",
+            AvailableModelIds = ReadStringSet(updated, "availableModelIds"),
+            AvailableClassifierModelIds = ReadStringSet(updated, "availableClassifierModelIds"),
+            EnterpriseUrl = PiJson.Str(updated, "enterpriseUrl"),
+        };
+    }
+
+    public JsonObject? GetStoredCredential(string provider)
+    {
+        var authPath = Path.Combine(AgentDir, "auth.json");
+        try { return File.Exists(authPath) ? ReadAuthFileRoot(authPath)[provider] as JsonObject : null; }
+        catch { return null; }
+    }
 }
 
 public static partial class ConfigValueBridge

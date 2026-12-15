@@ -623,7 +623,7 @@
         {
           "content": "Investigate login",
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1000
         },
         {
           "api": "anthropic-messages",
@@ -672,7 +672,7 @@
           "provider": "anthropic",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>"
+          "timestamp": 2000
         },
         {
           "content": "Custom note",
@@ -682,24 +682,24 @@
           },
           "display": true,
           "role": "custom",
-          "timestamp": "<TS>"
+          "timestamp": 1767225604000
         },
         {
           "fromId": "e2",
           "role": "branchSummary",
           "summary": "Earlier branch",
-          "timestamp": "<TS>"
+          "timestamp": 1767225605000
         },
         {
           "fromId": "e2",
           "role": "branchSummary",
           "summary": "Hook branch",
-          "timestamp": "<TS>"
+          "timestamp": 1767225606000
         },
         {
           "role": "compactionSummary",
           "summary": "Compacted summary",
-          "timestamp": "<TS>",
+          "timestamp": 1767225607000,
           "tokensBefore": 100
         }
       ],
@@ -724,12 +724,12 @@
           "provider": "anthropic",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>"
+          "timestamp": 2000
         },
         {
           "content": "cccccccccccccccccccccccccccccccccccccccc",
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 3000
         }
       ],
       "totalTokens": 110
@@ -745,12 +745,12 @@
           "fromId": "s1",
           "role": "branchSummary",
           "summary": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
-          "timestamp": "<TS>"
+          "timestamp": 1767225602000
         },
         {
           "content": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 3000
         }
       ],
       "totalTokens": 50
@@ -765,7 +765,7 @@
         {
           "content": "Investigate login",
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1000
         },
         {
           "api": "anthropic-messages",
@@ -779,7 +779,7 @@
           "provider": "anthropic",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>"
+          "timestamp": 4000
         },
         {
           "content": [
@@ -791,12 +791,12 @@
           "customType": "note",
           "display": true,
           "role": "custom",
-          "timestamp": "<TS>"
+          "timestamp": 1767225606000
         },
         {
           "content": "USER_REPLACED",
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 8000
         }
       ],
       "totalTokens": 17
@@ -811,7 +811,7 @@
         {
           "content": "hello",
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1000
         }
       ],
       "totalTokens": 2

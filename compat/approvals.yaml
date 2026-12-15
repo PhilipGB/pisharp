@@ -1,43 +1,76 @@
 # User approval registry. No approval has been granted by default.
 #
-# Record an approved scope reduction / Blocked or N/A row only with an explicit
-# user decision:
-#   approvals:
-#     - id: <approval-id>
-#       approved: true
-#       approver: <user identity>
-#       date: YYYY-MM-DD
-#       reason: <approved scope/exception>
-#       rows: [MATRIX-ROW, ...]
+# Row-exception approvals for scope reduction / Blocked or N/A rows require
+# explicit user approval with approver, date, reason and non-empty rows.
+# Non-row approvals (checkpoint, phase gate, architecture decision, scope
+# confirmation) also require approver/date/reason and an explicit type.
 #
 # Verified rows require passing test/fixture evidence and never use this file.
 version: 1
-approvals: []
-pending:
+approvals:
   - id: CHECKPOINT-2026-12-15
     type: checkpoint
-    requested: 2026-12-15
-    description: >-
-      Verification integrity checkpoint: oracle reproducibility, normalization audit,
-      strict YAML/matrix evidence, complete specs, isolation, audit checks, full vs
-      partial final verification, APP-001 in-scope review, MAF capability map statuses,
-      and ADRs 0002/0003 for extension host and TUI. Approval requested before further
-      feature slices.
-    granted: false
-  - id: ADR-0002
-    type: architecture-decision
-    requested: 2026-12-15
-    description: Node.js extension-host sidecar architecture (see docs/decisions/0002-extension-host.md)
-    granted: false
-  - id: ADR-0003
-    type: architecture-decision
-    requested: 2026-12-15
-    description: Native C# TUI library and interactive-mode architecture (see docs/decisions/0003-tui-architecture.md)
-    granted: false
+    approved: true
+    approver: user
+    date: 2026-12-15
+    reason: >-
+      Verification-integrity checkpoint and commit 297fa21 approved. Included
+      oracle reproducibility, normalization audit, strict YAML/matrix evidence,
+      complete specs, isolation, audit checks, full vs partial final
+      verification, APP-001 in-scope review, MAF capability map statuses, and
+      ADR 0002/0003.
   - id: PHASE-GATES-0-1-2
     type: phase-gate
-    requested: 2026-12-15
-    description: >-
-      Phase 0/1 deliverables and Phase 2 checkpoint review; no phase gate or scope
-      reduction has been previously approved. APP-001 remains in scope; no reduction granted.
-    granted: false
+    approved: true
+    approver: user
+    date: 2026-12-15
+    reason: >-
+      Phase 0 and Phase 1 deliverables approved. Phase 2 checkpoint and
+      continuation approved, not Phase 2 completion.
+  - id: ADR-0001
+    type: architecture-decision
+    approved: true
+    approver: user
+    date: 2026-12-15
+    reason: Approved clean-architecture core with MAF adapter boundary (ADR 0001).
+  - id: ADR-0002
+    type: architecture-decision
+    approved: true
+    approver: user
+    date: 2026-12-15
+    reason: >-
+      Approved Node.js extension-host sidecar architecture (ADR 0002). Must
+      preserve synchronous API semantics, re-entrant callbacks,
+      extension-defined tool execution, Node.js API compatibility and
+      deterministic lifecycle behaviour; C# remains authoritative for core
+      runtime contracts.
+  - id: ADR-0003
+    type: architecture-decision
+    approved: true
+    approver: user
+    date: 2026-12-15
+    reason: >-
+      Approved native C# PiSharp.Tui library and CLI interactive mode with
+      extension custom components bridged from the extension host (ADR 0003).
+  - id: APP-001-SCOPE
+    type: scope-confirmation
+    approved: true
+    approver: user
+    date: 2026-12-15
+    reason: >-
+      APP-001 remains fully in scope (p2, p4, p2-mac, p4-mac and p4-windows).
+      No N/A, Blocked acceptance, scope reduction or full-parity declaration
+      is approved.
+    scope: [APP-001]
+  - id: IMPLEMENTATION-ORDER-2026-12-15
+    type: direction
+    approved: true
+    approver: user
+    date: 2026-12-15
+    reason: >-
+      Approved implementation order: extension host -> MCP -> codemode -> TUI.
+      All remaining contracts stay in scope; targeted verification corrections
+      before resuming feature implementation; no further general verification
+      checkpoint unless a material issue is discovered.
+    scope: [EXT-001, EXT-002, EXT-003, EXT-004, EXT-005, EXT-006, MCP-001, MCP-002, MCP-003, CLI-013, CODE-001, CODE-002, TUI-001, TUI-002, CLI-015, TOOL-013, PLAT-010]
+pending: []

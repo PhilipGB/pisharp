@@ -80,7 +80,7 @@
       {
         "cwd": "<PROJ>",
         "id": "comp-iter",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:00.000Z",
         "type": "session",
         "version": 3
       },
@@ -89,14 +89,14 @@
         "modelId": "test-model",
         "parentId": null,
         "provider": "stub",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:01.000Z",
         "type": "model_change"
       },
       {
         "id": "<ID2>",
         "parentId": "<ID1>",
         "thinkingLevel": "off",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:02.000Z",
         "type": "thinking_level_change"
       },
       {
@@ -109,10 +109,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225603000
         },
         "parentId": "<ID2>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
         "type": "message"
       },
       {
@@ -129,7 +129,7 @@
           "provider": "stub",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>",
+          "timestamp": 1767225604000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -146,7 +146,7 @@
           }
         },
         "parentId": "<ID3>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
         "type": "message"
       },
       {
@@ -162,7 +162,7 @@
         "id": "<ID5>",
         "parentId": "<ID4>",
         "summary": "Old summary",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:05.000Z",
         "tokensBefore": 100,
         "type": "compaction"
       },
@@ -176,10 +176,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225606000
         },
         "parentId": "<ID5>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:06.000Z",
         "type": "message"
       },
       {
@@ -216,7 +216,7 @@
           "provider": "stub",
           "role": "assistant",
           "stopReason": "toolUse",
-          "timestamp": "<TS>",
+          "timestamp": 1767225607000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -233,7 +233,7 @@
           }
         },
         "parentId": "<ID6>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:07.000Z",
         "type": "message"
       },
       {
@@ -247,12 +247,12 @@
           ],
           "isError": false,
           "role": "toolResult",
-          "timestamp": "<TS>",
+          "timestamp": 1767225608000,
           "toolCallId": "call_r",
           "toolName": "read"
         },
         "parentId": "<ID7>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:08.000Z",
         "type": "message"
       },
       {
@@ -266,12 +266,12 @@
           ],
           "isError": false,
           "role": "toolResult",
-          "timestamp": "<TS>",
+          "timestamp": 1767225609000,
           "toolCallId": "call_e",
           "toolName": "edit"
         },
         "parentId": "<ID8>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:09.000Z",
         "type": "message"
       },
       {
@@ -285,12 +285,12 @@
           ],
           "isError": false,
           "role": "toolResult",
-          "timestamp": "<TS>",
+          "timestamp": 1767225610000,
           "toolCallId": "call_w",
           "toolName": "write"
         },
         "parentId": "<ID9>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:10.000Z",
         "type": "message"
       },
       {
@@ -307,7 +307,7 @@
           "provider": "stub",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>",
+          "timestamp": 1767225611000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -324,7 +324,7 @@
           }
         },
         "parentId": "<ID10>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:11.000Z",
         "type": "message"
       },
       {
@@ -459,14 +459,14 @@
             "modelId": "test-model",
             "parentId": null,
             "provider": "stub",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:01.000Z",
             "type": "model_change"
           },
           {
             "id": "<ID3>",
             "parentId": "<ID2>",
             "thinkingLevel": "off",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:02.000Z",
             "type": "thinking_level_change"
           },
           {
@@ -479,10 +479,10 @@
                 }
               ],
               "role": "user",
-              "timestamp": "<TS>"
+              "timestamp": 1767225603000
             },
             "parentId": "<ID3>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:03.000Z",
             "type": "message"
           },
           {
@@ -499,7 +499,7 @@
               "provider": "stub",
               "role": "assistant",
               "stopReason": "stop",
-              "timestamp": "<TS>",
+              "timestamp": 1767225604000,
               "usage": {
                 "cacheRead": 0,
                 "cacheWrite": 0,
@@ -516,7 +516,7 @@
               }
             },
             "parentId": "<ID4>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:04.000Z",
             "type": "message"
           },
           {
@@ -532,7 +532,7 @@
             "id": "<ID6>",
             "parentId": "<ID5>",
             "summary": "Old summary",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:05.000Z",
             "tokensBefore": 100,
             "type": "compaction"
           },
@@ -546,10 +546,10 @@
                 }
               ],
               "role": "user",
-              "timestamp": "<TS>"
+              "timestamp": 1767225606000
             },
             "parentId": "<ID6>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:06.000Z",
             "type": "message"
           },
           {
@@ -586,7 +586,7 @@
               "provider": "stub",
               "role": "assistant",
               "stopReason": "toolUse",
-              "timestamp": "<TS>",
+              "timestamp": 1767225607000,
               "usage": {
                 "cacheRead": 0,
                 "cacheWrite": 0,
@@ -603,7 +603,7 @@
               }
             },
             "parentId": "<ID7>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:07.000Z",
             "type": "message"
           },
           {
@@ -617,12 +617,12 @@
               ],
               "isError": false,
               "role": "toolResult",
-              "timestamp": "<TS>",
+              "timestamp": 1767225608000,
               "toolCallId": "call_r",
               "toolName": "read"
             },
             "parentId": "<ID8>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:08.000Z",
             "type": "message"
           },
           {
@@ -636,12 +636,12 @@
               ],
               "isError": false,
               "role": "toolResult",
-              "timestamp": "<TS>",
+              "timestamp": 1767225609000,
               "toolCallId": "call_e",
               "toolName": "edit"
             },
             "parentId": "<ID9>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:09.000Z",
             "type": "message"
           },
           {
@@ -655,12 +655,12 @@
               ],
               "isError": false,
               "role": "toolResult",
-              "timestamp": "<TS>",
+              "timestamp": 1767225610000,
               "toolCallId": "call_w",
               "toolName": "write"
             },
             "parentId": "<ID10>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:10.000Z",
             "type": "message"
           },
           {
@@ -677,7 +677,7 @@
               "provider": "stub",
               "role": "assistant",
               "stopReason": "stop",
-              "timestamp": "<TS>",
+              "timestamp": 1767225611000,
               "usage": {
                 "cacheRead": 0,
                 "cacheWrite": 0,
@@ -694,7 +694,7 @@
               }
             },
             "parentId": "<ID11>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:11.000Z",
             "type": "message"
           },
           {

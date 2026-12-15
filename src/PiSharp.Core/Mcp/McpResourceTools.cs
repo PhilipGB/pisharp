@@ -186,6 +186,7 @@ public sealed class McpResourceTool : ITool
     public JsonObject Declaration => (JsonObject)_declaration.DeepClone();
     public string? PromptSnippet => null;
     public IReadOnlyList<string> PromptGuidelines => [];
+    public string Exposure => _runtime.ResourceToolsExposure;
 
     private static JsonObject StringProp(string description) => new() { ["type"] = "string", ["description"] = description };
     private static readonly JsonObject ServerFilter = StringProp("MCP server name. Omit to list every server with resources.");

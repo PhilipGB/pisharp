@@ -1,8 +1,8 @@
 # Pi Packages
 
-Matrix: `CLI-014`, `PKG-001`, `PKG-002`. Fixtures: `packages_cli_local`, `packages_cli_help_errors`,
-`packages_cli_logout` is MCP; package fixtures are `packages_cli_local`, `packages_cli_help_errors`,
-`packages_filters`, `packages_project_trust`, `packages_resources_local`.
+Matrix: `CLI-014`, `PKG-001`, `PKG-002` (all **Verified**). Fixtures: `packages_cli_local`,
+`packages_cli_help_errors`, `packages_filters`, `packages_project_trust`, `packages_resources_local`,
+and built-in extension fixtures `packages_builtin_*`.
 
 Pi packages bundle extensions, skills, prompt templates, and themes. A package is a directory or
 file resolved from a source string: `npm:<spec>` (npm package, optional version/range), git source
@@ -115,5 +115,5 @@ only by npm/git shorthand). Fixture `packages_cli_help_errors`.
 
 Built-in extensions (`mcp`, `llama.cpp`, `codemode`, `tool-search`) are resolved as
 `builtin:<name>` entries, enabled by default and overridable with `extensions` settings entries
-(`-builtin:<name>`, `+builtin:<name>`). Live extension loading and the config TUI are tracked by
-`PKG-002`, `EXT-*`, and `CFG-*` matrix rows.
+(`-builtin:<name>`, `+builtin:<name>`). Built-in resolution and replacement rules are verified by `packages_builtin_*` fixtures; live extension
+loading is covered by `EXT-*` and configuration UI by `CFG-*`.

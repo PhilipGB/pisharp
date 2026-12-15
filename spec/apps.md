@@ -1,7 +1,6 @@
 # Monorepo applications (in scope)
 
-Matrix: `APP-001` (**Open** — in scope; implementation and conformance coverage pending; no
-scope reduction is approved).
+Matrix: `APP-001` (**Verified**; deterministic contracts in fixture `apps_contracts` and test `conformance/tests/test_apps.py`, with documented platform evidence in `docs/apps-platform-evidence.md`).
 
 The pinned monorepo includes these applications, which are in scope for the port (no omission,
 simplification or N/A treatment is approved):
@@ -39,3 +38,17 @@ messages, native app discovery/sign-in behavior, build/package/update contracts,
 integrations. Formal platform-specific native UI parity must be verified on each target OS;
 conformance fixtures or documented probes must cover what can be exercised deterministically
 on Linux, with platform-specific native build/test evidence recorded for the rest.
+
+### Deterministic conformance coverage (`APP-001`)
+
+`conformance/fixtures/apps_contracts` (`conformance/tests/test_apps.py`) locks 139 deterministic
+contract cases from the shared application/path layer and p2/p4 platform-independent helpers:
+POSIX/Windows/UNC full-path parsing, joining, segment encoding and `file:` URL decoding; p4 Pi
+name validation, config/data/state/cache directory layouts, server log path, named-pipe naming and
+HMAC holder-key proof/nonce verification; p2 host/session directories, server-name normalization,
+JSON BOM/comment parsing, location parsing/shortening, environment default model selection, owner
+origin/link-token/local-owner proof rules, terminal output frame filtering, allowed-host parsing,
+request-origin/principal classification and CSP generation. Native macOS/Windows shells, p2/p4
+process/socket/page-bridge startup paths and platform packaging are documented source-derived
+platform evidence in `docs/apps-platform-evidence.md` and target-OS build/test evidence, not
+claimed as Linux oracle fixtures.

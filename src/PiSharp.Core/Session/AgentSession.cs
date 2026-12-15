@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PiSharp.Core.Config;
+using PiSharp.Core.Extensions;
 using PiSharp.Core.Json;
 using PiSharp.Core.Messages;
 using PiSharp.Core.Models;
@@ -28,6 +29,7 @@ public sealed partial class AgentSessionOptions
     public string SteeringMode { get; set; } = "one-at-a-time";
     public string FollowUpMode { get; set; } = "one-at-a-time";
     public string CacheWarmingMode { get; set; } = "idle";
+    public string Transport { get; set; } = "auto";
     public int HttpIdleTimeoutMs { get; set; } = 300_000;
     public int? ProviderRetryTimeoutMs { get; set; }
     public int? ProviderRetryMaxRetries { get; set; }
@@ -67,6 +69,7 @@ public sealed partial class AgentSession
     public string SteeringMode { get; set; }
     public string FollowUpMode { get; set; }
     public string CacheWarmingMode { get; set; }
+    public string Transport { get; set; }
     public int HttpIdleTimeoutMs { get; set; }
     public int? ProviderRetryTimeoutMs { get; set; }
     public int? ProviderRetryMaxRetries { get; set; }
@@ -112,6 +115,7 @@ public sealed partial class AgentSession
         SteeringMode = options.SteeringMode;
         FollowUpMode = options.FollowUpMode;
         CacheWarmingMode = options.CacheWarmingMode;
+        Transport = options.Transport;
         HttpIdleTimeoutMs = options.HttpIdleTimeoutMs;
         ProviderRetryTimeoutMs = options.ProviderRetryTimeoutMs;
         ProviderRetryMaxRetries = options.ProviderRetryMaxRetries;
@@ -172,7 +176,7 @@ public sealed partial class AgentSession
         }
     }
     public string? SessionName => SessionManager.GetSessionName();
-    public string[] GetActiveToolNames() => Tools.Select(t => t.Name).ToArray();
+    public string[] GetActiveToolNames() => GetDeclaredTools().Select(t => t.Name).ToArray();
     public string? LastAssistantText => _lastAssistantText;
     public JsonObject? LastAssistantMessage => _lastAssistantMessage;
     public int PendingMessageCount => _steering.Count + _followUp.Count;
@@ -180,6 +184,7 @@ public sealed partial class AgentSession
     public IReadOnlyList<string> GetFollowUpMessages() => _followUp.Select(s => s.Text).ToList();
     public JsonObject? CacheWarmingStatus => _cacheWarmer.Status();
 
+    public ExtensionRunner? Extensions { get; set; }
     public Func<JsonObject, Task<JsonObject?>>? BeforeToolCallHook { get; set; }
     public Func<JsonObject, Task<JsonObject?>>? AfterToolCallHook { get; set; }
     public Func<JsonObject, Task<JsonObject?>>? InputHook { get; set; }
@@ -209,14 +214,34 @@ public sealed partial class AgentSession
         }
     }
 
+    public void EmitPublicEvent(JsonObject ev) => Emit(ev);
+
+    private JsonObject ToolDeclarationForRequest(ITool tool)
+    {
+        var declaration = tool.Declaration;
+        var hasCodemode = GetDeclaredTools().Any(t => t.Name == "codemode");
+        if (!hasCodemode) return declaration;
+        string? suffix = tool.Name switch
+        {
+            "read" => "\n\nCodemode: `tools.read(args)` resolves to `string | { data: string; mimeType: string; note: string; type: \"image\"; }`.",
+            "bash" => "\n\nCodemode: `tools.bash(args)` resolves to `{ output, truncated, full_output_path?, full_output_error?, exit_code, wall_time_seconds }`.",
+            _ => null,
+        };
+        if (suffix is null) return declaration;
+        var desc = PiJson.Str(declaration, "description") ?? "";
+        declaration["description"] = desc + suffix;
+        return declaration;
+    }
+
     private JsonObject BuildSystemPromptState()
     {
+        var declaredTools = GetDeclaredTools();
         var opts = new SystemPromptOptions
         {
             CustomPrompt = ResourceLoader.SystemPrompt,
-            SelectedTools = Tools.Select(t => t.Name).ToList(),
-            ToolSnippets = Tools.Where(t => t.PromptSnippet is not null).ToDictionary(t => t.Name, t => t.PromptSnippet!),
-            ToolGuidelines = Tools.ToDictionary(t => t.Name, t => t.PromptGuidelines.ToList()),
+            SelectedTools = declaredTools.Select(t => t.Name).ToList(),
+            ToolSnippets = declaredTools.Where(t => t.PromptSnippet is not null).ToDictionary(t => t.Name, t => t.PromptSnippet!),
+            ToolGuidelines = declaredTools.ToDictionary(t => t.Name, t => t.PromptGuidelines.ToList()),
             AppendSystemPrompt = string.Join("\n\n", ResourceLoader.AppendSystemPrompt),
             Cwd = Cwd,
             ContextFiles = ResourceLoader.ContextFiles,
@@ -242,8 +267,8 @@ public sealed partial class AgentSession
             _transcriptInitialized = true;
         }
         var desired = BuildSystemPromptState();
-        var desiredContent = PiJson.Str(desired, "content") ?? "";
-        var desiredSections = desired["sections"] as JsonObject;
+        var desiredContent = _forcedSystemPromptForRun ?? PiJson.Str(desired, "content") ?? "";
+        var desiredSections = _forcedSystemPromptForRun is not null ? null : desired["sections"] as JsonObject;
         var hasSystem = current.Any(m => PiJson.Str(m, "role") == "system");
         var prevSystem = Transcript.GetCurrentSystemMessage(current) ?? new JsonObject();
         var prevContent = SystemPromptBuilder.ContentText(prevSystem["content"]);
@@ -258,7 +283,7 @@ public sealed partial class AgentSession
             }
         }
         var prevTools = Transcript.GetCurrentTools(current);
-        var desiredTools = Tools.Select(t => t.Declaration).ToList();
+        var desiredTools = GetDeclaredTools().Select(ToolDeclarationForRequest).ToList();
         var toolsAdded = new List<JsonObject>();
         var toolsRemoved = new List<JsonObject>();
         foreach (var t in desiredTools)
@@ -321,9 +346,48 @@ public sealed partial class AgentSession
         return (systemMessage, pending);
     }
 
-    public async Task PromptAsync(string text, List<JsonObject>? images = null, bool expandTemplates = true, Action<string>? onPreflight = null, string? streamingBehavior = null)
+    public async Task PromptAsync(string text, List<JsonObject>? images = null, bool expandTemplates = true, Action<string>? onPreflight = null, string? streamingBehavior = null, string source = "interactive")
     {
-        var expanded = text;
+        var currentText = text;
+        var currentImages = images;
+        if (expandTemplates && currentText.StartsWith("/", StringComparison.Ordinal) && Extensions is not null)
+        {
+            var space = currentText.IndexOf(' ');
+            var commandName = space == -1 ? currentText[1..] : currentText[1..space];
+            var commandArgs = space == -1 ? "" : currentText[(space + 1)..];
+            if (Extensions.Commands.Any(c => c.Name == commandName))
+            {
+                await Extensions.RunCommandAsync(commandName, commandArgs).ConfigureAwait(false);
+                onPreflight?.Invoke("handled");
+                return;
+            }
+        }
+        if (Extensions is not null)
+        {
+            var inputEvent = new JsonObject
+            {
+                ["type"] = "input",
+                ["text"] = currentText,
+                ["source"] = source,
+            };
+            if (currentImages is { Count: > 0 })
+                inputEvent["images"] = new JsonArray(currentImages.Select(i => (JsonNode?)i.DeepClone()).ToArray());
+            if (streamingBehavior is not null) inputEvent["streamingBehavior"] = streamingBehavior;
+            var inputResult = await Extensions.EmitEventAsync(inputEvent).ConfigureAwait(false) as JsonObject;
+            var action = PiJson.Str(inputResult, "action");
+            if (action == "handled")
+            {
+                onPreflight?.Invoke("handled");
+                return;
+            }
+            if (action == "transform")
+            {
+                currentText = PiJson.Str(inputResult, "text") ?? currentText;
+                if (inputResult?["images"] is JsonArray imgs)
+                    currentImages = imgs.OfType<JsonObject>().Select(x => (JsonObject)x.DeepClone()).ToList();
+            }
+        }
+        var expanded = currentText;
         if (expandTemplates)
         {
             expanded = ExpandSkillCommand(expanded);
@@ -335,22 +399,57 @@ public sealed partial class AgentSession
                 throw new InvalidOperationException("Agent is already processing. Specify streamingBehavior ('steer' or 'followUp') to queue the message.");
             if (streamingBehavior == "followUp")
             {
-                _followUp.Enqueue((expanded, images));
+                _followUp.Enqueue((expanded, currentImages));
                 EmitQueueUpdate();
             }
             else
             {
-                _steering.Enqueue((expanded, images));
+                _steering.Enqueue((expanded, currentImages));
                 EmitQueueUpdate();
             }
             onPreflight?.Invoke("queued");
             await Task.CompletedTask;
             return;
         }
-        var userMessage = Transcript.CreateUserMessage(expanded, images);
+        if (Extensions is not null)
+        {
+            var hookEvent = new JsonObject
+            {
+                ["type"] = "before_agent_start",
+                ["messageType"] = "user",
+                ["prompt"] = expanded,
+                ["systemPrompt"] = SystemPrompt,
+            };
+            if (currentImages is { Count: > 0 })
+                hookEvent["images"] = new JsonArray(currentImages.Select(i => (JsonNode?)i.DeepClone()).ToArray());
+            var hookResult = await Extensions.EmitEventAsync(hookEvent).ConfigureAwait(false) as JsonObject;
+            if (hookResult is not null)
+            {
+                if (hookResult["messages"] is JsonArray hookMessages)
+                {
+                    _beforeAgentStartCustomMessages.Clear();
+                    foreach (var hm in hookMessages.OfType<JsonObject>())
+                    {
+                        var custom = new JsonObject
+                        {
+                            ["role"] = "custom",
+                            ["customType"] = PiJson.Str(hm, "customType") ?? "",
+                            ["content"] = hm["content"]?.DeepClone() ?? new JsonArray(),
+                            ["timestamp"] = PiJson.NowMs(),
+                        };
+                        if (hm.TryGetPropertyValue("display", out var disp)) custom["display"] = disp?.DeepClone();
+                        if (hm.TryGetPropertyValue("details", out var det)) custom["details"] = det?.DeepClone();
+                        _beforeAgentStartCustomMessages.Add(custom);
+                    }
+                }
+                if (hookResult["systemPrompt"] is JsonValue spv && spv.TryGetValue<string>(out var sp))
+                    _forcedSystemPromptForRun = sp;
+            }
+        }
+        var userMessage = Transcript.CreateUserMessage(expanded, currentImages);
         // Validate model/auth before starting run, matching Pi's prompt preflight.
         if (Model is null) throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
-        var auth = ModelRuntime.GetAuth(Model);
+        var auth = await ModelRuntime.GetAuthAsync(Model);
         if (auth is null) throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(Model.Provider));
         RecordModelSelection();
         onPreflight?.Invoke("started");
@@ -374,7 +473,7 @@ public sealed partial class AgentSession
         if (_transcript.Count == 0 || _transcript.All(m => PiJson.Str(m, "role") == "system"))
             throw new InvalidOperationException("No messages to continue from");
         if (Model is null) throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
-        var auth = ModelRuntime.GetAuth(Model);
+        var auth = await ModelRuntime.GetAuthAsync(Model);
         if (auth is null) throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(Model.Provider));
         var last = _transcript[^1];
         if (PiJson.Str(last, "role") == "assistant")
@@ -442,32 +541,43 @@ public sealed partial class AgentSession
         try
         {
             var newPrompts = new List<JsonObject> { userMessage };
+            if (_beforeAgentStartCustomMessages.Count > 0)
+            {
+                newPrompts.AddRange(_beforeAgentStartCustomMessages);
+                _beforeAgentStartCustomMessages.Clear();
+            }
+            if (_pendingNextTurnCustomMessages.Count > 0)
+            {
+                newPrompts.AddRange(_pendingNextTurnCustomMessages);
+                _pendingNextTurnCustomMessages.Clear();
+            }
             var priorMessages = _transcriptInitialized ? _transcript : SessionManager.BuildSessionContext().Messages;
             var lastPriorAssistant = priorMessages.LastOrDefault(m => PiJson.Str(m, "role") == "assistant");
             if (lastPriorAssistant is not null)
                 await CheckCompactionAsync(lastPriorAssistant, false);
             var (_, toEmit) = PrepareInitialPrompt("", null, newPrompts);
+            _forcedSystemPromptForRun = null;
             var currentContext = _transcript;
-            Emit(new JsonObject { ["type"] = "agent_start" });
-            Emit(new JsonObject { ["type"] = "turn_start" });
+            await PublishAgentStartAsync();
+            await PublishTurnStartAsync();
             foreach (var msg in toEmit)
             {
-                Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
-                Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
+                await PublishMessageStartAsync(msg);
+                await PublishMessageEndAsync(msg);
                 PersistMessage(msg);
                 currentContext.Add((JsonObject)msg.DeepClone());
                 runMessages.Add(msg);
             }
             var agentEndEmitted = await RunLoopAsync(currentContext, runMessages, skipInitialSteeringPoll: false, _runCts.Token);
             if (!agentEndEmitted)
-                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+                await PublishAgentEndAsync(runMessages, false);
             FlushPendingBashMessages();
             _cacheWarmer.OnAgentSettled();
-            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+            await PublishAgentSettledAsync(_aborted);
         }
         catch (Exception ex)
         {
-            EmitRunFailure(ex);
+            await EmitRunFailureAsync(ex);
         }
         finally
         {
@@ -488,8 +598,8 @@ public sealed partial class AgentSession
         try
         {
             var currentContext = _transcript;
-            Emit(new JsonObject { ["type"] = "agent_start" });
-            Emit(new JsonObject { ["type"] = "turn_start" });
+            await PublishAgentStartAsync();
+            await PublishTurnStartAsync();
             foreach (var pending in initialMessages)
             {
                 if (pending.FromQueue)
@@ -498,22 +608,22 @@ public sealed partial class AgentSession
                         Emit(new JsonObject { ["type"] = "queue_update", ["steering"] = pending.SteeringSnapshot.DeepClone(), ["followUp"] = pending.FollowUpSnapshot.DeepClone() });
                     else EmitQueueUpdate();
                 }
-                Emit(new JsonObject { ["type"] = "message_start", ["message"] = pending.Message.DeepClone() });
-                Emit(new JsonObject { ["type"] = "message_end", ["message"] = pending.Message.DeepClone() });
+                await PublishMessageStartAsync(pending.Message);
+                await PublishMessageEndAsync(pending.Message);
                 PersistMessage(pending.Message);
                 currentContext.Add((JsonObject)pending.Message.DeepClone());
                 runMessages.Add((JsonObject)pending.Message.DeepClone());
             }
             var agentEndEmitted = await RunLoopAsync(currentContext, runMessages, skipInitialSteeringPoll, _runCts.Token);
             if (!agentEndEmitted)
-                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+                await PublishAgentEndAsync(runMessages, false);
             FlushPendingBashMessages();
             _cacheWarmer.OnAgentSettled();
-            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+            await PublishAgentSettledAsync(_aborted);
         }
         catch (Exception ex)
         {
-            EmitRunFailure(ex);
+            await EmitRunFailureAsync(ex);
         }
         finally
         {
@@ -523,24 +633,25 @@ public sealed partial class AgentSession
         }
     }
 
-    private void EmitRunFailure(Exception ex)
+    private async Task EmitRunFailureAsync(Exception ex)
     {
         var errorMessage = ex is OperationCanceledException && _aborted ? "Request was aborted" : ex.Message;
         var assistant = Transcript.CreateAssistantMessage(Model!, _aborted ? "aborted" : "error");
         assistant["errorMessage"] = errorMessage;
         assistant["thinkingLevel"] = ThinkingLevel;
-        Emit(new JsonObject { ["type"] = "message_start", ["message"] = assistant.DeepClone() });
-        Emit(new JsonObject { ["type"] = "message_end", ["message"] = assistant.DeepClone() });
+        await PublishMessageStartAsync(assistant);
+        await PublishMessageEndAsync(assistant);
+        await PublishTurnEndExtensionAsync(assistant, new List<JsonObject>());
         Emit(new JsonObject { ["type"] = "turn_end", ["message"] = assistant.DeepClone(), ["toolResults"] = new JsonArray() });
-        Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(_runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+        await PublishAgentEndAsync(_runMessages, false);
         _cacheWarmer.OnAgentSettled();
-        Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+        await PublishAgentSettledAsync(_aborted);
     }
 
     private JsonObject HookContextJson(List<JsonObject> context) => new()
     {
         ["messages"] = new JsonArray(context.Select(m => (JsonNode?)m.DeepClone()).ToArray()),
-        ["tools"] = new JsonArray(Tools.Select(t => (JsonNode?)t.Declaration.DeepClone()).ToArray()),
+        ["tools"] = new JsonArray(GetDeclaredTools().Select(t => (JsonNode?)t.Declaration.DeepClone()).ToArray()),
     };
 
     private JsonObject BuildTurnSnapshot(JsonObject message, List<JsonObject> toolResults, List<JsonObject> context, List<JsonObject> newMessages) => new()
@@ -601,9 +712,9 @@ public sealed partial class AgentSession
                             thinking = nextLevel;
                     }
                     if (pendingMessages.Count == 0) pendingMessages = PollQueued(_steering, SteeringMode);
-                    Emit(new JsonObject { ["type"] = "turn_start" });
+                    await PublishTurnStartAsync();
                 }
-                void DeliverMessage(JsonObject message, bool fromQueue, JsonArray? steeringSnapshot = null, JsonArray? followUpSnapshot = null)
+                async Task DeliverMessageAsync(JsonObject message, bool fromQueue, JsonArray? steeringSnapshot = null, JsonArray? followUpSnapshot = null)
                 {
                     if (fromQueue)
                     {
@@ -618,14 +729,14 @@ public sealed partial class AgentSession
                         }
                         else EmitQueueUpdate();
                     }
-                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = message.DeepClone() });
-                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = message.DeepClone() });
+                    await PublishMessageStartAsync(message);
+                    await PublishMessageEndAsync(message);
                     PersistMessage(message);
                     currentContext.Add((JsonObject)message.DeepClone());
                     runMessages.Add((JsonObject)message.DeepClone());
                 }
-                foreach (var message in preparedMessages) DeliverMessage(message, false);
-                foreach (var pending in pendingMessages) DeliverMessage(pending.Message, pending.FromQueue, pending.SteeringSnapshot, pending.FollowUpSnapshot);
+                foreach (var message in preparedMessages) await DeliverMessageAsync(message, false);
+                foreach (var pending in pendingMessages) await DeliverMessageAsync(pending.Message, pending.FromQueue, pending.SteeringSnapshot, pending.FollowUpSnapshot);
                 pendingMessages.Clear();
 
                 if (PrepareRequestHook is not null)
@@ -649,7 +760,7 @@ public sealed partial class AgentSession
                 var (assistantFinal, toolResults, terminated) = await RunTurnAsync(currentContext, runMessages, model, thinking, ct);
                 if (assistantFinal is null)
                 {
-                    Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+                    await PublishAgentEndAsync(runMessages, false);
                     agentEndEmitted = true;
                     return true;
                 }
@@ -658,10 +769,12 @@ public sealed partial class AgentSession
                 {
                     lastCompletedTurn = BuildTurnSnapshot(assistantFinal, toolResults, currentContext, runMessages);
                     if (FinishTurnHook is not null) await FinishTurnHook((JsonObject)lastCompletedTurn.DeepClone(), ct);
+                    await PublishTurnEndExtensionAsync(assistantFinal, toolResults);
+                    await PublishTurnEndExtensionAsync(assistantFinal, toolResults);
                     Emit(new JsonObject { ["type"] = "turn_end", ["message"] = assistantFinal.DeepClone(), ["toolResults"] = new JsonArray() });
                     var retryable = stopReason == "error" && AutoRetryEnabled && !_aborted && _retryAttempt < RetryMaxRetries &&
                         IsRetryableError(PiJson.Str(assistantFinal, "errorMessage") ?? "");
-                    Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = retryable });
+                    await PublishAgentEndAsync(runMessages, retryable);
                     agentEndEmitted = true;
                     if (retryable)
                     {
@@ -716,8 +829,8 @@ public sealed partial class AgentSession
                         lastCompletedTurn = null;
                         pendingMessages.Clear();
                         hasMoreToolCalls = true;
-                        Emit(new JsonObject { ["type"] = "agent_start" });
-                        Emit(new JsonObject { ["type"] = "turn_start" });
+                        await PublishAgentStartAsync();
+                        await PublishTurnStartAsync();
                         continue;
                     }
                     if (stopReason == "error" && _retryAttempt > 0)
@@ -736,8 +849,8 @@ public sealed partial class AgentSession
                         lastCompletedTurn = null;
                         pendingMessages.Clear();
                         hasMoreToolCalls = true;
-                        Emit(new JsonObject { ["type"] = "agent_start" });
-                        Emit(new JsonObject { ["type"] = "turn_start" });
+                        await PublishAgentStartAsync();
+                        await PublishTurnStartAsync();
                         continue;
                     }
                     return agentEndEmitted;
@@ -747,6 +860,8 @@ public sealed partial class AgentSession
                 lastCompletedTurn = BuildTurnSnapshot(assistantFinal, toolResults, currentContext, runMessages);
                 JsonObject? decision = null;
                 if (FinishTurnHook is not null) decision = await FinishTurnHook((JsonObject)lastCompletedTurn.DeepClone(), ct);
+                var extensionContinue = await PublishTurnEndExtensionAsync(assistantFinal, toolResults);
+                if (extensionContinue && PiJson.Str(decision, "action") != "end") decision = new JsonObject { ["action"] = "continue" };
                 Emit(new JsonObject
                 {
                     ["type"] = "turn_end",
@@ -755,7 +870,7 @@ public sealed partial class AgentSession
                 });
                 if (PiJson.Str(decision, "action") == "end")
                 {
-                    Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+                    await PublishAgentEndAsync(runMessages, false);
                     return true;
                 }
                 explicitContinuation = PiJson.Str(decision, "action") == "continue";
@@ -776,7 +891,7 @@ public sealed partial class AgentSession
             }
             break;
         }
-        Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+        await PublishAgentEndAsync(runMessages, false);
         agentEndEmitted = true;
         if (lastNormalAssistant is not null && await CheckCompactionAsync(lastNormalAssistant))
         {
@@ -842,7 +957,7 @@ public sealed partial class AgentSession
             model = route.Model;
             thinkingLevel = route.ThinkingLevel;
         }
-        var auth = ModelRuntime.GetAuth(model) ?? throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(model.Provider));
+        var auth = await ModelRuntime.GetAuthAsync(model) ?? throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(model.Provider));
         var requestOptions = new LlmRequestOptions
         {
             ApiKey = auth.ApiKey,
@@ -855,6 +970,7 @@ public sealed partial class AgentSession
             TimeoutMs = ProviderRetryTimeoutMs ?? (HttpIdleTimeoutMs == 0 ? 2147483647 : HttpIdleTimeoutMs),
             MaxRetries = ProviderRetryMaxRetries,
             MaxRetryDelayMs = ProviderRetryMaxRetryDelayMs,
+            Transport = Transport,
         };
         var client = LlmClients.ForApi(model.Api);
         var requestRefs = context.ToArray();
@@ -871,7 +987,7 @@ public sealed partial class AgentSession
                 if (ev.Type == "start")
                 {
                     sawStart = true;
-                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = ev.Partial.DeepClone() });
+                    await PublishMessageStartAsync((JsonObject)ev.Partial.DeepClone());
                 }
                 else if (ev.Type is "text_start" or "text_delta" or "text_end" or "thinking_start" or "thinking_delta" or "thinking_end" or "toolcall_start" or "toolcall_delta" or "toolcall_end")
                 {
@@ -883,14 +999,14 @@ public sealed partial class AgentSession
                         ["message"] = ev.Partial.DeepClone(),
                         ["assistantMessageEvent"] = assistantEvent,
                     };
-                    Emit(updateEvent);
+                    await PublishMessageUpdateAsync(updateEvent);
                 }
                 else if (ev.Type is "done" or "error")
                 {
                     final = (JsonObject)ev.Final!.DeepClone();
                     final["thinkingLevel"] = thinkingLevel;
-                    if (!sawStart) Emit(new JsonObject { ["type"] = "message_start", ["message"] = final.DeepClone() });
-                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = final.DeepClone() });
+                    if (!sawStart) await PublishMessageStartAsync(final);
+                    await PublishMessageEndAsync(final);
                     var finalEntryId = PersistMessage(final);
                     if (PiJson.Str(final, "role") == "assistant")
                     {
@@ -915,8 +1031,8 @@ public sealed partial class AgentSession
             final["stopReason"] = "aborted";
             final["errorMessage"] = "Request was aborted";
             final["thinkingLevel"] = thinkingLevel;
-            Emit(new JsonObject { ["type"] = "message_start", ["message"] = final.DeepClone() });
-            Emit(new JsonObject { ["type"] = "message_end", ["message"] = final.DeepClone() });
+            await PublishMessageStartAsync(final);
+            await PublishMessageEndAsync(final);
             PersistMessage(final);
             context.Add(final);
             runMessages.Add(final);
@@ -938,7 +1054,7 @@ public sealed partial class AgentSession
                     var toolCallId = PiJson.Str(tc, "id") ?? "";
                     var toolName = PiJson.Str(tc, "name") ?? "";
                     var args = PiJson.Obj(tc, "arguments") ?? new JsonObject();
-                    Emit(new JsonObject { ["type"] = "tool_execution_start", ["toolCallId"] = toolCallId, ["toolName"] = toolName, ["args"] = args.DeepClone() });
+                    await PublishToolExecutionStartAsync(toolCallId, toolName, args);
                     var errorResult = new JsonObject
                     {
                         ["content"] = Transcript.TextContent($"Tool call \"{toolName}\" was not executed: the response hit the output token limit, so its arguments may be truncated. Re-issue the tool call with complete arguments."),
@@ -946,8 +1062,8 @@ public sealed partial class AgentSession
                     };
                     Emit(new JsonObject { ["type"] = "tool_execution_end", ["toolCallId"] = toolCallId, ["toolName"] = toolName, ["result"] = errorResult.DeepClone(), ["isError"] = true });
                     var trMsg = Transcript.CreateToolResultMessage(toolCallId, toolName, new Transcript.ToolResultContent((JsonArray)errorResult["content"]!.DeepClone(), new JsonObject(), null), true);
-                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = trMsg.DeepClone() });
-                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = trMsg.DeepClone() });
+                    await PublishMessageStartAsync(trMsg);
+                    await PublishMessageEndAsync(trMsg);
                     PersistMessage(trMsg);
                     context.Add((JsonObject)trMsg.DeepClone());
                     runMessages.Add(trMsg);
@@ -963,19 +1079,19 @@ public sealed partial class AgentSession
                     var toolCallId = PiJson.Str(tc, "id") ?? "";
                     var toolName = PiJson.Str(tc, "name") ?? "";
                     var args = PiJson.Obj(tc, "arguments") ?? new JsonObject();
-                    Emit(new JsonObject { ["type"] = "tool_execution_start", ["toolCallId"] = toolCallId, ["toolName"] = toolName, ["args"] = args.DeepClone() });
+                    await PublishToolExecutionStartAsync(toolCallId, toolName, args);
                     if (ct.IsCancellationRequested)
                     {
                         var immediate = MakeImmediateError(toolCallId, toolName, "Operation aborted", false);
-                        EmitToolEnd(immediate);
+                        await EmitToolEndAsync(immediate);
                         slots.Add(immediate);
                         continue;
                     }
-                    var tool = Tools.FirstOrDefault(t => t.Name == toolName);
+                    var tool = GetDeclaredTools().FirstOrDefault(t => t.Name == toolName);
                     if (tool is null)
                     {
                         var immediate = MakeImmediateError(toolCallId, toolName, $"Tool {toolName} not found", false);
-                        EmitToolEnd(immediate);
+                        await EmitToolEndAsync(immediate);
                         slots.Add(immediate);
                         continue;
                     }
@@ -983,7 +1099,7 @@ public sealed partial class AgentSession
                     {
                         if (PiJson.Str(tc, "argumentsError") is { } argErr)
                             throw new ToolException($"Invalid arguments for tool \"{toolName}\": {argErr}");
-                        var prepArgs = tool is EditTool ? EditTool.PrepareArguments(args) : args;
+                        var prepArgs = tool is EditTool ? EditTool.PrepareArguments(args) : await tool.PrepareArgumentsAsync((JsonObject)args.DeepClone(), ct).ConfigureAwait(false);
                         var validated = ToolSchemaValidator.PrepareAndValidate(tool, prepArgs, out _);
                         var terminate = false;
                         if (BeforeToolCallHook is not null)
@@ -1002,7 +1118,7 @@ public sealed partial class AgentSession
                             if (ct.IsCancellationRequested)
                             {
                                 var aborted = MakeImmediateError(toolCallId, toolName, "Operation aborted", false);
-                                EmitToolEnd(aborted);
+                                await EmitToolEndAsync(aborted);
                                 slots.Add(aborted);
                                 continue;
                             }
@@ -1010,7 +1126,7 @@ public sealed partial class AgentSession
                             {
                                 terminate = PiJson.Bool(before, "terminate") == true;
                                 var blocked = MakeImmediateError(toolCallId, toolName, PiJson.Str(before, "reason") ?? "Tool execution was blocked", terminate);
-                                EmitToolEnd(blocked);
+                                await EmitToolEndAsync(blocked);
                                 slots.Add(blocked);
                                 continue;
                             }
@@ -1021,7 +1137,7 @@ public sealed partial class AgentSession
                     catch (ToolException ex)
                     {
                         var immediate = MakeImmediateError(toolCallId, toolName, ex.Message, false);
-                        EmitToolEnd(immediate);
+                        await EmitToolEndAsync(immediate);
                         slots.Add(immediate);
                     }
                 }
@@ -1031,7 +1147,7 @@ public sealed partial class AgentSession
                 foreach (var (index, finalized) in results)
                 {
                     slots[index] = finalized;
-                    EmitToolEnd(finalized);
+                    await EmitToolEndAsync(finalized);
                 }
                 var finalizedList = slots.Where(x => x is not null).Select(x => x!).ToList();
                 terminated = finalizedList.Count > 0 && finalizedList.All(f => f.Terminate);
@@ -1048,9 +1164,10 @@ public sealed partial class AgentSession
                     };
                     if (f.Details is not null) trMsg["details"] = f.Details.DeepClone();
                     if (f.Usage is not null) trMsg["usage"] = f.Usage.DeepClone();
+                    if (f.NestedCalls is not null) trMsg["nestedCalls"] = f.NestedCalls.DeepClone();
                     if (f.DurationMs is not null) trMsg["durationMs"] = f.DurationMs.Value;
-                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = trMsg.DeepClone() });
-                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = trMsg.DeepClone() });
+                    await PublishMessageStartAsync(trMsg);
+                    await PublishMessageEndAsync(trMsg);
                     PersistMessage(trMsg);
                     context.Add((JsonObject)trMsg.DeepClone());
                     runMessages.Add(trMsg);
@@ -1061,14 +1178,14 @@ public sealed partial class AgentSession
         return (final, toolResults, terminated);
     }
 
-    private sealed record FinalizedToolCall(string ToolCallId, string ToolName, JsonArray Content, JsonNode? Details, JsonObject? Usage, bool IsError, bool Terminate, int? DurationMs, JsonNode? StructuredContent, bool ExplicitIsError = false);
+    private sealed record FinalizedToolCall(string ToolCallId, string ToolName, JsonArray Content, JsonNode? Details, JsonObject? Usage, bool IsError, bool Terminate, int? DurationMs, JsonNode? StructuredContent, bool ExplicitIsError = false, JsonObject? NestedCalls = null);
 
     private static JsonObject assistantForHooks(JsonObject assistant) => (JsonObject)assistant.DeepClone();
 
     private static FinalizedToolCall MakeImmediateError(string toolCallId, string toolName, string message, bool terminate) =>
         new(toolCallId, toolName, Transcript.TextContent(message), new JsonObject(), null, true, terminate, null, null);
 
-    private void EmitToolEnd(FinalizedToolCall f)
+    private async Task EmitToolEndAsync(FinalizedToolCall f)
     {
         var resultJson = new JsonObject { ["content"] = f.Content.DeepClone() };
         if (f.Details is not null) resultJson["details"] = f.Details.DeepClone();
@@ -1085,6 +1202,8 @@ public sealed partial class AgentSession
             ["isError"] = f.IsError,
         };
         if (f.DurationMs is not null) ev["durationMs"] = f.DurationMs.Value;
+        if (Extensions is not null)
+            await EmitExtensionEventAsync((JsonObject)ev.DeepClone()).ConfigureAwait(false);
         Emit(ev);
     }
 
@@ -1099,42 +1218,22 @@ public sealed partial class AgentSession
         bool isError;
         try
         {
-            var ctx = new ToolContext { Cwd = Cwd, Session = SessionManager, Model = Model, ThinkingLevel = ThinkingLevel, CancellationToken = ct };
+            var ctx = new ToolContext { Cwd = Cwd, Session = SessionManager, Model = Model, ThinkingLevel = ThinkingLevel, CancellationToken = ct, AgentSession = this };
             result = await tool.ExecuteAsync(toolCallId, args, ctx, async partial =>
             {
-                Emit(new JsonObject
+                var updateEv = new JsonObject
                 {
                     ["type"] = "tool_execution_update",
                     ["toolCallId"] = toolCallId,
                     ["toolName"] = toolName,
                     ["args"] = (PiJson.Obj(tc, "arguments") ?? new JsonObject()).DeepClone(),
                     ["partialResult"] = partial.DeepClone(),
-                });
-                await Task.CompletedTask;
+                };
+                if (Extensions is not null && tool is not ExtensionTool)
+                    await EmitExtensionEventAsync((JsonObject)updateEv.DeepClone()).ConfigureAwait(false);
+                Emit(updateEv);
             }, ct);
             isError = result.IsError;
-            if (AfterToolCallHook is not null)
-            {
-                try
-                {
-                    var after = await AfterToolCallHook(new JsonObject
-                    {
-                        ["assistantMessage"] = assistant.DeepClone(),
-                        ["toolCall"] = tc.DeepClone(),
-                        ["args"] = args.DeepClone(),
-                        ["result"] = result.ToJson(true),
-                        ["isError"] = isError,
-                        ["context"] = new JsonObject(),
-                    });
-                    if (after is not null)
-                        (result, isError) = AgentToolRunner.ApplyAfterResult(result, isError, after);
-                }
-                catch (Exception ex)
-                {
-                    result = new ToolResult { Content = Transcript.TextContent(ex.Message), IsError = true, Details = new JsonObject() };
-                    isError = true;
-                }
-            }
         }
         catch (ToolException ex)
         {
@@ -1151,8 +1250,52 @@ public sealed partial class AgentSession
             result = new ToolResult { Content = Transcript.TextContent(ex.Message), IsError = true, Details = new JsonObject() };
             isError = true;
         }
+        if (AfterToolCallHook is not null)
+        {
+            try
+            {
+                var after = await AfterToolCallHook(new JsonObject
+                {
+                    ["assistantMessage"] = assistant.DeepClone(),
+                    ["toolCall"] = tc.DeepClone(),
+                    ["args"] = args.DeepClone(),
+                    ["result"] = result.ToJson(true),
+                    ["isError"] = isError,
+                    ["context"] = new JsonObject(),
+                });
+                if (after is not null)
+                    (result, isError) = AgentToolRunner.ApplyAfterResult(result, isError, after);
+            }
+            catch (Exception ex)
+            {
+                result = new ToolResult { Content = Transcript.TextContent(ex.Message), IsError = true, Details = new JsonObject() };
+                isError = true;
+            }
+        }
+        var (nestedCalls, nestedUsage) = TakeNestedSummary(toolCallId);
+        var combinedUsage = result.Usage;
+        if (nestedUsage is not null)
+        {
+            if (combinedUsage is null) combinedUsage = nestedUsage;
+            else
+            {
+                var merged = (JsonObject)combinedUsage.DeepClone();
+                foreach (var (k, v) in nestedUsage)
+                {
+                    if (v is JsonValue nv && nv.TryGetValue<double>(out var nd) && merged[k] is JsonValue mv && mv.TryGetValue<double>(out var md))
+                        merged[k] = md + nd;
+                    else if (k == "cost" && v is JsonObject cost && merged[k] is JsonObject mc)
+                    {
+                        foreach (var (ck, cv) in cost)
+                            if (cv is JsonValue cnv && cnv.TryGetValue<double>(out var cd) && mc[ck] is JsonValue cmv && cmv.TryGetValue<double>(out var cmd))
+                                mc[ck] = cmd + cd;
+                    }
+                }
+                combinedUsage = merged;
+            }
+        }
         var durationMs = (int)Math.Round(started.Elapsed.TotalMilliseconds);
-        return (index, new FinalizedToolCall(toolCallId, toolName, result.Content, result.Details, result.Usage, isError, result.Terminate, durationMs, result.StructuredContent, result.ExplicitIsError));
+        return (index, new FinalizedToolCall(toolCallId, toolName, result.Content, result.Details, combinedUsage, isError, result.Terminate, durationMs, result.StructuredContent, result.ExplicitIsError, nestedCalls));
     }
 
     private static string ExtractAssistantText(JsonObject msg)
@@ -1163,10 +1306,24 @@ public sealed partial class AgentSession
 
     private string? PersistMessage(JsonObject message)
     {
-        if (PiJson.Str(message, "role") == "user") _overflowRecoveryAttempted = false;
         var role = PiJson.Str(message, "role");
-        if (role is "system" or "user" or "assistant" or "toolResult" or "custom" or "bashExecution")
-            return SessionManager.AppendMessage(message);
+        if (role == "user") _overflowRecoveryAttempted = false;
+        if (role == "custom")
+        {
+            var customType = PiJson.Str(message, "customType") ?? "";
+            var content = message["content"]?.DeepClone() ?? new JsonArray();
+            var display = PiJson.Bool(message, "display") ?? false;
+            var details = message["details"]?.DeepClone();
+            var customId = SessionManager.AppendCustomMessageEntry(customType, content, display, details);
+            _entryIdsByMessage[message] = customId;
+            return customId;
+        }
+        if (role is "system" or "user" or "assistant" or "toolResult" or "bashExecution")
+        {
+            var id = SessionManager.AppendMessage(message);
+            _entryIdsByMessage[message] = id;
+            return id;
+        }
         return null;
     }
 
@@ -1378,10 +1535,13 @@ public sealed partial class AgentSession
         return next;
     }
 
-    public void SetSessionName(string? name)
+    public void SetSessionName(string? name, bool emitExtensionEvent = true)
     {
         SessionManager.AppendSessionInfo(name);
-        Emit(new JsonObject { ["type"] = "session_info_changed", ["name"] = name });
+        var normalized = SessionManager.GetSessionName();
+        Emit(new JsonObject { ["type"] = "session_info_changed", ["name"] = normalized });
+        if (emitExtensionEvent && Extensions is not null)
+            _ = Extensions.EmitEventAsync(new JsonObject { ["type"] = "session_info_changed", ["name"] = normalized });
     }
 
     public static TreeNavigationTarget ResolveTreeNavigationTarget(JsonObject entry)
@@ -1465,7 +1625,7 @@ public sealed partial class AgentSession
             else if (summarize && collected.Entries.Count > 0)
             {
                 var model = Model!;
-                var auth = ModelRuntime.GetAuth(model);
+                var auth = await ModelRuntime.GetAuthAsync(model, ct: token);
                 var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
                 var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
                 var result = await BranchSummarization.GenerateBranchSummaryAsync(collected.Entries, new GenerateBranchSummaryOptions
@@ -1775,7 +1935,7 @@ public sealed partial class AgentSession
             }
             else
             {
-                var auth = ModelRuntime.GetAuth(model);
+                var auth = await ModelRuntime.GetAuthAsync(model, ct: ct);
                 var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
                 var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
                 result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, null, ct, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, reason);
@@ -1880,7 +2040,7 @@ public sealed partial class AgentSession
             }
             else
             {
-                var auth = ModelRuntime.GetAuth(model);
+                var auth = await ModelRuntime.GetAuthAsync(model, ct: ct);
                 var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
                 var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
                 result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, customInstructions, ct, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, "manual");

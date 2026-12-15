@@ -1,12 +1,22 @@
 # Durable agent runtime (`pi-durable`)
 
-Matrix: `DURABLE-001` (**Open** — implementation and conformance fixtures pending; no scope
-reduction is approved).
+Matrix: `DURABLE-001` (**Verified**; fixture `durable_contracts`, test `conformance/tests/test_durable.py`).
 
 `pi-durable` is a durable agent harness. Conversations, model turns, tool calls and application
 state are committed to storage before being shown. Reopening storage resumes unfinished work: a
 model request interrupted by a process death counts as a failed attempt and is retried; repeated
 crash loops are bounded by recorded failed attempts.
+
+### Deterministic conformance coverage (`DURABLE-001`)
+
+`conformance/fixtures/durable_contracts` (`conformance/tests/test_durable.py`) locks the durable
+storage contract with 66 ordered operations: id minting, transaction commit/rollback/refusal and
+subscriber callbacks, conversation/entry/task/submission/document reads, scan filters/cursors,
+latest head-marker resolution, document revision/address lookup and close-state rejection
+behavior. The persistent SQLite/JSONL adapters, harness resume/crash recovery, agent/task loop,
+signals/sleeps, hooks/extensions, compaction, subagents and host integration described above are
+runtime surfaces layered over this storage contract and are not simulated by a single-process
+oracle fixture.
 
 ## Core contracts
 

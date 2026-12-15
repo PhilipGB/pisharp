@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PiSharp.Cli.Cli;
 using PiSharp.Core;
 using PiSharp.Core.Config;
+using PiSharp.Core.Extensions;
 using PiSharp.Core.Json;
 using PiSharp.Core.Mcp;
 using PiSharp.Core.Models;
@@ -80,12 +81,6 @@ public static class Program
         if (parsed.Version)
         {
             Console.Out.WriteLine(VersionInfo.PiVersion);
-            return 0;
-        }
-
-        if (parsed.Help)
-        {
-            Console.Out.WriteLine(ArgsParser.HelpText());
             return 0;
         }
 
@@ -199,7 +194,23 @@ public static class Program
 
         if (parsed.Help)
         {
-            Console.Out.WriteLine(ArgsParser.HelpText());
+            var helpExtensionRunner = new ExtensionRunner();
+            await helpExtensionRunner.LoadAsync(new ExtensionLoadOptions
+            {
+                Cwd = sessionCwd,
+                AgentDir = agentDir,
+                ProjectTrusted = projectTrusted,
+                Mode = appMode,
+                NoExtensions = parsed.NoExtensions,
+                ExplicitExtensions = parsed.Extensions,
+                FlagValues = parsed.UnknownFlags,
+                CancellationToken = CancellationToken.None,
+            });
+            var helpFlags = helpExtensionRunner.Flags.Select(flag =>
+                ("  --" + flag.Name + (flag.Type == "string" ? " <value>" : "")).PadRight(30) +
+                (flag.Description ?? $"Registered by {flag.ExtensionPath}")).ToArray();
+            Console.Out.WriteLine(ArgsParser.HelpText(helpFlags));
+            if (helpExtensionRunner.IsLoaded) await helpExtensionRunner.DisposeAsync();
             return 0;
         }
 
@@ -207,11 +218,6 @@ public static class Program
         var modelRuntime = ModelRuntime.Create(agentDir);
         var startupDiagnostics = new List<(string Type, string Message)>();
         if (modelRuntime.ModelsError is not null) startupDiagnostics.Add(("error", modelRuntime.ModelsError));
-        if (parsed.UnknownFlags.Count > 0)
-        {
-            var names = parsed.UnknownFlags.Keys.Select(k => "--" + k).ToList();
-            startupDiagnostics.Add(("error", $"Unknown option{(names.Count == 1 ? "" : "s")}: {string.Join(", ", names)}"));
-        }
         foreach (var warning in settingsWarnings) startupDiagnostics.Add(("warning", warning));
         if (parsed.Provider is not null && parsed.Model is null)
             startupDiagnostics.Add(("error", $"--provider requires --model (for example: --provider {parsed.Provider} --model <pattern>)"));
@@ -289,6 +295,31 @@ public static class Program
             NoThemes = parsed.NoThemes,
             SettingsManager = settingsManager,
         });
+        var extensionRunner = new ExtensionRunner();
+        var hasExtensions = await extensionRunner.LoadAsync(new ExtensionLoadOptions
+        {
+            Cwd = sessionCwd,
+            AgentDir = agentDir,
+            ProjectTrusted = projectTrusted,
+            Mode = appMode,
+            NoExtensions = parsed.NoExtensions,
+            ExplicitExtensions = parsed.Extensions,
+            FlagValues = parsed.UnknownFlags,
+            CancellationToken = CancellationToken.None,
+        });
+        foreach (var error in extensionRunner.Errors)
+            startupDiagnostics.Add(("error", $"Failed to load extension \"{error.Path}\": {error.Error}"));
+        foreach (var (type, message) in extensionRunner.FlagDiagnostics)
+            startupDiagnostics.Add((type, message));
+        var builtinRegistrations = new List<(string Kind, string Name, string Path)>();
+        foreach (var t in extensionRunner.Tools) builtinRegistrations.Add(("tool", t.Name, t.ExtensionPath));
+        foreach (var cm in extensionRunner.Commands) builtinRegistrations.Add(("command", cm.Name, cm.ExtensionPath));
+        foreach (var fl in extensionRunner.Flags) builtinRegistrations.Add(("flag", fl.Name, fl.ExtensionPath));
+        var builtins = BuiltinExtensions.Resolve(settingsManager, parsed.NoExtensions, parsed.NoMcp, parsed.Extensions, builtinRegistrations);
+        foreach (var (path, error) in builtins.Errors)
+            startupDiagnostics.Add(("error", $"Failed to load extension \"{path}\": {error}"));
+        foreach (var warning in builtins.Warnings)
+            startupDiagnostics.Add(("warning", warning));
 
         // Tools selection
         var toolNames = SelectToolNames(parsed, settingsManager);
@@ -311,9 +342,53 @@ public static class Program
                 toolNames = restored.Where(builtin.Contains).Distinct().ToList();
             }
         }
-        var tools = BuildTools(toolNames);
-        var enableMcp = !parsed.NoMcp && !parsed.NoExtensions;
+        var allBuiltinToolNames = new List<string> { "read", "bash", "edit", "write", "grep", "find", "ls" };
+        if (OperatingSystem.IsWindows()) allBuiltinToolNames.Add("powershell");
+        if (builtins.IsEnabled("codemode")) allBuiltinToolNames.Add("codemode");
+        if (builtins.IsEnabled("tool-search")) allBuiltinToolNames.Add("tool_search");
+        var tools = BuildTools(allBuiltinToolNames, builtins.IsEnabled("codemode"));
+        var extensionTools = extensionRunner.CreateTools().ToList();
+        var extensionActiveToolNames = new List<string>();
+        if (!parsed.NoTools && extensionTools.Count > 0)
+        {
+            var allowlist = parsed.Tools is { Count: > 0 } && !parsed.Tools.All(t => t.StartsWith('+') || t.StartsWith('-'))
+                ? parsed.Tools : null;
+            if (allowlist is not null)
+            {
+                foreach (var tool in extensionTools)
+                    if (tool.Exposure != "hidden" && allowlist.Any(pattern => GlobMatch(tool.Name, pattern)))
+                        extensionActiveToolNames.Add(tool.Name);
+            }
+            else
+            {
+                foreach (var tool in extensionTools)
+                    if (tool.Exposure is "direct" or "model-only" && tool.DefaultActive)
+                        extensionActiveToolNames.Add(tool.Name);
+                if (parsed.Tools is { Count: > 0 } modifiers)
+                    extensionActiveToolNames = SettingsManager.ApplyToolModifiers(extensionActiveToolNames, modifiers)
+                        .Where(n => extensionTools.Any(t => t.Name == n && t.Exposure != "hidden")).ToList();
+            }
+            if (parsed.ExcludeTools is { Count: > 0 } extExcludes)
+                extensionActiveToolNames = extensionActiveToolNames.Where(n => !extExcludes.Any(p => GlobMatch(n, p))).ToList();
+            extensionActiveToolNames = extensionActiveToolNames.Distinct().ToList();
+        }
+        tools.AddRange(extensionTools);
+        var enableMcp = !parsed.NoMcp && !parsed.NoExtensions && builtins.IsEnabled("mcp");
         await using var mcpRuntime = McpRuntime.Load(agentDir, sessionCwd, enableMcp && projectTrusted);
+        if (!parsed.NoMcp && extensionRunner.McpServers.Count > 0)
+        {
+            foreach (var server in extensionRunner.McpServers)
+            {
+                var sname = PiJson.Str(server, "name");
+                var sconfig = PiJson.Obj(server, "config");
+                if (string.IsNullOrEmpty(sname) || sconfig is null) continue;
+                var valid = McpConfig.ValidateServerConfig(sname, sconfig, out _);
+                if (valid is null) continue;
+                mcpRuntime.Config.Servers.RemoveAll(e => e.Name == sname);
+                mcpRuntime.Config.Servers.Add(new McpServerEntry { Name = sname, Config = valid, Source = "extension", Scope = "extension" });
+            }
+        }
+        var activeMcpToolNames = new List<string>();
         if (enableMcp)
         {
             var connectTask = mcpRuntime.ConnectAllAsync(CancellationToken.None);
@@ -329,13 +404,20 @@ public static class Program
                     mcpTools = mcpTools.Where(t => allowlist.Any(p => GlobMatch(t.Name, p))).ToList();
             }
             tools.AddRange(mcpTools);
+            activeMcpToolNames.AddRange(mcpTools.Where(t => t.Exposure == "direct").Select(t => t.Name));
         }
 
         var thinking = parsed.Thinking ?? cliThinkingFromModel ?? settingsManager.GetDefaultThinkingLevel();
         if (selectedModel is not null) thinking = ThinkingLevels.Clamp(selectedModel, thinking);
 
         WriteDiagnostics(startupDiagnostics);
-        if (startupDiagnostics.Any(d => d.Type == "error")) return 1;
+        if (startupDiagnostics.Any(d => d.Type == "error"))
+        {
+            if (startupDiagnostics.Any(d => d.Message.Contains("Failed to load extension", StringComparison.Ordinal)))
+                Console.Error.WriteLine("Hint: Start without extensions using \"pi -ne\".");
+            if (hasExtensions) await extensionRunner.DisposeAsync();
+            return 1;
+        }
         if (selectedModel is null && appMode != "interactive")
         {
             Console.Error.WriteLine(AuthGuidance.FormatNoModelsAvailableMessage());
@@ -360,11 +442,15 @@ public static class Program
             SteeringMode = settingsManager.GetSteeringMode(),
             FollowUpMode = settingsManager.GetFollowUpMode(),
             CacheWarmingMode = settingsManager.GetCacheWarmingMode(),
+            Transport = settingsManager.GetTransport(),
             HttpIdleTimeoutMs = settingsManager.GetHttpIdleTimeoutMs(),
             ProviderRetryTimeoutMs = settingsManager.GetProviderRetryTimeoutMs(),
             ProviderRetryMaxRetries = settingsManager.GetProviderRetryMaxRetries(),
             ProviderRetryMaxRetryDelayMs = settingsManager.GetProviderRetryMaxRetryDelayMs(),
         });
+
+        session.Extensions = extensionRunner;
+        session.InitializeActiveToolNames(toolNames.Concat(extensionActiveToolNames).Concat(activeMcpToolNames).Distinct().ToList());
 
         // stdin and initial message
         string? stdinContent = null;
@@ -406,13 +492,41 @@ public static class Program
 
         if (appMode == "rpc")
         {
-            return await RpcMode.RunAsync(session, parsed, agentDir, cwd);
+            var rpcExit = await RpcMode.RunAsync(session, parsed, agentDir, cwd, extensionRunner);
+            if (hasExtensions)
+            {
+                try { await extensionRunner.EmitEventAsync(new JsonObject { ["type"] = "session_shutdown", ["reason"] = "quit" }); } catch { }
+                await extensionRunner.DisposeAsync();
+            }
+            return rpcExit;
         }
         if (appMode == "interactive")
         {
-            return InteractiveMode.Run(session, parsed, resourceLoader, settingsManager);
+            extensionRunner.AttachSession(session, new HeadlessExtensionUiContext(), "tui", false);
+            extensionRunner.WireSessionHooks();
+            await extensionRunner.EmitSessionStartAsync("startup");
+            var interactiveExit = await InteractiveMode.RunAsync(session, parsed, resourceLoader, settingsManager, initialMessage, remainingMessages);
+            if (hasExtensions)
+            {
+                try { await extensionRunner.EmitEventAsync(new JsonObject { ["type"] = "session_shutdown", ["reason"] = "quit" }); } catch { }
+                await extensionRunner.DisposeAsync();
+            }
+            return interactiveExit;
         }
-        return await RunPrintModeAsync(session, appMode == "json", initialMessage, initialImages, remainingMessages);
+        extensionRunner.AttachSession(session, new HeadlessExtensionUiContext(), appMode == "json" ? "json" : "print", false);
+        extensionRunner.WireSessionHooks();
+        try
+        {
+            return await RunPrintModeAsync(session, appMode == "json", initialMessage, initialImages, remainingMessages);
+        }
+        finally
+        {
+            if (hasExtensions)
+            {
+                try { await extensionRunner.EmitEventAsync(new JsonObject { ["type"] = "session_shutdown", ["reason"] = "quit" }); } catch { }
+                await extensionRunner.DisposeAsync();
+            }
+        }
     }
 
     private static bool IsTruthy(string? value) =>
@@ -521,10 +635,12 @@ public static class Program
         return names.Distinct().ToList();
     }
 
-    private static List<ITool> BuildTools(List<string> names)
+    private static List<ITool> BuildTools(List<string> names, bool allowCodemode = true)
     {
         var map = new Dictionary<string, Func<ITool>>(StringComparer.Ordinal)
         {
+            ["codemode"] = () => new PiSharp.Core.Codemode.CodemodeTool(),
+            ["tool_search"] = () => new ToolSearchTool(null),
             ["read"] = () => new ReadTool(),
             ["bash"] = () => new BashTool(),
             ["edit"] = () => new EditTool(),
@@ -534,7 +650,7 @@ public static class Program
             ["ls"] = () => new LsTool(),
         };
         if (OperatingSystem.IsWindows()) map["powershell"] = () => new PowerShellTool();
-        return names.Where(map.ContainsKey).Select(n => map[n]()).ToList();
+        return names.Where(n => map.ContainsKey(n) && (n != "codemode" || allowCodemode)).Select(n => map[n]()).ToList();
     }
 
     private static bool GlobMatch(string text, string pattern)
@@ -656,6 +772,8 @@ public static class Program
         var exitCode = 0;
         try
         {
+            if (session.Extensions?.IsLoaded == true)
+                await session.Extensions.EmitSessionStartAsync("startup");
             if (initialMessage is not null)
                 await session.PromptAsync(initialMessage, initialImages);
             foreach (var message in messages)

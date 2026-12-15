@@ -6,5 +6,9 @@
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="../../src/PiSharp.Core/PiSharp.Core.csproj" />
+    <ProjectReference Include="../../src/PiSharp.Tui/PiSharp.Tui.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Content Include="../../src/PiSharp.ExtensionHost/**/*" Link="extension-host/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

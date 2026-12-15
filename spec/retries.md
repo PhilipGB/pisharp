@@ -32,8 +32,8 @@ boundaries. Exact accepted/rejected messages are fixture-locked (`provider_retry
 emit `summarization_retry_scheduled {attempt,maxAttempts,delayMs,errorMessage}`, sleep, emit
 `summarization_retry_attempt_start {source:"compaction",reason}`, retry, and emit
 `summarization_retry_finished` once when the loop ends; abort during sleep returns an aborted
-response and also emits `summarization_retry_finished`. Fixture `compaction_retry`. Retry policy customization via `retry.provider` is specified below; extension error hooks remain
-pending.
+response and also emits `summarization_retry_finished`. Fixture `compaction_retry`. Retry policy customization via `retry.provider` is specified below; provider timeout and
+internal retry behavior are specified in the next section.
 
 ## Provider error formatting
 

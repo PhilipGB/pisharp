@@ -186,6 +186,7 @@ def _load_approvals(root: Path, errors: list[str]) -> dict[str, dict]:
         date = item.get("date")
         reason = item.get("reason") or item.get("scope")
         rows = item.get("rows")
+        approval_type = item.get("type", "row-exception")
         if not isinstance(approver, str) or not approver.strip():
             errors.append(f"compat/approvals.yaml: approvals[{idx}] approved=true missing approver")
             continue
@@ -198,14 +199,70 @@ def _load_approvals(root: Path, errors: list[str]) -> dict[str, dict]:
         if not isinstance(reason, str) or not reason.strip():
             errors.append(f"compat/approvals.yaml: approvals[{idx}] approved=true missing reason/scope")
             continue
-        if not isinstance(rows, list) or not rows or not all(isinstance(r, str) and r for r in rows):
-            errors.append(f"compat/approvals.yaml: approvals[{idx}] approved=true requires non-empty rows")
-            continue
-        for rid in rows:
-            if rid in approvals:
-                errors.append(f"compat/approvals.yaml: duplicate approval for row {rid}")
-            approvals[rid] = item
+        if approval_type in ("row-exception", "na", "blocked", "scope-exception"):
+            if not isinstance(rows, list) or not rows or not all(isinstance(r, str) and r for r in rows):
+                errors.append(f"compat/approvals.yaml: approvals[{idx}] approved=true requires non-empty rows")
+                continue
+        if rows is not None:
+            if not isinstance(rows, list) or not rows or not all(isinstance(r, str) and r for r in rows):
+                errors.append(f"compat/approvals.yaml: approvals[{idx}] rows must be a non-empty string list when present")
+                continue
+            for rid in rows:
+                if rid in approvals:
+                    errors.append(f"compat/approvals.yaml: duplicate approval for row {rid}")
+                approvals[rid] = item
     return approvals
+
+
+def _validate_inventory_lock(root: Path, rows: list[Any], errors: list[str]) -> None:
+    """Protect the contract inventory from silent deletion or identity rewrites."""
+    lock_path = root / "compat" / "inventory.lock.json"
+    if not lock_path.is_file():
+        errors.append("matrix: compat/inventory.lock.json missing (contract inventory not locked)")
+        return
+    try:
+        lock = json.loads(lock_path.read_text(encoding="utf-8"))
+    except Exception as exc:
+        errors.append(f"compat/inventory.lock.json: invalid JSON: {exc}")
+        return
+    if not isinstance(lock, dict):
+        errors.append("compat/inventory.lock.json: root must be an object")
+        return
+    if lock.get("version") != 1:
+        errors.append(f"compat/inventory.lock.json: unsupported version {lock.get('version')!r}")
+    if lock.get("referenceCommit") != PINNED_REFERENCE_SHA:
+        errors.append("compat/inventory.lock.json: referenceCommit must equal pinned reference SHA")
+    baseline = lock.get("rows")
+    if not isinstance(baseline, list) or not baseline:
+        errors.append("compat/inventory.lock.json: rows must be a non-empty list")
+        return
+    current: dict[str, dict] = {}
+    for row in rows:
+        if isinstance(row, dict) and isinstance(row.get("id"), str):
+            current.setdefault(row["id"], row)
+    seen_baseline: set[str] = set()
+    for idx, entry in enumerate(baseline):
+        if not isinstance(entry, dict) or not isinstance(entry.get("id"), str) or not entry.get("id"):
+            errors.append(f"compat/inventory.lock.json: rows[{idx}] missing id")
+            continue
+        rid = entry["id"]
+        if rid in seen_baseline:
+            errors.append(f"compat/inventory.lock.json: duplicate baseline row id {rid}")
+            continue
+        seen_baseline.add(rid)
+        row = current.get(rid)
+        if row is None:
+            errors.append(f"matrix: inventory row removed: {rid} (restore it or update compat/inventory.lock.json deliberately)")
+            continue
+        for field in ("title", "package", "source"):
+            if rid in current and entry.get(field) != row.get(field):
+                errors.append(
+                    f"matrix: inventory row {rid} changed {field} without updating compat/inventory.lock.json"
+                )
+    if len(current) < len(baseline):
+        errors.append(
+            f"matrix: inventory has {len(current)} rows but baseline lock requires at least {len(baseline)}"
+        )
 
 
 def validate_matrix(root: Path, allow_approved_partial: bool = False) -> tuple[list[str], dict[str, int], str]:
@@ -233,6 +290,7 @@ def validate_matrix(root: Path, allow_approved_partial: bool = False) -> tuple[l
     if not isinstance(rows, list) or not rows:
         errors.append("matrix has no rows")
         rows = []
+    _validate_inventory_lock(root, rows, errors)
     approvals = _load_approvals(root, errors)
     counts = {"Verified": 0, "Open": 0, "N/A": 0, "Blocked": 0}
     seen: set[str] = set()

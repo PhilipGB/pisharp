@@ -81,5 +81,10 @@ sizing/render/placement/crop/strip/hyperlink/fallback.
 
 ## Rendering modes {#rendering} (`PLAT-010`)
 
-Pending: main/alternate screen differential rendering, synchronized output, mouse/wheel
-scrolling and bracketed paste integration are tracked by `PLAT-010` and `TUI-001`/`TUI-002`.
+Main/alternate screen differential rendering, synchronized output, overlays, focus, cursor
+restoration, wheel scrolling and resize are specified in `spec/tui.md#framework` and fixture-locked
+by `tui_framework_contracts` (`main-screen`/`alt-screen` cases). Keyboard negotiation and escape
+fallbacks are fixture-locked by `terminal_capabilities_contracts`; bracketed-paste markers are
+normalized by the TUI input parser and covered by the framework/component input snapshots.
+Interactive TTY process setup is exercised as a terminal integration surface, with non-TTY
+fallback covered by `cli_non_tty_fallback`.

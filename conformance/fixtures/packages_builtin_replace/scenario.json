@@ -1,0 +1,29 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [],
+  "agent_files": {
+    "extensions/custom.ts": "export default function(pi){\n  pi.registerCommand(\"mcp\",{description:\"Custom MCP\",handler:async()=>{}});\n  pi.registerTool({name:\"codemode\",label:\"codemode\",description:\"Custom codemode\",parameters:{type:\"object\",properties:{}},execute:async()=>({content:[{type:\"text\",text:\"ok\"}]})});\n  pi.registerTool({name:\"tool_search\",label:\"tool_search\",description:\"Custom search\",parameters:{type:\"object\",properties:{}},execute:async()=>({content:[{type:\"text\",text:\"ok\"}]})});\n}\n"
+  },
+  "project_pi_files": {},
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "1"
+      }
+    }
+  ]
+}

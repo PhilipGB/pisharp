@@ -2,7 +2,8 @@
 
 Matrix: AI-005..AI-009. Fixtures: provider_* (completions), `openai_responses_basic`,
 `openai_responses_tool_roundtrip`, `openai_responses_reasoning`, `openai_responses_error`.
-Azure OpenAI (`AI-008`) is Verified; Codex Responses transport (`AI-009`) is **Open**.
+Azure OpenAI (`AI-008`) and Codex Responses transport (`AI-009`: `openai_codex_basic`,
+`openai_codex_error`) are Verified.
 
 ## Chat Completions request {#completions-request}
 
@@ -115,4 +116,21 @@ Deployment name precedence: explicit option > `AZURE_OPENAI_DEPLOYMENT_NAME_MAP`
 
 ## Codex Responses {#codex} (`AI-009`)
 
-Implementation status: **Open** (`AI-009`). Codex Responses transport (SSE/WebSocket/cached, auth headers) is pending implementation and verification; no scope reduction is approved.
+`api: "openai-codex-responses"` uses the ChatGPT Codex backend. Base URL resolves to `<base>/codex/responses`
+(`/codex` suffix appends `/responses`; trailing slashes trimmed; default `https://chatgpt.com/backend-api`).
+The bearer access token is a JWT whose `https://api.openai.com/auth.chatgpt_account_id` claim supplies the
+`chatgpt-account-id` header; a token without the account claim fails with `Failed to extract accountId from token`.
+Headers: `originator: pi`, identity user-agent/attribution headers, model and caller headers, then `Authorization:
+Bearer <token>`, `chatgpt-account-id`, `OpenAI-Beta: responses=experimental`, `accept: text/event-stream`,
+`content-type: application/json`, and when cache retention is not `none` and a session exists, clamped 64-character
+`session-id` and `x-client-request-id`. Request body is compact JSON compressed with zstd level 3 when `libzstd` is
+available (`content-encoding: zstd`), otherwise plain JSON: `model`, `store:false`, `stream:true`, Responses `input`,
+`text:{verbosity:"low"}`, `include:["reasoning.encrypted_content"]`, `prompt_cache_key`, `tool_choice` (default
+`auto`), `parallel_tool_calls:true`, `max_output_tokens` clamped to at least 16, temperature, function/custom tools with
+strict schema conversion where supported, and reasoning effort/summary mapped through `thinkingLevelMap` (off mapped to
+`none` or the model's off value). Streaming consumes Responses SSE events, treating `response.done` as completed,
+normalizing Codex response status, carrying `end_turn` when provided, mapping `error` events to `Codex error: ...` and
+`response.failed` to the provider message. HTTP errors parse `{error:{code,message,plan_type,resets_at}}`, including the
+ChatGPT usage-limit friendly message for 429/quota codes. Settings `transport` is forwarded to the provider (`sse`
+available for deterministic transport tests). `openai_codex_basic` and `openai_codex_error` cover URL path, headers,
+zstd body, account extraction and provider errors.

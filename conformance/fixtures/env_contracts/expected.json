@@ -1,0 +1,493 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "name": "paths_linux",
+        "value": {
+          "env": {
+            "data": "/home/u/.local/share/pi/env",
+            "state": "/home/u/.local/state/pi/env",
+            "tools": "/home/u/.local/share/pi/tools"
+          },
+          "folders": {
+            "cache": "/home/u/.cache/pi",
+            "config": "/xdg/cfg/pi",
+            "data": "/home/u/.local/share/pi",
+            "state": "/xdg/state/pi"
+          },
+          "remoteTools": "/home/u/.local/share/pi/tools"
+        }
+      },
+      {
+        "name": "paths_darwin",
+        "value": {
+          "env": {
+            "data": "/Users/u/Library/Application Support/Pi/Env",
+            "state": "/Users/u/Library/Logs/Pi/Env",
+            "tools": "/Users/u/Library/Application Support/Pi/Tools"
+          },
+          "folders": {
+            "cache": "/Users/u/Library/Caches/Pi",
+            "config": "/Users/u/.config/pi",
+            "data": "/Users/u/Library/Application Support/Pi",
+            "state": "/Users/u/Library/Logs/Pi"
+          },
+          "remoteTools": "/Users/u/Library/Application Support/Pi/Tools"
+        }
+      },
+      {
+        "name": "paths_win",
+        "value": {
+          "env": {
+            "data": "C:\\Users\\u\\AppData\\Local\\Pi\\Env",
+            "state": "C:\\Users\\u\\AppData\\Local\\Pi\\Logs\\Env",
+            "tools": "C:\\Users\\u\\AppData\\Local\\Pi\\Tools"
+          },
+          "folders": {
+            "cache": "C:\\Users\\u\\AppData\\Local\\Pi\\Cache",
+            "config": "C:\\Users\\u\\Roaming\\Pi",
+            "data": "C:\\Users\\u\\AppData\\Local\\Pi",
+            "state": "C:\\Users\\u\\AppData\\Local\\Pi\\Logs"
+          },
+          "remoteTools": "C:\\Users\\u\\AppData\\Local\\Pi\\Tools"
+        }
+      },
+      {
+        "name": "paths_win_datahome",
+        "value": {
+          "env": {
+            "data": "C:\\Users\\u\\AppData\\Local\\Pi\\Env",
+            "state": "C:\\Users\\u\\AppData\\Local\\Pi\\Logs\\Env",
+            "tools": "C:\\Users\\u\\AppData\\Local\\Pi\\Tools"
+          },
+          "folders": {
+            "cache": "C:\\Users\\u\\AppData\\Local\\Pi\\Cache",
+            "config": "C:\\Users\\u\\AppData\\Roaming\\Pi",
+            "data": "C:\\Users\\u\\AppData\\Local\\Pi",
+            "state": "C:\\Users\\u\\AppData\\Local\\Pi\\Logs"
+          },
+          "remoteTools": "D:\\Local\\Pi\\Tools"
+        }
+      },
+      {
+        "name": "paths_android",
+        "value": {
+          "env": {
+            "data": "/data/home/u/.local/share/pi/env",
+            "state": "/data/home/u/.local/state/pi/env",
+            "tools": "/data/home/u/.local/share/pi/tools"
+          },
+          "folders": {
+            "cache": "/data/home/u/.cache/pi",
+            "config": "/data/home/u/.config/pi",
+            "data": "/ignored/pi",
+            "state": "/data/home/u/.local/state/pi"
+          },
+          "remoteTools": "/data/home/u/.local/share/pi/tools"
+        }
+      },
+      {
+        "name": "ssh_full",
+        "value": {
+          "args": [
+            "-F",
+            "/home/u/.ssh/config",
+            "-T",
+            "-a",
+            "-x",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ClearAllForwardings=yes",
+            "-o",
+            "ForwardAgent=no",
+            "-o",
+            "ForwardX11=no",
+            "-o",
+            "ControlMaster=no",
+            "-o",
+            "ControlPath=\"/tmp/master%%h\"",
+            "-o",
+            "RemoteCommand=none",
+            "-o",
+            "PermitLocalCommand=no",
+            "-o",
+            "SendEnv=-*",
+            "-o",
+            "ConnectTimeout=15",
+            "-o",
+            "ServerAliveInterval=15",
+            "-o",
+            "StrictHostKeyChecking=yes",
+            "-o",
+            "UserKnownHostsFile=\"/app/known_hosts\"",
+            "-o",
+            "GlobalKnownHostsFile=none",
+            "-o",
+            "IgnoreUnknown=KnownHostsCommand",
+            "-o",
+            "KnownHostsCommand=none",
+            "-o",
+            "VerifyHostKeyDNS=no",
+            "-o",
+            "UpdateHostKeys=no",
+            "-o",
+            "HashKnownHosts=no",
+            "-o",
+            "HostKeyAlias=pi-env-test",
+            "-l",
+            "bob",
+            "-p",
+            "2222",
+            "-o",
+            "IdentityFile=\"/keys/id file\"",
+            "-o",
+            "IdentitiesOnly=yes",
+            "-o",
+            "IdentityAgent=\"/agent.sock\"",
+            "-o",
+            "PreferredAuthentications=publickey",
+            "-o",
+            "GSSAPIAuthentication=no",
+            "-o",
+            "HostbasedAuthentication=no",
+            "-o",
+            "PKCS11Provider=none",
+            "-o",
+            "AddKeysToAgent=no",
+            "--",
+            "example.com"
+          ],
+          "ok": true
+        }
+      },
+      {
+        "name": "ssh_minimal",
+        "value": {
+          "args": [
+            "-T",
+            "-a",
+            "-x",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ClearAllForwardings=yes",
+            "-o",
+            "ForwardAgent=no",
+            "-o",
+            "ForwardX11=no",
+            "-o",
+            "ControlMaster=no",
+            "-o",
+            "ControlPath=none",
+            "-o",
+            "RemoteCommand=none",
+            "-o",
+            "PermitLocalCommand=no",
+            "-o",
+            "SendEnv=-*",
+            "-o",
+            "ConnectTimeout=15",
+            "-o",
+            "ServerAliveInterval=15",
+            "-o",
+            "StrictHostKeyChecking=yes",
+            "-o",
+            "UserKnownHostsFile=\"/kh\"",
+            "-o",
+            "GlobalKnownHostsFile=none",
+            "-o",
+            "IgnoreUnknown=KnownHostsCommand",
+            "-o",
+            "KnownHostsCommand=none",
+            "-o",
+            "VerifyHostKeyDNS=no",
+            "-o",
+            "UpdateHostKeys=no",
+            "-o",
+            "HashKnownHosts=no",
+            "-o",
+            "HostKeyAlias=alias",
+            "--",
+            "host"
+          ],
+          "ok": true
+        }
+      },
+      {
+        "name": "ssh_accept_new",
+        "value": {
+          "args": [
+            "-T",
+            "-a",
+            "-x",
+            "-o",
+            "BatchMode=yes",
+            "-o",
+            "ClearAllForwardings=yes",
+            "-o",
+            "ForwardAgent=no",
+            "-o",
+            "ForwardX11=no",
+            "-o",
+            "ControlMaster=no",
+            "-o",
+            "ControlPath=none",
+            "-o",
+            "RemoteCommand=none",
+            "-o",
+            "PermitLocalCommand=no",
+            "-o",
+            "SendEnv=-*",
+            "-o",
+            "ConnectTimeout=15",
+            "-o",
+            "ServerAliveInterval=15",
+            "-o",
+            "StrictHostKeyChecking=accept-new",
+            "-o",
+            "UserKnownHostsFile=\"/tmp/scan_kh\"",
+            "-o",
+            "GlobalKnownHostsFile=none",
+            "-o",
+            "IgnoreUnknown=KnownHostsCommand",
+            "-o",
+            "KnownHostsCommand=none",
+            "-o",
+            "VerifyHostKeyDNS=no",
+            "-o",
+            "UpdateHostKeys=no",
+            "-o",
+            "HashKnownHosts=no",
+            "-o",
+            "HostKeyAlias=alias",
+            "--",
+            "host"
+          ],
+          "ok": true
+        }
+      },
+      {
+        "name": "ssh_bad_host",
+        "value": {
+          "error": "Invalid host: \"-oProxyCommand=x\"",
+          "ok": false
+        }
+      },
+      {
+        "name": "ssh_bad_user",
+        "value": {
+          "error": "Invalid user: \"bad user\"",
+          "ok": false
+        }
+      },
+      {
+        "name": "ssh_bad_port",
+        "value": {
+          "error": "Invalid port: 70000",
+          "ok": false
+        }
+      },
+      {
+        "name": "ssh_bad_path",
+        "value": {
+          "error": "Invalid control path: \"bad\\\"path\"",
+          "ok": false
+        }
+      },
+      {
+        "name": "node_platforms",
+        "value": {
+          "arch": "x64",
+          "platform": "darwin"
+        }
+      },
+      {
+        "name": "node_windows",
+        "value": {
+          "arch": "arm64",
+          "platform": "win32"
+        }
+      },
+      {
+        "name": "node_unknown",
+        "value": {
+          "arch": "riscv64",
+          "platform": "freebsd"
+        }
+      },
+      {
+        "name": "remote_error",
+        "value": {
+          "code": "ENOENT",
+          "lost": true,
+          "message": "gone",
+          "name": "RemoteError",
+          "path": "/x"
+        }
+      },
+      {
+        "name": "remote_error_defaults",
+        "value": {
+          "code": "unknown",
+          "lost": false,
+          "message": "Remote operation failed",
+          "name": "RemoteError",
+          "path": null
+        }
+      },
+      {
+        "name": "hostkey_flow",
+        "value": [
+          {
+            "file": "hostalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest\n",
+            "ok": true
+          },
+          {
+            "file": "hostalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest\n",
+            "ok": true
+          },
+          {
+            "file": "hostalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest\nhostalias ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQTest\n",
+            "ok": true
+          },
+          {
+            "error": "Error: The ssh-ed25519 host key of example.com changed; forget the old key first",
+            "ok": false
+          },
+          {
+            "error": "Error: Not a host key line for hostalias: \"wrongalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest\"",
+            "ok": false
+          },
+          {
+            "error": "Error: The ssh-ed25519 host key of example.com changed; forget the old key first",
+            "ok": false
+          },
+          {
+            "file": "",
+            "ok": true
+          }
+        ]
+      },
+      {
+        "name": "connection_flow",
+        "value": {
+          "closed": {
+            "code": "unknown",
+            "message": "Connection closed"
+          },
+          "closedTransport": true,
+          "echo": {
+            "events": [
+              {
+                "json": {
+                  "event": "progress",
+                  "n": 1
+                },
+                "payload": "YWJj"
+              },
+              {
+                "json": {
+                  "event": "progress",
+                  "n": 2
+                },
+                "payload": ""
+              }
+            ],
+            "json": {
+              "echo": 7,
+              "ok": true
+            },
+            "payload": "eHl6",
+            "session": 1,
+            "starts": [
+              {
+                "id": 2,
+                "session": 1
+              }
+            ]
+          },
+          "echo2": {
+            "json": {
+              "echo": 9,
+              "ok": true
+            },
+            "payload": "eHl6"
+          },
+          "fail": {
+            "code": "ENOENT",
+            "isRemote": true,
+            "lost": false,
+            "message": "no such file",
+            "name": "RemoteError",
+            "path": "/missing"
+          },
+          "info": {
+            "arch": "x86_64",
+            "cwd": "/home/u",
+            "driveCwds": {},
+            "features": [
+              "listFiles"
+            ],
+            "home": "/home/u",
+            "os": "linux",
+            "pid": 42,
+            "protocol": 1,
+            "separator": "/",
+            "tmpdir": "/tmp",
+            "version": "1.0.0"
+          },
+          "logs": [
+            "boot banner"
+          ],
+          "sessionId": 1,
+          "stale": {
+            "code": "unknown",
+            "lost": true,
+            "message": "pi-env connection lost"
+          },
+          "writes": [
+            {
+              "id": 1,
+              "json": {
+                "op": "hello",
+                "protocol": 1
+              },
+              "payload": "",
+              "type": 1
+            },
+            {
+              "id": 2,
+              "json": {
+                "op": "echo",
+                "value": 7
+              },
+              "payload": "cmVx",
+              "type": 1
+            },
+            {
+              "id": 3,
+              "json": {
+                "op": "fail",
+                "path": "/missing"
+              },
+              "payload": "",
+              "type": 1
+            },
+            {
+              "id": 4,
+              "json": {
+                "op": "echo",
+                "value": 9
+              },
+              "payload": "",
+              "type": 1
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

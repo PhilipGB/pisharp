@@ -1,0 +1,71 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/api.ts": "\nexport default function (pi) {\n  pi.registerFlag(\"plan\", { description: \"Plan\", type: \"boolean\", default: false });\n  pi.registerFlag(\"label\", { description: \"Label\", type: \"string\", default: \"d\" });\n  pi.registerCommand(\"setname\", {\n    description: \"Name the session\",\n    handler: async (args, ctx) => {\n      pi.setSessionName(args);\n      const syncName = pi.getSessionName();\n      pi.appendEntry(\"cmd\", {\n        args,\n        syncName,\n        plan: pi.getFlag(\"plan\"),\n        label: pi.getFlag(\"label\"),\n        mode: ctx.mode,\n        hasUI: ctx.hasUI,\n        hasNewSession: typeof ctx.newSession === \"function\",\n        hasWaitForIdle: typeof ctx.waitForIdle === \"function\",\n        hasSystemPrompt: typeof ctx.getSystemPrompt() === \"string\",\n        cwd: ctx.cwd,\n      });\n      pi.appendUsage({ kind: \"cmd\", provider: \"stub\", model: \"test-model\", usage: { input: 1, output: 2, cacheRead: 0, cacheWrite: 0, totalTokens: 3, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } }, note: \"n\" });\n      pi.sendMessage({ customType: \"note\", content: \"from-command\", display: true, details: { n: 1 } });\n    },\n  });\n  pi.registerShortcut(\"ctrl+k\", { description: \"Shortcut\", handler: (ctx) => pi.appendEntry(\"shortcut\", { mode: ctx.mode }) });\n  pi.on(\"session_start\", (e, ctx) => pi.appendEntry(\"started\", { reason: e.reason, mode: ctx.mode, hasUI: ctx.hasUI }));\n  pi.on(\"session_info_changed\", (e) => pi.appendEntry(\"info\", { name: e.name }));\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--plan",
+    "--label",
+    "cli-label",
+    "--mode",
+    "rpc"
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "1"
+      }
+    },
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "/setname My Session"
+      },
+      "until": {
+        "type": "response",
+        "id": "p1"
+      }
+    },
+    {
+      "send": {
+        "id": "2",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "2"
+      }
+    },
+    {
+      "send": {
+        "id": "3",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "3"
+      }
+    },
+    {
+      "send": {
+        "id": "4",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "4"
+      }
+    }
+  ]
+}

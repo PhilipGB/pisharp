@@ -1,0 +1,8 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "Error: Failed to load extension \"<PROJ>/.pi/extensions/a-bad.ts\": Extension does not export a valid factory function: <PROJ>/.pi/extensions/a-bad.ts\nError: Failed to load extension \"<PROJ>/.pi/extensions/b-throw.ts\": Failed to load extension: boom\nHint: Start without extensions using \"pi -ne\".\n",
+  "stdout_text": ""
+}

@@ -389,7 +389,7 @@
                   },
                   {
                     "name": "dark",
-                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/dark.json"
+                    "path": "<PACKAGE>/dist/modes/interactive/theme/dark.json"
                   },
                   {
                     "name": "dupTheme",
@@ -397,7 +397,7 @@
                   },
                   {
                     "name": "light",
-                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/light.json"
+                    "path": "<PACKAGE>/dist/modes/interactive/theme/light.json"
                   },
                   {
                     "name": "paletteOnly",
@@ -567,7 +567,7 @@
                   },
                   {
                     "name": "dark",
-                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/dark.json"
+                    "path": "<PACKAGE>/dist/modes/interactive/theme/dark.json"
                   },
                   {
                     "name": "dupTheme",
@@ -575,7 +575,7 @@
                   },
                   {
                     "name": "light",
-                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/light.json"
+                    "path": "<PACKAGE>/dist/modes/interactive/theme/light.json"
                   },
                   {
                     "name": "paletteOnly",

@@ -1,5 +1,6 @@
 .oracle/
 **/bin/
+!tools/bin/
 **/obj/
 **/node_modules/
 .verify/

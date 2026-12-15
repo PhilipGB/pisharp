@@ -1,0 +1,64 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/ui.ts": "\nexport default function (pi) {\n  pi.registerCommand(\"ask\", {\n    description: \"Ask UI\",\n    handler: async (args, ctx) => {\n      const out = {};\n      out.mode = ctx.mode;\n      out.hasUI = ctx.hasUI;\n      out.cwd = ctx.cwd;\n      out.thinking = ctx.thinkingLevel;\n      out.model = ctx.model ? ctx.model.provider + \"/\" + ctx.model.id : null;\n      out.isIdle = ctx.isIdle();\n      out.trusted = ctx.isProjectTrusted();\n      out.pending = ctx.hasPendingMessages();\n      out.promptLen = ctx.getSystemPrompt().length > 0;\n      out.usagePresent = typeof ctx.getContextUsage();\n      out.select = await ctx.ui.select(\"Pick\", [\"A\", \"B\"]);\n      out.confirm = await ctx.ui.confirm(\"Sure\", \"Proceed\");\n      out.input = await ctx.ui.input(\"Name\", \"ph\");\n      out.editor = await ctx.ui.editor(\"Edit\", \"pre\");\n      ctx.ui.notify(\"hello\", \"info\");\n      ctx.ui.setStatus(\"k\", \"v\");\n      ctx.ui.setTitle(\"Title X\");\n      ctx.ui.setEditorText(\"editor\");\n      ctx.ui.setWidget(\"w\", [\"l1\", \"l2\"], { placement: \"belowEditor\" });\n      ctx.ui.setWidget(\"clear\", undefined);\n      out.editorText = ctx.ui.getEditorText();\n      out.themes = Array.isArray(ctx.ui.getAllThemes());\n      out.expanded = ctx.ui.getToolsExpanded();\n      const sm = ctx.sessionManager;\n      out.sm = {\n        cwd: sm.getCwd(),\n        hasId: typeof sm.getSessionId() === \"string\" && sm.getSessionId().length > 0,\n        hasFile: sm.getSessionFile() !== undefined,\n        name: sm.getSessionName(),\n        entries: sm.getEntries().length,\n        leaf: sm.getLeafId() !== null,\n        branch: sm.getBranch().length,\n        headerType: sm.getHeader().type,\n      };\n      out.registry = { found: ctx.modelRegistry.find(\"stub\", \"test-model\")?.id ?? null };\n      out.cmdCtx = {\n        hasOpts: typeof ctx.getSystemPromptOptions() === \"function\" ? Object.keys(ctx.getSystemPromptOptions()).length > 0 : false,\n        hasWait: typeof ctx.waitForIdle === \"function\",\n        hasNew: typeof ctx.newSession === \"function\",\n        hasFork: typeof ctx.fork === \"function\",\n        hasReload: typeof ctx.reload === \"function\",\n      };\n      out.active = pi.getActiveTools().slice().sort();\n      out.commands = pi.getCommands().some((c) => c.name === \"ask\");\n      pi.appendEntry(\"ui-log\", out);\n    },\n  });\n  pi.on(\"session_start\", (e) => pi.appendEntry(\"started\", { reason: e.reason }));\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "rpc"
+  ],
+  "ui_responses": [
+    {
+      "method": "select",
+      "response": {
+        "value": "B"
+      }
+    },
+    {
+      "method": "confirm",
+      "response": {
+        "confirmed": true
+      }
+    },
+    {
+      "method": "input",
+      "response": {
+        "value": "typed"
+      }
+    },
+    {
+      "method": "editor",
+      "response": {
+        "value": "edited"
+      }
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "/ask"
+      },
+      "until": {
+        "type": "response",
+        "id": "p1"
+      }
+    },
+    {
+      "send": {
+        "id": "2",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "2"
+      }
+    }
+  ]
+}

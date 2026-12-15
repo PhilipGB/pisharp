@@ -3,7 +3,10 @@
 Matrix: CLI-012, AI-004, AI-021. Fixtures: `cli_auth_help`, `cli_auth_check_ready`,
 `cli_auth_check_missing`, `cli_auth_check_credentials`, `cli_auth_print_api_key`,
 `cli_auth_print_bearer_token`, `cli_auth_print_bearer_error`, `cli_auth_logout`, `cli_auth_errors`.
-OAuth interactive login/refresh flows (AI-021) remain pending implementation; non-interactive `pi auth login` reports the interactive terminal requirement (`cli_auth_errors`).
+OAuth provider metadata, credential-to-auth derivation, refresh, resolution, logout synchronization
+and CLI refresh flags (AI-021) are fixture-locked; non-interactive `pi auth login` reports the
+interactive terminal requirement (`cli_auth_errors`). Interactive browser/device sign-in operates
+through the CLI terminal prompt/transport integration reading credentials into `auth.json`.
 
 ## Credential precedence (`AI-004`)
 
@@ -75,10 +78,38 @@ preprocessing.
 - `pi auth login <provider> [--api-key] [--no-browser]`: argument/provider errors and the
   non-interactive error
   `"pi auth login <provider> [--api-key] [--no-browser]" requires an interactive terminal`
-  (exit 1). Full browser/device OAuth login is pending.
+  (exit 1). Interactive login accepts `--api-key` to save a key, or runs the provider's OAuth
+  sign-in flow (browser/device prompt or pasted code/URL) and stores the resulting credential in
+  `auth.json`.
 
 ## OAuth {#oauth} (`AI-021`)
 
-Implementation status: **Open** (`AI-021`). Browser/device login, token refresh, expiry
-validation and logout synchronization with the provider catalog are pending; no scope reduction
-is approved.
+Implementation status: **Verified** (`AI-021`; fixtures `oauth_contracts`, `cli_auth_oauth_refresh`,
+`cli_auth_oauth_refresh_token`, `cli_auth_oauth_no_refresh`, `cli_auth_oauth_min_expiry`, test
+`conformance/tests/test_auth.py`).
+
+Provider OAuth definitions (`anthropic`, `openai-codex`, `openai`, `github-copilot`, `google-ai-ultra`,
+`kimi-coding`, `meta`, `openrouter`, `xai`, `radius`) expose names/subscription metadata and credential-to-auth
+derivation. Google AI Ultra login and refresh are disabled by default in PiSharp because upstream Pi's
+Google OAuth client is approved for Pi only; they require a PiSharp Google Desktop OAuth client supplied via
+`PISHARP_GOOGLE_AI_ULTRA_CLIENT_ID` and `PISHARP_GOOGLE_AI_ULTRA_CLIENT_SECRET`. OAuth access tokens become API keys, GitHub Copilot also resolves its token-specific proxy base URL
+(`proxy-ep` host rewrite or Enterprise `copilot-api.<domain>`), Kimi Code and Google AI Ultra derive an
+`Authorization: Bearer` header, Radius validates the credential issuer origin, and OpenRouter refresh is a no-op.
+
+Refresh requests and response validation follow each provider: Anthropic JSON refresh with 5-minute expiry margin;
+OpenAI Codex form refresh with JWT account-id extraction; OpenAI ChatGPT form refresh with clientId validation,
+required `chatgpt.tokens.use.direct` scope, `scopes` array and 3-minute margin; GitHub Copilot token fetch plus account
+`/models` catalog filtering (`availableModelIds`, `availableClassifierModelIds`, enterprise URL); Kimi Code form
+refresh with host env override (`KIMI_CODE_OAUTH_HOST`/`KIMI_OAUTH_HOST`), retry/backoff and unauthorized handling;
+Meta identity-token key mint with 24h expiry; xAI form refresh with optional refresh-token retention and default
+3600s lifetime/5-minute margin; Radius gateway token refresh with issuer origin recording; and Google AI Ultra DPoP
+ES256 refresh with nonce/clock-skew retry and dpopKey validation.
+
+Stored OAuth credentials resolve through a provider-serialized credential store: tokens within five minutes of expiry
+are refreshed under the store lock with double-checked re-read, rotated credentials are persisted atomically to
+`auth.json` (two-space JSON, 0600) while preserving other provider entries, refresh failures surface as
+`OAuth refresh failed for <provider>` and leave the stored credential intact, explicit minimum validity (such as
+`pi auth print-bearer-token --min-expiry` or its 30m default) rejects still-short tokens with
+`OAuth refresh returned a token that expires too soon for <provider>`, and logout removes credentials so resolution
+never falls back to env/config for a stored provider. CLI `auth check` refreshes unless `--no-refresh` (which reads
+stored credentials directly), and `auth print-bearer-token` resolves/refreshes through the same path.

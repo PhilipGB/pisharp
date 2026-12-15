@@ -1,0 +1,348 @@
+{
+  "category": "tui",
+  "probe": "interactive",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "formatTokens",
+        "kind": "formatTokens",
+        "values": [
+          0,
+          999,
+          1000,
+          1500,
+          9999,
+          10000,
+          123456,
+          999499,
+          1000000,
+          1500000,
+          9999999,
+          10000000,
+          12345678
+        ]
+      },
+      {
+        "name": "formatCwd1",
+        "kind": "formatCwd",
+        "cwd": "/home/u/proj/sub",
+        "home": "/home/u/proj"
+      },
+      {
+        "name": "formatCwd2",
+        "kind": "formatCwd",
+        "cwd": "/home/u/proj",
+        "home": "/home/u/proj"
+      },
+      {
+        "name": "formatCwd3",
+        "kind": "formatCwd",
+        "cwd": "/tmp/x",
+        "home": "/home/u/proj"
+      },
+      {
+        "name": "slash",
+        "kind": "slashCommands"
+      },
+      {
+        "name": "keyHints",
+        "kind": "keyHints",
+        "keys": [
+          "app.tools.expand",
+          "app.interrupt",
+          "app.model.select",
+          "app.message.followUp",
+          "app.session.new"
+        ]
+      },
+      {
+        "name": "userMessage",
+        "kind": "userMessage",
+        "text": "Hello **world**\n\n- item one",
+        "width": 40
+      },
+      {
+        "name": "assistantText",
+        "kind": "assistantMessage",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Answer **now**"
+            }
+          ],
+          "stopReason": "stop"
+        },
+        "width": 40
+      },
+      {
+        "name": "assistantThinking",
+        "kind": "assistantMessage",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "Think **hard**"
+            },
+            {
+              "type": "text",
+              "text": "Answer **now**"
+            }
+          ],
+          "stopReason": "stop"
+        },
+        "width": 40
+      },
+      {
+        "name": "assistantThinkingHidden",
+        "kind": "assistantMessage",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "thinking",
+              "thinking": "Think **hard**"
+            },
+            {
+              "type": "text",
+              "text": "Answer **now**"
+            }
+          ],
+          "stopReason": "stop"
+        },
+        "hideThinking": true,
+        "width": 40
+      },
+      {
+        "name": "assistantError",
+        "kind": "assistantMessage",
+        "message": {
+          "role": "assistant",
+          "content": [],
+          "stopReason": "error",
+          "errorMessage": "boom"
+        },
+        "width": 40
+      },
+      {
+        "name": "assistantAborted",
+        "kind": "assistantMessage",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Partial"
+            }
+          ],
+          "stopReason": "aborted",
+          "errorMessage": "Request was aborted"
+        },
+        "width": 40
+      },
+      {
+        "name": "assistantLength",
+        "kind": "assistantMessage",
+        "message": {
+          "role": "assistant",
+          "content": [
+            {
+              "type": "text",
+              "text": "Cut"
+            }
+          ],
+          "stopReason": "length"
+        },
+        "width": 40
+      },
+      {
+        "name": "branchCollapsed",
+        "kind": "branchSummary",
+        "summary": "Branch did things",
+        "width": 40
+      },
+      {
+        "name": "branchExpanded",
+        "kind": "branchSummary",
+        "summary": "Branch did things",
+        "expanded": true,
+        "width": 40
+      },
+      {
+        "name": "compactionCollapsed",
+        "kind": "compaction",
+        "summary": "Summary text",
+        "tokensBefore": 12345,
+        "width": 40
+      },
+      {
+        "name": "compactionExpanded",
+        "kind": "compaction",
+        "summary": "Summary text",
+        "tokensBefore": 12345,
+        "expanded": true,
+        "width": 40
+      },
+      {
+        "name": "customMessage",
+        "kind": "customMessage",
+        "customType": "note",
+        "text": "Custom **body**",
+        "width": 40
+      },
+      {
+        "name": "bashSuccess",
+        "kind": "bashExecution",
+        "command": "echo hi",
+        "output": "line1\nline2\n",
+        "complete": true,
+        "exitCode": 0,
+        "width": 40
+      },
+      {
+        "name": "bashLongCollapsed",
+        "kind": "bashExecution",
+        "command": "seq 25",
+        "output": "out 1\nout 2\nout 3\nout 4\nout 5\nout 6\nout 7\nout 8\nout 9\nout 10\nout 11\nout 12\nout 13\nout 14\nout 15\nout 16\nout 17\nout 18\nout 19\nout 20\nout 21\nout 22\nout 23\nout 24\nout 25\n",
+        "complete": true,
+        "exitCode": 0,
+        "width": 40
+      },
+      {
+        "name": "bashLongExpanded",
+        "kind": "bashExecution",
+        "command": "seq 25",
+        "output": "out 1\nout 2\nout 3\nout 4\nout 5\nout 6\nout 7\nout 8\nout 9\nout 10\nout 11\nout 12\nout 13\nout 14\nout 15\nout 16\nout 17\nout 18\nout 19\nout 20\nout 21\nout 22\nout 23\nout 24\nout 25\n",
+        "complete": true,
+        "exitCode": 0,
+        "expanded": true,
+        "width": 40
+      },
+      {
+        "name": "bashError",
+        "kind": "bashExecution",
+        "command": "false",
+        "output": "oops\n",
+        "complete": true,
+        "exitCode": 2,
+        "width": 40
+      },
+      {
+        "name": "bashCancelled",
+        "kind": "bashExecution",
+        "command": "sleep 9",
+        "output": "partial\n",
+        "complete": true,
+        "exitCode": null,
+        "cancelled": true,
+        "width": 40
+      },
+      {
+        "name": "bashDim",
+        "kind": "bashExecution",
+        "command": "echo secret",
+        "output": "secret\n",
+        "complete": true,
+        "exitCode": 0,
+        "excludeFromContext": true,
+        "width": 40
+      },
+      {
+        "name": "footerBasic",
+        "kind": "footer",
+        "width": 70,
+        "model": {
+          "id": "test-model",
+          "provider": "stub",
+          "contextWindow": 32000,
+          "reasoning": true
+        },
+        "thinkingLevel": "medium",
+        "cwd": "/home/u/proj",
+        "branch": "main",
+        "sessionName": "Test",
+        "entries": [
+          {
+            "type": "usage",
+            "usage": {
+              "input": 12000,
+              "output": 3456,
+              "cacheRead": 2000,
+              "cacheWrite": 500,
+              "cost": {
+                "total": 0.045
+              }
+            }
+          }
+        ],
+        "contextWindow": 32000,
+        "contextPercent": 12.5,
+        "availableProviderCount": 2,
+        "statuses": {
+          "zeta": "Working",
+          "alpha": "line1\nline2"
+        }
+      },
+      {
+        "name": "footerWarn",
+        "kind": "footer",
+        "width": 60,
+        "model": {
+          "id": "m",
+          "provider": "stub",
+          "contextWindow": 10000,
+          "reasoning": false
+        },
+        "entries": [
+          {
+            "type": "message",
+            "message": {
+              "role": "assistant",
+              "usage": {
+                "input": 1000,
+                "output": 100,
+                "cacheRead": 500,
+                "cacheWrite": 0,
+                "cost": {
+                  "total": 0.001
+                }
+              }
+            }
+          }
+        ],
+        "contextWindow": 10000,
+        "contextPercent": 85,
+        "autoCompact": false
+      },
+      {
+        "name": "footerError",
+        "kind": "footer",
+        "width": 60,
+        "model": {
+          "id": "m",
+          "provider": "stub",
+          "contextWindow": 10000,
+          "reasoning": false
+        },
+        "entries": [],
+        "contextWindow": 10000,
+        "contextPercent": 95.5
+      },
+      {
+        "name": "footerUnknown",
+        "kind": "footer",
+        "width": 60,
+        "model": {
+          "id": "m",
+          "provider": "stub",
+          "contextWindow": 10000,
+          "reasoning": false
+        },
+        "entries": [],
+        "contextWindow": 10000
+      }
+    ]
+  }
+}

@@ -9,15 +9,21 @@ import harness
 class Discovery(unittest.TestCase):
     def test_every_fixture_has_known_category(self):
         known = {"modes", "tools", "sessions", "cli_config", "providers", "compaction", "rpc",
-                 "extensions", "mcp", "streams", "errors", "auth", "packages", "caching", "keybindings", "telemetry", "terminal", "platform", "themes", "models_extra", "schema"}
+                 "extensions", "mcp", "errors", "auth", "packages", "caching", "keybindings", "telemetry", "terminal", "platform", "themes", "models_extra", "schema",
+                 "tui", "evals", "env", "durable", "chord", "apps", "codemode"}
         names = harness.list_fixtures()
         self.assertTrue(names, "no fixtures discovered")
+        categories = set()
         for name in names:
             scenario = harness.load_scenario(name)
-            self.assertIn(scenario.get("category"), known, f"{name} has unknown/missing category")
+            category = scenario.get("category")
+            self.assertIn(category, known, f"{name} has unknown/missing category")
+            categories.add(category)
             self.assertTrue(harness.fixture_path(name).exists(), f"{name} missing oracle-generated expected.json")
-            test_file = Path(__file__).resolve().parent / f"test_{scenario.get('category')}.py"
-            self.assertTrue(test_file.exists(), f"{name} category {scenario.get('category')} has no test file")
+            test_file = Path(__file__).resolve().parent / f"test_{category}.py"
+            self.assertTrue(test_file.exists(), f"{name} category {category} has no test file")
+        missing = sorted(known - categories)
+        self.assertFalse(missing, f"known categories without fixture coverage: {missing}")
 
     def test_no_skipped_tests(self):
         root = Path(__file__).resolve().parent.parent.parent

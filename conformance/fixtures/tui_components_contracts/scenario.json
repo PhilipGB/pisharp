@@ -1,0 +1,578 @@
+{
+  "category": "tui",
+  "probe": "tui",
+  "probe_input": {
+    "ops": [
+      {
+        "name": "components",
+        "op": "components",
+        "cases": [
+          {
+            "name": "text_wrap",
+            "kind": "text",
+            "text": "hello world this wraps",
+            "width": 12,
+            "paddingX": 1,
+            "paddingY": 1
+          },
+          {
+            "name": "text_empty",
+            "kind": "text",
+            "text": "   ",
+            "width": 10
+          },
+          {
+            "name": "text_bg",
+            "kind": "text",
+            "text": "hi",
+            "width": 8,
+            "paddingX": 1,
+            "paddingY": 0,
+            "bg": true
+          },
+          {
+            "name": "text_ansi",
+            "kind": "text",
+            "text": "\u001b[31mred\u001b[0m ok",
+            "width": 10,
+            "paddingX": 0,
+            "paddingY": 0
+          },
+          {
+            "name": "truncated",
+            "kind": "truncated",
+            "text": "hello world\nsecond",
+            "width": 8,
+            "paddingX": 1,
+            "paddingY": 1
+          },
+          {
+            "name": "spacer2",
+            "kind": "spacer",
+            "lines": 2,
+            "width": 10
+          },
+          {
+            "name": "box",
+            "kind": "box",
+            "text": "inside",
+            "width": 12,
+            "paddingX": 2,
+            "paddingY": 1,
+            "bg": true
+          },
+          {
+            "name": "stacks",
+            "kind": "stacks",
+            "a": "AA",
+            "b": "BBBB",
+            "c": "CC",
+            "gap": 1,
+            "basis": 2,
+            "width": 8,
+            "ha": "L1\nL2",
+            "hb": "R1",
+            "hgap": 1,
+            "halign": "center",
+            "hwidth": 12
+          },
+          {
+            "name": "input_basic",
+            "kind": "input",
+            "width": 20,
+            "actions": [
+              {
+                "op": "focus",
+                "focused": true,
+                "label": "focus"
+              },
+              {
+                "op": "input",
+                "data": "h",
+                "label": "type_h"
+              },
+              {
+                "op": "input",
+                "data": "i",
+                "label": "type_i"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[D",
+                "label": "left"
+              },
+              {
+                "op": "input",
+                "data": "X",
+                "label": "insert_X"
+              },
+              {
+                "op": "input",
+                "data": "",
+                "label": "backspace"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[3~",
+                "label": "del"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[200~a\nb\tc\u001b[201~",
+                "label": "paste"
+              },
+              {
+                "op": "input",
+                "data": "\u000b",
+                "label": "killEnd"
+              },
+              {
+                "op": "input",
+                "data": "\u0019",
+                "label": "yank"
+              },
+              {
+                "op": "input",
+                "data": "\u001f",
+                "label": "undo"
+              },
+              {
+                "op": "input",
+                "data": "\r",
+                "label": "submit"
+              },
+              {
+                "op": "input",
+                "data": "\u001b",
+                "label": "escape"
+              }
+            ]
+          },
+          {
+            "name": "input_placeholder",
+            "kind": "input",
+            "width": 14,
+            "prompt": "> ",
+            "placeholder": "Type here",
+            "actions": [
+              {
+                "op": "focus",
+                "focused": true,
+                "label": "focus"
+              },
+              {
+                "op": "input",
+                "data": "a",
+                "label": "type"
+              }
+            ]
+          },
+          {
+            "name": "input_scroll",
+            "kind": "input",
+            "width": 10,
+            "actions": [
+              {
+                "op": "setValue",
+                "value": "abcdefghijklmno",
+                "label": "set"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[D",
+                "label": "left"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[D",
+                "label": "left2"
+              }
+            ]
+          },
+          {
+            "name": "select_basic",
+            "kind": "select",
+            "width": 50,
+            "maxVisible": 3,
+            "items": [
+              {
+                "value": "alpha",
+                "label": "alpha",
+                "description": "First item"
+              },
+              {
+                "value": "beta",
+                "label": "beta",
+                "description": "Second item with a longer description"
+              },
+              {
+                "value": "gamma",
+                "label": "gamma"
+              },
+              {
+                "value": "delta",
+                "label": "delta",
+                "description": "Fourth"
+              }
+            ],
+            "actions": [
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down2"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down3"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[A",
+                "label": "up"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[6~",
+                "label": "pageDown"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[5~",
+                "label": "pageUp"
+              },
+              {
+                "op": "input",
+                "data": "\r",
+                "label": "confirm"
+              },
+              {
+                "op": "input",
+                "data": "\u001b",
+                "label": "cancel"
+              }
+            ]
+          },
+          {
+            "name": "select_filter",
+            "kind": "select",
+            "width": 30,
+            "maxVisible": 2,
+            "items": [
+              {
+                "value": "apple",
+                "label": "Apple",
+                "description": "fruit"
+              },
+              {
+                "value": "apricot",
+                "label": "Apricot"
+              },
+              {
+                "value": "banana",
+                "label": "Banana"
+              }
+            ],
+            "actions": [
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down"
+              },
+              {
+                "op": "filter",
+                "filter": "ap",
+                "label": "filter"
+              },
+              {
+                "op": "filter",
+                "filter": "zzz",
+                "label": "nomatch"
+              }
+            ]
+          },
+          {
+            "name": "settings_basic",
+            "kind": "settings",
+            "width": 50,
+            "maxVisible": 2,
+            "items": [
+              {
+                "id": "theme",
+                "label": "Theme",
+                "description": "Color theme selection",
+                "currentValue": "dark",
+                "values": [
+                  "dark",
+                  "light"
+                ]
+              },
+              {
+                "id": "verbose",
+                "label": "Verbose",
+                "currentValue": "off",
+                "values": [
+                  "off",
+                  "on"
+                ]
+              },
+              {
+                "id": "model",
+                "label": "Model",
+                "currentValue": "m1",
+                "description": "Active model"
+              }
+            ],
+            "actions": [
+              {
+                "op": "input",
+                "data": " ",
+                "label": "toggle"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down2"
+              },
+              {
+                "op": "input",
+                "data": "\r",
+                "label": "cycle"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[A",
+                "label": "up"
+              },
+              {
+                "op": "update",
+                "id": "verbose",
+                "value": "maybe",
+                "label": "update"
+              },
+              {
+                "op": "input",
+                "data": "\u001b",
+                "label": "cancel"
+              }
+            ]
+          },
+          {
+            "name": "settings_search",
+            "kind": "settings",
+            "width": 40,
+            "maxVisible": 3,
+            "search": true,
+            "items": [
+              {
+                "id": "alpha",
+                "label": "Alpha",
+                "currentValue": "1"
+              },
+              {
+                "id": "beta",
+                "label": "Beta",
+                "currentValue": "2"
+              },
+              {
+                "id": "alpine",
+                "label": "Alpine",
+                "currentValue": "3"
+              }
+            ],
+            "actions": [
+              {
+                "op": "input",
+                "data": "a",
+                "label": "search_a"
+              },
+              {
+                "op": "input",
+                "data": "l",
+                "label": "search_al"
+              }
+            ]
+          },
+          {
+            "name": "loader",
+            "kind": "loader",
+            "width": 20,
+            "message": "Loading data",
+            "setMessage": "Still loading"
+          },
+          {
+            "name": "loader_cancel",
+            "kind": "loader",
+            "width": 20,
+            "cancelKey": "\u001b"
+          },
+          {
+            "name": "scroll_basic",
+            "kind": "scroll-view",
+            "width": 10,
+            "lines": 10,
+            "contentHeight": 10,
+            "viewportHeight": 4,
+            "by": 3
+          },
+          {
+            "name": "scroll_follow",
+            "kind": "scroll-view",
+            "width": 10,
+            "lines": 10,
+            "contentHeight": 10,
+            "viewportHeight": 4,
+            "by": -3,
+            "follow": "end"
+          },
+          {
+            "name": "md_basic",
+            "kind": "markdown",
+            "width": 40,
+            "text": "# Title\n\nParagraph with **bold**, *italic*, `code`, ~~gone~~, and [link](https://example.com).\n\n- first item\n- second item\n\n1. one\n2. two\n\n> quoted text\n\n```js\nconst x = 1;\nconst y = 2;\n```\n\n---"
+          },
+          {
+            "name": "md_table",
+            "kind": "markdown",
+            "width": 40,
+            "text": "| Name | Value |\n| --- | --- |\n| alpha | 1 |\n| beta | 2 |"
+          },
+          {
+            "name": "md_tasks",
+            "kind": "markdown",
+            "width": 30,
+            "text": "- [ ] todo\n- [x] done\n\n<div>raw html</div>"
+          },
+          {
+            "name": "md_padding",
+            "kind": "markdown",
+            "width": 30,
+            "text": "Hello **world**",
+            "paddingX": 1,
+            "paddingY": 1,
+            "color": true
+          },
+          {
+            "name": "image_fallback",
+            "kind": "image",
+            "width": 40,
+            "mimeType": "image/png",
+            "filename": "pic.png"
+          },
+          {
+            "name": "editor_basic",
+            "kind": "editor",
+            "width": 24,
+            "actions": [
+              {
+                "op": "focus",
+                "focused": true,
+                "label": "focus"
+              },
+              {
+                "op": "input",
+                "data": "a",
+                "label": "type_a"
+              },
+              {
+                "op": "input",
+                "data": "b",
+                "label": "type_b"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[13;2u",
+                "label": "newline"
+              },
+              {
+                "op": "input",
+                "data": "c",
+                "label": "type_c"
+              },
+              {
+                "op": "input",
+                "data": "d",
+                "label": "type_d"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[D",
+                "label": "left"
+              },
+              {
+                "op": "input",
+                "data": "",
+                "label": "backspace"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[200~line1\nline2\tend\u001b[201~",
+                "label": "paste"
+              },
+              {
+                "op": "input",
+                "data": "\r",
+                "label": "submit"
+              }
+            ]
+          },
+          {
+            "name": "editor_history",
+            "kind": "editor",
+            "width": 20,
+            "actions": [
+              {
+                "op": "addHistory",
+                "text": "older prompt"
+              },
+              {
+                "op": "addHistory",
+                "text": "newer prompt"
+              },
+              {
+                "op": "focus",
+                "focused": true,
+                "label": "focus"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[A",
+                "label": "up1"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[A",
+                "label": "up2"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down1"
+              },
+              {
+                "op": "input",
+                "data": "\u001b[B",
+                "label": "down2"
+              },
+              {
+                "op": "setText",
+                "text": "line one\nline two\nline three",
+                "label": "setText"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

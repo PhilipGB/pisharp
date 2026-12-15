@@ -24,7 +24,10 @@ public sealed class SystemPromptOptions
     public List<SkillInfo> Skills { get; set; } = new();
 }
 
-public sealed record SkillInfo(string Name, string Description, string FilePath, string BaseDir, bool DisableModelInvocation);
+public sealed record SkillInfo(string Name, string Description, string FilePath, string BaseDir, bool DisableModelInvocation)
+{
+    public JsonObject? SourceInfo { get; init; }
+}
 
 public sealed record SystemPromptState(string Content, JsonObject? Sections);
 

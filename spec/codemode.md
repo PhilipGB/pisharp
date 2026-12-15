@@ -1,7 +1,7 @@
 # Codemode sandbox tool
 
-Matrix: `CODE-001`, `CODE-002` (both **Open** — not yet verified by conformance fixtures; no
-scope reduction is approved). Fixtures planned: codemode contract probes and CLI fixtures.
+Matrix: `CODE-001`, `CODE-002` (both **Verified**). Fixtures: `codemode_basic`,
+`codemode_tools_store`, `codemode_failures`, `codemode_options_images`, `codemode_models_catalog`.
 
 Codemode lets the model write a JavaScript script that calls the session's tools and non-chat
 models without exposing intermediate calls to the LLM context; only the script output and return

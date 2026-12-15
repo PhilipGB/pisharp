@@ -39,7 +39,7 @@ public interface IMcpClient : IAsyncDisposable
     List<McpToolInfo> Tools { get; }
     bool HasResources { get; }
     Task<List<McpToolInfo>> ListToolsAsync(CancellationToken ct);
-    Task<McpCallToolResult> CallToolAsync(string name, JsonObject args, CancellationToken ct);
+    Task<McpCallToolResult> CallToolAsync(string name, JsonObject args, CancellationToken ct, Action<JsonObject>? onProgress = null);
     Task<JsonObject> ReadResourceAsync(string uri, CancellationToken ct);
     Task<(List<JsonObject> Items, string? NextCursor)> ListResourcesAsync(string? cursor, CancellationToken ct);
     Task<(List<JsonObject> Items, string? NextCursor)> ListResourceTemplatesAsync(string? cursor, CancellationToken ct);
@@ -57,6 +57,9 @@ public sealed class McpStdioClient : IMcpClient
     private readonly int _timeoutMs;
     private readonly object _writeLock = new();
     private readonly Dictionary<long, TaskCompletionSource<JsonNode?>> _pending = new();
+    private readonly Dictionary<long, Action<JsonObject>> _progressCallbacks = new();
+    private readonly Queue<(JsonNode Id, JsonObject Result)> _queuedServerResponses = new();
+    private bool _serverResponseFlushScheduled;
     private readonly StringBuilder _stderr = new();
     private long _nextId;
     private Task? _readTask;
@@ -93,10 +96,7 @@ public sealed class McpStdioClient : IMcpClient
     private static string PathToFileUri(string path)
     {
         var full = PiPaths.ResolvePath(path);
-        var uri = new Uri(full, UriKind.Absolute);
-        var href = uri.AbsoluteUri;
-        if (Directory.Exists(full) && !href.EndsWith('/')) href += "/";
-        return href;
+        return new Uri(full, UriKind.Absolute).AbsoluteUri;
     }
 
     public static async Task<McpStdioClient> ConnectAsync(McpServerEntry entry, string cwd, CancellationToken ct)
@@ -239,8 +239,21 @@ public sealed class McpStdioClient : IMcpClient
         var idNode = message["id"];
         if (method is not null)
         {
-            if (idNode is null) return; // notification
-            JsonNode? response;
+            if (idNode is null)
+            {
+                if (method == "notifications/progress" && message["params"] is JsonObject progressParams && progressParams["progressToken"] is { } tokenNode)
+                {
+                    long token;
+                    if (tokenNode is JsonValue tv && tv.TryGetValue<long>(out var tlong)) token = tlong;
+                    else if (!long.TryParse(tokenNode.ToJsonString().Trim('"'), out token)) return;
+                    Action<JsonObject>? cb;
+                    lock (_progressCallbacks) _progressCallbacks.TryGetValue(token, out cb);
+                    try { cb?.Invoke((JsonObject)progressParams.DeepClone()); } catch { }
+                }
+                return;
+            }
+            var idClone = idNode.DeepClone();
+            JsonObject? response = null;
             try
             {
                 response = method switch
@@ -258,18 +271,46 @@ public sealed class McpStdioClient : IMcpClient
                 };
             }
             catch { response = null; }
-            if (response is not null)
-            {
-                await WriteAsync(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = idNode.DeepClone(), ["result"] = response });
-            }
-            else
+            if (response is null)
             {
                 await WriteAsync(new JsonObject
                 {
                     ["jsonrpc"] = "2.0",
-                    ["id"] = idNode.DeepClone(),
-                    ["error"] = new JsonObject { ["code"] = -32601, ["message"] = "not found" },
+                    ["id"] = idClone,
+                    ["error"] = new JsonObject { ["code"] = -32601, ["message"] = $"Method not found: {method}" },
                 });
+            }
+            else
+            {
+                lock (_queuedServerResponses)
+                {
+                    _queuedServerResponses.Enqueue((idClone, response));
+                    if (!_serverResponseFlushScheduled)
+                    {
+                        _serverResponseFlushScheduled = true;
+                        _ = Task.Run(async () =>
+                        {
+                            try
+                            {
+                                await Task.Delay(2);
+                                while (true)
+                                {
+                                    (JsonNode Id, JsonObject Result) item;
+                                    lock (_queuedServerResponses)
+                                    {
+                                        if (_queuedServerResponses.Count == 0) { _serverResponseFlushScheduled = false; break; }
+                                        item = _queuedServerResponses.Dequeue();
+                                    }
+                                    try { await WriteAsync(new JsonObject { ["jsonrpc"] = "2.0", ["id"] = item.Id, ["result"] = item.Result }); } catch { }
+                                }
+                            }
+                            catch
+                            {
+                                lock (_queuedServerResponses) _serverResponseFlushScheduled = false;
+                            }
+                        });
+                    }
+                }
             }
             return;
         }
@@ -316,16 +357,25 @@ public sealed class McpStdioClient : IMcpClient
         await WriteAsync(message);
     }
 
-    private async Task<JsonNode?> RequestAsync(string method, JsonObject? parameters, int timeoutMs, CancellationToken ct)
+    private async Task<JsonNode?> RequestAsync(string method, JsonObject? parameters, int timeoutMs, CancellationToken ct, Action<JsonObject>? onProgress = null)
     {
         if (_closed) throw new InvalidOperationException("MCP connection closed");
         var id = Interlocked.Increment(ref _nextId);
         var tcs = new TaskCompletionSource<JsonNode?>(TaskCreationOptions.RunContinuationsAsynchronously);
         lock (_pending) _pending[id] = tcs;
+        var effectiveParams = parameters;
+        if (onProgress is not null)
+        {
+            effectiveParams = parameters is null ? new JsonObject() : (JsonObject)parameters.DeepClone();
+            var meta = PiJson.Obj(effectiveParams, "_meta") is { } existingMeta ? (JsonObject)existingMeta.DeepClone() : new JsonObject();
+            meta["progressToken"] = id;
+            effectiveParams["_meta"] = meta;
+            lock (_progressCallbacks) _progressCallbacks[id] = onProgress;
+        }
         var message = new JsonObject { ["jsonrpc"] = "2.0", ["id"] = id, ["method"] = method };
-        if (parameters is not null) message["params"] = parameters.DeepClone();
+        if (effectiveParams is not null) message["params"] = effectiveParams.DeepClone();
         try { await WriteAsync(message); }
-        catch { lock (_pending) _pending.Remove(id); throw; }
+        catch { lock (_pending) _pending.Remove(id); lock (_progressCallbacks) _progressCallbacks.Remove(id); throw; }
         using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
         timeoutCts.CancelAfter(timeoutMs);
         try
@@ -337,6 +387,10 @@ public sealed class McpStdioClient : IMcpClient
             lock (_pending) _pending.Remove(id);
             if (ct.IsCancellationRequested) throw new OperationCanceledException("MCP request aborted", ct);
             throw new TimeoutException($"MCP request timed out after {timeoutMs}ms");
+        }
+        finally
+        {
+            lock (_progressCallbacks) _progressCallbacks.Remove(id);
         }
     }
 
@@ -370,10 +424,10 @@ public sealed class McpStdioClient : IMcpClient
         return tools;
     }
 
-    public async Task<McpCallToolResult> CallToolAsync(string name, JsonObject args, CancellationToken ct)
+    public async Task<McpCallToolResult> CallToolAsync(string name, JsonObject args, CancellationToken ct, Action<JsonObject>? onProgress = null)
     {
         var parameters = new JsonObject { ["name"] = name, ["arguments"] = args.DeepClone() };
-        var result = await RequestAsync("tools/call", parameters, _timeoutMs, ct) as JsonObject
+        var result = await RequestAsync("tools/call", parameters, _timeoutMs, ct, onProgress) as JsonObject
             ?? throw new InvalidOperationException("Invalid MCP tools/call result");
         var content = result["content"] as JsonArray;
         if (content is null && result.ContainsKey("content") && result["content"] is not null)
@@ -405,8 +459,16 @@ public sealed class McpStdioClient : IMcpClient
 
     public async Task<(List<JsonObject> Items, string? NextCursor)> ListResourceTemplatesAsync(string? cursor, CancellationToken ct)
     {
-        var result = await RequestAsync("resources/templates/list", cursor is null ? null : new JsonObject { ["cursor"] = cursor }, _timeoutMs, ct) as JsonObject
-            ?? throw new InvalidOperationException("Invalid MCP resources/templates/list result");
+        JsonObject? result;
+        try
+        {
+            result = await RequestAsync("resources/templates/list", cursor is null ? null : new JsonObject { ["cursor"] = cursor }, _timeoutMs, ct) as JsonObject
+                ?? throw new InvalidOperationException("Invalid MCP resources/templates/list result");
+        }
+        catch (McpRpcException ex) when (ex.Code == -32601)
+        {
+            return (new List<JsonObject>(), null);
+        }
         if (result["resourceTemplates"] is not JsonArray arr) throw new InvalidOperationException("Invalid MCP resources/templates/list result");
         return (arr.OfType<JsonObject>().Select(o => (JsonObject)o.DeepClone()).ToList(), PiJson.Str(result, "nextCursor") is { Length: > 0 } next ? next : null);
     }

@@ -41,7 +41,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "pending",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -118,7 +118,7 @@
         "provider": "faux",
         "role": "assistant",
         "stopReason": "stop",
-        "timestamp": "<TS>",
+        "timestamp": 4102444800000,
         "usage": {
           "cacheRead": 0,
           "cacheWrite": 0,
@@ -284,7 +284,7 @@
         "provider": "faux",
         "role": "assistant",
         "stopReason": "stop",
-        "timestamp": "<TS>",
+        "timestamp": 4102444800000,
         "usage": {
           "cacheRead": 0,
           "cacheWrite": 0,
@@ -405,7 +405,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "pending",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -494,7 +494,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "toolUse",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -524,7 +524,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "pending",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -571,7 +571,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "aborted",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -601,7 +601,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "pending",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -648,7 +648,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "error",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -730,7 +730,7 @@
       "provider": "faux",
       "role": "assistant",
       "stopReason": "toolUse",
-      "timestamp": "<TS>",
+      "timestamp": 4102444800000,
       "usage": {
         "cacheRead": 0,
         "cacheWrite": 0,
@@ -777,7 +777,7 @@
           "provider": "faux",
           "role": "assistant",
           "stopReason": "pending",
-          "timestamp": "<TS>",
+          "timestamp": 4102444800000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,

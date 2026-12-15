@@ -1,0 +1,67 @@
+{
+  "category": "mcp",
+  "files": {},
+  "agent_files": {
+    "mcp.json": "{\n  \"mcpServers\": {\n    \"remote\": {\n      \"url\": \"http://127.0.0.1:{PORT}/mcp\",\n      \"exposure\": \"direct\"\n    }\n  }\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "status": 401,
+      "json": {
+        "error": "auth required"
+      },
+      "headers": {
+        "WWW-Authenticate": "Bearer realm=\"mcp\""
+      }
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "No MCP tool"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

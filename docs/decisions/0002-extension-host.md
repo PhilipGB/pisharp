@@ -1,6 +1,6 @@
 # ADR 0002: JavaScript extension host architecture
 
-- Status: Proposed (pending user approval at the verification-integrity checkpoint)
+- Status: Accepted (user approved 2026-12-15)
 - Date: 2026-12-15
 - Related matrix rows: `EXT-001..EXT-006` (Open)
 
@@ -32,9 +32,9 @@ Options considered:
 4. **Whole-extension host as a forked reference Pi process.** Rejected: it would delegate core
    functionality to the reference and violate the port boundary.
 
-## Proposed decision (for review)
+## Decision (approved)
 
-Adopt option 3:
+Adopt option 3 with the following required semantics:
 
 - Add a separate host executable project (not referenced by `PiSharp.Core`) that runs on the
   pinned Node runtime only for existing JS/TS extension code. It contains only the module loader,
@@ -61,6 +61,16 @@ Adopt option 3:
   trust model), only after project trust for project resources; host startup failures or
   protocol crashes are contained and reported without corrupting session state. The extension
   host process is terminated with the CLI and on shutdown/reload as specified.
+- Required extension semantics (explicit user approval conditions): preserve synchronous
+  `ExtensionAPI`/handler/tool execution semantics (blocking callbacks and ordered synchronous
+  context access must behave like Pi, bridging where necessary without changing observable
+  ordering), re-entrant callbacks (tool execution, UI dialogs, event handlers and session
+  replacement that re-enter the host/API), extension-defined tool execution (including updates,
+  validation/coercion, cancellation and hooks), Node.js API compatibility (built-ins, module
+  resolution, TypeScript loading, host shim identities) and deterministic lifecycle behaviour
+  (load/factory order, event dispatch, reload/shutdown disposers, process teardown). C# remains
+  authoritative for all core runtime contracts and state; the Node host executes only existing
+  extension code and UI callbacks.
 
 ## Consequences and dependency order
 
@@ -72,10 +82,10 @@ Adopt option 3:
   tools, errors/modes/reload) must cover both the host protocol and end-to-end behavior before
   any `EXT-*` row moves from Open.
 
-## Review questions
+## Approval record
 
-1. Approve the Node.js sidecar approach (option 3) rather than an embedded JS engine?
-2. Approve the host protocol boundary (extensions cannot implement core behavior; C# owns all
-   state/wire/session/tool execution)?
-3. Approve implementation order: extension host first, then MCP integration, codemode, TUI
-   integration (see ADR 0003)?
+Approved by the user on 2026-12-15 together with ADR 0001, ADR 0003, the
+verification-integrity checkpoint, Phase 0/1 deliverables and Phase 2
+continuation. Implementation order approved: extension host -> MCP ->
+codemode -> TUI. The approval explicitly requires the extension semantics
+listed above and keeps C# authoritative for core runtime contracts.

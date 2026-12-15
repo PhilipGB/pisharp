@@ -2891,6 +2891,35 @@ try {
       }
     }
     result = { cases: results };
+  } else if (probe === "cache-warming") {
+    const cw = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/cache-warming.js")).href);
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      const kind = c.kind;
+      const model = c.model ?? {};
+      const options = c.options;
+      let value;
+      if (kind === "constants") {
+        value = {
+          maxAgeMs: cw.CACHE_WARMING_MAX_AGE_MS,
+          maxIdleAgeMs: cw.CACHE_WARMING_MAX_IDLE_AGE_MS,
+          minimumExpectedSavings: cw.CACHE_WARMING_MINIMUM_EXPECTED_SAVINGS,
+          idleContinuationProbability: cw.CACHE_WARMING_IDLE_CONTINUATION_PROBABILITY,
+        };
+      } else if (kind === "delay") {
+        value = { delayMs: cw.getCacheWarmingDelayMs(c.ttlMs ?? 0) ?? null };
+      } else if (kind === "ttl") {
+        value = { ttlMs: cw.getPromptCacheTtlMs(model, options) ?? null };
+      } else if (kind === "replayable") {
+        value = { replayable: cw.isCacheWarmingReplayable(model, options) };
+      } else if (kind === "evaluate") {
+        value = cw.evaluateCacheWarming(model, c.promptTokens ?? 0, c.phase ?? "streaming");
+      } else {
+        value = { error: "unknown kind" };
+      }
+      cases.push({ name: c.name ?? "", ...value });
+    }
+    result = { cases };
   } else if (probe === "models-extra") {
     const { AuthStorage } = await load("core/auth-storage.js");
     const allMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/all.js")).href);
@@ -3163,6 +3192,940 @@ try {
       else if (op.op === "llama-utils") output = runLlamaUtils(op);
       else throw new Error(`unknown op: ${op.op}`);
       results.push({ name: op.name ?? "", ...output });
+    }
+    result = { results };
+  } else if (probe === "tui") {
+    const tuiMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/index.js")).href);
+    const keysMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/keys.js")).href);
+    tuiMod.setCapabilities({ images: null, trueColor: false, hyperlinks: false });
+    class FakeTerminal {
+      constructor(columns, rows) { this.columns = columns; this.rows = rows; this.writes = []; this.onInput = undefined; this.onResize = undefined; }
+      start(onInput, onResize) { this.onInput = onInput; this.onResize = onResize; this.writes.push({ op: "start" }); }
+      stop() { this.writes.push({ op: "stop" }); }
+      write(data) { this.writes.push({ op: "write", data }); }
+      get kittyProtocolActive() { return false; }
+      moveBy(lines) { this.writes.push({ op: "moveBy", lines }); }
+      hideCursor() { this.writes.push({ op: "hideCursor" }); }
+      showCursor() { this.writes.push({ op: "showCursor" }); }
+      clearLine() { this.writes.push({ op: "clearLine" }); }
+      clearFromCursor() { this.writes.push({ op: "clearFromCursor" }); }
+      clearScreen() { this.writes.push({ op: "clearScreen" }); }
+      setTitle(title) { this.writes.push({ op: "setTitle", title }); }
+      setProgress(active) { this.writes.push({ op: "setProgress", active }); }
+      setProgramStatus(status) { this.writes.push({ op: "setProgramStatus", status }); }
+      async drainInput() {}
+      resize(c, r) { this.columns = c; this.rows = r; this.onResize?.(); }
+      emitInput(data) { this.onInput?.(data); }
+    }
+    const ops = input.ops ?? [];
+    const results = [];
+    for (const op of ops) {
+      const name = op.name ?? "";
+      const kind = op.op;
+      if (kind === "utils") {
+        const cases = (op.cases ?? []).map((c) => {
+          let value;
+          if (c.op === "visibleWidth") value = tuiMod.visibleWidth(c.text);
+          else if (c.op === "strip") value = tuiMod.stripTerminalSequences(c.text);
+          else if (c.op === "replaceControl") value = tuiMod.replaceControlCharacters(c.text);
+          else if (c.op === "truncate") value = tuiMod.truncateToWidth(c.text, c.maxWidth, c.ellipsis ?? "...", c.pad === true);
+          else if (c.op === "slice") value = tuiMod.sliceByColumn(c.line, c.startCol, c.length, c.strict === true);
+          else if (c.op === "wrap") value = tuiMod.wrapTextWithAnsi(c.text, c.width);
+          else if (c.op === "composite") value = tuiMod.compositeTuiLine(c.baseLine, c.overlayLine, c.startCol, c.overlayWidth, c.totalWidth);
+          else if (c.op === "getOsc8") value = tuiMod.getOsc8LinkAtColumn(c.line, c.column) ?? null;
+          else value = null;
+          return { name: c.name, value };
+        });
+        results.push({ name, cases });
+      } else if (kind === "keys") {
+        const cases = (op.cases ?? []).map((c) => keysMod.matchesKey(c.data, c.keyId));
+        results.push({ name, matches: cases });
+      } else if (kind === "main-screen") {
+        const term = new FakeTerminal(op.columns ?? 40, op.rows ?? 8);
+        const tui = new tuiMod.TuiMainScreen(term, op.showHardwareCursor === true);
+        const first = new tuiMod.Text(op.initialText ?? "", 0, 0);
+        tui.start();
+        tui.addChild(first);
+        tui.renderNow(true);
+        const snapshots = [];
+        const snap = (label) => snapshots.push({ label, lines: tui.render(term.columns), fullRedraws: tui.fullRedraws, focusedIsNull: tui.getFocusedComponent() === null });
+        snap("initial");
+        for (const step of op.steps ?? []) {
+          if (step.op === "setText") { first.setText(step.text); tui.renderNow(); }
+          else if (step.op === "addText") { tui.addChild(new tuiMod.Text(step.text, 0, 0)); tui.renderNow(); }
+          else if (step.op === "addSpacer") { tui.addChild(new tuiMod.Spacer(step.lines ?? 1)); tui.renderNow(); }
+          else if (step.op === "removeLast") { tui.removeChild(tui.children[tui.children.length - 1]); tui.renderNow(); }
+          else if (step.op === "clearChildren") { tui.clear(); tui.renderNow(); }
+          else if (step.op === "resize") { term.columns = step.columns; term.rows = step.rows; tui.renderNow(); }
+          else if (step.op === "clearOnShrink") { tui.setClearOnShrink(step.enabled); }
+          else if (step.op === "overlay") {
+            const overlay = new tuiMod.Text(step.text, 0, 0);
+            const handle = tui.showOverlay(overlay, step.options ?? {});
+            tui.renderNow();
+            snapshots.push({ label: step.label + ":bounds", bounds: handle.getBounds() ?? null });
+            if (step.hide) { handle.hide(); tui.renderNow(); }
+          } else if (step.op === "focusInput") {
+            const input = new tuiMod.Input({ prompt: step.prompt ?? "> " });
+            tui.addChild(input);
+            tui.setFocus(input);
+            tui.renderNow();
+            tui.setShowHardwareCursor(step.hardwareCursor === true);
+            if (step.hardwareCursor === true) tui.renderNow();
+          } else if (step.op === "input") { term.emitInput(step.data); }
+          snap(step.label ?? step.op);
+        }
+        const finalLines = tui.render(term.columns);
+        tui.stop({ preserveScreen: op.preserveScreen === true });
+        results.push({ name, writes: term.writes, snapshots, finalLines, fullRedraws: tui.fullRedraws });
+      } else if (kind === "alt-screen") {
+        const term = new FakeTerminal(op.columns ?? 30, op.rows ?? 6);
+        const tui = new tuiMod.TuiAltScreen(term, op.showHardwareCursor === true, undefined, op.options ?? {});
+        tui.start();
+        if (op.initialText) tui.addChild(new tuiMod.Text(op.initialText, 0, 0));
+        tui.renderNow(true);
+        const snapshots = [];
+        const snap = (label) => {
+          const layout = tui.render(term.columns).map((l) => l);
+          snapshots.push({ label, viewportTop: tui.viewportTop, following: tui.isFollowingOutput, lines: layout, screen: tui.getScreenLines() });
+        };
+        snap("initial");
+        for (const step of op.steps ?? []) {
+          if (step.op === "addText") { tui.addChild(new tuiMod.Text(step.text, 0, 0)); tui.renderNow(); }
+          else if (step.op === "addLines") {
+            const t = new tuiMod.Text(Array.from({ length: step.count }, (_, i) => step.prefix ? `${step.prefix}${i}` : String(i)).join("\n"), 0, 0);
+            tui.addChild(t); tui.renderNow();
+          } else if (step.op === "input") { term.emitInput(step.data); tui.renderNow(); }
+          else if (step.op === "resize") { term.columns = step.columns; term.rows = step.rows; tui.renderNow(); }
+          snap(step.label ?? step.op);
+        }
+        const document = tui.render(term.columns);
+        tui.stop({ preserveScreen: op.preserveScreen === true });
+        results.push({ name, writes: term.writes, snapshots, document, fullRedraws: tui.fullRedraws });
+      } else if (kind === "components") {
+        const out = {};
+        for (const c of op.cases ?? []) {
+          if (c.kind === "text") {
+            const t = new tuiMod.Text(c.text, c.paddingX ?? 1, c.paddingY ?? 1, c.bg ? (s) => `[${s}]` : undefined);
+            out[c.name] = { lines: [...t.render(c.width)] };
+          } else if (c.kind === "truncated") {
+            const t = new tuiMod.TruncatedText(c.text, c.paddingX ?? 0, c.paddingY ?? 0);
+            out[c.name] = { lines: [...t.render(c.width)] };
+          } else if (c.kind === "spacer") {
+            out[c.name] = { lines: [...new tuiMod.Spacer(c.lines ?? 1).render(c.width)] };
+          } else if (c.kind === "box") {
+            const b = new tuiMod.Box(c.paddingX ?? 1, c.paddingY ?? 1, c.bg ? (s) => `[${s}]` : undefined);
+            b.addChild(new tuiMod.Text(c.text, 0, 0));
+            out[c.name] = { lines: [...b.render(c.width)] };
+          } else if (c.kind === "stacks") {
+            const t1 = new tuiMod.Text(c.a ?? "A", 0, 0);
+            const t2 = new tuiMod.Text(c.b ?? "B", 0, 0);
+            const t3 = new tuiMod.Text(c.c ?? "C", 0, 0);
+            const v = new tuiMod.VStack([t1, { component: t2, basis: c.basis ?? 1 }, t3], { gap: c.gap ?? 0, align: c.align ?? "stretch" });
+            const h = new tuiMod.HStack([new tuiMod.Text(c.ha ?? "AA", 0, 0), new tuiMod.Text(c.hb ?? "BB\nCC", 0, 0)], { gap: c.hgap ?? 1, align: c.halign ?? "start" });
+            out[c.name] = { v: [...v.render(c.width)], h: [...h.render(c.hwidth ?? 20)] };
+          } else if (c.kind === "input") {
+            const input = new tuiMod.Input({ prompt: c.prompt ?? "> ", placeholder: c.placeholder, placeholderStyle: c.placeholder ? (s) => `<${s}>` : undefined });
+            const events = [];
+            input.onSubmit = (v) => events.push({ submit: v });
+            input.onEscape = () => events.push({ escape: true });
+            const frames = [];
+            const snap = (label) => frames.push({ label, lines: [...input.render(c.width ?? 20)], value: input.getValue() });
+            snap("start");
+            for (const a of c.actions ?? []) {
+              if (a.op === "input") input.handleInput(a.data);
+              else if (a.op === "focus") input.focused = a.focused === true;
+              else if (a.op === "setValue") input.setValue(a.value);
+              snap(a.label ?? a.op);
+            }
+            out[c.name] = { frames, events };
+          } else if (c.kind === "select") {
+            const events = [];
+            const items = (c.items ?? []).map((i) => ({ value: i.value, label: i.label, description: i.description }));
+            const theme = { selectedPrefix: (s) => `<${s}>`, selectedText: (s) => `[${s}]`, description: (s) => `(${s})`, scrollInfo: (s) => `{${s}}`, noMatch: (s) => `!${s}!` };
+            const list = new tuiMod.SelectList(items, c.maxVisible ?? 3, theme, c.layout ?? {});
+            list.onSelect = (i) => events.push({ select: i.value });
+            list.onCancel = () => events.push({ cancel: true });
+            list.onSelectionChange = (i) => events.push({ changed: i.value });
+            const frames = [];
+            const snap = (label) => frames.push({ label, lines: [...list.render(c.width ?? 50)], selected: list.getSelectedItem()?.value ?? null });
+            snap("start");
+            for (const a of c.actions ?? []) {
+              if (a.op === "input") list.handleInput(a.data);
+              else if (a.op === "filter") list.setFilter(a.filter);
+              else if (a.op === "selectIndex") list.setSelectedIndex(a.index);
+              snap(a.label ?? a.op);
+            }
+            out[c.name] = { frames, events };
+          } else if (c.kind === "settings") {
+            const events = [];
+            const items = (c.items ?? []).map((i) => ({ id: i.id, label: i.label, description: i.description, currentValue: i.currentValue, values: i.values }));
+            const theme = { cursor: "> ", label: (s, sel) => sel ? `[${s}]` : s, value: (s, sel) => sel ? `(${s})` : s, description: (s) => `{${s}}`, hint: (s) => `(${s})` };
+            const list = new tuiMod.SettingsList(items, c.maxVisible ?? 3, theme, (id, v) => events.push({ change: id, value: v }), () => events.push({ cancel: true }), { enableSearch: c.search === true });
+            const frames = [];
+            const snap = (label) => frames.push({ label, lines: [...list.render(c.width ?? 50)] });
+            snap("start");
+            for (const a of c.actions ?? []) {
+              if (a.op === "input") list.handleInput(a.data);
+              else if (a.op === "select") list.selectItem(a.id);
+              else if (a.op === "update") list.updateValue(a.id, a.value);
+              snap(a.label ?? a.op);
+            }
+            out[c.name] = { frames, events };
+          } else if (c.kind === "loader") {
+            const term = new FakeTerminal(20, 6);
+            const ui = { terminal: term, requestRender() {} };
+            const loader = new tuiMod.Loader(ui, (s) => `<${s}>`, (s) => `[${s}]`, c.message ?? "Loading", { frames: c.frames ?? ["X"] });
+            const frames = [{ label: "start", lines: [...loader.render(c.width ?? 20)] }];
+            if (c.setMessage) { loader.setMessage(c.setMessage); frames.push({ label: "message", lines: [...loader.render(c.width ?? 20)] }); }
+            loader.stop();
+            let aborted = false;
+            const canc = new tuiMod.CancellableLoader(ui, (s) => s, (s) => s, "Working", { frames: ["X"] });
+            canc.onAbort = () => { aborted = true; };
+            canc.handleInput(c.cancelKey ?? "\x1b");
+            canc.stop();
+            out[c.name] = { frames, aborted: canc.aborted, onAbortCalled: aborted };
+          } else if (c.kind === "scroll-view") {
+            const text = new tuiMod.Text(Array.from({ length: c.lines ?? 10 }, (_, i) => `L${i}`).join("\n"), 0, 0);
+            const sv = new tuiMod.ScrollView(text, { follow: c.follow === "end" ? "end" : "none", scrollbar: c.scrollbar ?? "hidden" });
+            const frames = [];
+            sv.updateLayout(c.contentHeight ?? 10, c.viewportHeight ?? 4, () => {});
+            sv.scrollTo(0); frames.push({ label: "top", top: sv.scrollTop, following: sv.isFollowingEnd });
+            const by = sv.scrollBy(c.by ?? 3); frames.push({ label: "by", top: sv.scrollTop, following: sv.isFollowingEnd, returned: by });
+            sv.scrollToEnd(); frames.push({ label: "end", top: sv.scrollTop, following: sv.isFollowingEnd });
+            sv.scrollToStart(); frames.push({ label: "start", top: sv.scrollTop, following: sv.isFollowingEnd });
+            out[c.name] = { frames, render: [...sv.render(c.width ?? 10)] };
+          } else if (c.kind === "markdown") {
+            const theme = {
+              heading: (s) => `[H:${s}]`, link: (s) => `[L:${s}]`, linkUrl: (s) => `[U:${s}]`, code: (s) => `[C:${s}]`,
+              codeBlock: (s) => `[CB:${s}]`, codeBlockBorder: (s) => `[CBB:${s}]`, quote: (s) => `[Q:${s}]`, quoteBorder: (s) => `[QB:${s}]`,
+              hr: (s) => `[HR:${s}]`, listBullet: (s) => `[LB:${s}]`, bold: (s) => `[B:${s}]`, italic: (s) => `[I:${s}]`,
+              strikethrough: (s) => `[S:${s}]`, underline: (s) => `[UL:${s}]`,
+            };
+            const md = new tuiMod.Markdown(c.text, c.paddingX ?? 0, c.paddingY ?? 0, theme, c.color ? { color: (s) => `[FG:${s}]` } : undefined);
+            out[c.name] = { lines: [...md.render(c.width ?? 50)] };
+          } else if (c.kind === "editor") {
+            const term = new FakeTerminal(80, 24);
+            const fakeTui = { terminal: term, requestRender() {} };
+            const theme = { borderColor: (s) => `<${s}>`, selectList: { selectedPrefix: (s) => s, selectedText: (s) => s, description: (s) => s, scrollInfo: (s) => s, noMatch: (s) => s } };
+            const editor = new tuiMod.Editor(fakeTui, theme, { paddingX: c.paddingX ?? 0 });
+            const events = [];
+            editor.onSubmit = (v) => events.push({ submit: v });
+            editor.onChange = (v) => events.push({ change: v });
+            const frames = [];
+            const snap = (label) => frames.push({ label, lines: [...editor.render(c.width ?? 30)], text: editor.getText(), cursor: editor.getCursor() });
+            snap("start");
+            for (const a of c.actions ?? []) {
+              if (a.op === "input") editor.handleInput(a.data);
+              else if (a.op === "setText") editor.setText(a.text);
+              else if (a.op === "focus") editor.focused = a.focused === true;
+              else if (a.op === "addHistory") editor.addToHistory(a.text);
+              snap(a.label ?? a.op);
+            }
+            out[c.name] = { frames, events };
+          } else if (c.kind === "image") {
+            out[c.name] = { lines: [...new tuiMod.Image(c.data ?? "AAAA", c.mimeType ?? "image/png", { fallbackColor: (s) => `[${s}]` }, { filename: c.filename }).render(c.width ?? 40)] };
+          }
+        }
+        results.push({ name, output: out });
+      } else {
+        throw new Error(`unknown tui op ${kind}`);
+      }
+    }
+    result = { results };
+  } else if (probe === "tool-renderers") {
+    process.env.FORCE_COLOR = "3";
+    const tuiMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/index.js")).href);
+    tuiMod.setCapabilities({ images: null, trueColor: true, hyperlinks: false });
+    const coreKb = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/core/keybindings.js")).href);
+    tuiMod.setKeybindings(new coreKb.KeybindingsManager());
+    const themeMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/modes/interactive/theme/theme.js")).href);
+    themeMod.initTheme("dark", false);
+    const renderersMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/core/tools/renderers/index.js")).href);
+    const allRenderers = renderersMod.createAllToolRenderers();
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      const renderers = allRenderers[c.tool] ?? { renderCall: undefined, renderResult: undefined };
+      const theme = themeMod.theme;
+      const state = {};
+      const baseCtx = {
+        args: c.args ?? {},
+        toolCallId: c.toolCallId ?? "call_1",
+        invalidate() {},
+        lastComponent: undefined,
+        state,
+        cwd: c.cwd ?? "/work",
+        executionStarted: c.executionStarted ?? false,
+        argsComplete: c.argsComplete ?? false,
+        isPartial: c.isPartial ?? false,
+        expanded: c.expanded ?? false,
+        showImages: c.showImages ?? false,
+        isError: false,
+        durationMs: undefined,
+        outputPad: c.outputPad ?? 0,
+      };
+      let callLines = [];
+      let resultLines = [];
+      let callComponent;
+      let resultComponent;
+      if (renderers.renderCall) {
+        callComponent = renderers.renderCall(c.args ?? {}, theme, baseCtx);
+        callLines = [...callComponent.render(c.width ?? 80)];
+      }
+      if (c.result !== undefined && renderers.renderResult) {
+        const resultCtx = {
+          ...baseCtx,
+          lastComponent: resultComponent,
+          state,
+          isError: c.resultIsError ?? false,
+          isPartial: c.resultIsPartial ?? c.isPartial ?? false,
+          durationMs: c.durationMs,
+        };
+        const renderedResult = renderers.renderResult(c.result, { expanded: c.expanded ?? false, isPartial: c.resultIsPartial ?? c.isPartial ?? false }, theme, resultCtx);
+        resultComponent = renderedResult;
+        resultLines = [...renderedResult.render(c.width ?? 80)];
+      }
+      cases.push({ name: c.name, callLines, resultLines });
+    }
+    result = { cases };
+  } else if (probe === "interactive") {
+    process.env.FORCE_COLOR = "3";
+    const tuiMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/index.js")).href);
+    tuiMod.setCapabilities({ images: null, trueColor: true, hyperlinks: false });
+    const coreKb = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/core/keybindings.js")).href);
+    tuiMod.setKeybindings(new coreKb.KeybindingsManager());
+    const themeMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/modes/interactive/theme/theme.js")).href);
+    themeMod.initTheme("dark", false);
+    const dist = resolve(root, ".oracle/pi/packages/coding-agent/dist");
+    const userMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/user-message.js")).href);
+    const assistantMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/assistant-message.js")).href);
+    const branchMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/branch-summary-message.js")).href);
+    const compactionMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/compaction-summary-message.js")).href);
+    const customMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/custom-message.js")).href);
+    const bashMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/bash-execution.js")).href);
+    const footerMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/footer.js")).href);
+    const hintsMod = await import(pathToFileURL(resolve(dist, "modes/interactive/components/keybinding-hints.js")).href);
+    const slashMod = await import(pathToFileURL(resolve(dist, "core/slash-commands.js")).href);
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      let value;
+      if (c.kind === "formatTokens") value = c.values.map((v) => footerMod.formatTokens(v));
+      else if (c.kind === "formatCwd") value = footerMod.formatCwdForFooter(c.cwd, c.home);
+      else if (c.kind === "slashCommands") value = slashMod.BUILTIN_SLASH_COMMANDS.map((x) => ({ name: x.name, description: x.description, ...(x.argumentHint ? { argumentHint: x.argumentHint } : {}) }));
+      else if (c.kind === "keyHints") value = c.keys.map((k) => ({ keyText: hintsMod.keyText(k), keyDisplayText: hintsMod.keyDisplayText(k), keyHint: hintsMod.keyHint(k, "to do") }));
+      else if (c.kind === "userMessage") {
+        const comp = new userMod.UserMessageComponent(c.text, undefined, c.outputPad ?? 1);
+        value = [...comp.render(c.width ?? 60)];
+      } else if (c.kind === "assistantMessage") {
+        const comp = new assistantMod.AssistantMessageComponent(c.message, c.hideThinking ?? false, undefined, c.hiddenThinkingLabel ?? "Thinking...", c.outputPad ?? 1);
+        if (c.streaming) comp.updateContent(c.message, true);
+        value = [...comp.render(c.width ?? 60)];
+      } else if (c.kind === "branchSummary") {
+        const comp = new branchMod.BranchSummaryMessageComponent({ role: "branchSummary", summary: c.summary }, undefined, c.outputPad ?? 1);
+        if (c.expanded) comp.setExpanded(true);
+        value = [...comp.render(c.width ?? 60)];
+      } else if (c.kind === "compaction") {
+        const comp = new compactionMod.CompactionSummaryMessageComponent({ role: "compactionSummary", summary: c.summary, tokensBefore: c.tokensBefore }, undefined, c.outputPad ?? 1);
+        if (c.expanded) comp.setExpanded(true);
+        value = [...comp.render(c.width ?? 60)];
+      } else if (c.kind === "customMessage") {
+        const content = c.contentIsArray ? [{ type: "text", text: c.text }] : c.text;
+        const comp = new customMod.CustomMessageComponent({ role: "custom", customType: c.customType, content, display: true }, undefined, undefined, c.outputPad ?? 1);
+        value = [...comp.render(c.width ?? 60)];
+      } else if (c.kind === "bashExecution") {
+        const ui = { terminal: { rows: 24, columns: 80 }, requestRender() {} };
+        const comp = new bashMod.BashExecutionComponent(c.command, ui, c.excludeFromContext ?? false, c.outputPad ?? 1);
+        if (c.output !== undefined) comp.appendOutput(c.output);
+        if (c.complete) comp.setComplete(c.exitCode, c.cancelled ?? false, undefined, c.fullOutputPath, c.fullOutputError);
+        if (c.expanded) comp.setExpanded(true);
+        value = [...comp.render(c.width ?? 60)];
+      } else if (c.kind === "footer") {
+        const entries = (c.entries ?? []).map((e) => {
+          if (e.type === "usage") return { type: "usage", usage: { ...e.usage, cost: e.usage.cost ?? { total: 0 } } };
+          if (e.type === "message" && e.message?.role === "assistant") return { type: "message", message: { ...e.message, usage: { ...e.message.usage, cost: e.message.usage.cost ?? { total: 0 } } } };
+          return e;
+        });
+        const session = {
+          state: { model: c.model, thinkingLevel: c.thinkingLevel ?? "off" },
+          sessionManager: {
+            getEntryCount: () => entries.length,
+            getSessionId: () => "session-id",
+            getLeafId: () => null,
+            getEntries: () => entries,
+            getCwd: () => c.cwd ?? "/home/u/proj",
+            getSessionName: () => c.sessionName ?? null,
+          },
+          routedModel: c.routedModel ?? null,
+          getContextUsage: () => ({ contextWindow: c.contextWindow ?? 32000, percent: c.contextPercent === undefined ? null : c.contextPercent, tokens: c.contextTokens ?? 0 }),
+          modelRuntime: { isUsingSubscription: () => false },
+        };
+        const statuses = new Map(Object.entries(c.statuses ?? {}));
+        const footerData = {
+          getGitBranch: () => c.branch ?? null,
+          getAvailableProviderCount: () => c.availableProviderCount ?? 1,
+          getExtensionStatuses: () => statuses,
+        };
+        const comp = new footerMod.FooterComponent(session, footerData);
+        if (c.autoCompact === false) comp.setAutoCompactEnabled(false);
+        value = [...comp.render(c.width ?? 60)];
+      }
+      cases.push({ name: c.name, value });
+    }
+    result = { cases };
+  } else if (probe === "evals") {
+    const planMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/evals/src/plan.ts")).href);
+    const reportMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/evals/src/report.ts")).href);
+    const harnessMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/evals/src/harness.ts")).href);
+    const normalizeJson = (v) => JSON.parse(JSON.stringify(v));
+    const runTry = (fn) => { try { return { ok: true, value: normalizeJson(fn()) }; } catch (e) { return { ok: false, error: e.message }; } };
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      let value;
+      if (c.kind === "parseCases") value = runTry(() => planMod.parseDiscoveredCases(c.value));
+      else if (c.kind === "createPlan") value = runTry(() => { const parsed = planMod.parseDiscoveredCases(c.cases); return planMod.createTaskPlan(parsed, c.model, c.runs); });
+      else if (c.kind === "summarize") value = runTry(() => reportMod.summarizeEvalObservations(c.protocolDigest, c.expectedRuns, c.observations));
+      else if (c.kind === "formatReport") value = runTry(() => reportMod.formatEvalComparisonReport(c.report));
+      else if (c.kind === "errored") value = runTry(() => reportMod.erroredObservation(c.task));
+      else if (c.kind === "modelSelection") value = runTry(() => harnessMod.resolveModelSelection(c.explicit ?? undefined, c.env ?? {}));
+      else if (c.kind === "docVariant") value = runTry(() => harnessMod.resolveDocumentationVariant(c.value));
+      else if (c.kind === "excludeDocs") value = runTry(() => harnessMod.excludePiDocumentation(c.prompt));
+      else if (c.kind === "docTools") value = runTry(() => harnessMod.DOCUMENTATION_EVAL_TOOLS);
+      cases.push({ name: c.name, ...value });
+    }
+    result = { cases };
+  } else if (probe === "env") {
+    const envMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/env/dist/index.js")).href);
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      let value;
+      if (c.kind === "paths") {
+        value = {
+          folders: envMod.piFoldersOn(c.platform, c.env ?? {}, c.home),
+          env: envMod.envPathsOn(c.platform, c.env ?? {}, c.home),
+          remoteTools: envMod.remoteToolsDir({ platform: c.platform, home: c.home, ...(c.dataHome !== undefined ? { dataHome: c.dataHome } : {}) }),
+        };
+      } else if (c.kind === "sshArgs") {
+        try { value = { ok: true, args: envMod.sshArguments(c.target, c.strict ?? true, c.knownHostsFile ?? undefined) }; }
+        catch (e) { value = { ok: false, error: e.message }; }
+      } else if (c.kind === "nodePlatform") {
+        value = envMod.nodePlatform({ os: c.os, arch: c.arch });
+      } else if (c.kind === "remoteError") {
+        const e = new envMod.RemoteError(c.fields);
+        value = { name: e.name, message: e.message, code: e.code, path: e.path ?? null, lost: envMod.isConnectionLost(e) };
+      } else if (c.kind === "hostkey") {
+        const file = c.file;
+        const results = [];
+        for (const step of c.steps ?? []) {
+          try {
+            if (step.op === "accept") { await envMod.acceptHostKey({ host: step.host, hostKeyAlias: step.alias, knownHostsFile: file }, step.lines); results.push({ ok: true }); }
+            else if (step.op === "forget") { await envMod.forgetHostKey({ host: step.host, hostKeyAlias: step.alias, knownHostsFile: file }); results.push({ ok: true }); }
+            if (step.op === "read") results[results.length - 1].file = (await import("node:fs")).readFileSync(file, "utf8");
+          } catch (e) { results.push({ ok: false, error: e.name + ": " + e.message }); }
+          if (step.op !== "read" && step.read) {
+            try { results[results.length - 1].file = (await import("node:fs")).readFileSync(file, "utf8"); } catch { results[results.length - 1].file = null; }
+          }
+        }
+        value = results;
+      } else if (c.kind === "connection") {
+        const logs = [];
+        const writes = [];
+        const eventsSeen = [];
+        let closedTransport = false;
+        let eventsRef;
+        const encode = (type, id, json, payload = Buffer.alloc(0)) => {
+          const body = Buffer.from(JSON.stringify(json), "utf8");
+          const header = Buffer.alloc(13);
+          header.writeUInt32BE(9 + body.length + payload.length, 0);
+          header.writeUInt8(type, 4);
+          header.writeUInt32BE(id, 5);
+          header.writeUInt32BE(body.length, 9);
+          return Buffer.concat([header, body, payload]);
+        };
+        const info = { protocol: 1, version: "1.0.0", os: "linux", arch: "x86_64", home: "/home/u", tmpdir: "/tmp", separator: "/", cwd: "/home/u", driveCwds: {}, pid: 42, features: ["listFiles"] };
+        const conn = new envMod.Connection({
+          onLog: (text) => logs.push(text),
+          transport: async (token, events) => {
+            eventsRef = events;
+            let buffer = Buffer.alloc(0);
+            let firstData = true;
+            const send = (type, id, json, payload = Buffer.alloc(0)) => events.data(encode(type, id, json, payload));
+            return {
+              write(data) {
+                buffer = Buffer.concat([buffer, Buffer.from(data)]);
+                while (buffer.length >= 4) {
+                  const length = buffer.readUInt32BE(0);
+                  if (buffer.length < 4 + length) break;
+                  const body = buffer.subarray(4, 4 + length);
+                  buffer = buffer.subarray(4 + length);
+                  const type = body.readUInt8(0);
+                  const id = body.readUInt32BE(1);
+                  const jsonLength = body.readUInt32BE(5);
+                  const json = JSON.parse(body.subarray(9, 9 + jsonLength).toString("utf8"));
+                  const payload = Buffer.from(body.subarray(9 + jsonLength));
+                  writes.push({ type, id, json, payload: payload.toString("base64") });
+                  if (type !== 1) continue;
+                  if (json.op === "hello") {
+                    const prefix = firstData ? Buffer.from(`boot banner\nPI-ENV ${token}\n`) : Buffer.alloc(0);
+                    firstData = false;
+                    events.data(Buffer.concat([prefix, encode(2, id, info)]));
+                  } else if (json.op === "echo") {
+                    send(4, id, { event: "progress", n: 1 }, Buffer.from("abc"));
+                    send(4, id, { event: "progress", n: 2 }, Buffer.alloc(0));
+                    send(2, id, { ok: true, echo: json.value ?? null }, Buffer.from("xyz"));
+                  } else if (json.op === "fail") {
+                    send(3, id, { code: "ENOENT", message: "no such file", path: json.path ?? "/x" });
+                  }
+                }
+              },
+              close() { closedTransport = true; return Promise.resolve(); },
+            };
+          },
+        });
+        const out = {};
+        out.info = await conn.info();
+        const sessionId = await conn.session();
+        out.sessionId = sessionId;
+        const starts = [];
+        const r1 = await conn.request("echo", { value: 7 }, { payload: new TextEncoder().encode("req"), onEvent: (j, p) => eventsSeen.push({ json: j, payload: Buffer.from(p).toString("base64") }), onStart: (id, s) => starts.push({ id, session: s }) });
+        out.echo = { json: r1.json, payload: Buffer.from(r1.payload).toString("base64"), session: r1.session, starts, events: eventsSeen };
+        try { await conn.request("fail", { path: "/missing" }); out.fail = null; }
+        catch (e) { out.fail = { isRemote: e instanceof envMod.RemoteError, name: e.name, message: e.message, code: e.code, path: e.path ?? null, lost: envMod.isConnectionLost(e) }; }
+        const r2 = await conn.request("echo", { value: 9 }, { session: sessionId });
+        out.echo2 = { json: r2.json, payload: Buffer.from(r2.payload).toString("base64") };
+        try { await conn.request("echo", {}, { session: sessionId + 5 }); out.stale = null; }
+        catch (e) { out.stale = { message: e.message, code: e.code, lost: envMod.isConnectionLost(e) }; }
+        await conn.close();
+        try { await conn.info(); out.closed = null; }
+        catch (e) { out.closed = { message: e.message, code: e.code }; }
+        out.closedTransport = closedTransport;
+        out.logs = logs;
+        out.writes = writes;
+        value = out;
+      }
+      cases.push({ name: c.name, value });
+    }
+    result = { cases };
+  } else if (probe === "oauth") {
+    const authResolve = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/auth/resolve.js")).href);
+    const credStoreMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/auth/credential-store.js")).href);
+    const allProviders = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/all.js")).href);
+    const googleProviderMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/google-ai-ultra.js")).href);
+    const clientIdentity = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/core/client-identity.js")).href);
+    const providerMap = new Map(allProviders.builtinProviders().map((p) => [p.id, p]));
+    providerMap.set("google-ai-ultra", googleProviderMod.googleAiUltraProvider(clientIdentity.PI_GOOGLE_AI_ULTRA_CLIENT));
+    const settle = (fn) => { try { return { ok: true, value: JSON.parse(JSON.stringify(fn())) }; } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; } };
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      const providerId = c.provider;
+      const provider = providerMap.get(providerId);
+      const name = c.name ?? "";
+      if (c.kind === "meta") {
+        const oauth = provider?.auth?.oauth;
+        cases.push({ name, ok: true, value: oauth ? { name: oauth.name, isSubscription: oauth.isSubscription === true, ...(oauth.loginLabel !== undefined ? { loginLabel: oauth.loginLabel } : {}), ...(oauth.signedInLabel !== undefined ? { signedInLabel: oauth.signedInLabel } : {}) } : null });
+      } else if (c.kind === "toAuth") {
+        let out;
+        try {
+          const oauth = provider?.auth?.oauth;
+          if (!oauth) throw new Error(`Provider ${providerId} has no OAuth handler`);
+          const auth = await oauth.toAuth(c.credential ?? {});
+          out = { ok: true, value: JSON.parse(JSON.stringify(auth)) };
+        } catch (e) { out = { ok: false, error: e instanceof Error ? e.message : String(e) }; }
+        cases.push({ name, ...out });
+      } else if (c.kind === "refresh" || c.kind === "resolve") {
+        const requests = [];
+        const responses = [...(c.responses ?? [])];
+        const realFetch = globalThis.fetch;
+        const realDateNow = Date.now;
+        const envBackup = {};
+        const env = c.env ?? {};
+        for (const [k, v] of Object.entries(env)) { envBackup[k] = process.env[k]; process.env[k] = String(v); }
+        const now = c.nowMs ?? 1700000000000;
+        Date.now = () => now;
+        globalThis.fetch = async (input, init = {}) => {
+          const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+          const method = init.method ?? "GET";
+          const headers = {};
+          if (init.headers) new Headers(init.headers).forEach((v, k) => { headers[k.toLowerCase()] = v; });
+          const body = init.body == null ? null : String(init.body);
+          requests.push({ method, url, headers, body });
+          const spec = responses.length > 0 ? responses.shift() : { status: 500, body: "no scripted response" };
+          if (spec.error !== undefined) throw new Error(spec.error);
+          const status = spec.status ?? 500;
+          const statusText = spec.statusText ?? "";
+          const responseBody = spec.json !== undefined ? JSON.stringify(spec.json) : (spec.body ?? "");
+          return new Response(responseBody, { status, statusText, headers: spec.headers ?? {} });
+        };
+        try {
+          if (c.kind === "refresh") {
+            try {
+              const oauth = provider?.auth?.oauth;
+              if (!oauth) throw new Error(`Provider ${providerId} has no OAuth handler`);
+              const updated = await oauth.refresh(c.credential ?? {}, new AbortController().signal);
+              cases.push({ name, ok: true, value: JSON.parse(JSON.stringify(updated)), requests });
+            } catch (e) {
+              cases.push({ name, ok: false, error: e instanceof Error ? e.message : String(e), requests });
+            }
+          } else {
+            const store = new credStoreMod.InMemoryCredentialStore();
+            if (c.credential) await store.modify(providerId, async () => c.credential);
+            const authContext = { env: async (key) => process.env[key], fileExists: async () => false };
+            const overrides = { ...(c.minValidityMs !== undefined ? { minOAuthValidityMs: c.minValidityMs } : {}) };
+            let value = null, error = null;
+            const calls = c.calls ?? 1;
+            try {
+              const oauth = provider?.auth?.oauth;
+              if (!oauth) throw new Error(`Provider ${providerId} has no OAuth handler`);
+              const providerObj = { id: providerId, name: providerId, auth: { oauth } };
+              for (let i = 0; i < calls; i++) {
+                const result = await authResolve.resolveProviderAuth(providerObj, store, authContext, overrides);
+                value = result ? JSON.parse(JSON.stringify(result.auth)) : null;
+              }
+            } catch (e) { error = e instanceof Error ? e.message : String(e); }
+            const stored = (await store.read(providerId)) ?? null;
+            cases.push({ name, ok: error === null, ...(error !== null ? { error } : { value }), stored: stored === null ? null : JSON.parse(JSON.stringify(stored)), requests });
+          }
+        } finally {
+          globalThis.fetch = realFetch;
+          Date.now = realDateNow;
+          for (const [k, old] of Object.entries(envBackup)) { if (old === undefined) delete process.env[k]; else process.env[k] = old; }
+        }
+      } else {
+        cases.push({ name, ok: false, error: "unknown kind" });
+      }
+    }
+    result = { cases };
+  } else if (probe === "chord") {
+    const chord = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/index.js")).href);
+    const snapMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/contracts/snapshot.js")).href);
+    const deltaMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/delta/index.js")).href);
+    const outputMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/output.js")).href);
+    const contextMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/context/index.js")).href);
+    const languageMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/surfaces/language.js")).href);
+    const translationsMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/surfaces/translations.js")).href);
+    const formatMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/surfaces/format.js")).href);
+    const themesMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/surfaces/themes.js")).href);
+    const failureMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/chord/dist/data/failure.js")).href);
+    const norm = (v) => JSON.parse(JSON.stringify(v));
+    const runTry = (fn) => { try { return { ok: true, value: norm(fn()) }; } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e), errorName: e && e.name ? e.name : "Error" }; } };
+    const schema = (spec) => spec;
+    const members = (spec) => {
+      if (spec && typeof spec === "object" && !Array.isArray(spec)) {
+        if ("method" in spec) {
+          const m = spec.method;
+          if (m.args === undefined && m.result === undefined) return chord.method();
+          if (m.args === undefined) return chord.method(undefined, schema(m.result));
+          if (m.result === undefined) return chord.method(schema(m.args));
+          return chord.method(schema(m.args), schema(m.result));
+        }
+        if ("event" in spec) return chord.event(schema(spec.event));
+        if ("keyed" in spec) return chord.keyed(schema(spec.keyed.schema ?? spec.keyed), spec.keyed.key ? chord.hostKind(spec.keyed.key) : undefined);
+        if ("followed" in spec) return chord.whileFollowed(schema(spec.followed));
+      }
+      return schema(spec);
+    };
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      const name = c.name ?? "";
+      let result;
+      const kind = c.kind ?? "";
+      if (kind === "schema") {
+        result = runTry(() => {
+          const snap = c.closed === true ? snapMod.snapshotArguments(c.source, c.path ?? "x") : snapMod.snapshotSchema(c.source, c.path ?? "x");
+          return { schema: snap.schema, normal: snap.normal, bytes: snap.bytes };
+        });
+      } else if (kind === "schemaFp") {
+        result = runTry(() => chord.schemaFingerprint(c.source, c.path ?? "x"));
+      } else if (kind === "contract") {
+        result = runTry(() => {
+          const decl = c.declaration ?? {};
+          let contract;
+          if (c.contractKind === "local") {
+            const converted = {};
+            for (const [k, v] of Object.entries(decl.members ?? {})) converted[k] = members(v);
+            contract = chord.local(c.name ?? "", { version: decl.version, params: decl.params ?? {}, members: converted });
+          } else {
+            const state = decl.state ? Object.fromEntries(Object.entries(decl.state).map(([k, v]) => [k, ("followed" in v) ? chord.whileFollowed(schema(v.followed)) : schema(v)])) : {};
+            const methods = decl.methods ? Object.fromEntries(Object.entries(decl.methods).map(([k, v]) => [k, members(v)])) : {};
+            const events = decl.events ? Object.fromEntries(Object.entries(decl.events).map(([k, v]) => [k, schema(v)])) : {};
+            contract = chord.remote(c.name ?? "", {
+              version: decl.version, params: decl.params ?? {}, hostAddress: () => ({ kind: "h", params: {}, key: "h" }),
+              state, methods, events, ticks: decl.ticks ?? {},
+            });
+          }
+          return { kind: contract.kind, name: contract.name, version: contract.version, fingerprint: contract.fingerprint, memberNames: chord.memberNames(contract), ticksOf: chord.ticksOf(contract) };
+        });
+      } else if (kind === "error") {
+        result = runTry(() => {
+          const op = c.op ?? "";
+          if (op === "invalid") {
+            const e = chord.invalid(c.reason ?? "", c.message ?? "", c.details);
+            return { name: e.name, isChordError: chord.isChordError(e), code: e.code, reason: e.reason, message: e.message, details: e.details, json: e.toJSON() };
+          }
+          if (op === "forbidden") {
+            const e = chord.forbidden(c.message ?? "", c.details);
+            return { name: e.name, isChordError: chord.isChordError(e), code: e.code, reason: e.reason, message: e.message, details: e.details, json: e.toJSON() };
+          }
+          if (op === "plugin") {
+            const e = new chord.PluginError(c.code ?? "", c.message ?? "", c.details);
+            return { name: e.name, isChordError: chord.isChordError(e), code: e.code, message: e.message, details: e.details };
+          }
+          if (op === "openFailure") {
+            const thrown = c.thrownKind === "chord" ? chord.invalid(c.reason ?? "args", c.message ?? "") : new Error(c.message ?? "");
+            return failureMod.openFailure(thrown, c.label ?? "open");
+          }
+          throw new Error("unknown error op");
+        });
+      } else if (kind === "deltaApply") {
+        result = runTry(() => deltaMod.applyImmutableBatches(c.target, c.batches ?? []));
+      } else if (kind === "deltaMixed") {
+        result = runTry(() => {
+          const target = c.target;
+          const applied = deltaMod.apply(target, c.ops ?? []);
+          return { target, result: applied };
+        });
+      } else if (kind === "deltaCodec") {
+        result = runTry(() => {
+          const encoder = deltaMod.encoder();
+          const decoder = deltaMod.decoder();
+          const encoded = [], decoded = [];
+          for (const batch of c.batches ?? []) {
+            const wire = encoder.encode(batch);
+            encoded.push(wire);
+            decoded.push(decoder.decode(wire));
+          }
+          return { encoded, decoded };
+        });
+      } else if (kind === "pending") {
+        result = runTry(() => {
+          const pending = new deltaMod.PendingOps();
+          const timeline = [];
+          for (const step of c.steps ?? []) {
+            if ("push" in step) { pending.push(step.push); timeline.push({ size: pending.size }); }
+            else if (step.take === true) { const take = pending.take(); timeline.push({ take, size: pending.size }); }
+          }
+          return timeline;
+        });
+      } else if (kind === "output") {
+        const op = c.op ?? "";
+        result = runTry(() => {
+          if (op === "sanitize") return outputMod.sanitizeOutput(c.text ?? "");
+          if (op === "bytes") return outputMod.utf8ByteLength(c.text ?? "");
+          if (op === "bound") { const s = outputMod.boundOutput(c.text ?? "", c.limits); return s; }
+          if (op === "buffer") {
+            const buffer = new outputMod.OutputBuffer(c.limits);
+            const stored = [];
+            for (const chunk of c.chunks ?? []) {
+              let accepted;
+              if (chunk.base64 !== undefined) accepted = buffer.push(new Uint8Array(Buffer.from(chunk.base64, "base64")), chunk.skip);
+              else accepted = buffer.push(chunk.text ?? "", chunk.skip);
+              stored.push({ accepted, storedBytes: buffer.storedBytes });
+            }
+            if (c.end === true) buffer.end();
+            const snap = buffer.snapshot();
+            return { stored, text: snap.text, droppedBytes: snap.droppedBytes, droppedLines: snap.droppedLines };
+          }
+          throw new Error("unknown output op");
+        });
+      } else if (kind === "context") {
+        result = runTry(() => {
+          const key = contextMod.createContextKey(c.description ?? "k");
+          const key2 = contextMod.createContextKey("other");
+          const ctx = contextMod.withContextValue(key, c.value ?? "", contextMod.BACKGROUND_CONTEXT);
+          const nested = contextMod.withContextValue(key2, 42, ctx);
+          const noAbort = contextMod.withoutAbortSignal(ctx);
+          const { context: cancelCtx, cancel } = contextMod.withCancel(ctx);
+          const before = cancelCtx.abortSignal?.aborted === true;
+          cancel();
+          const after = cancelCtx.abortSignal?.aborted === true;
+          const missing = contextMod.createContextKey("missing");
+          return {
+            background: contextMod.BACKGROUND_CONTEXT.toString(), todo: contextMod.TODO_CONTEXT.toString(),
+            ctx: ctx.toString(), nested: nested.toString(),
+            value: ctx.value(key), nestedOuter: nested.value(key), nestedInner: nested.value(key2),
+            missing: ctx.value(missing) === undefined,
+            noAbort: noAbort.toString(), cancelBefore: before, cancelAfter: after,
+          };
+        });
+      } else if (kind === "surface") {
+        const op = c.op ?? "";
+        result = runTry(() => {
+          if (op === "locale") {
+            const lang = c.directionTag ? languageMod.createLanguage(translationsMod.canonicalLocale(c.directionTag) ?? c.directionTag, translationsMod.NO_TRANSLATIONS, () => {}) : undefined;
+            return {
+              canonical: translationsMod.canonicalLocale(c.tag),
+              direction: lang ? lang.dir : null,
+              matched: languageMod.matchLocale(c.preferred ?? [], c.offered ?? []),
+              resolved: languageMod.resolveLocale(c.pick ?? null, c.preferred ?? [], c.offered ?? []),
+            };
+          }
+          if (op === "theme") {
+            const out = {};
+            if (c.themes) {
+              const active = themesMod.activeTheme(c.themes, c.pick ?? { dark: null, light: null }, c.mode ?? "dark");
+              out.active = active;
+              out.variables = themesMod.themeVariables(active);
+            }
+            if (c.theme && c.colors) out.colors = c.colors.map((s) => themesMod.terminalColor(c.theme, s.role, s.depth ?? "truecolor", s.layer ?? "fg"));
+            return out;
+          }
+          if (op === "format") {
+            const lang = languageMod.createLanguage(c.locale, translationsMod.NO_TRANSLATIONS, () => {});
+            return languageMod.inLanguage(lang, () => ({
+              number: formatMod.formatNumber(c.number ?? 0),
+              time: formatMod.formatTime(c.time ?? 0),
+            }));
+          }
+          throw new Error("unknown surface op");
+        });
+      } else {
+        result = { ok: false, error: "unknown kind", errorName: "Error" };
+      }
+      cases.push({ name, ...result });
+    }
+    result = { cases };
+  } else if (probe === "apps") {
+    const fp = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p4/src/api/v1/shared/full-paths.ts")).href);
+    const p4Files = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p4/src/files.ts")).href);
+    const p4Pipe = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p4/src/local-pipe.ts")).href);
+    const p2Dirs = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/runtime/host-dirs.ts")).href);
+    const p2Name = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/runtime/server-name-file.ts")).href);
+    const p2Config = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/runtime/config-json.ts")).href);
+    const p2Loc = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/runtime/location.ts")).href);
+    const p2Model = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/runtime/default-model.ts")).href);
+    const p2Owner = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/runtime/owner-link.ts")).href);
+    const p2Local = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/runtime/local-owner.ts")).href);
+    const p2Filter = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/hosts/tui-filter.ts")).href);
+    const p2Prin = await import(pathToFileURL(resolve(root, ".oracle/pi/apps/p2/src/hosts/principals.ts")).href);
+    const norm = (v) => JSON.parse(JSON.stringify(v === undefined ? null : v));
+    const runTry = (fn) => { try { return { ok: true, value: norm(fn()) }; } catch (e) { return { ok: false, error: e instanceof Error ? e.message : String(e) }; } };
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      const name = c.name ?? "";
+      const kind = c.kind ?? "";
+      let result;
+      if (kind === "fullPaths") {
+        const op = c.op ?? "";
+        result = runTry(() => {
+          switch (op) {
+            case "isFullPath": return fp.isFullPath(c.path ?? "");
+            case "pathParts": {
+              const p = fp.pathParts(c.path ?? "", c.relative ?? "");
+              return p === undefined ? null : { system: p.rules.system, root: p.root, names: p.names };
+            }
+            case "normalPath": return fp.normalPath(c.path ?? "") ?? null;
+            case "resolvedPath": return fp.resolvedPath(c.folder ?? "", c.relative ?? "") ?? null;
+            case "appendedPath": return fp.appendedPath(c.folder ?? "", c.relative ?? "") ?? null;
+            case "parentPath": return fp.parentPath(c.path ?? "") ?? null;
+            case "lastName": return fp.lastName(c.path ?? "");
+            case "pathBelow": return fp.pathBelow(c.folder ?? "", c.path ?? "") ?? null;
+            case "fromHome": return fp.fromHome(c.path ?? "", c.home ?? "") ?? null;
+            case "pathSegments": return fp.pathSegments(c.path ?? "");
+            case "segmentsPath": return fp.segmentsPath(c.segments ?? []) ?? null;
+            case "fileUrlPath": return fp.fileUrlPath(new URL(c.url));
+            case "lastSeparator": return fp.lastSeparator(c.text ?? "", c.folder ?? "");
+            default: throw new Error("unknown fullPaths op");
+          }
+        });
+      } else if (kind === "p4") {
+        const op = c.op ?? "";
+        result = runTry(() => {
+          switch (op) {
+            case "isPiName": return p4Files.isPiName(c.name);
+            case "inOneDirectory": return p4Files.inOneDirectory(c.dir ?? "");
+            case "serverLog": return p4Files.serverLog(c.stateDir ?? "");
+            case "piDirsOn": return p4Files.piDirsOn(c.platform ?? "linux", c.env ?? {}, c.home ?? "", c.name ?? "default");
+            case "pisDirsOn": return p4Files.pisDirsOn(c.platform ?? "linux", c.env ?? {}, c.home ?? "");
+            case "pipeOf": return p4Pipe.pipeOf(c.path ?? "");
+            case "isNonce": return p4Pipe.isNonce(c.line ?? "");
+            case "proofOf": return p4Pipe.proofOf(c.key ?? "", c.nonce ?? "");
+            case "isProof": return p4Pipe.isProof(c.line ?? "", c.key ?? "", c.nonce ?? "");
+            default: throw new Error("unknown p4 op");
+          }
+        });
+      } else if (kind === "p2") {
+        const op = c.op ?? "";
+        result = runTry(() => {
+          if (op === "hostDirs") {
+            const d = c.dataDir ?? "";
+            return {
+              server: p2Dirs.serverDirectory(d), plugins: p2Dirs.userPluginsDirectory(d),
+              session: p2Dirs.sessionDirectory(d, c.id ?? "s1"), store: p2Dirs.hostStore(d),
+              files: p2Dirs.hostFiles(d), telemetry: p2Dirs.telemetryStore(d),
+            };
+          }
+          if (op === "serverName") return p2Name.normalizeServerName(c.input ?? "") ?? null;
+          if (op === "stripJsonComments") return p2Config.stripJsonComments(c.input ?? "");
+          if (op === "stripBom") return p2Config.stripBom(c.input ?? "");
+          if (op === "location") {
+            const a = c.a ?? {}, b = c.b ?? {};
+            return {
+              same: p2Loc.sameLocation(a, b), text: p2Loc.locationText(a), shortPath: p2Loc.shortPath(c.path ?? ""),
+              isRooted: p2Loc.isRooted(c.path ?? ""), joinPath: p2Loc.joinPath(c.base ?? "", c.rel ?? ""),
+              parsed: p2Loc.parseLocation(c.text ?? "", c.envs ?? [], { env: c.fallbackEnv ?? null, ...(c.fallbackCwd !== undefined ? { cwd: c.fallbackCwd } : {}) }),
+            };
+          }
+          if (op === "parseLocation") return p2Loc.parseLocation(c.text ?? "", c.envs ?? [], { env: c.fallbackEnv ?? null, ...(c.fallbackCwd !== undefined ? { cwd: c.fallbackCwd } : {}) });
+          if (op === "envDefaultModel") return p2Model.envDefaultModel(c.env ?? {}) ?? null;
+          if (op === "ownerOrigin") return p2Owner.ownerOrigin(c.value ?? "").origin;
+          if (op === "ownerLinkToken") return p2Owner.ownerLinkToken(c.value ?? "", new URL(c.origin));
+          if (op === "localOwnerProof") return p2Local.localOwnerProof(c.key ?? "", c.port ?? 0, c.challenge ?? "");
+          if (op === "filter") return p2Filter.filterTerminalOutput(c.input ?? "", c.modes ? new Set(c.modes) : p2Filter.BASE_MODES);
+          if (op === "parseAllowedHosts") return p2Prin.parseAllowedHosts(c.value);
+          if (op === "principals") {
+            const r = c.request ?? {};
+            const allowed = c.allowed ?? [];
+            const origin = p2Prin.requestOrigin(r, allowed);
+            return {
+              origin: origin ? { origin: origin.origin, remote: origin.remote, port: origin.port } : null,
+              sameOrigin: origin ? p2Prin.sameOrigin(r, origin) : null,
+              foreign: p2Prin.foreignBrowserRequest(r),
+              crossSiteRead: p2Prin.crossSiteRead(r),
+              pageNavigation: p2Prin.pageNavigation(r),
+              csp: p2Prin.contentSecurityPolicy(c.nonce ?? "", origin),
+            };
+          }
+          if (op === "csp") return p2Prin.contentSecurityPolicy(c.nonce ?? "", undefined);
+          throw new Error("unknown p2 op");
+        });
+      } else result = { ok: false, error: "unknown kind" };
+      cases.push({ name, ...result });
+    }
+    result = { cases };
+  } else if (probe === "durable") {
+    const durableMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/durable/dist/index.js")).href);
+    const storage = new durableMod.MemoryStorage();
+    const context = {};
+    const results = [];
+    const runTry = async (fn) => {
+      try { return { ok: true, value: await fn() }; }
+      catch (e) { return { ok: false, error: (e && e.name ? e.name : "Error") + ": " + (e && e.message ? e.message : String(e)) }; }
+    };
+    for (const op of input.ops ?? []) {
+      let res;
+      try {
+        if (op.op === "mintId") res = { ok: true, value: await storage.mintId() };
+        else if (op.op === "commit") {
+          const received = [];
+          const result = await storage.commit(op.batches, (index, seq) => received.push({ index, seq }), context);
+          res = { ok: true, value: { kind: result.kind, stored: result.stored, ...(result.refused !== undefined ? { refused: result.refused.message ?? String(result.refused) } : {}), received } };
+        } else if (op.op === "conversation") res = await runTry(async () => (await storage.conversation(op.id, context)) ?? null);
+        else if (op.op === "scanConversations") res = await runTry(async () => await storage.scanConversations(op.query ?? {}, op.limit, op.cursor, context));
+        else if (op.op === "entry") res = await runTry(async () => op.conversationId !== undefined ? ((await storage.entry(op.conversationId, op.id, context)) ?? null) : ((await storage.entry(op.id, context)) ?? null));
+        else if (op.op === "scanEntries") res = await runTry(async () => await storage.scanEntries(op.query, op.limit, op.cursor, context));
+        else if (op.op === "latestHeadMarker") res = await runTry(async () => (await storage.findLatestHeadMarker(op.conversationId, op.atOrBeforeEntryId, context)) ?? null);
+        else if (op.op === "task") res = await runTry(async () => (await storage.task(op.id, context)) ?? null);
+        else if (op.op === "scanTasks") res = await runTry(async () => await storage.scanTasks(op.query ?? {}, op.limit, op.cursor, context));
+        else if (op.op === "submission") res = await runTry(async () => (await storage.submission(op.id, context)) ?? null);
+        else if (op.op === "scanSubmissions") res = await runTry(async () => await storage.scanSubmissions(op.query ?? {}, op.limit, op.cursor, context));
+        else if (op.op === "submissionByRequest") res = await runTry(async () => (await storage.submissionByRequest(op.conversationId, op.requestId, context)) ?? null);
+        else if (op.op === "findDocument") res = await runTry(async () => (await storage.findDocument(op.address, op.at ?? "current", context)) ?? null);
+        else if (op.op === "document") res = await runTry(async () => (await storage.document(op.id, op.at ?? "current", context)) ?? null);
+        else if (op.op === "scanDocuments") res = await runTry(async () => await storage.scanDocuments(op.query, op.limit, op.cursor, context));
+        else if (op.op === "close") { await storage.close(context); res = { ok: true, value: null }; }
+        else res = { ok: false, error: "unknown op" };
+      } catch (e) {
+        res = { ok: false, error: (e && e.name ? e.name : "Error") + ": " + (e && e.message ? e.message : String(e)) };
+      }
+      results.push({ name: op.name ?? "", ...JSON.parse(JSON.stringify(res)) });
     }
     result = { results };
   } else {

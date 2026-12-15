@@ -53,29 +53,112 @@ def inner_main(argv: list[str]) -> int:
     return 127  # pragma: no cover
 
 
+def _host_submounts_under(prefix: str) -> list[str]:
+    result = []
+    try:
+        lines = Path("/proc/self/mountinfo").read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return result
+    prefix_slash = prefix.rstrip("/") + "/"
+    for line in lines:
+        parts = line.split()
+        if len(parts) < 5:
+            continue
+        mp = parts[4].replace("\\040", " ")
+        if mp.startswith(prefix_slash):
+            result.append(mp)
+    return sorted(result)
+
+
+# Explicit mount allowlist.  Nothing is mounted from the host root tree
+# unless it appears here; in particular /run, /var/run, /root, /home (other
+# than the pinned toolchain subpaths and the repository) and host service
+# sockets are never exposed inside the sandbox.
+SYSTEM_RO_DIRS = ("/usr",)
+SYSTEM_RO_ETC = (
+    "alternatives", "ssl", "ca-certificates", "ld.so.cache", "ld.so.conf",
+    "ld.so.conf.d", "passwd", "group", "nsswitch.conf", "hosts", "hostname",
+    "resolv.conf", "localtime", "timezone", "protocols", "services",
+    "mime.types", "dotnet", "gitconfig",
+)
+ROOT_SYMLINKS = (
+    ("/bin", "usr/bin"),
+    ("/sbin", "usr/sbin"),
+    ("/lib", "usr/lib"),
+    ("/lib64", "usr/lib64"),
+)
+HOME_TOOLCHAINS = (".dotnet", ".nuget", ".config/nvm")
+
+
 def build_bwrap_command(command: list[str]) -> list[str]:
     if shutil.which("bwrap") is None:
         raise SystemExit("isolated-run FAILED: bubblewrap (bwrap) is required for deterministic isolation")
     home = Path.home()
+    root = ROOT
     cmd = [
         "bwrap",
         "--die-with-parent",
         "--unshare-user", "--uid", "0", "--gid", "0",
         "--cap-add", "CAP_NET_ADMIN",
         "--unshare-net", "--unshare-pid", "--unshare-ipc", "--unshare-uts", "--unshare-cgroup",
-        "--ro-bind", "/", "/",
-        "--dev", "/dev",
-        "--proc", "/proc",
-        "--tmpfs", str(home),
+        # Empty tmpfs root: only the explicit allowlist below is mounted.
+        "--tmpfs", "/",
     ]
+    # Standard root symlinks into /usr (recreated in the isolated root).
+    for link, target in ROOT_SYMLINKS:
+        cmd += ["--symlink", target, link]
+    for path_str in SYSTEM_RO_DIRS:
+        path = Path(path_str)
+        if path.exists():
+            cmd += ["--ro-bind", str(path), str(path)]
+            # A recursive bind inherits any host submounts under the source
+            # (e.g. container-injected helper binaries).  Mask those
+            # submounts so only the allowlisted directory tree is visible.
+            for mp in _host_submounts_under(path_str):
+                target = Path(mp)
+                if target.is_dir():
+                    cmd += ["--tmpfs", mp]
+                else:
+                    cmd += ["--ro-bind", "/dev/null", mp]
+    etc_present = [(Path("/etc") / name) for name in SYSTEM_RO_ETC if (Path("/etc") / name).exists()]
+    if etc_present:
+        cmd += ["--dir", "/etc"]
+        for path in etc_present:
+            cmd += ["--ro-bind", str(path), str(path)]
+    cmd += ["--dev", "/dev", "--proc", "/proc"]
+
+    # Home directory: expose only pinned toolchain paths read-only.  All other
+    # real home content (dotfiles, credentials, sockets) stays hidden.
+    cmd += ["--dir", "/home", "--dir", str(home)]
     for rel in (".dotnet", ".nuget", ".config/nvm"):
         path = home / rel
         if path.exists():
+            parent = Path(str(path)).parent
+            if parent != home:
+                cmd += ["--dir", str(parent)]
             cmd += ["--ro-bind", str(path), str(path)]
-    # Only the repository is exposed under its real path, read-only. The ignored
-    # .verify package-cache directory is writable for harness setup.
-    (ROOT / ".verify").mkdir(parents=True, exist_ok=True)
-    cmd += ["--ro-bind", str(ROOT), str(ROOT), "--bind", str(ROOT / ".verify"), str(ROOT / ".verify")]
+
+    # Repository at its real path, read-only; only .verify is writable for
+    # harness package setup and evidence output.
+    if not str(root).startswith(str(home) + "/"):
+        parent = root.parent
+        # Ensure parent directories exist inside the tmpfs root.
+        chain = []
+        cur = parent
+        while cur not in (Path("/"), home, Path("/home")):
+            chain.append(cur)
+            if cur.parent == cur:
+                break
+            cur = cur.parent
+        for directory in reversed(chain):
+            if not (home / directory.relative_to(home)).exists() if directory.is_relative_to(home) else False:
+                pass
+            cmd += ["--dir", str(directory)]
+    elif root.parent != home:
+        cmd += ["--dir", str(root.parent)]
+    (root / ".verify").mkdir(parents=True, exist_ok=True)
+    cmd += ["--ro-bind", str(root), str(root), "--bind", str(root / ".verify"), str(root / ".verify")]
+
     cmd += [
         "--tmpfs", "/tmp",
         "--dir", "/tmp/home",

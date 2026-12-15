@@ -1,0 +1,571 @@
+{
+  "category": "evals",
+  "probe": "evals",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "parse_valid",
+        "kind": "parseCases",
+        "value": [
+          {
+            "name": "Suite > case one",
+            "file": "a.ts"
+          },
+          {
+            "name": " Suite2 > case2 ",
+            "file": "b.ts"
+          }
+        ]
+      },
+      {
+        "name": "parse_nonarray",
+        "kind": "parseCases",
+        "value": {}
+      },
+      {
+        "name": "parse_bad_item",
+        "kind": "parseCases",
+        "value": [
+          {
+            "name": 1,
+            "file": "a.ts"
+          }
+        ]
+      },
+      {
+        "name": "parse_bad_name",
+        "kind": "parseCases",
+        "value": [
+          {
+            "name": "No separator",
+            "file": "a.ts"
+          }
+        ]
+      },
+      {
+        "name": "parse_extra_parts",
+        "kind": "parseCases",
+        "value": [
+          {
+            "name": "A > B > C",
+            "file": "a.ts"
+          }
+        ]
+      },
+      {
+        "name": "parse_duplicate",
+        "kind": "parseCases",
+        "value": [
+          {
+            "name": "A > B",
+            "file": "a.ts"
+          },
+          {
+            "name": "A > B",
+            "file": "b.ts"
+          }
+        ]
+      },
+      {
+        "name": "plan_basic",
+        "kind": "createPlan",
+        "cases": [
+          {
+            "name": "Set > Case",
+            "file": "x.ts"
+          }
+        ],
+        "model": "stub/model",
+        "runs": 2
+      },
+      {
+        "name": "plan_bad_model",
+        "kind": "createPlan",
+        "cases": [],
+        "model": "bad",
+        "runs": 1
+      },
+      {
+        "name": "plan_bad_runs",
+        "kind": "createPlan",
+        "cases": [],
+        "model": "stub/model",
+        "runs": 0
+      },
+      {
+        "name": "summarize_full",
+        "kind": "summarize",
+        "protocolDigest": "digest-1",
+        "expectedRuns": [
+          {
+            "evalSet": "alpha",
+            "caseId": "case1",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1
+          },
+          {
+            "evalSet": "alpha",
+            "caseId": "case1",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1
+          },
+          {
+            "evalSet": "alpha",
+            "caseId": "case2",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0
+          },
+          {
+            "evalSet": "alpha",
+            "caseId": "case2",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1
+          },
+          {
+            "evalSet": "beta",
+            "caseId": "case1",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0
+          },
+          {
+            "evalSet": "beta",
+            "caseId": "case1",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0
+          }
+        ],
+        "observations": [
+          {
+            "evalSet": "alpha",
+            "caseId": "case1",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1,
+            "totalTokens": 100,
+            "toolCalls": 2,
+            "totalMs": 1000,
+            "estimatedCostUsd": 0.01
+          },
+          {
+            "evalSet": "alpha",
+            "caseId": "case1",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1,
+            "totalTokens": 120,
+            "toolCalls": 3,
+            "totalMs": 1200,
+            "estimatedCostUsd": 0.012
+          },
+          {
+            "evalSet": "alpha",
+            "caseId": "case2",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0,
+            "totalTokens": 90,
+            "toolCalls": 1,
+            "totalMs": 900,
+            "estimatedCostUsd": 0.008
+          },
+          {
+            "evalSet": "alpha",
+            "caseId": "case2",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1,
+            "totalTokens": 110,
+            "toolCalls": 2,
+            "totalMs": 1100,
+            "estimatedCostUsd": 0.011
+          },
+          {
+            "evalSet": "beta",
+            "caseId": "case1",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0,
+            "totalTokens": 80,
+            "toolCalls": 1,
+            "totalMs": 800,
+            "estimatedCostUsd": 0.005
+          },
+          {
+            "evalSet": "beta",
+            "caseId": "case1",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0,
+            "totalTokens": 85,
+            "toolCalls": 1,
+            "totalMs": 850,
+            "estimatedCostUsd": 0.006
+          }
+        ]
+      },
+      {
+        "name": "summarize_blocked",
+        "kind": "summarize",
+        "protocolDigest": "digest-2",
+        "expectedRuns": [
+          {
+            "evalSet": "gamma",
+            "caseId": "case1",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1
+          },
+          {
+            "evalSet": "gamma",
+            "caseId": "case1",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1
+          },
+          {
+            "evalSet": "gamma",
+            "caseId": "case2",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0
+          },
+          {
+            "evalSet": "gamma",
+            "caseId": "case2",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0
+          }
+        ],
+        "observations": [
+          {
+            "evalSet": "gamma",
+            "caseId": "case1",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "errored"
+          },
+          {
+            "evalSet": "gamma",
+            "caseId": "case1",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 1
+          },
+          {
+            "evalSet": "gamma",
+            "caseId": "case2",
+            "variant": "without_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0
+          },
+          {
+            "evalSet": "gamma",
+            "caseId": "case2",
+            "variant": "with_docs",
+            "model": "stub/model",
+            "runNumber": 1,
+            "outcome": "scored",
+            "score": 0,
+            "totalTokens": 50
+          }
+        ]
+      },
+      {
+        "name": "format_report",
+        "kind": "formatReport",
+        "report": {
+          "schemaVersion": 3,
+          "protocolDigest": "abc",
+          "control": "without_docs",
+          "treatment": "with_docs",
+          "comparisons": [
+            {
+              "evalSet": "alpha",
+              "totalPairs": 2,
+              "eligiblePairs": 2,
+              "blockedPairs": 0,
+              "controlPassRate": 0.5,
+              "treatmentPassRate": 1.0,
+              "lift": 0.5,
+              "flags": [
+                "treatment-saturated"
+              ],
+              "totalTokens": {
+                "eligiblePairs": 2,
+                "controlMean": 95.0,
+                "treatmentMean": 115.0,
+                "meanDelta": 20.0
+              },
+              "toolCalls": {
+                "eligiblePairs": 2,
+                "controlMean": 1.5,
+                "treatmentMean": 2.5,
+                "meanDelta": 1.0
+              },
+              "totalMs": {
+                "eligiblePairs": 2,
+                "controlMean": 950.0,
+                "treatmentMean": 1150.0,
+                "meanDelta": 200.0
+              },
+              "estimatedCostUsd": {
+                "eligiblePairs": 2,
+                "controlMean": 0.009,
+                "treatmentMean": 0.0115,
+                "meanDelta": 0.0025
+              }
+            },
+            {
+              "evalSet": "gamma",
+              "totalPairs": 2,
+              "eligiblePairs": 0,
+              "blockedPairs": 2,
+              "controlPassRate": null,
+              "treatmentPassRate": null,
+              "lift": null,
+              "flags": [],
+              "totalTokens": {
+                "eligiblePairs": 0,
+                "controlMean": null,
+                "treatmentMean": null,
+                "meanDelta": null
+              },
+              "toolCalls": {
+                "eligiblePairs": 0,
+                "controlMean": null,
+                "treatmentMean": null,
+                "meanDelta": null
+              },
+              "totalMs": {
+                "eligiblePairs": 0,
+                "controlMean": null,
+                "treatmentMean": null,
+                "meanDelta": null
+              },
+              "estimatedCostUsd": {
+                "eligiblePairs": 0,
+                "controlMean": null,
+                "treatmentMean": null,
+                "meanDelta": null
+              }
+            }
+          ],
+          "blockedPairs": [
+            {
+              "evalSet": "gamma",
+              "caseId": "case1",
+              "model": "stub/model",
+              "runNumber": 1,
+              "reasons": [
+                "without_docs: errored",
+                "with_docs: design expected 1 run, found 1"
+              ]
+            }
+          ],
+          "operationalTotals": [
+            {
+              "variant": "without_docs",
+              "runs": 4,
+              "inputTokens": {
+                "availableRuns": 4,
+                "total": 100
+              },
+              "outputTokens": {
+                "availableRuns": 4,
+                "total": 50
+              },
+              "cacheReadTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "cacheWriteTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "totalTokens": {
+                "availableRuns": 4,
+                "total": 400
+              },
+              "toolCalls": {
+                "availableRuns": 4,
+                "total": 6
+              },
+              "totalMs": {
+                "availableRuns": 4,
+                "total": 4000
+              },
+              "estimatedCostUsd": {
+                "availableRuns": 4,
+                "total": 0.04
+              }
+            },
+            {
+              "variant": "with_docs",
+              "runs": 4,
+              "inputTokens": {
+                "availableRuns": 4,
+                "total": 110
+              },
+              "outputTokens": {
+                "availableRuns": 4,
+                "total": 60
+              },
+              "cacheReadTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "cacheWriteTokens": {
+                "availableRuns": 0,
+                "total": null
+              },
+              "totalTokens": {
+                "availableRuns": 4,
+                "total": 450
+              },
+              "toolCalls": {
+                "availableRuns": 4,
+                "total": 7
+              },
+              "totalMs": {
+                "availableRuns": 4,
+                "total": 4500
+              },
+              "estimatedCostUsd": {
+                "availableRuns": 4,
+                "total": 0.045
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "errored_task",
+        "kind": "errored",
+        "task": {
+          "evalSet": "a",
+          "caseId": "b",
+          "variant": "with_docs",
+          "model": "p/m",
+          "runNumber": 3
+        }
+      },
+      {
+        "name": "model_explicit",
+        "kind": "modelSelection",
+        "explicit": {
+          "provider": " openai ",
+          "id": " gpt "
+        },
+        "env": {}
+      },
+      {
+        "name": "model_env",
+        "kind": "modelSelection",
+        "explicit": null,
+        "env": {
+          "PI_PROVIDER": "anthropic",
+          "PI_MODEL": "claude"
+        }
+      },
+      {
+        "name": "model_missing_both",
+        "kind": "modelSelection",
+        "explicit": null,
+        "env": {}
+      },
+      {
+        "name": "model_missing_one",
+        "kind": "modelSelection",
+        "explicit": {
+          "provider": "openai"
+        },
+        "env": {
+          "PI_MODEL": "x"
+        }
+      },
+      {
+        "name": "doc_variant_without",
+        "kind": "docVariant",
+        "value": "without_docs"
+      },
+      {
+        "name": "doc_variant_with",
+        "kind": "docVariant",
+        "value": "with_docs"
+      },
+      {
+        "name": "doc_variant_bad",
+        "kind": "docVariant",
+        "value": "bad"
+      },
+      {
+        "name": "exclude_docs",
+        "kind": "excludeDocs",
+        "prompt": "before\n<docs>\ndoc text\n</docs>\n<cwd>\n/work\n</cwd>\nafter"
+      },
+      {
+        "name": "exclude_docs_missing",
+        "kind": "excludeDocs",
+        "prompt": "before\n<cwd>\n/work\n</cwd>"
+      },
+      {
+        "name": "exclude_docs_incomplete",
+        "kind": "excludeDocs",
+        "prompt": "x\n<docs>\ndoc\n<cwd>\n/work\n</cwd>"
+      },
+      {
+        "name": "exclude_docs_no_cwd",
+        "kind": "excludeDocs",
+        "prompt": "x\n<docs>\ndoc\n</docs>"
+      },
+      {
+        "name": "doc_tools",
+        "kind": "docTools"
+      }
+    ]
+  }
+}

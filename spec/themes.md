@@ -1,6 +1,6 @@
 # Themes
 
-Matrix row: **CFG-008**. Fixtures: `themes_contracts`, `themes_lifecycle`, `themes_settings`.
+Matrix row: **CFG-008**. Fixtures: `themes_contracts`, `themes_lifecycle`, `themes_settings`, `themes_invalid_diag`.
 
 ## Color model {#colors}
 

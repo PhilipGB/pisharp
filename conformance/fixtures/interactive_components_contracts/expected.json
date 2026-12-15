@@ -1,0 +1,441 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "name": "formatTokens",
+        "value": [
+          "0",
+          "999",
+          "1.0k",
+          "1.5k",
+          "10.0k",
+          "10k",
+          "123k",
+          "999k",
+          "1.0M",
+          "1.5M",
+          "10.0M",
+          "10M",
+          "12M"
+        ]
+      },
+      {
+        "name": "formatCwd1",
+        "value": "~/sub"
+      },
+      {
+        "name": "formatCwd2",
+        "value": "~"
+      },
+      {
+        "name": "formatCwd3",
+        "value": "/tmp/x"
+      },
+      {
+        "name": "slash",
+        "value": [
+          {
+            "description": "Open settings menu",
+            "name": "settings"
+          },
+          {
+            "argumentHint": "<provider/model>",
+            "description": "Select model (opens selector UI)",
+            "name": "model"
+          },
+          {
+            "description": "Navigate session tree (switch branches)",
+            "name": "tree"
+          },
+          {
+            "argumentHint": "<level>",
+            "description": "Set thinking level",
+            "name": "thinking"
+          },
+          {
+            "description": "Enable/disable models for Ctrl+P cycling",
+            "name": "scoped-models"
+          },
+          {
+            "description": "Export session (HTML default, or specify path: .html/.jsonl)",
+            "name": "export"
+          },
+          {
+            "description": "Import a JSONL session, preserving its ID and working directory",
+            "name": "import"
+          },
+          {
+            "description": "Share session via a Radius artifact or a GitHub gist",
+            "name": "share"
+          },
+          {
+            "argumentHint": "<description>",
+            "description": "Report a bug to the Pi developers",
+            "name": "bug"
+          },
+          {
+            "description": "Copy last agent message to clipboard",
+            "name": "copy"
+          },
+          {
+            "description": "Set session display name",
+            "name": "name"
+          },
+          {
+            "description": "Show session info and stats",
+            "name": "session"
+          },
+          {
+            "description": "Show changelog entries",
+            "name": "changelog"
+          },
+          {
+            "description": "Show all keyboard shortcuts",
+            "name": "hotkeys"
+          },
+          {
+            "description": "Create a new fork from a previous user message",
+            "name": "fork"
+          },
+          {
+            "description": "Duplicate the current session at the current position",
+            "name": "clone"
+          },
+          {
+            "description": "Save project trust decision for future sessions",
+            "name": "trust"
+          },
+          {
+            "argumentHint": "<provider>",
+            "description": "Configure provider authentication",
+            "name": "login"
+          },
+          {
+            "description": "Remove provider authentication",
+            "name": "logout"
+          },
+          {
+            "description": "Start a new session",
+            "name": "new"
+          },
+          {
+            "description": "Manually compact the session context",
+            "name": "compact"
+          },
+          {
+            "description": "Resume another session",
+            "name": "resume"
+          },
+          {
+            "description": "Reload keybindings, extensions, skills, prompts, themes, and context files",
+            "name": "reload"
+          },
+          {
+            "description": "Quit pi",
+            "name": "quit"
+          }
+        ]
+      },
+      {
+        "name": "keyHints",
+        "value": [
+          {
+            "keyDisplayText": "Ctrl+O",
+            "keyHint": "\u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to do\u001b[39m",
+            "keyText": "ctrl+o"
+          },
+          {
+            "keyDisplayText": "Escape",
+            "keyHint": "\u001b[38;2;126;136;142mescape\u001b[39m\u001b[38;2;157;165;169m to do\u001b[39m",
+            "keyText": "escape"
+          },
+          {
+            "keyDisplayText": "Ctrl+L",
+            "keyHint": "\u001b[38;2;126;136;142mctrl+l\u001b[39m\u001b[38;2;157;165;169m to do\u001b[39m",
+            "keyText": "ctrl+l"
+          },
+          {
+            "keyDisplayText": "Alt+Enter",
+            "keyHint": "\u001b[38;2;126;136;142malt+enter\u001b[39m\u001b[38;2;157;165;169m to do\u001b[39m",
+            "keyText": "alt+enter"
+          },
+          {
+            "keyDisplayText": "",
+            "keyHint": "\u001b[38;2;126;136;142m\u001b[39m\u001b[38;2;157;165;169m to do\u001b[39m",
+            "keyText": ""
+          }
+        ]
+      },
+      {
+        "name": "userMessage",
+        "value": [
+          "\u001b]133;A\u0007\u001b[48;2;33;59;73m                                        \u001b[49m",
+          "\u001b[48;2;33;59;73m \u001b[38;2;222;224;225mHello \u001b[39m\u001b[1m\u001b[38;2;222;224;225mworld\u001b[39m\u001b[22m                            \u001b[49m",
+          "\u001b[48;2;33;59;73m                                        \u001b[49m",
+          "\u001b[48;2;33;59;73m \u001b[38;2;167;152;215m- \u001b[39m\u001b[38;2;222;224;225mitem one\u001b[39m                             \u001b[49m",
+          "\u001b]133;B\u0007\u001b]133;C\u0007\u001b[48;2;33;59;73m                                        \u001b[49m"
+        ]
+      },
+      {
+        "name": "assistantText",
+        "value": [
+          "\u001b]133;A\u0007",
+          "\u001b]133;B\u0007\u001b]133;C\u0007 Answer \u001b[1mnow\u001b[22m                             "
+        ]
+      },
+      {
+        "name": "assistantThinking",
+        "value": [
+          "\u001b]133;A\u0007",
+          " \u001b[3m\u001b[38;2;150;160;164mThink \u001b[39m\u001b[23m\u001b[1m\u001b[3m\u001b[38;2;150;160;164mhard\u001b[39m\u001b[23m\u001b[22m                             ",
+          "",
+          "\u001b]133;B\u0007\u001b]133;C\u0007 Answer \u001b[1mnow\u001b[22m                             "
+        ]
+      },
+      {
+        "name": "assistantThinkingHidden",
+        "value": [
+          "\u001b]133;A\u0007",
+          " \u001b[3m\u001b[38;2;150;160;164mThinking...\u001b[39m\u001b[23m                            ",
+          "",
+          "\u001b]133;B\u0007\u001b]133;C\u0007 Answer \u001b[1mnow\u001b[22m                             "
+        ]
+      },
+      {
+        "name": "assistantError",
+        "value": [
+          "\u001b]133;A\u0007",
+          "\u001b]133;B\u0007\u001b]133;C\u0007 \u001b[38;2;234;127;129mError: boom\u001b[39m                            "
+        ]
+      },
+      {
+        "name": "assistantAborted",
+        "value": [
+          "\u001b]133;A\u0007",
+          " Partial                                ",
+          "",
+          "\u001b]133;B\u0007\u001b]133;C\u0007 \u001b[38;2;234;127;129mOperation aborted\u001b[39m                      "
+        ]
+      },
+      {
+        "name": "assistantLength",
+        "value": [
+          "\u001b]133;A\u0007",
+          " Cut                                    ",
+          "",
+          " \u001b[38;2;234;127;129mResponse was truncated before          ",
+          "\u001b]133;B\u0007\u001b]133;C\u0007 \u001b[38;2;234;127;129mcompletion.\u001b[39m                            "
+        ]
+      },
+      {
+        "name": "branchCollapsed",
+        "value": [
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;167;152;215m\u001b[1m[branch]\u001b[22m\u001b[39m                               \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;157;165;169mBranch summary (\u001b[39m\u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to expand)\u001b[39m      \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m"
+        ]
+      },
+      {
+        "name": "branchExpanded",
+        "value": [
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;167;152;215m\u001b[1m[branch]\u001b[22m\u001b[39m                               \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[1m\u001b[38;2;157;165;169mBranch Summary\u001b[39m\u001b[22m                         \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;157;165;169mBranch did things\u001b[39m                      \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m"
+        ]
+      },
+      {
+        "name": "compactionCollapsed",
+        "value": [
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;167;152;215m\u001b[1m[compaction]\u001b[22m\u001b[39m                           \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;157;165;169mCompacted from 12,345 tokens (\u001b[39m\u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m   \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;157;165;169mto expand)\u001b[39m                             \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m"
+        ]
+      },
+      {
+        "name": "compactionExpanded",
+        "value": [
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;167;152;215m\u001b[1m[compaction]\u001b[22m\u001b[39m                           \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[1m\u001b[38;2;157;165;169mCompacted from 12,345 tokens\u001b[39m\u001b[22m           \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;157;165;169mSummary text\u001b[39m                           \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m"
+        ]
+      },
+      {
+        "name": "customMessage",
+        "value": [
+          "",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;167;152;215m\u001b[1m[note]\u001b[22m\u001b[39m                                 \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m",
+          "\u001b[48;2;58;48;85m \u001b[38;2;157;165;169mCustom \u001b[39m\u001b[1m\u001b[38;2;157;165;169mbody\u001b[39m\u001b[22m                            \u001b[49m",
+          "\u001b[48;2;58;48;85m                                        \u001b[49m"
+        ]
+      },
+      {
+        "name": "bashSuccess",
+        "value": [
+          "",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m",
+          " \u001b[38;2;94;178;134m\u001b[1m$ echo hi\u001b[22m\u001b[39m                              ",
+          "                                        ",
+          " \u001b[38;2;157;165;169mline1\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mline2\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169m\u001b[39m                                       ",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m"
+        ]
+      },
+      {
+        "name": "bashLongCollapsed",
+        "value": [
+          "",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m",
+          " \u001b[38;2;94;178;134m\u001b[1m$ seq 25\u001b[22m\u001b[39m                               ",
+          " \u001b[38;2;157;165;169mout 7\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 8\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 9\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 10\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 11\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 12\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 13\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 14\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 15\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 16\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 17\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 18\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 19\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 20\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 21\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 22\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 23\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 24\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 25\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169m\u001b[39m                                       ",
+          "                                        ",
+          " \u001b[38;2;157;165;169m... 6 more lines (\u001b[39m\u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to expand\u001b[39m\u001b[38;2;157;165;169m)\u001b[39m    ",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m"
+        ]
+      },
+      {
+        "name": "bashLongExpanded",
+        "value": [
+          "",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m",
+          " \u001b[38;2;94;178;134m\u001b[1m$ seq 25\u001b[22m\u001b[39m                               ",
+          "                                        ",
+          " \u001b[38;2;157;165;169mout 1\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 2\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 3\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 4\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 5\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 6\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 7\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 8\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 9\u001b[39m                                  ",
+          " \u001b[38;2;157;165;169mout 10\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 11\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 12\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 13\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 14\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 15\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 16\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 17\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 18\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 19\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 20\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 21\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 22\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 23\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 24\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169mout 25\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169m\u001b[39m                                       ",
+          "                                        ",
+          " \u001b[38;2;157;165;169m(\u001b[39m\u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to collapse\u001b[39m\u001b[38;2;157;165;169m)\u001b[39m                   ",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m"
+        ]
+      },
+      {
+        "name": "bashError",
+        "value": [
+          "",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m",
+          " \u001b[38;2;94;178;134m\u001b[1m$ false\u001b[22m\u001b[39m                                ",
+          "                                        ",
+          " \u001b[38;2;157;165;169moops\u001b[39m                                   ",
+          " \u001b[38;2;157;165;169m\u001b[39m                                       ",
+          "                                        ",
+          " \u001b[38;2;234;127;129m(exit 2)\u001b[39m                               ",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m"
+        ]
+      },
+      {
+        "name": "bashCancelled",
+        "value": [
+          "",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m",
+          " \u001b[38;2;94;178;134m\u001b[1m$ sleep 9\u001b[22m\u001b[39m                              ",
+          "                                        ",
+          " \u001b[38;2;157;165;169mpartial\u001b[39m                                ",
+          " \u001b[38;2;157;165;169m\u001b[39m                                       ",
+          "                                        ",
+          " \u001b[38;2;205;154;34m(cancelled)\u001b[39m                            ",
+          "\u001b[38;2;94;178;134m────────────────────────────────────────\u001b[39m"
+        ]
+      },
+      {
+        "name": "bashDim",
+        "value": [
+          "",
+          "\u001b[38;2;126;136;142m────────────────────────────────────────\u001b[39m",
+          " \u001b[38;2;126;136;142m\u001b[1m$ echo secret\u001b[22m\u001b[39m                          ",
+          "                                        ",
+          " \u001b[38;2;157;165;169msecret\u001b[39m                                 ",
+          " \u001b[38;2;157;165;169m\u001b[39m                                       ",
+          "\u001b[38;2;126;136;142m────────────────────────────────────────\u001b[39m"
+        ]
+      },
+      {
+        "name": "footerBasic",
+        "value": [
+          "\u001b[38;2;126;136;142m/home/u/proj (main) • Test\u001b[39m",
+          "\u001b[38;2;126;136;142m↑12k ↓3.5k R2.0k W500 $0.045 12.5%/32k (auto)\u001b[39m\u001b[38;2;126;136;142m      test-model • medium\u001b[39m",
+          "line1 line2 Working"
+        ]
+      },
+      {
+        "name": "footerWarn",
+        "value": [
+          "\u001b[38;2;126;136;142m/home/u/proj\u001b[39m",
+          "\u001b[38;2;126;136;142m↑1.0k ↓100 R500 CH33.3% $0.001 \u001b[38;2;205;154;34m85.0%/10k\u001b[39m\u001b[39m\u001b[38;2;126;136;142m                   m\u001b[39m"
+        ]
+      },
+      {
+        "name": "footerError",
+        "value": [
+          "\u001b[38;2;126;136;142m/home/u/proj\u001b[39m",
+          "\u001b[38;2;126;136;142m\u001b[38;2;234;127;129m95.5%/10k (auto)\u001b[39m\u001b[39m\u001b[38;2;126;136;142m                                           m\u001b[39m"
+        ]
+      },
+      {
+        "name": "footerUnknown",
+        "value": [
+          "\u001b[38;2;126;136;142m/home/u/proj\u001b[39m",
+          "\u001b[38;2;126;136;142m?/10k (auto)\u001b[39m\u001b[38;2;126;136;142m                                               m\u001b[39m"
+        ]
+      }
+    ]
+  },
+  "stderr": ""
+}

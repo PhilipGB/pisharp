@@ -1,6 +1,6 @@
 # Session format and management
 
-Matrix: SESS-001..SESS-009, CLI-006. Fixtures: `session_persist_multi`, `session_resume`, `session_migration`.
+Matrix: SESS-001..SESS-009, CLI-006. Fixtures: `session_persist_multi`, `session_lifecycle`, `session_open_partial`, `session_open_prefix`, `session_migration`.
 
 ## Files {#files}
 

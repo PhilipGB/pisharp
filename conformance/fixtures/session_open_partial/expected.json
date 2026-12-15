@@ -7,7 +7,7 @@
       {
         "cwd": "<PROJ>",
         "id": "abc-def-123",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:00.000Z",
         "type": "session",
         "version": 3
       },
@@ -16,14 +16,14 @@
         "modelId": "test-model",
         "parentId": null,
         "provider": "stub",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:01.000Z",
         "type": "model_change"
       },
       {
         "id": "<ID2>",
         "parentId": "<ID1>",
         "thinkingLevel": "off",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:02.000Z",
         "type": "thinking_level_change"
       },
       {
@@ -36,10 +36,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225603000
         },
         "parentId": "<ID2>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
         "type": "message"
       },
       {
@@ -56,7 +56,7 @@
           "provider": "stub",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>",
+          "timestamp": 1767225604000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -73,7 +73,7 @@
           }
         },
         "parentId": "<ID3>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
         "type": "message"
       }
     ]

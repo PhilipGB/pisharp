@@ -21,7 +21,39 @@ assert os.environ.get('PI_SANDBOX') == '1'
 (tmp / 'check.txt').write_text('ok')
 # Real home content is hidden behind the tmpfs, and repository is read-only.
 real_home = pathlib.Path(sys.argv[2])
-assert not (real_home / '.local').exists() and not (real_home / '.bash_history').exists(), 'real home content visible'
+for hidden in ('.local', '.bash_history', '.ssh', '.claude', '.docker', '.codex', '.config/OtherApps'):
+    assert not (real_home / hidden).exists(), f'real home content visible: {hidden}'
+# Only explicit mount allowlist entries are present.
+root_entries = set(os.listdir('/'))
+allowed_root = {'usr', 'bin', 'sbin', 'lib', 'lib64', 'etc', 'dev', 'proc', 'home', 'tmp'}
+assert root_entries <= allowed_root, f'unexpected root entries: {sorted(root_entries - allowed_root)}'
+for forbidden in ('/run', '/var', '/root', '/opt', '/mnt', '/media', '/srv', '/boot', '/sys', '/home'):
+    if forbidden == '/home':
+        continue
+    assert not os.path.exists(forbidden), f'host path exposed: {forbidden}'
+assert not os.path.exists('/var/run'), 'host /var/run exposed'
+# Host service sockets are excluded (no /run or /var/run mount).
+for sock in ('/run/dbus/system_bus_socket', '/run/docker.sock', '/var/run/docker.sock',
+             '/run/systemd/private', '/run/user', '/run/ssh-unix-local'):
+    assert not os.path.exists(sock), f'host service socket exposed: {sock}'
+# Only pinned toolchain paths and the repository are visible in real-home path.
+home_entries = set(os.listdir(sys.argv[2]))
+assert home_entries <= {'.dotnet', '.nuget', '.config', 'Projects'}, f'unexpected home entries: {sorted(home_entries)}'
+config_entries = set(os.listdir(pathlib.Path(sys.argv[2]) / '.config'))
+assert config_entries <= {'nvm'}, f'unexpected .config entries: {sorted(config_entries)}'
+assert set(os.listdir(pathlib.Path(sys.argv[2]) / 'Projects')) == {'PiSharp'}, 'other projects visible'
+# Mountinfo contains only allowlisted mount points.
+allowed_mounts = {'/', '/usr', '/dev', '/proc', '/tmp', str(root)}
+for line in pathlib.Path('/proc/self/mountinfo').read_text().splitlines():
+    mp = line.split()[4]
+    mp = mp.replace('\\040', ' ')
+    if mp in allowed_mounts:
+        continue
+    if mp.startswith('/etc/') or mp.startswith('/dev/') or mp.startswith('/proc/') or mp.startswith('/usr/'):
+        continue
+    if mp == sys.argv[2] or mp.startswith(sys.argv[2] + '/'):
+        continue
+    raise SystemExit(f'non-allowlisted mount point visible: {mp}')
 try:
     (root / 'isolation-write-probe.txt').write_text('should fail')
 except OSError:

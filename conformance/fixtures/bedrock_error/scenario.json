@@ -1,0 +1,55 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL_ROOT}",
+        "api": "bedrock-converse-stream",
+        "apiKey": "br-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "env": {
+    "AWS_BEDROCK_SKIP_AUTH": "1",
+    "AWS_BEDROCK_FORCE_HTTP1": "1"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "status": 400,
+      "headers": {
+        "x-amzn-errortype": "ValidationException",
+        "x-amzn-requestid": "req-err"
+      },
+      "json": {
+        "message": "bad request"
+      }
+    }
+  ]
+}

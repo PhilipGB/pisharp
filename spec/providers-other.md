@@ -5,7 +5,8 @@ Matrix: AI-012..AI-016. Fixtures: `google_basic`, `google_thinking`, `google_too
 `google_vertex_error`, `google_vertex_baseurl` (Google Vertex); `google_interactions_basic`,
 `google_interactions_tools`, `google_interactions_error` (Google Interactions);
 `pi_messages_basic`, `pi_messages_tools`, `pi_messages_error`; `mistral_basic`,
-`mistral_tools`, `mistral_error`; Amazon Bedrock (`AI-014`) is **Open** and pending verification.
+`mistral_tools`, `mistral_error`; Amazon Bedrock (`AI-014`: `bedrock_basic`, `bedrock_bearer`,
+`bedrock_error`) is Verified.
 
 ## Google Generative AI {#google} (`AI-012`)
 
@@ -170,8 +171,33 @@ error (`google_interactions_*`).
 
 ## Amazon Bedrock {#bedrock} (`AI-014`)
 
-Implementation status: **Open** (matrix `AI-014`). The native Bedrock Converse Stream adapter
-and its conformance fixture are not yet verified; no scope reduction is approved. The targeted
-contract follows the other provider sections: AWS eventstream framing, SigV4 bearer/profile/region
-endpoint resolution, Converse request conversion, streaming text/thinking/tool-use parsing,
-usage/cache accounting, and Bedrock error diagnostics.
+`api: "bedrock-converse-stream"` posts Converse Stream JSON to
+`<baseUrl>/model/<url-encoded-model-id>/converse-stream` with `content-type: application/json`.
+Region resolution prefers an inference-profile ARN embedded region, then
+`AWS_REGION`/`AWS_DEFAULT_REGION` or explicit stored env, then a standard bedrock-runtime hostname's
+region, then `us-east-1`; non-standard custom endpoints are used as given. Authentication uses HTTP
+bearer (`Authorization: Bearer <token>`) when a Bedrock bearer token/API key is available and
+`AWS_BEDROCK_SKIP_AUTH != 1`; otherwise SigV4 (`AWS4-HMAC-SHA256`, region/bedrock service,
+`x-amz-date`, `x-amz-content-sha256`, `x-amz-user-agent`, optional session token) with
+`AWS_ACCESS_KEY_ID`/`AWS_SECRET_ACCESS_KEY` or dummy credentials when `AWS_BEDROCK_SKIP_AUTH=1`.
+AWS SDK middleware headers (`amz-sdk-request: attempt=1; max=3`, invocation id) are present.
+
+The request converts collapsed transcripts into `system`/`messages`/`toolConfig`/`inferenceConfig`/
+`additionalModelRequestFields`: system text plus cache point for prompt-cache-capable Claude models;
+user text/image blocks, assistant text/thinking/toolUse blocks, merged toolResult user turns
+(Claude error-result images split after results), and last-user cache point; tools with strict
+schema conversion when `compat.supportsStrictMode`; maxTokens/temperature; and reasoning fields
+(Claude adaptive/enabled thinking budgets/display/interleaved beta, GPT reasoning effort, GPT-OSS
+effort, flat reasoning_effort for other families). Responses are AWS eventstream frames
+(length-prefixed, prelude/message CRC32 validated, headers `:message-type`, `:event-type`,
+`:exception-type`): messageStart, contentBlockStart (toolUse), contentBlockDelta (text, toolUse
+partial JSON, reasoning text/signature/redacted base64), contentBlockStop emitting text/thinking/
+toolcall end, messageStop mapping (end_turn/stop_sequence->stop, max_tokens/
+model_context_window_exceeded->length, tool_use->toolUse, other->error with
+`Provider stopped with: <reason>`), and metadata usage/cache accounting including 1h cache details
+and local cost calculation. Streaming exceptions and HTTP `/x-amzn-errortype` errors format with
+human prefixes (Internal server error, Model stream error, Validation error, Throttling error,
+Service unavailable), data-retention docs hint when relevant, and `bedrock_response_failure`
+diagnostics with status/errorCode/requestId when available. Fixtures `bedrock_basic`,
+`bedrock_bearer`, `bedrock_error` cover body conversion, SigV4/bearer headers, eventstream parsing,
+usage accounting and error diagnostics.

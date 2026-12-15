@@ -225,14 +225,14 @@ Other options:
                     Log(removed ? $"Signed out of MCP server \"{name}\"." : $"No stored credentials for MCP server \"{name}\".");
                     return 0;
                 }
+                double timeoutSeconds = 300;
                 if (parsed.Values.TryGetValue("timeout", out var tv) &&
-                    (!double.TryParse(tv as string, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var timeout) || !double.IsFinite(timeout) || timeout <= 0))
+                    (!double.TryParse(tv as string, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out timeoutSeconds) || !double.IsFinite(timeoutSeconds) || timeoutSeconds <= 0))
                 {
                     Error("--timeout must be a positive number of seconds.");
                     return 1;
                 }
-                Error($"MCP server \"{name}\" failed to connect: OAuth sign-in is not available in this build");
-                return 1;
+                return await LoginAsync(entry, loaded, cwd, agentDir, timeoutSeconds, Log, Error);
             }
             default:
                 Error($"Unknown mcp command \"{command}\".\n{HelpHint}");
@@ -257,6 +257,87 @@ Other options:
             return true;
         }
         catch { return false; }
+    }
+
+    private static McpOAuthSettings OAuthSettingsFor(McpServerEntry entry)
+    {
+        var oauth = PiJson.Obj(entry.Config, "oauth");
+        return new McpOAuthSettings
+        {
+            ClientId = PiJson.Str(oauth, "clientId"),
+            ClientSecret = PiJson.Str(oauth, "clientSecret") is { } cs ? ConfigValue.ResolveOrThrow(cs, $"MCP server \"{entry.Name}\" oauth.clientSecret") : null,
+            CallbackPort = PiJson.Long(oauth, "callbackPort"),
+            CallbackUrl = PiJson.Str(oauth, "callbackUrl"),
+            Scope = PiJson.Str(oauth, "scope"),
+            ClientName = PiJson.Str(oauth, "clientName"),
+            ClientRegistration = PiJson.Str(oauth, "clientRegistration"),
+            AuthServerMetadataUrl = PiJson.Str(oauth, "authServerMetadataUrl"),
+        };
+    }
+
+    private static McpRuntime RuntimeForEntry(McpServerEntry entry, string agentDir, string cwd)
+    {
+        var rt = McpRuntime.Load(agentDir, cwd, false);
+        rt.Config.Servers.Clear();
+        rt.Config.Servers.Add(entry);
+        return rt;
+    }
+
+    private static async Task<int> LoginAsync(McpServerEntry entry, LoadedMcpConfig loaded, string cwd, string agentDir, double timeoutSeconds, Action<string> log, Action<string> error)
+    {
+        var name = entry.Name;
+        var url = PiJson.Str(entry.Config, "url")!;
+        await using (var runtime = RuntimeForEntry(entry, agentDir, cwd))
+        {
+            await runtime.ConnectAllAsync(CancellationToken.None);
+            var conn = runtime.Connections.FirstOrDefault();
+            if (conn is { State: "connected" })
+            {
+                log($"Already signed in to MCP server \"{name}\" ({conn.Tools.Count} tools).");
+                return 0;
+            }
+            if (conn is not { State: "needs-auth" })
+            {
+                error($"MCP server \"{name}\" failed to connect: {conn?.Error ?? "unknown error"}");
+                return 1;
+            }
+        }
+        var timeoutMs = (int)Math.Min(int.MaxValue, Math.Max(1, Math.Round(timeoutSeconds * 1000)));
+        using var cts = new CancellationTokenSource(TimeSpan.FromMilliseconds(timeoutMs));
+        var store = new McpOAuthStore(agentDir, name, url);
+        var settings = OAuthSettingsFor(entry);
+        bool authorized;
+        try
+        {
+            authorized = await McpOAuthFlow.RefreshStoredTokensAsync(store, url, settings, null, cts.Token);
+        }
+        catch (OperationCanceledException)
+        {
+            error($"Sign-in to MCP server \"{name}\" was cancelled or not completed within {Math.Round(timeoutMs / 1000.0)} seconds.");
+            return 1;
+        }
+        catch (Exception ex)
+        {
+            error($"Sign-in to MCP server \"{name}\" failed: {ex.Message}");
+            return 1;
+        }
+        if (!authorized)
+        {
+            error($"Sign-in to MCP server \"{name}\" failed: OAuth sign-in is not available in this build");
+            return 1;
+        }
+        await using (var runtime = RuntimeForEntry(entry, agentDir, cwd))
+        {
+            await runtime.ConnectAllAsync(CancellationToken.None);
+            var conn = runtime.Connections.FirstOrDefault();
+            if (conn is { State: "connected" })
+            {
+                log($"Signed in to MCP server \"{name}\" ({conn.Tools.Count} tools).");
+                return 0;
+            }
+            error($"Signed in, but {conn?.Error ?? "MCP server failed to connect"}");
+            return 1;
+        }
     }
 
     private static int Add(string[] args, string projectConfig, string cwd, string agentDir, Action<string> log, Action<string> error)

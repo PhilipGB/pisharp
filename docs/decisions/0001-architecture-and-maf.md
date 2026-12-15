@@ -1,6 +1,6 @@
 # ADR 0001: Clean Architecture core with MAF adapter
 
-- Status: Proposed (gate approval pending)
+- Status: Accepted (user approved 2026-12-15; Phase 0/1 deliverables and Phase 2 continuation)
 - Date: 2026-12-14
 
 ## Context

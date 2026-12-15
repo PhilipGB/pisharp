@@ -15,6 +15,7 @@ public sealed class PromptTemplateInfo
     public required string Content { get; init; }
     public required string FilePath { get; init; }
     public required string BaseDir { get; init; }
+    public JsonObject? SourceInfo { get; set; }
 }
 
 public sealed class ResourceDiagnostic
@@ -351,7 +352,7 @@ public sealed class ResourceLoader
         return Regex.IsMatch(text, regex, ignoreCase ? RegexOptions.IgnoreCase : RegexOptions.None);
     }
 
-    private static SkillInfo? LoadSkillFile(string filePath, string source, List<string> diagnostics)
+    public static SkillInfo? LoadSkillFile(string filePath, string source, List<string> diagnostics)
     {
         try
         {

@@ -11,6 +11,7 @@ public sealed class ToolContext
     public Models.ModelInfo? Model { get; init; }
     public string? ThinkingLevel { get; init; }
     public CancellationToken CancellationToken { get; init; }
+    public PiSharp.Core.Session.AgentSession? AgentSession { get; init; }
 }
 
 public sealed class ToolResult
@@ -46,6 +47,7 @@ public interface ITool
     string Exposure => "direct";
     bool DefaultActive => true;
     Task<ToolResult> ExecuteAsync(string toolCallId, JsonObject args, ToolContext ctx, Func<JsonObject, Task>? onUpdate, CancellationToken ct);
+    Task<JsonObject> PrepareArgumentsAsync(JsonObject args, CancellationToken ct) => Task.FromResult(args);
 }
 
 public sealed class ToolException : Exception

@@ -1,0 +1,59 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/api.ts": "\nexport default function (pi) {\n  pi.registerFlag(\"plan\", { description: \"Enable plan mode\", type: \"boolean\", default: false });\n  pi.registerFlag(\"label\", { description: \"Label text\", type: \"string\", default: \"default-label\" });\n  pi.registerCommand(\"ping\", { description: \"Ping command\", handler: async (args, ctx) => { pi.appendEntry(\"pong\", { args }); } });\n  pi.registerShortcut(\"ctrl+k\", { description: \"Shortcut test\", handler: (ctx) => pi.appendEntry(\"shortcut\", { mode: ctx.mode }) });\n  pi.on(\"input\", (e, ctx) => {\n    pi.setSessionName(\"  Renamed  Session \");\n    const name = pi.getSessionName();\n    pi.appendEntry(\"api-sync\", {\n      name,\n      plan: pi.getFlag(\"plan\"),\n      label: pi.getFlag(\"label\"),\n      active: pi.getActiveTools().slice().sort(),\n      hasPing: pi.getCommands().some((c) => c.name === \"ping\"),\n      hasRead: pi.getAllTools().some((t) => t.name === \"read\"),\n      hasSettings: typeof pi.getSettings() === \"object\",\n      mode: ctx.mode,\n      hasUI: ctx.hasUI,\n    });\n    pi.appendUsage({ kind: \"custom\", provider: \"stub\", model: \"test-model\", usage: { input: 1, output: 2, cacheRead: 0, cacheWrite: 0, totalTokens: 3, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } }, note: \"note\" });\n    pi.sendMessage({ customType: \"note\", content: \"appended\", display: true, details: { ok: true } });\n    return undefined;\n  });\n  pi.on(\"session_info_changed\", (e) => pi.appendEntry(\"info\", { name: e.name }));\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--plan",
+    "--label=cli-label",
+    "--mode",
+    "json",
+    "Hello"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hi"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 # CLI contract
 
 Matrix: CLI-001..CLI-008, PLAT-011. Fixtures: `basic_json_stream`, `basic_print`,
-`cli_help`, `cli_version`, `cli_stdin`, `cli_at_files`.
+`cli_help`, `cli_version`, `cli_stdin_prompt`, `cli_at_files`, `cli_non_tty_fallback`.
 
 ## Arguments {#arguments}
 

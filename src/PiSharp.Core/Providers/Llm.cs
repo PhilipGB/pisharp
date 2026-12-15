@@ -68,12 +68,14 @@ public static class LlmClients
             "openai-completions" => new OpenAiCompletionsClient(),
             "anthropic-messages" => new AnthropicMessagesClient(),
             "openai-responses" => new OpenAiResponsesClient(),
+            "openai-codex-responses" => new OpenAiResponsesClient(false, true),
             "azure-openai-responses" => new OpenAiResponsesClient(true),
             "pi-messages" => new PiMessagesClient(),
             "google-generative-ai" => new GoogleGenerativeAiClient(),
             "google-vertex" => new GoogleGenerativeAiClient(true),
             "google-interactions" => new GoogleInteractionsClient(),
             "mistral-conversations" => new MistralConversationsClient(),
+            "bedrock-converse-stream" => new BedrockConverseClient(),
             _ => new UnsupportedApiClient(api),
         };
     }

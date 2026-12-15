@@ -1,6 +1,6 @@
 # ADR 0003: TUI and terminal rendering architecture
 
-- Status: Proposed (pending user approval at the verification-integrity checkpoint)
+- Status: Accepted (user approved 2026-12-15)
 - Date: 2026-12-15
 - Related matrix rows: `PLAT-010`, `TUI-001`, `TUI-002`, `CLI-015`, `TOOL-013` (Open);
   `PLAT-009` terminal capability helpers are Implemented.
@@ -30,7 +30,7 @@ Options considered:
    hosts the interactive loop and owns terminal lifecycle. Extension custom components are
    opaque components rendered/input-handled by the extension-host sidecar via the ADR 0002 bridge.
 
-## Proposed decision (for review)
+## Decision (approved)
 
 Adopt option 4 with these boundaries:
 
@@ -73,9 +73,10 @@ Adopt option 4 with these boundaries:
 - Matrix resolution: implement `PLAT-010`/`TUI-001`/`TUI-002`/`TOOL-013`/`CLI-015` with
   oracle-generated fixtures before marking Verified; no rows are N/A/Blocked without user approval.
 
-## Review questions
+## Approval record
 
-1. Approve the separate C# `PiSharp.Tui` library + CLI-hosted interactive mode (option 4)?
-2. Approve keeping extension custom components in the Node sidecar with a frame/input bridge,
-   while all built-in TUI rendering stays native C#?
-3. Approve the implementation dependency order (extension host → MCP → codemode → TUI)?
+Approved by the user on 2026-12-15 together with ADR 0001, ADR 0002, the
+verification-integrity checkpoint, Phase 0/1 deliverables and Phase 2
+continuation. Approved dependency order: extension host -> MCP -> codemode ->
+TUI. All remaining matrix contracts stay in scope; no N/A, Blocked acceptance,
+scope reduction or full-parity declaration is approved.

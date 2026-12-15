@@ -1,0 +1,786 @@
+{
+  "version": 1,
+  "referenceCommit": "c5f7ea7d68395fff23c0504e9d4d39eda5f26a6e",
+  "rows": [
+    {
+      "id": "PLAT-001",
+      "title": "Linux x64/arm64 CLI process startup and exit codes",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/cli.ts, packages/coding-agent/src/main.ts"
+    },
+    {
+      "id": "PLAT-002",
+      "title": "macOS x64/arm64 behaviour including Terminal.app fallbacks and clipboard (pbcopy/pbpaste)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/utils/clipboard.ts, packages/coding-agent/src/modes/interactive/"
+    },
+    {
+      "id": "PLAT-003",
+      "title": "Native Windows resolution, Git Bash lookup, WSL detection, path normalization",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/utils/shell.ts, packages/coding-agent/src/utils/wsl.ts, packages/coding-agent/src/utils/paths.ts"
+    },
+    {
+      "id": "PLAT-004",
+      "title": "Android/Termux clipboard and environment detection",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/utils/clipboard.ts, docs/termux.md"
+    },
+    {
+      "id": "PLAT-005",
+      "title": "Bash shell resolution and command transport (argv/stdin/env), process-tree kill",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/utils/shell.ts, packages/coding-agent/src/core/tools/bash.ts"
+    },
+    {
+      "id": "PLAT-006",
+      "title": "PowerShell tool availability and discovery on native Windows",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/utils/shell.ts, packages/coding-agent/src/core/tools/powershell.ts"
+    },
+    {
+      "id": "PLAT-007",
+      "title": "Shell tool session environment (PI_SESSION_ID, PI_SESSION_FILE, PI_PROVIDER, PI_MODEL, PI_REASONING_LEVEL) and clearing stale values",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/bash.ts, docs/environment-variables.md"
+    },
+    {
+      "id": "PLAT-008",
+      "title": "Process markers AI_AGENT=pi and PI_CODING_AGENT=true on CLI/RPC entrypoints",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/cli.ts, packages/coding-agent/src/rpc-entry.ts, docs/environment-variables.md"
+    },
+    {
+      "id": "PLAT-009",
+      "title": "Terminal capability detection (truecolor, hyperlinks, inline images kitty/iterm2, keyboard protocol) and overrides",
+      "package": "tui",
+      "source": "packages/tui/src/terminal-capabilities.ts, packages/tui/src/terminal.ts"
+    },
+    {
+      "id": "PLAT-010",
+      "title": "Terminal modes regular and fullscreen, synchronized output, differential rendering, mouse/wheel scrolling, bracketed paste",
+      "package": "tui",
+      "source": "packages/tui/src/tui-main-screen.ts, packages/tui/src/tui-alt-screen.ts, packages/tui/src/components/editor.ts"
+    },
+    {
+      "id": "PLAT-011",
+      "title": "Non-TTY stdin/stdout falls back to print mode; --print forces one-shot; stdout protocol isolation",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/main.ts, docs/cli.md, docs/cli-integration.md"
+    },
+    {
+      "id": "CLI-001",
+      "title": "Command-line option parsing for all documented options, aliases, diagnostics, unknown flags, -- separator",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/cli/args.ts"
+    },
+    {
+      "id": "CLI-002",
+      "title": "--agent-dir preprocessing and precedence over PI_CODING_AGENT_DIR",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/cli/agent-dir-arg.ts, packages/coding-agent/src/config.ts"
+    },
+    {
+      "id": "CLI-003",
+      "title": "--help text, exit code and --version output",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/cli/args.ts, packages/coding-agent/src/main.ts"
+    },
+    {
+      "id": "CLI-004",
+      "title": "--list-models with optional search, diagnostics and exit codes",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/cli/list-models.ts"
+    },
+    {
+      "id": "CLI-005",
+      "title": "Print/text mode final assistant text, error/aborted/length exit statuses",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/modes/print-mode.ts"
+    },
+    {
+      "id": "CLI-006",
+      "title": "JSON mode header + JSONL event stream with delta-only message_update transform",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/modes/print-mode.ts, packages/coding-agent/src/modes/json-event.ts"
+    },
+    {
+      "id": "CLI-007",
+      "title": "Piped stdin prepended to first prompt, @file loading, multiple messages, -- handling",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/main.ts, packages/coding-agent/src/cli/file-processor.ts, packages/coding-agent/src/cli/initial-message.ts"
+    },
+    {
+      "id": "CLI-008",
+      "title": "--export session HTML/JSONL output and path derivation",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/export-html/index.ts, packages/coding-agent/src/core/session-export.ts"
+    },
+    {
+      "id": "CLI-009",
+      "title": "RPC mode framing, command dispatch, responses, session events, parse errors, shutdown semantics",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/modes/rpc/rpc-mode.ts, packages/coding-agent/src/modes/rpc/rpc-types.ts, packages/coding-agent/src/modes/rpc/jsonl.ts"
+    },
+    {
+      "id": "CLI-010",
+      "title": "RPC full command set (prompt/steer/follow_up/abort/clear_queue/new_session/get_state/get_messages/model/thinking/queue modes/compact/retry/bash/session/tree/commands)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/modes/rpc/rpc-mode.ts, docs/rpc-commands.md"
+    },
+    {
+      "id": "CLI-011",
+      "title": "RPC extension UI request/response subprotocol and method limitations",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/modes/rpc/rpc-mode.ts, docs/rpc-extension-ui.md"
+    },
+    {
+      "id": "CLI-012",
+      "title": "Auth CLI commands (login/logout/check/print-api-key/print-bearer-token) and exit codes",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/cli/auth-command.ts, packages/coding-agent/src/cli/auth-check.ts, packages/coding-agent/src/cli/credential-print.ts"
+    },
+    {
+      "id": "CLI-013",
+      "title": "MCP CLI commands (add/remove/list/login/logout)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/extensions/mcp/cli.ts, docs/cli.md#mcp-commands"
+    },
+    {
+      "id": "CLI-014",
+      "title": "Package commands (install/remove/uninstall/update/list/config) and settings persistence",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/package-manager-cli.ts, docs/packages.md"
+    },
+    {
+      "id": "CLI-015",
+      "title": "Interactive terminal UI session loop, editor, transcript, footer, selectors, slash commands and keybindings",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/modes/interactive/interactive-mode.ts, docs/usage.md, docs/keybindings.md"
+    },
+    {
+      "id": "MSG-001",
+      "title": "Content blocks Text/Image/Thinking/ToolCall and Message base types serialization",
+      "package": "ai",
+      "source": "packages/ai/src/types.ts, docs/message-types.md"
+    },
+    {
+      "id": "MSG-002",
+      "title": "System/User/Assistant/ToolResult message shapes including usage cost and stopReason values",
+      "package": "ai",
+      "source": "packages/ai/src/types.ts, docs/message-types.md"
+    },
+    {
+      "id": "MSG-003",
+      "title": "Coding-agent extension roles BashExecution/Custom/BranchSummary/CompactionSummary",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/messages.ts, docs/message-types.md"
+    },
+    {
+      "id": "MSG-004",
+      "title": "Session-level AgentSessionEvent shapes and ordering (agent/turn/message/tool/queue/compaction/retry)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/agent-session.ts, docs/json.md"
+    },
+    {
+      "id": "MSG-005",
+      "title": "System message sections replay, tool additions/removals and compaction checkpoints",
+      "package": "ai",
+      "source": "packages/ai/src/utils/text.ts, packages/ai/src/utils/transcript.ts, docs/session-format.md"
+    },
+    {
+      "id": "AGENT-001",
+      "title": "Agent prompt lifecycle: agent_start, turn_start, message events, turn_end, agent_end",
+      "package": "agent",
+      "source": "packages/agent/src/agent-loop.ts, packages/agent/src/agent.ts"
+    },
+    {
+      "id": "AGENT-002",
+      "title": "Tool execution sequential/parallel semantics, event ordering and source-order results",
+      "package": "agent",
+      "source": "packages/agent/src/agent-loop.ts"
+    },
+    {
+      "id": "AGENT-003",
+      "title": "Steering and follow-up queues, queue modes all/one-at-a-time, queue_update events",
+      "package": "agent",
+      "source": "packages/agent/src/agent-loop.ts, packages/coding-agent/src/core/agent-session.ts"
+    },
+    {
+      "id": "AGENT-004",
+      "title": "Abort handling during streams, tool execution, queued messages and retries",
+      "package": "agent",
+      "source": "packages/agent/src/agent-loop.ts, packages/coding-agent/src/core/agent-session.ts"
+    },
+    {
+      "id": "AGENT-005",
+      "title": "Tool call validation/coercion, beforeToolCall/afterToolCall hooks, terminate batch rule, truncated-length failure",
+      "package": "agent",
+      "source": "packages/agent/src/agent-loop.ts, packages/coding-agent/src/core/extensions/"
+    },
+    {
+      "id": "AGENT-006",
+      "title": "finishTurn/prepareRequest/prepareNextTurn hooks and explicit continuation",
+      "package": "agent",
+      "source": "packages/agent/src/agent-loop.ts, packages/agent/src/agent.ts"
+    },
+    {
+      "id": "AGENT-007",
+      "title": "Agent continue() validation and continue from non-assistant tails",
+      "package": "agent",
+      "source": "packages/agent/src/agent.ts, packages/agent/README.md"
+    },
+    {
+      "id": "AGENT-008",
+      "title": "Automatic retry on transient failures with exponential backoff and retry events",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/agent-session.ts, docs/settings.md"
+    },
+    {
+      "id": "AGENT-009",
+      "title": "Streaming assistant message updates and cumulative usage",
+      "package": "agent",
+      "source": "packages/agent/src/agent-loop.ts, packages/ai/src/utils/event-stream.ts"
+    },
+    {
+      "id": "AI-001",
+      "title": "Provider/model registry and catalog queries (get models, providers, model type, availability)",
+      "package": "ai",
+      "source": "packages/ai/src/models.ts, packages/ai/src/models-store.ts, packages/ai/src/model-catalog.ts"
+    },
+    {
+      "id": "AI-002",
+      "title": "Model resolution patterns (exact, provider prefix, thinking suffix, fuzzy, ambiguity, defaults)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/model-resolver.ts"
+    },
+    {
+      "id": "AI-003",
+      "title": "models.json loading, env/command resolution, provider and model definitions, modelOverrides, compat",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/model-config.ts, packages/coding-agent/src/core/resolve-config-value.ts, docs/models-configuration.md"
+    },
+    {
+      "id": "AI-004",
+      "title": "Credential precedence runtime --api-key, auth.json, models.json apiKey, environment, ambient cloud; !command resolution",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/auth-storage.ts, packages/coding-agent/src/core/model-runtime.ts, docs/models.md#authenticate"
+    },
+    {
+      "id": "AI-005",
+      "title": "OpenAI-compatible Chat Completions request construction (messages, tools, sampling, reasoning, compat fields, headers)",
+      "package": "ai",
+      "source": "packages/ai/src/api/openai-completions.ts"
+    },
+    {
+      "id": "AI-006",
+      "title": "OpenAI-compatible streaming response parsing (text, reasoning, tool calls, usage, finish reasons, errors)",
+      "package": "ai",
+      "source": "packages/ai/src/api/openai-completions.ts, packages/ai/src/utils/sse.ts"
+    },
+    {
+      "id": "AI-007",
+      "title": "OpenAI Responses API request/response streaming parity",
+      "package": "ai",
+      "source": "packages/ai/src/api/openai-responses.ts, packages/ai/src/api/openai-responses-shared.ts"
+    },
+    {
+      "id": "AI-008",
+      "title": "Azure OpenAI Responses and Chat Completions configuration and requests",
+      "package": "ai",
+      "source": "packages/ai/src/api/azure-openai-responses.ts, packages/ai/src/api/azure-openai-config.ts"
+    },
+    {
+      "id": "AI-009",
+      "title": "OpenAI Codex Responses transport (SSE/WebSocket/cached, auth headers)",
+      "package": "ai",
+      "source": "packages/ai/src/api/openai-codex-responses.ts"
+    },
+    {
+      "id": "AI-010",
+      "title": "Anthropic Messages request construction (system, tools, thinking, cache_control, beta headers, message transforms)",
+      "package": "ai",
+      "source": "packages/ai/src/api/anthropic-messages.ts"
+    },
+    {
+      "id": "AI-011",
+      "title": "Anthropic Messages streaming parsing (text, thinking/signature, tool_use, usage, stop reasons, errors)",
+      "package": "ai",
+      "source": "packages/ai/src/api/anthropic-messages.ts"
+    },
+    {
+      "id": "AI-012",
+      "title": "Google Generative AI and Vertex requests/streaming",
+      "package": "ai",
+      "source": "packages/ai/src/api/google-generative-ai.ts, packages/ai/src/api/google-vertex.ts, packages/ai/src/api/google-shared.ts"
+    },
+    {
+      "id": "AI-013",
+      "title": "Google Interactions API requests/streaming",
+      "package": "ai",
+      "source": "packages/ai/src/api/google-interactions.ts"
+    },
+    {
+      "id": "AI-014",
+      "title": "Amazon Bedrock Converse Stream requests/signing/streaming",
+      "package": "ai",
+      "source": "packages/ai/src/api/bedrock-converse-stream.ts"
+    },
+    {
+      "id": "AI-015",
+      "title": "Mistral Conversations requests/streaming",
+      "package": "ai",
+      "source": "packages/ai/src/api/mistral-conversations.ts"
+    },
+    {
+      "id": "AI-016",
+      "title": "Pi Messages API requests/streaming",
+      "package": "ai",
+      "source": "packages/ai/src/api/pi-messages.ts"
+    },
+    {
+      "id": "AI-017",
+      "title": "Message transformation, tool call id normalization, cross-provider replay, reasoning replay",
+      "package": "ai",
+      "source": "packages/ai/src/api/transform-messages.ts, packages/ai/src/api/openai-completions-reasoning.ts"
+    },
+    {
+      "id": "AI-018",
+      "title": "Usage accounting and cost calculation including cache read/write, tiers and image tokens",
+      "package": "ai",
+      "source": "packages/ai/src/models.ts, packages/ai/src/api/openai-completions.ts, packages/ai/src/api/anthropic-messages.ts"
+    },
+    {
+      "id": "AI-019",
+      "title": "Provider error normalization, retryable classification, abort and timeout behaviour",
+      "package": "ai",
+      "source": "packages/ai/src/utils/retry.ts, packages/ai/src/utils/error.ts, packages/ai/src/utils/provider-retry.ts"
+    },
+    {
+      "id": "AI-020",
+      "title": "Prompt cache retention, cache control markers, cache warming eligibility and usage entries",
+      "package": "ai",
+      "source": "packages/ai/src/cache-warming.ts, packages/coding-agent/src/core/cache-warmer.ts"
+    },
+    {
+      "id": "AI-021",
+      "title": "OAuth providers login/refresh/logout and token storage",
+      "package": "ai",
+      "source": "packages/ai/src/oauth.ts, packages/ai/src/auth/oauth/, packages/coding-agent/src/core/auth-storage.ts"
+    },
+    {
+      "id": "AI-022",
+      "title": "Deferred responses (deferred handle, poll, fetch, cancel)",
+      "package": "ai",
+      "source": "packages/ai/src/api/, packages/ai/src/types.ts"
+    },
+    {
+      "id": "AI-023",
+      "title": "Image models and decision/classifier models APIs and catalogs",
+      "package": "ai",
+      "source": "packages/ai/src/images.ts, packages/ai/src/image-models.ts, packages/ai/src/api/typesafe-system-one.ts, packages/ai/src/api/openai-decisions.ts"
+    },
+    {
+      "id": "AI-024",
+      "title": "User-Agent and attribution headers per provider identity",
+      "package": "ai",
+      "source": "packages/ai/src/utils/identity.ts"
+    },
+    {
+      "id": "AI-025",
+      "title": "Tool schema conversion, strict/grammar constrained sampling and tool choice",
+      "package": "ai",
+      "source": "packages/ai/src/api/constrained-sampling.ts, packages/ai/src/utils/tool-schema.ts"
+    },
+    {
+      "id": "AI-026",
+      "title": "Faux test provider behaviour used by conformance/agent tests",
+      "package": "ai",
+      "source": "packages/ai/src/providers/faux.ts"
+    },
+    {
+      "id": "TOOL-001",
+      "title": "read tool text reading, offset/limit, truncation notices, byte/line limits, path candidates, images",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/read.ts, packages/coding-agent/src/core/tools/truncate.ts"
+    },
+    {
+      "id": "TOOL-002",
+      "title": "bash tool execution, output tail truncation, full-output temp file, timeout, abort, exit-code error, updates",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/bash.ts, packages/coding-agent/src/core/tools/output-accumulator.ts"
+    },
+    {
+      "id": "TOOL-003",
+      "title": "powershell tool on Windows with shared shell tool contract",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/powershell.ts"
+    },
+    {
+      "id": "TOOL-004",
+      "title": "edit tool exact multi-replacement, uniqueness/overlap errors, BOM/CRLF preservation, legacy/string input, diff/patch details",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/edit.ts, packages/coding-agent/src/core/tools/edit-diff.ts"
+    },
+    {
+      "id": "TOOL-005",
+      "title": "write tool file creation, overwrite, parent directory creation",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/write.ts"
+    },
+    {
+      "id": "TOOL-006",
+      "title": "grep tool ripgrep JSON search, globs, context, limits, line truncation, notices, abort/errors",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/grep.ts"
+    },
+    {
+      "id": "TOOL-007",
+      "title": "find tool fd glob search, gitignore, smart case, limits, truncation notices, abort/errors",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/find.ts"
+    },
+    {
+      "id": "TOOL-008",
+      "title": "ls tool sorted directory listing, directory suffix, dotfiles, limits, truncation, abort/errors",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/ls.ts"
+    },
+    {
+      "id": "TOOL-009",
+      "title": "Tool definition descriptions, schemas, prompt snippets/guidelines and structured content",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/index.ts"
+    },
+    {
+      "id": "TOOL-010",
+      "title": "File mutation queue serialization for edit/write",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/file-mutation-queue.ts"
+    },
+    {
+      "id": "TOOL-011",
+      "title": "Tool output truncation utilities (head/tail/line) and formatSize",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/truncate.ts"
+    },
+    {
+      "id": "TOOL-012",
+      "title": "Path resolution, ~ expansion, Unicode space/NFD/apostrophe/file-URL path candidates",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/path-utils.ts, packages/coding-agent/src/utils/paths.ts"
+    },
+    {
+      "id": "TOOL-013",
+      "title": "Tool result rendering for TUI (bash/edit/read/write/grep/find/ls)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/tools/renderers/"
+    },
+    {
+      "id": "SESS-001",
+      "title": "Session JSONL header, file location and directory encoding, session IDs and file naming",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/session-manager.ts, docs/session-format.md"
+    },
+    {
+      "id": "SESS-002",
+      "title": "Session entry types and tree id/parentId semantics, labels and session info",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/session-manager.ts, docs/session-format.md"
+    },
+    {
+      "id": "SESS-003",
+      "title": "Session v1 to v2 to v3 migration and malformed line handling",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/session-manager.ts"
+    },
+    {
+      "id": "SESS-004",
+      "title": "Context building with compaction, context_edit projection, branch summaries and settings replay",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/session-manager.ts"
+    },
+    {
+      "id": "SESS-005",
+      "title": "Session listing/discovery, continue most recent, search by id/path, fork/clone",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/session-manager.ts, packages/coding-agent/src/main.ts"
+    },
+    {
+      "id": "SESS-006",
+      "title": "CLI session options (--continue/--resume/--session/--session-id/--fork/--session-dir/--no-session/--name) and conflicts",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/main.ts, docs/cli.md#session-options"
+    },
+    {
+      "id": "SESS-007",
+      "title": "Session naming, deletion, missing-cwd handling and migration",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/session-cwd.ts, packages/coding-agent/src/migrations.ts"
+    },
+    {
+      "id": "SESS-008",
+      "title": "Session statistics (messages, tool calls, tokens, cost, context usage)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/usage-totals.ts, packages/coding-agent/src/core/agent-session.ts"
+    },
+    {
+      "id": "SESS-009",
+      "title": "Session HTML/JSONL export output and safety escaping",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/export-html/, packages/coding-agent/src/core/session-export.ts"
+    },
+    {
+      "id": "COMP-001",
+      "title": "Compaction trigger threshold check and cut point selection (user-message spans, retain-none, split spans)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/compaction/compaction.ts, docs/compaction.md"
+    },
+    {
+      "id": "COMP-002",
+      "title": "Summarization prompts, structured output, iterative previous summary and file tracking details",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/compaction/compaction.ts, packages/coding-agent/src/core/compaction/utils.ts"
+    },
+    {
+      "id": "COMP-003",
+      "title": "Compaction entry persistence, usage accounting and rebuilt context",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/session-manager.ts, docs/session-format.md#compactionentry"
+    },
+    {
+      "id": "COMP-004",
+      "title": "Auto-compaction between turns and before prompts; overflow and length recovery ordering with context edits",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/agent-session.ts, docs/compaction.md#overflow-and-length-recovery-ordering"
+    },
+    {
+      "id": "COMP-005",
+      "title": "Branch summarization on tree navigation with cumulative file tracking",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/compaction/branch-summarization.ts"
+    },
+    {
+      "id": "COMP-006",
+      "title": "Compaction and branch-summary extension hooks and cancellation/failure events",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/extensions/, packages/coding-agent/src/core/agent-session.ts"
+    },
+    {
+      "id": "CFG-001",
+      "title": "Agent directory layout and PI_CODING_AGENT_DIR/--agent-dir resolution",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/config.ts, docs/configuration.md"
+    },
+    {
+      "id": "CFG-002",
+      "title": "Settings JSON schema, defaults, user/project merge, resource lists and trust gating",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/settings-manager.ts, packages/coding-agent/src/core/settings-defaults.ts, docs/settings.md"
+    },
+    {
+      "id": "CFG-003",
+      "title": "Project trust store, prompt/override/never/always behaviour and environment secret handling",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/trust-manager.ts, packages/coding-agent/src/core/project-trust.ts, docs/security.md"
+    },
+    {
+      "id": "CFG-004",
+      "title": "Context file discovery (AGENTS.override/AGENTS/CLAUDE across agent dir, cwd and ancestors, worktree shadowing, no-context-files)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/resource-loader.ts, docs/configuration.md#context-files"
+    },
+    {
+      "id": "CFG-005",
+      "title": "SYSTEM.md / APPEND_SYSTEM.md and --system-prompt / --append-system-prompt precedence and prompt sections",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/resource-loader.ts, packages/coding-agent/src/core/system-prompt.ts"
+    },
+    {
+      "id": "CFG-006",
+      "title": "Skills discovery frontmatter validation, ignore rules, skill commands and prompt formatting",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/skills.ts, docs/skills.md"
+    },
+    {
+      "id": "CFG-007",
+      "title": "Prompt templates discovery, frontmatter, argument expansion and /name commands",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/prompt-templates.ts, docs/prompt-templates.md"
+    },
+    {
+      "id": "CFG-008",
+      "title": "Themes discovery, schema validation, built-in themes and selection",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/modes/interactive/theme/, docs/themes.md"
+    },
+    {
+      "id": "CFG-009",
+      "title": "Keybindings defaults, platform variations and user keybindings.json merge/validation",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/keybindings.ts, packages/coding-agent/src/core/keybindings-schema.ts, docs/keybindings.md"
+    },
+    {
+      "id": "CFG-010",
+      "title": "Virtual models routing and state persistence",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/virtual-models.ts, docs/virtual-models.md"
+    },
+    {
+      "id": "CFG-011",
+      "title": "Environment variables read by Pi and API key variables; --offline and PI_OFFLINE",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/config.ts, docs/environment-variables.md"
+    },
+    {
+      "id": "EXT-001",
+      "title": "Extension discovery, TypeScript/JS loading, import mapping, default factory and async factory",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/extensions/loader.ts, docs/extensions.md"
+    },
+    {
+      "id": "EXT-002",
+      "title": "Extension event catalog and handler composition (session/resource/agent/model/tool/input events)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/extensions/types.ts, packages/coding-agent/src/core/extensions/runner.ts, docs/extensions.md"
+    },
+    {
+      "id": "EXT-003",
+      "title": "ExtensionAPI methods (registerTool/Command/Shortcut/Flag/Provider/EntryRenderer, on, sendMessage, appendEntry/Usage, setSessionName, shutdown)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/extensions/api.ts, docs/extensions.md"
+    },
+    {
+      "id": "EXT-004",
+      "title": "ExtensionContext and ExtensionCommandContext services (ui, cwd, model, sessionManager, mode/hasUI, waitForIdle, newSession etc.)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/extensions/types.ts, docs/extensions.md"
+    },
+    {
+      "id": "EXT-005",
+      "title": "Custom tools registration, exposure modes (direct/codemode/deferred), schema coercion and execution hooks",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/extensions/, docs/extensions.md#custom-tools"
+    },
+    {
+      "id": "EXT-006",
+      "title": "Extension error handling, mode behaviours (print/json/rpc/tui), hot reload and shutdown",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/extensions/runner.ts, docs/extensions.md#error-handling"
+    },
+    {
+      "id": "MCP-001",
+      "title": "MCP client transports (stdio, streamable HTTP, pipe, in-memory), protocol versions, initialization and discovery",
+      "package": "mcp",
+      "source": "packages/mcp/src/, docs/mcp.md"
+    },
+    {
+      "id": "MCP-002",
+      "title": "MCP tools/resources/prompts/roots/sampling, requests, cancellation, timeouts and OAuth",
+      "package": "mcp",
+      "source": "packages/mcp/src/, docs/mcp.md"
+    },
+    {
+      "id": "MCP-003",
+      "title": "Pi MCP extension config, exposure modes, server lifecycle, tool naming and resource tools",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/extensions/mcp/, docs/mcp.md"
+    },
+    {
+      "id": "CODE-001",
+      "title": "Codemode QuickJS sandbox script API (tools, ALL_TOOLS, text, image, exit, store, load, @options) and result format",
+      "package": "codemode",
+      "source": "packages/codemode/src/, docs/codemode.md"
+    },
+    {
+      "id": "CODE-002",
+      "title": "Codemode worker admission, memory/time limits, nested tool calls and model catalog helpers (classify/generateImages)",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/extensions/codemode/, docs/codemode.md"
+    },
+    {
+      "id": "CODE-003",
+      "title": "tool_search deferred tool loading and ranking",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/extensions/tool-search.ts"
+    },
+    {
+      "id": "PKG-001",
+      "title": "Pi packages sources (npm/git/local), settings scopes, resource filtering (+/-), installation and updates",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/core/package-manager.ts, docs/packages.md"
+    },
+    {
+      "id": "PKG-002",
+      "title": "Built-in extensions (mcp, llama.cpp, codemode, tool-search) load/disable and replacement rules",
+      "package": "coding-agent",
+      "source": "packages/coding-agent/src/extensions/index.ts, docs/settings.md#resources"
+    },
+    {
+      "id": "TUI-001",
+      "title": "pi-tui core rendering framework: TUI main/alt screen, differential renderer, components, focus and input parsing",
+      "package": "tui",
+      "source": "packages/tui/src/"
+    },
+    {
+      "id": "TUI-002",
+      "title": "pi-tui built-in components (Text, Editor, Markdown, Loader, SelectList, SettingsList, ScrollView, Box, Image etc.)",
+      "package": "tui",
+      "source": "packages/tui/src/components/"
+    },
+    {
+      "id": "SCHEMA-001",
+      "title": "pi-schema JSON Schema drafts 2020-12 and 7 validation, builders, references and formats",
+      "package": "schema",
+      "source": "packages/schema/src/"
+    },
+    {
+      "id": "SCHEMA-002",
+      "title": "pi-schema coercion rules and TypeBox static schema support",
+      "package": "schema",
+      "source": "packages/schema/src/coerce.ts, packages/schema/src/typebox-static.ts"
+    },
+    {
+      "id": "TELEM-001",
+      "title": "pi-telemetry context/span contracts, noop and in-memory adapter, metrics and typed schemas",
+      "package": "telemetry",
+      "source": "packages/telemetry/src/"
+    },
+    {
+      "id": "DURABLE-001",
+      "title": "pi-durable conversation/task/document runtime, storage (sqlite/jsonl), persistence/resume, hooks, compaction",
+      "package": "durable",
+      "source": "packages/durable/src/"
+    },
+    {
+      "id": "ENV-001",
+      "title": "pi-env SSH connection, host-key scanning, daemon deployment/protocol and RemoteExecutionEnv semantics",
+      "package": "env",
+      "source": "packages/env/src/, packages/env/daemon/, docs/protocol.md, docs/semantics.md"
+    },
+    {
+      "id": "CHORD-001",
+      "title": "Chord object runtime contracts, facets/hosts, documents/store transactions, derives, jobs, links and principals",
+      "package": "chord",
+      "source": "packages/chord/src/"
+    },
+    {
+      "id": "CHORD-002",
+      "title": "Chord HTTP/workers/plugins/surfaces/web/tui/context/delta/watch/output/sqlite/sync/react features",
+      "package": "chord",
+      "source": "packages/chord/src/"
+    },
+    {
+      "id": "EVALS-001",
+      "title": "pi-evals behavioral evaluation runner and documentation-lift harness",
+      "package": "evals",
+      "source": "packages/evals/src/"
+    },
+    {
+      "id": "APP-001",
+      "title": "Monorepo apps (p2, p4, p2-mac, p4-mac, p4-windows) behavioural contracts (in scope)",
+      "package": "apps",
+      "source": "apps/p2, apps/p4, apps/p2-mac, apps/p4-mac, apps/p4-windows"
+    }
+  ]
+}

@@ -63,25 +63,40 @@ public sealed class McpRuntime : IAsyncDisposable
         await Task.WhenAll(tasks);
     }
 
+    private static bool IsTransientMcpError(Exception ex) =>
+        ex is HttpRequestException || ex is TaskCanceledException || ex is McpHttpStatusException hs && (hs.Status == 408 || hs.Status == 429 || (hs.Status >= 500 && hs.Status != 501));
+
     private async Task ConnectOneAsync(McpConnection conn, CancellationToken ct)
     {
-        try
+        var delays = conn.Entry.Config["url"] is not null ? new[] { 250, 1000 } : Array.Empty<int>();
+        for (var attempt = 0; ; attempt++)
         {
-            conn.Client = conn.Entry.Config["url"] is not null
-                ? await McpHttpClient.ConnectAsync(conn.Entry, Cwd, ct)
-                : await McpStdioClient.ConnectAsync(conn.Entry, Cwd, ct);
-            conn.State = "connected";
-            conn.Error = null;
-        }
-        catch (McpAuthRequiredException)
-        {
-            conn.State = "needs-auth";
-            conn.Error = null;
-        }
-        catch (Exception ex)
-        {
-            conn.State = "failed";
-            conn.Error = ex.Message;
+            try
+            {
+                conn.Client = conn.Entry.Config["url"] is not null
+                    ? await McpHttpClient.ConnectAsync(conn.Entry, Cwd, AgentDir, ct)
+                    : await McpStdioClient.ConnectAsync(conn.Entry, Cwd, ct);
+                conn.State = "connected";
+                conn.Error = null;
+                return;
+            }
+            catch (McpAuthRequiredException)
+            {
+                conn.State = "needs-auth";
+                conn.Error = null;
+                return;
+            }
+            catch (Exception ex)
+            {
+                if (attempt < delays.Length && IsTransientMcpError(ex) && !ct.IsCancellationRequested)
+                {
+                    try { await Task.Delay(delays[attempt], ct); } catch { }
+                    continue;
+                }
+                conn.State = "failed";
+                conn.Error = ex.Message;
+                return;
+            }
         }
     }
 
@@ -133,8 +148,8 @@ public sealed class McpRuntime : IAsyncDisposable
 
     public List<ITool> CreateTools()
     {
-        var tools = CreateDirectToolsCore();
-        if (ResourceToolsExposure == "direct")
+        var tools = CreateAllToolsCore();
+        if (ResourceToolsExposure != "hidden")
         {
             tools.Add(new McpResourceTool(this, "list_mcp_resources"));
             tools.Add(new McpResourceTool(this, "list_mcp_resource_templates"));
@@ -143,7 +158,7 @@ public sealed class McpRuntime : IAsyncDisposable
         return tools;
     }
 
-    private List<ITool> CreateDirectToolsCore()
+    private List<ITool> CreateAllToolsCore()
     {
         var tools = new List<ITool>();
         foreach (var conn in Connections)
@@ -164,12 +179,11 @@ public sealed class McpRuntime : IAsyncDisposable
                     (plain.Count(p => p == candidate) > 1));
                 _toolOwners[name] = owner;
                 current.Add(name);
-                if (exposure != "direct") continue;
                 var description = string.IsNullOrWhiteSpace(tool.Description) ? (tool.Title ?? $"MCP tool {tool.Name} from server {server}") : tool.Description!.Trim();
                 var schema = (JsonObject)tool.InputSchema.DeepClone();
                 if (PiJson.Str(schema, "type") is null) schema["type"] = "object";
                 if (schema["properties"] is null) schema["properties"] = new JsonObject();
-                tools.Add(new McpToolAdapter(name, description, schema, server, tool.Name, conn));
+                tools.Add(new McpToolAdapter(name, description, schema, server, tool.Name, conn) { Exposure = exposure });
             }
             _serverToolNames[server] = current;
         }
@@ -214,6 +228,7 @@ public sealed class McpToolAdapter : ITool
     };
     public string? PromptSnippet => null;
     public IReadOnlyList<string> PromptGuidelines => [];
+    public string Exposure { get; init; } = "direct";
 
     private bool SupportsResourcesRead => _connection.HasResources;
 
@@ -242,7 +257,16 @@ public sealed class McpToolAdapter : ITool
         var conn = _connection;
         if (conn.State == "disabled") throw new ToolException($"MCP server \"{_server}\" is disabled.");
         if (conn.Client is null) throw new ToolException($"MCP server \"{_server}\" is still starting.");
-        var result = await conn.Client.CallToolAsync(_toolName, args, ct);
+        var result = await conn.Client.CallToolAsync(_toolName, args, ct, onUpdate is null ? null : progress =>
+        {
+            var total = progress.TryGetPropertyValue("total", out var totalNode) && totalNode is not null ? "/" + totalNode.ToJsonString() : "";
+            var text = PiJson.Str(progress, "message") ?? $"Progress {progress["progress"]?.ToJsonString() ?? "0"}{total}";
+            _ = onUpdate(new JsonObject
+            {
+                ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = text }),
+                ["details"] = new JsonObject { ["server"] = _server, ["tool"] = _toolName },
+            });
+        });
         JsonArray content;
         if (result.Content.Count > 0)
             content = await McpOutput.ConvertContentAsync(_server, result.Content, conn.HasResources);

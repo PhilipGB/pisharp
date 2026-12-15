@@ -176,7 +176,7 @@ public static class McpConfig
         if (node is not JsonObject o) return "oauth must be an object";
         if (o["clientId"] is JsonValue cid && !cid.TryGetValue<string>(out _)) return "oauth.clientId must be a string";
         if (o["clientSecret"] is JsonValue cs && !cs.TryGetValue<string>(out _)) return "oauth.clientSecret must be a string";
-        if (o["callbackPort"] is { } portNode)
+        if (o.ContainsKey("callbackPort"))
         {
             var port = PiJson.Long(o, "callbackPort");
             if (port is null || port < 1 || port > 65535) return "oauth.callbackPort must be a port number";

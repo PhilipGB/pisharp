@@ -3,7 +3,7 @@
 Matrix: `AI-020`. Fixtures: `anthropic_cache_long`, `cache_markers_anthropic_none`,
 `cache_markers_anthropic_long`, `cache_markers_openai_long`, `cache_markers_openai_none`,
 `cache_markers_responses_long`, `cache_markers_responses_explicit`, `cache_markers_mistral`,
-`cache_markers_pi_messages`, `cache_warming_idle`, `cache_warming_off`.
+`cache_markers_pi_messages`, `cache_warming_idle`, `cache_warming_off`, `cache_warming_policy`.
 
 ## Retention and cache control markers (`AI-020`)
 
@@ -79,6 +79,10 @@ Fixture `cache_warming_idle`: a model with `promptCache.short = 11` and profitab
 prompt produces one normal request, settles, and ~1 second later sends one warm request with
 `max_tokens: 1` and appends the `cache_warm` usage entry plus `entry_appended` event. Fixture
 `cache_warming_off`: with `cacheWarming: "off"`, no warm request or usage entry is produced.
-Extension decision overrides (`cache_warming_decision`) are part of the extension surface tracked
-by `EXT-*` rows; the policy decision and idle/streaming host lifecycle above are verified by
-`AI-020`.
+Fixture `cache_warming_policy` locks the shared policy helpers: constants, delay thresholds, TTL
+selection (short/long/none and env retention), replayability (including Anthropic adaptive vs
+budget-based thinking), and warm/miss/economics decisions in streaming and idle phases.
+`cache_warming_idle` and `cache_warming_off` lock the host timer/off lifecycle. Extension
+`cache_warming_decision` override events follow the extension callback contract
+(`spec/extensions.md#events`); the deterministic conformance fixtures above lock the policy
+inputs/outputs and idle/off scheduler behavior.

@@ -23,20 +23,21 @@ public sealed class RpcRuntime
     public required ResourceLoader ResourceLoader { get; set; }
     public required ModelRuntime ModelRuntime { get; init; }
     public required List<ITool> Tools { get; init; }
+    public ExtensionRunner? Extensions { get; init; }
 }
 
 public static class RpcMode
 {
-    public static async Task<int> RunAsync(AgentSession session, ParsedArgs args, string agentDir, string cwd)
+    public static async Task<int> RunAsync(AgentSession session, ParsedArgs args, string agentDir, string cwd, ExtensionRunner? extensions = null)
     {
-        var runtime = BuildRuntime(session, args, agentDir, cwd);
+        var runtime = BuildRuntime(session, args, agentDir, cwd, extensions);
         var rpc = new RpcServer(runtime);
         return await rpc.RunAsync();
     }
 
-    private static RpcRuntime BuildRuntime(AgentSession session, ParsedArgs args, string agentDir, string cwd)
+    private static RpcRuntime BuildRuntime(AgentSession session, ParsedArgs args, string agentDir, string cwd, ExtensionRunner? extensions)
     {
-        var settings = SettingsManager.Create(session.Cwd, agentDir, args.ProjectTrustOverride ?? true);
+        var settings = session.ResourceLoader.SettingsManager;
         return new RpcRuntime
         {
             Session = session,
@@ -47,6 +48,7 @@ public static class RpcMode
             ResourceLoader = session.ResourceLoader,
             ModelRuntime = session.ModelRuntime,
             Tools = session.Tools,
+            Extensions = extensions,
         };
     }
 }
@@ -55,7 +57,6 @@ public sealed class RpcServer
 {
     private readonly RpcRuntime _runtime;
     private readonly object _writeLock = new();
-    private readonly SemaphoreSlim _inputReady = new(0);
     private readonly CancellationTokenSource _shutdownCts = new();
     private readonly List<Task> _tasks = new();
     private AgentSession _session;
@@ -70,7 +71,30 @@ public sealed class RpcServer
         _runtime = runtime;
         _session = runtime.Session;
         _extensionUi = new RpcExtensionUiContext(WriteRecord);
+        if (_runtime.Extensions is not null)
+        {
+            _runtime.Extensions.AttachSession(_session, _extensionUi, "rpc", true);
+            _runtime.Extensions.SetErrorHandler(err => WriteRecord(new JsonObject
+            {
+                ["type"] = "extension_error",
+                ["extensionPath"] = err.ExtensionPath,
+                ["event"] = err.Event,
+                ["error"] = err.Error,
+            }));
+            _runtime.Extensions.ShutdownRequested = () => { _shutdownRequested = true; CheckShutdown(); };
+            _runtime.Extensions.NewSessionHandler = ExtensionNewSessionAsync;
+            _runtime.Extensions.ForkHandler = ExtensionForkAsync;
+            _runtime.Extensions.SwitchSessionHandler = ExtensionSwitchSessionAsync;
+            _runtime.Extensions.NavigateTreeHandler = ExtensionNavigateTreeAsync;
+            _runtime.Extensions.WireSessionHooks();
+        }
         Subscribe();
+    }
+
+    private async Task BindExtensionsAsync()
+    {
+        if (_runtime.Extensions is null || !_runtime.Extensions.IsLoaded) return;
+        await _runtime.Extensions.EmitSessionStartAsync("startup");
     }
 
     private void Subscribe()
@@ -109,6 +133,8 @@ public sealed class RpcServer
             ProviderRetryMaxRetries = old.ProviderRetryMaxRetries,
             ProviderRetryMaxRetryDelayMs = old.ProviderRetryMaxRetryDelayMs,
         });
+        session.Extensions = old.Extensions;
+        session.InitializeActiveToolNames(old.GetActiveToolNames());
         return session;
     }
 
@@ -117,6 +143,142 @@ public sealed class RpcServer
         _session = session;
         _runtime.Session = session;
         Subscribe();
+    }
+
+    private async Task<AgentSession> ReplaceSessionWithExtensionsAsync(SessionManager manager, string reason, string? previousSessionFile, string? targetSessionFile, Func<AgentSession>? factory = null)
+    {
+        var newSession = factory is not null ? factory() : CreateSessionRuntime(manager);
+        if (_runtime.Extensions is { Host: not null } extensions)
+        {
+            await extensions.RebindSessionAsync(newSession, reason, previousSessionFile, targetSessionFile, () =>
+            {
+                _session = newSession;
+                _runtime.Session = newSession;
+                Subscribe();
+            });
+        }
+        else
+        {
+            ReplaceSession(newSession);
+        }
+        return newSession;
+    }
+
+    private async Task<JsonNode?> ExtensionNewSessionAsync(JsonObject args)
+    {
+        var before = _runtime.Extensions is null || !_runtime.Extensions.IsLoaded
+            ? null
+            : await _runtime.Extensions.EmitEventAsync(new JsonObject { ["type"] = "session_before_switch", ["reason"] = "new" }) as JsonObject;
+        if (PiJson.Bool(before, "cancel") == true) return new JsonObject { ["cancelled"] = true };
+        if (_session.IsStreaming) await _session.AbortAsync();
+        var previousFile = _session.SessionManager.SessionFile;
+        var oldManager = _session.SessionManager;
+        var manager = oldManager.IsPersisted
+            ? SessionManager.Create(oldManager.Cwd, oldManager.SessionDir, null, PiJson.Str(args, "parentSession"))
+            : SessionManager.InMemory(oldManager.Cwd);
+        await ReplaceSessionWithExtensionsAsync(manager, "new", previousFile, manager.SessionFile);
+        return new JsonObject
+        {
+            ["cancelled"] = false,
+            ["invalidateOld"] = true,
+            ["context"] = _runtime.Extensions?.BuildContextSnapshot() ?? new JsonObject(),
+        };
+    }
+
+    private async Task<JsonNode?> ExtensionForkAsync(JsonObject args)
+    {
+        var entryId = PiJson.Str(args, "entryId") ?? "";
+        var position = PiJson.Str(args, "position") ?? "before";
+        var before = _runtime.Extensions is null || !_runtime.Extensions.IsLoaded
+            ? null
+            : await _runtime.Extensions.EmitEventAsync(new JsonObject
+            {
+                ["type"] = "session_before_fork",
+                ["entryId"] = entryId,
+                ["position"] = position,
+            }) as JsonObject;
+        if (PiJson.Bool(before, "cancel") == true) return new JsonObject { ["cancelled"] = true };
+        if (_session.IsStreaming) await _session.AbortAsync();
+        var oldManager = _session.SessionManager;
+        var selectedEntry = oldManager.GetEntry(entryId) ?? throw new InvalidOperationException("Invalid entry ID for forking");
+        string? targetLeafId;
+        if (position == "at") targetLeafId = PiJson.Str(selectedEntry, "id");
+        else
+        {
+            if (PiJson.Str(selectedEntry, "type") != "message" || PiJson.Str(PiJson.Obj(selectedEntry, "message"), "role") != "user")
+                throw new InvalidOperationException("Invalid entry ID for forking");
+            targetLeafId = PiJson.Str(selectedEntry, "parentId");
+        }
+        var previousFile = oldManager.SessionFile;
+        SessionManager manager;
+        if (oldManager.IsPersisted)
+        {
+            var currentFile = oldManager.SessionFile ?? throw new InvalidOperationException("Persisted session is missing a session file");
+            if (targetLeafId is null)
+            {
+                manager = SessionManager.Create(oldManager.Cwd, oldManager.SessionDir, null, currentFile);
+            }
+            else
+            {
+                if (!File.Exists(currentFile)) throw new InvalidOperationException("This session has not been saved yet. Send a message before cloning or forking it.");
+                manager = SessionManager.Open(currentFile, oldManager.SessionDir, oldManager.Cwd);
+                var forkedPath = manager.CreateBranchedSession(targetLeafId);
+                if (forkedPath is null) throw new InvalidOperationException("Failed to create forked session");
+            }
+        }
+        else
+        {
+            if (targetLeafId is null) oldManager.ResetForFork(previousFile);
+            else oldManager.ResetToBranched(targetLeafId);
+            manager = oldManager;
+        }
+        await ReplaceSessionWithExtensionsAsync(manager, "fork", previousFile, manager.SessionFile, () => CreateSessionRuntime(manager));
+        return new JsonObject
+        {
+            ["cancelled"] = false,
+            ["invalidateOld"] = true,
+            ["context"] = _runtime.Extensions?.BuildContextSnapshot() ?? new JsonObject(),
+        };
+    }
+
+    private async Task<JsonNode?> ExtensionSwitchSessionAsync(JsonObject args)
+    {
+        var sessionPath = PiJson.Str(args, "sessionPath") ?? "";
+        var resolvedPath = PiPaths.ResolvePath(sessionPath, _session.Cwd);
+        var before = _runtime.Extensions is null || !_runtime.Extensions.IsLoaded
+            ? null
+            : await _runtime.Extensions.EmitEventAsync(new JsonObject
+            {
+                ["type"] = "session_before_switch",
+                ["reason"] = "resume",
+                ["targetSessionFile"] = resolvedPath,
+            }) as JsonObject;
+        if (PiJson.Bool(before, "cancel") == true) return new JsonObject { ["cancelled"] = true };
+        if (_session.IsStreaming) await _session.AbortAsync();
+        if (!File.Exists(resolvedPath)) throw new InvalidOperationException($"Session file not found: {resolvedPath}");
+        var oldManager = _session.SessionManager;
+        var manager = SessionManager.Open(resolvedPath, oldManager.SessionDir);
+        if (!Directory.Exists(manager.Cwd)) throw new InvalidOperationException($"Session working directory does not exist: {manager.Cwd}");
+        var previousFile = oldManager.SessionFile;
+        await ReplaceSessionWithExtensionsAsync(manager, "resume", previousFile, manager.SessionFile);
+        return new JsonObject
+        {
+            ["cancelled"] = false,
+            ["invalidateOld"] = true,
+            ["context"] = _runtime.Extensions?.BuildContextSnapshot() ?? new JsonObject(),
+        };
+    }
+
+    private async Task<JsonNode?> ExtensionNavigateTreeAsync(JsonObject args)
+    {
+        var targetId = PiJson.Str(args, "targetId") ?? "";
+        var result = await _session.NavigateTreeAsync(
+            targetId,
+            PiJson.Bool(args, "summarize") ?? false,
+            PiJson.Str(args, "customInstructions"),
+            PiJson.Bool(args, "replaceInstructions") ?? false,
+            PiJson.Str(args, "label"));
+        return new JsonObject { ["cancelled"] = result.Cancelled };
     }
 
     private void WriteRecord(JsonObject record)
@@ -152,10 +314,13 @@ public sealed class RpcServer
     }
 
     private bool _shuttingDown;
+    private bool _shutdownRequested;
+    private bool _inputReady;
+    private readonly TaskCompletionSource<int> _shutdownCompletion = new(TaskCreationOptions.RunContinuationsAsynchronously);
 
     private void CheckShutdown()
     {
-        if (_shuttingDown) return;
+        if (_shuttingDown || !_shutdownRequested || !_inputReady) return;
         if (_activeCommands > 0 || _session.IsStreaming) return;
         _ = ShutdownAsync(0);
     }
@@ -166,11 +331,13 @@ public sealed class RpcServer
         _shuttingDown = true;
         _shutdownCts.Cancel();
         Environment.ExitCode = exitCode;
+        _shutdownCompletion.TrySetResult(exitCode);
         return Task.CompletedTask;
     }
 
     public async Task<int> RunAsync()
     {
+        await BindExtensionsAsync();
         var reader = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
         var buffer = new StringBuilder();
         var charBuf = new char[8192];
@@ -180,11 +347,15 @@ public sealed class RpcServer
             var t = HandleLineAsync(line);
             lock (pendingTasks) pendingTasks.Add(t);
         }
-        while (true)
+        _inputReady = true;
+        CheckShutdown();
+        while (!_shuttingDown)
         {
             int n;
-            try { n = await reader.ReadAsync(charBuf, 0, charBuf.Length); }
+            try { n = await reader.ReadAsync(charBuf.AsMemory(), _shutdownCts.Token); }
+            catch (OperationCanceledException) { break; }
             catch { break; }
+            if (_shuttingDown) break;
             if (n == 0)
             {
                 if (buffer.Length > 0)
@@ -222,7 +393,9 @@ public sealed class RpcServer
             try { await Task.WhenAll(arr); } catch { }
         }
         while (_session.IsStreaming || _activeCommands > 0) await Task.Delay(10);
-        return 0;
+        _unsubscribe?.Invoke();
+        _unsubscribe = null;
+        return _shutdownCompletion.Task.IsCompleted ? await _shutdownCompletion.Task : 0;
     }
 
     private async Task HandleLineAsync(string line)
@@ -321,6 +494,7 @@ public sealed class RpcServer
                 if (_session.IsStreaming) await _session.AbortAsync();
                 var parentSession = PiJson.Str(command, "parentSession");
                 var oldManager = _session.SessionManager;
+                var previousFile = oldManager.SessionFile;
                 var manager = oldManager.IsPersisted
                     ? SessionManager.Create(oldManager.Cwd, oldManager.SessionDir, null, parentSession)
                     : SessionManager.InMemory(oldManager.Cwd);
@@ -328,7 +502,7 @@ public sealed class RpcServer
                 {
                     // In-memory sessions retain no header parent unless persisted.
                 }
-                ReplaceSession(CreateSessionRuntime(manager));
+                await ReplaceSessionWithExtensionsAsync(manager, "new", previousFile, manager.SessionFile);
                 return Success(command, "new_session", new JsonObject { ["cancelled"] = false });
             }
             case "get_state":
@@ -455,19 +629,42 @@ public sealed class RpcServer
             case "get_commands":
             {
                 var commands = new JsonArray();
+                if (_runtime.Extensions is not null)
+                {
+                    foreach (var ec in _runtime.Extensions.Commands)
+                    {
+                        var eo = new JsonObject
+                        {
+                            ["name"] = ec.Name,
+                            ["source"] = "extension",
+                            ["sourceInfo"] = _runtime.Extensions.SourceInfoFor(ec.ExtensionPath),
+                        };
+                        if (ec.Description is not null) eo["description"] = ec.Description;
+                        commands.Add(eo);
+                    }
+                }
                 if (!_runtime.Args.NoExtensions)
                 {
-                    commands.Add(new JsonObject
+                    var regs = new List<(string Kind, string Name, string Path)>();
+                    if (_runtime.Extensions is not null)
                     {
-                        ["name"] = "llama",
-                        ["description"] = "Manage llama.cpp router models",
-                        ["source"] = "extension",
-                        ["sourceInfo"] = new JsonObject
+                        foreach (var t in _runtime.Extensions.Tools) regs.Add(("tool", t.Name, t.ExtensionPath));
+                        foreach (var cm in _runtime.Extensions.Commands) regs.Add(("command", cm.Name, cm.ExtensionPath));
+                        foreach (var fl in _runtime.Extensions.Flags) regs.Add(("flag", fl.Name, fl.ExtensionPath));
+                    }
+                    var builtins = BuiltinExtensions.Resolve(_runtime.Settings, _runtime.Args.NoExtensions, _runtime.Args.NoMcp, _runtime.Args.Extensions, regs);
+                    if (builtins.IsEnabled("llama.cpp"))
+                        commands.Add(new JsonObject
                         {
-                            ["path"] = "builtin:llama.cpp", ["source"] = "builtin", ["scope"] = "temporary", ["origin"] = "top-level",
-                        },
-                    });
-                    if (!_runtime.Args.NoMcp)
+                            ["name"] = "llama",
+                            ["description"] = "Manage llama.cpp router models",
+                            ["source"] = "extension",
+                            ["sourceInfo"] = new JsonObject
+                            {
+                                ["path"] = "builtin:llama.cpp", ["source"] = "builtin", ["scope"] = "temporary", ["origin"] = "top-level",
+                            },
+                        });
+                    if (builtins.IsEnabled("mcp"))
                         commands.Add(new JsonObject
                         {
                             ["name"] = "mcp",
@@ -486,7 +683,7 @@ public sealed class RpcServer
                         ["name"] = t.Name,
                         ["description"] = t.Description,
                         ["source"] = "prompt",
-                        ["sourceInfo"] = new JsonObject
+                        ["sourceInfo"] = t.SourceInfo?.DeepClone() ?? new JsonObject
                         {
                             ["path"] = t.FilePath,
                             ["source"] = "local",
@@ -502,7 +699,7 @@ public sealed class RpcServer
                         ["name"] = $"skill:{s.Name}",
                         ["description"] = s.Description,
                         ["source"] = "skill",
-                        ["sourceInfo"] = new JsonObject
+                        ["sourceInfo"] = s.SourceInfo?.DeepClone() ?? new JsonObject
                         {
                             ["path"] = s.FilePath,
                             ["source"] = "local",
@@ -527,10 +724,11 @@ public sealed class RpcServer
                 if (!File.Exists(PiPaths.ResolvePath(sessionPath, _session.Cwd)))
                     throw new InvalidOperationException($"Session file not found: {PiPaths.ResolvePath(sessionPath, _session.Cwd)}");
                 var oldManager = _session.SessionManager;
+                var previousFile = oldManager.SessionFile;
                 var manager = SessionManager.Open(sessionPath, oldManager.SessionDir);
                 if (!Directory.Exists(manager.Cwd))
                     throw new InvalidOperationException($"Session working directory does not exist: {manager.Cwd}");
-                ReplaceSession(CreateSessionRuntime(manager));
+                await ReplaceSessionWithExtensionsAsync(manager, "resume", previousFile, manager.SessionFile);
                 return Success(command, "switch_session", new JsonObject { ["cancelled"] = false });
             }
             case "fork":
@@ -545,6 +743,7 @@ public sealed class RpcServer
                 var targetLeafId = PiJson.Str(selectedEntry, "parentId");
                 var selectedText = Transcript.ContentText(PiJson.Obj(selectedEntry, "message")?["content"], "");
                 var oldManager = _session.SessionManager;
+                var previousSessionFile = oldManager.SessionFile;
                 SessionManager manager;
                 if (oldManager.IsPersisted)
                 {
@@ -565,12 +764,11 @@ public sealed class RpcServer
                 }
                 else
                 {
-                    var previousFile = oldManager.SessionFile;
-                    if (targetLeafId is null) oldManager.ResetForFork(previousFile);
+                    if (targetLeafId is null) oldManager.ResetForFork(previousSessionFile);
                     else oldManager.ResetToBranched(targetLeafId);
                     manager = oldManager;
                 }
-                ReplaceSession(CreateSessionRuntime(manager));
+                await ReplaceSessionWithExtensionsAsync(manager, "fork", previousSessionFile, manager.SessionFile);
                 var data = new JsonObject { ["cancelled"] = false };
                 data["text"] = selectedText;
                 return Success(command, "fork", data);
@@ -597,13 +795,14 @@ public sealed class RpcServer
                     oldManager.ResetToBranched(leafId);
                     manager = oldManager;
                 }
-                ReplaceSession(CreateSessionRuntime(manager));
+                var clonePreviousFile = oldManager.SessionFile;
+                await ReplaceSessionWithExtensionsAsync(manager, "fork", clonePreviousFile, manager.SessionFile);
                 return Success(command, "clone", new JsonObject { ["cancelled"] = false });
             }
             case "export_html":
             {
                 var outputPath = PiJson.Str(command, "outputPath");
-                var tools = new JsonArray(_session.Tools.Select(t => (JsonNode?)new JsonObject
+                var tools = new JsonArray(_session.GetDeclaredTools().Select(t => (JsonNode?)new JsonObject
                 {
                     ["name"] = t.Name,
                     ["description"] = PiJson.Str(t.Declaration, "description"),

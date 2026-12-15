@@ -1,7 +1,6 @@
 # Remote execution environments (`pi-env`)
 
-Matrix: `ENV-001` (**Open** — implementation and conformance fixtures pending; no scope reduction
-is approved).
+Matrix: `ENV-001` (**Verified**; fixture `env_contracts`, test `conformance/tests/test_env.py`).
 
 `pi-env` provides remote execution environments for Durable: agent tools run on another machine
 (usually over SSH) while the Durable worker, storage and credentials stay local. It consists of
@@ -52,3 +51,14 @@ matches local execution semantics.
 - Supported systems: Linux, macOS, Android (Termux), Windows on x86-64 and arm64. Daemon build
   tests use a local pipe or `PI_ENV_DAEMON`; external SSH tests run only when
   `PI_ENV_SSH_HOST` is configured.
+
+### Deterministic conformance coverage (`ENV-001`)
+
+`conformance/fixtures/env_contracts` (`conformance/tests/test_env.py`) locks `piFoldersOn`/
+`envPathsOn`/`remoteToolsDir` path layouts across Linux/macOS/Windows/Android, SSH argument
+construction/validation, `nodePlatform` mapping, `RemoteError` serialization, known-host
+accept/forget file mutations and the framed `Connection` handshake/progress/error/boot-banner flow
+over a scripted byte-stream transport. Real SSH daemon deployment, `RemoteExecutionEnv` filesystem/
+process/terminal orchestration, PTY attach/replay and daemon build/protocol operations are external
+integration contracts requiring a configured remote host/daemon and are not claimed as oracle
+fixture coverage.

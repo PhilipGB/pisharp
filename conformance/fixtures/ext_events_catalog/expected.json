@@ -1,0 +1,2641 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "Go!",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "text": "extra note",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "tools": [
+          {
+            "function": {
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+              "name": "bash",
+              "parameters": {
+                "properties": {
+                  "command": {
+                    "description": "Shell command to execute",
+                    "type": "string"
+                  },
+                  "timeout": {
+                    "description": "Timeout in seconds (optional, no default timeout)",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "name": "edit",
+              "parameters": {
+                "properties": {
+                  "edits": {
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
+                    "items": {
+                      "properties": {
+                        "newText": {
+                          "description": "Replacement text for this targeted edit.",
+                          "type": "string"
+                        },
+                        "oldText": {
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "path": {
+                    "description": "Path to the file to edit (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "name": "write",
+              "parameters": {
+                "properties": {
+                  "content": {
+                    "description": "Content to write to the file",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "Path to the file to write (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Echo text",
+              "name": "echo",
+              "parameters": {
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-length": "5524",
+        "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    },
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "Go!",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "text": "extra note",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": null,
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"text\":\"hi\"}",
+                  "name": "echo"
+                },
+                "id": "call_1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "echo:hi",
+            "role": "tool",
+            "tool_call_id": "call_1"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "tools": [
+          {
+            "function": {
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+              "name": "bash",
+              "parameters": {
+                "properties": {
+                  "command": {
+                    "description": "Shell command to execute",
+                    "type": "string"
+                  },
+                  "timeout": {
+                    "description": "Timeout in seconds (optional, no default timeout)",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "name": "edit",
+              "parameters": {
+                "properties": {
+                  "edits": {
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
+                    "items": {
+                      "properties": {
+                        "newText": {
+                          "description": "Replacement text for this targeted edit.",
+                          "type": "string"
+                        },
+                        "oldText": {
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "path": {
+                    "description": "Path to the file to edit (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "name": "write",
+              "parameters": {
+                "properties": {
+                  "content": {
+                    "description": "Content to write to the file",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "Path to the file to write (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Echo text",
+              "name": "echo",
+              "parameters": {
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-length": "5728",
+        "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    }
+  ],
+  "session_files": {
+    "sessions/session-0.jsonl": [
+      {
+        "cwd": "<PROJ>",
+        "id": "<SESSION_ID>",
+        "timestamp": "<ISO>",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "<ISO>",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "<ISO>",
+        "type": "thinking_level_change"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "hasUI": false,
+          "mode": "json",
+          "reason": "startup",
+          "type": "session_start"
+        },
+        "id": "<ID3>",
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "source": "interactive",
+          "text": "Go",
+          "type": "input"
+        },
+        "id": "<ID4>",
+        "parentId": "<ID3>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "hasSystemPrompt": true,
+          "messageType": "user",
+          "prompt": "Go!",
+          "type": "before_agent_start"
+        },
+        "id": "<ID5>",
+        "parentId": "<ID4>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "type": "agent_start"
+        },
+        "id": "<ID6>",
+        "parentId": "<ID5>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "hasTimestamp": true,
+          "turnIndex": 0,
+          "type": "turn_start"
+        },
+        "id": "<ID7>",
+        "parentId": "<ID6>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "system",
+          "type": "message_start"
+        },
+        "id": "<ID8>",
+        "parentId": "<ID7>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "system",
+          "text": "",
+          "type": "message_end"
+        },
+        "id": "<ID9>",
+        "parentId": "<ID8>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "id": "<ID10>",
+        "message": {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "cwd": "<cwd>\n<PROJ>\n</cwd>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+            "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+            "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+            "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>"
+          },
+          "timestamp": "<TS>",
+          "toolsAdded": [
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+              "name": "bash",
+              "parameters": {
+                "properties": {
+                  "command": {
+                    "description": "Shell command to execute",
+                    "type": "string"
+                  },
+                  "timeout": {
+                    "description": "Timeout in seconds (optional, no default timeout)",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "name": "edit",
+              "parameters": {
+                "properties": {
+                  "edits": {
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
+                    "items": {
+                      "properties": {
+                        "newText": {
+                          "description": "Replacement text for this targeted edit.",
+                          "type": "string"
+                        },
+                        "oldText": {
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "path": {
+                    "description": "Path to the file to edit (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "name": "write",
+              "parameters": {
+                "properties": {
+                  "content": {
+                    "description": "Content to write to the file",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "Path to the file to write (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "description": "Echo text",
+              "name": "echo",
+              "parameters": {
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "parentId": "<ID9>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "user",
+          "type": "message_start"
+        },
+        "id": "<ID11>",
+        "parentId": "<ID10>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "user",
+          "text": "Go!",
+          "type": "message_end"
+        },
+        "id": "<ID12>",
+        "parentId": "<ID11>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "id": "<ID13>",
+        "message": {
+          "content": [
+            {
+              "text": "Go!",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID12>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "custom",
+          "type": "message_start"
+        },
+        "id": "<ID14>",
+        "parentId": "<ID13>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "custom",
+          "text": "extra note",
+          "type": "message_end"
+        },
+        "id": "<ID15>",
+        "parentId": "<ID14>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "content": "extra note",
+        "customType": "note",
+        "details": {
+          "from": "hook"
+        },
+        "display": true,
+        "id": "<ID16>",
+        "parentId": "<ID15>",
+        "timestamp": "<ISO>",
+        "type": "custom_message"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "type": "message_start"
+        },
+        "id": "<ID17>",
+        "parentId": "<ID16>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "text": "toolCall",
+          "type": "message_end"
+        },
+        "id": "<ID18>",
+        "parentId": "<ID17>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "id": "<ID19>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "arguments": {
+                "text": "hi"
+              },
+              "id": "call_1",
+              "name": "echo",
+              "type": "toolCall"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "tool_calls",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 20,
+            "output": 5,
+            "reasoning": 0,
+            "totalTokens": 25
+          }
+        },
+        "parentId": "<ID18>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "toolName": "echo",
+          "type": "tool_execution_start"
+        },
+        "id": "<ID20>",
+        "parentId": "<ID19>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "input": {
+            "text": "hi"
+          },
+          "toolName": "echo",
+          "type": "tool_call"
+        },
+        "id": "<ID21>",
+        "parentId": "<ID20>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "toolName": "echo",
+          "type": "tool_execution_update"
+        },
+        "id": "<ID22>",
+        "parentId": "<ID21>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "mode": "json",
+          "text": "hi",
+          "type": "tool_execute"
+        },
+        "id": "<ID23>",
+        "parentId": "<ID22>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "isError": false,
+          "toolName": "echo",
+          "type": "tool_result"
+        },
+        "id": "<ID24>",
+        "parentId": "<ID23>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "hasDuration": true,
+          "isError": false,
+          "toolName": "echo",
+          "type": "tool_execution_end"
+        },
+        "id": "<ID25>",
+        "parentId": "<ID24>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "toolResult",
+          "type": "message_start"
+        },
+        "id": "<ID26>",
+        "parentId": "<ID25>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "toolResult",
+          "text": "echo:hi",
+          "type": "message_end"
+        },
+        "id": "<ID27>",
+        "parentId": "<ID26>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "id": "<ID28>",
+        "message": {
+          "content": [
+            {
+              "text": "echo:hi",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "echo": "hi"
+          },
+          "durationMs": "<DURATION>",
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_1",
+          "toolName": "echo"
+        },
+        "parentId": "<ID27>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "canContinue": true,
+          "entryCount": 28,
+          "keys": [
+            "context",
+            "continue",
+            "entries",
+            "message",
+            "messageEntryId",
+            "outcome",
+            "toolResultEntryIds",
+            "toolResults",
+            "turnIndex",
+            "type"
+          ],
+          "llmCount": 5,
+          "messageEntryIdLength": 8,
+          "outcome": "completed",
+          "pendingCount": 0,
+          "role": "assistant",
+          "toolResultEntryIdCount": 1,
+          "toolResults": 1,
+          "turnIndex": 0,
+          "type": "turn_end"
+        },
+        "id": "<ID29>",
+        "parentId": "<ID28>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "hasTimestamp": true,
+          "turnIndex": 1,
+          "type": "turn_start"
+        },
+        "id": "<ID30>",
+        "parentId": "<ID29>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "type": "message_start"
+        },
+        "id": "<ID31>",
+        "parentId": "<ID30>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "text": "Done.",
+          "type": "message_end"
+        },
+        "id": "<ID32>",
+        "parentId": "<ID31>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "id": "<ID33>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Done.",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "stop",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "stop",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 30,
+            "output": 2,
+            "reasoning": 0,
+            "totalTokens": 32
+          }
+        },
+        "parentId": "<ID32>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "canContinue": false,
+          "entryCount": 33,
+          "keys": [
+            "context",
+            "continue",
+            "entries",
+            "message",
+            "messageEntryId",
+            "outcome",
+            "toolResultEntryIds",
+            "toolResults",
+            "turnIndex",
+            "type"
+          ],
+          "llmCount": 6,
+          "messageEntryIdLength": 8,
+          "outcome": "completed",
+          "pendingCount": 0,
+          "role": "assistant",
+          "toolResultEntryIdCount": 0,
+          "toolResults": 0,
+          "turnIndex": 1,
+          "type": "turn_end"
+        },
+        "id": "<ID34>",
+        "parentId": "<ID33>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "count": 6,
+          "type": "agent_end"
+        },
+        "id": "<ID35>",
+        "parentId": "<ID34>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "customType": "ev",
+        "data": {
+          "aborted": false,
+          "type": "agent_settled"
+        },
+        "id": "<ID36>",
+        "parentId": "<ID35>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      }
+    ]
+  },
+  "stderr": "",
+  "stdout_records": [
+    {
+      "cwd": "<PROJ>",
+      "id": "<SESSION_ID>",
+      "timestamp": "<ISO>",
+      "type": "session",
+      "version": 3
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "hasUI": false,
+          "mode": "json",
+          "reason": "startup",
+          "type": "session_start"
+        },
+        "id": "<ID1>",
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "source": "interactive",
+          "text": "Go",
+          "type": "input"
+        },
+        "id": "<ID3>",
+        "parentId": "<ID1>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "hasSystemPrompt": true,
+          "messageType": "user",
+          "prompt": "Go!",
+          "type": "before_agent_start"
+        },
+        "id": "<ID4>",
+        "parentId": "<ID3>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "type": "agent_start"
+        },
+        "id": "<ID5>",
+        "parentId": "<ID4>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "type": "agent_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "hasTimestamp": true,
+          "turnIndex": 0,
+          "type": "turn_start"
+        },
+        "id": "<ID6>",
+        "parentId": "<ID5>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "system",
+          "type": "message_start"
+        },
+        "id": "<ID7>",
+        "parentId": "<ID6>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>"
+        },
+        "timestamp": "<TS>",
+        "toolsAdded": [
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "name": "read",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of lines to read",
+                  "type": "number"
+                },
+                "offset": {
+                  "description": "Line number to start reading from (1-indexed)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Path to the file to read (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "name": "bash",
+            "parameters": {
+              "properties": {
+                "command": {
+                  "description": "Shell command to execute",
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "Timeout in seconds (optional, no default timeout)",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "name": "edit",
+            "parameters": {
+              "properties": {
+                "edits": {
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
+                  "items": {
+                    "properties": {
+                      "newText": {
+                        "description": "Replacement text for this targeted edit.",
+                        "type": "string"
+                      },
+                      "oldText": {
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "path": {
+                  "description": "Path to the file to edit (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "edits"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "name": "write",
+            "parameters": {
+              "properties": {
+                "content": {
+                  "description": "Content to write to the file",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Path to the file to write (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "description": "Echo text",
+            "name": "echo",
+            "parameters": {
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "type": "message_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "system",
+          "text": "",
+          "type": "message_end"
+        },
+        "id": "<ID8>",
+        "parentId": "<ID7>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>"
+        },
+        "timestamp": "<TS>",
+        "toolsAdded": [
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "name": "read",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of lines to read",
+                  "type": "number"
+                },
+                "offset": {
+                  "description": "Line number to start reading from (1-indexed)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Path to the file to read (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+            "name": "bash",
+            "parameters": {
+              "properties": {
+                "command": {
+                  "description": "Shell command to execute",
+                  "type": "string"
+                },
+                "timeout": {
+                  "description": "Timeout in seconds (optional, no default timeout)",
+                  "type": "number"
+                }
+              },
+              "required": [
+                "command"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+            "name": "edit",
+            "parameters": {
+              "properties": {
+                "edits": {
+                  "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
+                  "items": {
+                    "properties": {
+                      "newText": {
+                        "description": "Replacement text for this targeted edit.",
+                        "type": "string"
+                      },
+                      "oldText": {
+                        "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call.",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "oldText",
+                      "newText"
+                    ],
+                    "type": "object"
+                  },
+                  "type": "array"
+                },
+                "path": {
+                  "description": "Path to the file to edit (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "edits"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+            "name": "write",
+            "parameters": {
+              "properties": {
+                "content": {
+                  "description": "Content to write to the file",
+                  "type": "string"
+                },
+                "path": {
+                  "description": "Path to the file to write (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path",
+                "content"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "description": "Echo text",
+            "name": "echo",
+            "parameters": {
+              "properties": {
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "text"
+              ],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "type": "message_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "user",
+          "type": "message_start"
+        },
+        "id": "<ID9>",
+        "parentId": "<ID10>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Go!",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "user",
+          "text": "Go!",
+          "type": "message_end"
+        },
+        "id": "<ID11>",
+        "parentId": "<ID9>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Go!",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "custom",
+          "type": "message_start"
+        },
+        "id": "<ID12>",
+        "parentId": "<ID13>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": "extra note",
+        "customType": "note",
+        "details": {
+          "from": "hook"
+        },
+        "display": true,
+        "role": "custom",
+        "timestamp": "<TS>"
+      },
+      "type": "message_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "custom",
+          "text": "extra note",
+          "type": "message_end"
+        },
+        "id": "<ID14>",
+        "parentId": "<ID12>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": "extra note",
+        "customType": "note",
+        "details": {
+          "from": "hook"
+        },
+        "display": true,
+        "role": "custom",
+        "timestamp": "<TS>"
+      },
+      "type": "message_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "type": "message_start"
+        },
+        "id": "<ID15>",
+        "parentId": "<ID16>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [],
+        "model": "test-model",
+        "provider": "stub",
+        "role": "assistant",
+        "stopReason": "pending",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_start"
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "id": "call_1",
+        "toolName": "echo",
+        "type": "toolcall_start"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "",
+        "type": "toolcall_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "{\"text\":\"hi\"}",
+        "type": "toolcall_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "toolCall": {
+          "arguments": {
+            "text": "hi"
+          },
+          "id": "call_1",
+          "name": "echo",
+          "type": "toolCall"
+        },
+        "type": "toolcall_end"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 20,
+        "output": 5,
+        "reasoning": 0,
+        "totalTokens": 25
+      }
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "text": "toolCall",
+          "type": "message_end"
+        },
+        "id": "<ID17>",
+        "parentId": "<ID15>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "arguments": {
+              "text": "hi"
+            },
+            "id": "call_1",
+            "name": "echo",
+            "type": "toolCall"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "tool_calls",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "toolUse",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 20,
+          "output": 5,
+          "reasoning": 0,
+          "totalTokens": 25
+        }
+      },
+      "type": "message_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "toolName": "echo",
+          "type": "tool_execution_start"
+        },
+        "id": "<ID18>",
+        "parentId": "<ID19>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "args": {
+        "text": "hi"
+      },
+      "toolCallId": "call_1",
+      "toolName": "echo",
+      "type": "tool_execution_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "input": {
+            "text": "hi"
+          },
+          "toolName": "echo",
+          "type": "tool_call"
+        },
+        "id": "<ID20>",
+        "parentId": "<ID18>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "toolName": "echo",
+          "type": "tool_execution_update"
+        },
+        "id": "<ID21>",
+        "parentId": "<ID20>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "mode": "json",
+          "text": "hi",
+          "type": "tool_execute"
+        },
+        "id": "<ID22>",
+        "parentId": "<ID21>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "args": {
+        "text": "hi"
+      },
+      "partialResult": {
+        "content": [
+          {
+            "text": "part",
+            "type": "text"
+          }
+        ]
+      },
+      "toolCallId": "call_1",
+      "toolName": "echo",
+      "type": "tool_execution_update"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "isError": false,
+          "toolName": "echo",
+          "type": "tool_result"
+        },
+        "id": "<ID23>",
+        "parentId": "<ID22>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "hasDuration": true,
+          "isError": false,
+          "toolName": "echo",
+          "type": "tool_execution_end"
+        },
+        "id": "<ID24>",
+        "parentId": "<ID23>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "durationMs": "<DURATION>",
+      "isError": false,
+      "result": {
+        "content": [
+          {
+            "text": "echo:hi",
+            "type": "text"
+          }
+        ],
+        "details": {
+          "echo": "hi"
+        }
+      },
+      "toolCallId": "call_1",
+      "toolName": "echo",
+      "type": "tool_execution_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "toolResult",
+          "type": "message_start"
+        },
+        "id": "<ID25>",
+        "parentId": "<ID24>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "echo:hi",
+            "type": "text"
+          }
+        ],
+        "details": {
+          "echo": "hi"
+        },
+        "durationMs": "<DURATION>",
+        "isError": false,
+        "role": "toolResult",
+        "timestamp": "<TS>",
+        "toolCallId": "call_1",
+        "toolName": "echo"
+      },
+      "type": "message_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "toolResult",
+          "text": "echo:hi",
+          "type": "message_end"
+        },
+        "id": "<ID26>",
+        "parentId": "<ID25>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "echo:hi",
+            "type": "text"
+          }
+        ],
+        "details": {
+          "echo": "hi"
+        },
+        "durationMs": "<DURATION>",
+        "isError": false,
+        "role": "toolResult",
+        "timestamp": "<TS>",
+        "toolCallId": "call_1",
+        "toolName": "echo"
+      },
+      "type": "message_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "canContinue": true,
+          "entryCount": 28,
+          "keys": [
+            "context",
+            "continue",
+            "entries",
+            "message",
+            "messageEntryId",
+            "outcome",
+            "toolResultEntryIds",
+            "toolResults",
+            "turnIndex",
+            "type"
+          ],
+          "llmCount": 5,
+          "messageEntryIdLength": 8,
+          "outcome": "completed",
+          "pendingCount": 0,
+          "role": "assistant",
+          "toolResultEntryIdCount": 1,
+          "toolResults": 1,
+          "turnIndex": 0,
+          "type": "turn_end"
+        },
+        "id": "<ID27>",
+        "parentId": "<ID28>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "arguments": {
+              "text": "hi"
+            },
+            "id": "call_1",
+            "name": "echo",
+            "type": "toolCall"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "tool_calls",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "toolUse",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 20,
+          "output": 5,
+          "reasoning": 0,
+          "totalTokens": 25
+        }
+      },
+      "toolResults": [
+        {
+          "content": [
+            {
+              "text": "echo:hi",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "echo": "hi"
+          },
+          "durationMs": "<DURATION>",
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_1",
+          "toolName": "echo"
+        }
+      ],
+      "type": "turn_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "hasTimestamp": true,
+          "turnIndex": 1,
+          "type": "turn_start"
+        },
+        "id": "<ID29>",
+        "parentId": "<ID27>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "type": "message_start"
+        },
+        "id": "<ID30>",
+        "parentId": "<ID29>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [],
+        "model": "test-model",
+        "provider": "stub",
+        "role": "assistant",
+        "stopReason": "pending",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_start"
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "type": "text_start"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "Done.",
+        "type": "text_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "content": "Done.",
+        "contentIndex": 0,
+        "type": "text_end"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 30,
+        "output": 2,
+        "reasoning": 0,
+        "totalTokens": 32
+      }
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "role": "assistant",
+          "text": "Done.",
+          "type": "message_end"
+        },
+        "id": "<ID31>",
+        "parentId": "<ID30>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "Done.",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 30,
+          "output": 2,
+          "reasoning": 0,
+          "totalTokens": 32
+        }
+      },
+      "type": "message_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "canContinue": false,
+          "entryCount": 33,
+          "keys": [
+            "context",
+            "continue",
+            "entries",
+            "message",
+            "messageEntryId",
+            "outcome",
+            "toolResultEntryIds",
+            "toolResults",
+            "turnIndex",
+            "type"
+          ],
+          "llmCount": 6,
+          "messageEntryIdLength": 8,
+          "outcome": "completed",
+          "pendingCount": 0,
+          "role": "assistant",
+          "toolResultEntryIdCount": 0,
+          "toolResults": 0,
+          "turnIndex": 1,
+          "type": "turn_end"
+        },
+        "id": "<ID32>",
+        "parentId": "<ID33>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "Done.",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 30,
+          "output": 2,
+          "reasoning": 0,
+          "totalTokens": 32
+        }
+      },
+      "toolResults": [],
+      "type": "turn_end"
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "count": 6,
+          "type": "agent_end"
+        },
+        "id": "<ID34>",
+        "parentId": "<ID32>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "messages": [
+        {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "cwd": "<cwd>\n<PROJ>\n</cwd>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+            "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+            "rules": "<rules>\n- Use bash for file operations like ls, rg, find\n- Use read to examine files instead of cat or sed.\n- You can inspect PI_* environment variables for current model and session details.\n- Use edit for targeted changes. Batch changes to one file in a single call.\n- Each edits[].oldText must exactly and uniquely match the original file. Keep matches short and non-overlapping; merge nearby changes without including large unchanged regions.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+            "tools": "<tools>\n- read: Read file contents\n- bash: Execute bash commands (ls, grep, find, etc.)\n- edit: Make precise file edits with exact text replacement, including multiple disjoint edits in one call\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>"
+          },
+          "timestamp": "<TS>",
+          "toolsAdded": [
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Execute a bash command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+              "name": "bash",
+              "parameters": {
+                "properties": {
+                  "command": {
+                    "description": "Shell command to execute",
+                    "type": "string"
+                  },
+                  "timeout": {
+                    "description": "Timeout in seconds (optional, no default timeout)",
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "command"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Edit a single file using exact text replacement. Every edits[].oldText must match a unique, non-overlapping region of the original file. If two changes affect the same block or nearby lines, merge them into one edit instead of emitting overlapping edits. Do not include large unchanged regions just to connect distant changes.",
+              "name": "edit",
+              "parameters": {
+                "properties": {
+                  "edits": {
+                    "description": "One or more targeted replacements. Each edit is matched against the original file, not incrementally. Do not include overlapping or nested edits. If two changes touch the same block or nearby lines, merge them into one edit instead.",
+                    "items": {
+                      "properties": {
+                        "newText": {
+                          "description": "Replacement text for this targeted edit.",
+                          "type": "string"
+                        },
+                        "oldText": {
+                          "description": "Exact text for one targeted replacement. It must be unique in the original file and must not overlap with any other edits[].oldText in the same call.",
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "oldText",
+                        "newText"
+                      ],
+                      "type": "object"
+                    },
+                    "type": "array"
+                  },
+                  "path": {
+                    "description": "Path to the file to edit (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "edits"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Write content to a file. Creates the file if it doesn't exist, overwrites if it does. Automatically creates parent directories.",
+              "name": "write",
+              "parameters": {
+                "properties": {
+                  "content": {
+                    "description": "Content to write to the file",
+                    "type": "string"
+                  },
+                  "path": {
+                    "description": "Path to the file to write (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "content"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "description": "Echo text",
+              "name": "echo",
+              "parameters": {
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text"
+                ],
+                "type": "object"
+              }
+            }
+          ]
+        },
+        {
+          "content": [
+            {
+              "text": "Go!",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        {
+          "content": "extra note",
+          "customType": "note",
+          "details": {
+            "from": "hook"
+          },
+          "display": true,
+          "role": "custom",
+          "timestamp": "<TS>"
+        },
+        {
+          "api": "openai-completions",
+          "content": [
+            {
+              "arguments": {
+                "text": "hi"
+              },
+              "id": "call_1",
+              "name": "echo",
+              "type": "toolCall"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "tool_calls",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 20,
+            "output": 5,
+            "reasoning": 0,
+            "totalTokens": 25
+          }
+        },
+        {
+          "content": [
+            {
+              "text": "echo:hi",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "echo": "hi"
+          },
+          "durationMs": "<DURATION>",
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_1",
+          "toolName": "echo"
+        },
+        {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Done.",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "stop",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "stop",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 30,
+            "output": 2,
+            "reasoning": 0,
+            "totalTokens": 32
+          }
+        }
+      ],
+      "type": "agent_end",
+      "willRetry": false
+    },
+    {
+      "entry": {
+        "customType": "ev",
+        "data": {
+          "aborted": false,
+          "type": "agent_settled"
+        },
+        "id": "<ID35>",
+        "parentId": "<ID34>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "aborted": false,
+      "type": "agent_settled"
+    }
+  ]
+}

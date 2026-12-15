@@ -7,7 +7,7 @@
       {
         "cwd": "<PROJ>",
         "id": "label-session",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:00.000Z",
         "type": "session",
         "version": 3
       },
@@ -16,14 +16,14 @@
         "modelId": "test-model",
         "parentId": null,
         "provider": "stub",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:01.000Z",
         "type": "model_change"
       },
       {
         "id": "<ID2>",
         "parentId": "<ID1>",
         "thinkingLevel": "off",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:02.000Z",
         "type": "thinking_level_change"
       },
       {
@@ -36,10 +36,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225603000
         },
         "parentId": "<ID2>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
         "type": "message"
       },
       {
@@ -56,7 +56,7 @@
           "provider": "stub",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>",
+          "timestamp": 1767225604000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -73,7 +73,7 @@
           }
         },
         "parentId": "<ID3>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
         "type": "message"
       },
       {
@@ -81,7 +81,7 @@
         "label": "checkpoint",
         "parentId": "<ID4>",
         "targetId": "<ID4>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:05.000Z",
         "type": "label"
       },
       {
@@ -91,7 +91,7 @@
         },
         "id": "<ID6>",
         "parentId": "<ID5>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:06.000Z",
         "type": "custom"
       },
       {
@@ -106,7 +106,7 @@
           ]
         },
         "targetId": "<ID3>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:07.000Z",
         "type": "context_edit"
       },
       {
@@ -115,7 +115,7 @@
         "display": true,
         "id": "<ID8>",
         "parentId": "<ID7>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:08.000Z",
         "type": "custom_message"
       },
       {
@@ -123,7 +123,7 @@
         "id": "<ID9>",
         "parentId": "<ID8>",
         "summary": "Branch summary",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:09.000Z",
         "type": "branch_summary"
       },
       {
@@ -132,7 +132,7 @@
         "model": "test-model",
         "parentId": "<ID9>",
         "provider": "stub",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:10.000Z",
         "type": "usage",
         "usage": {
           "cacheRead": 0,
@@ -153,7 +153,7 @@
         "id": "<ID11>",
         "name": "Named session",
         "parentId": "<ID10>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:11.000Z",
         "type": "session_info"
       }
     ]
@@ -169,14 +169,14 @@
             "modelId": "test-model",
             "parentId": null,
             "provider": "stub",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:01.000Z",
             "type": "model_change"
           },
           {
             "id": "<ID2>",
             "parentId": "<ID1>",
             "thinkingLevel": "off",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:02.000Z",
             "type": "thinking_level_change"
           },
           {
@@ -189,10 +189,10 @@
                 }
               ],
               "role": "user",
-              "timestamp": "<TS>"
+              "timestamp": 1767225603000
             },
             "parentId": "<ID2>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:03.000Z",
             "type": "message"
           },
           {
@@ -209,7 +209,7 @@
               "provider": "stub",
               "role": "assistant",
               "stopReason": "stop",
-              "timestamp": "<TS>",
+              "timestamp": 1767225604000,
               "usage": {
                 "cacheRead": 0,
                 "cacheWrite": 0,
@@ -226,7 +226,7 @@
               }
             },
             "parentId": "<ID3>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:04.000Z",
             "type": "message"
           },
           {
@@ -234,7 +234,7 @@
             "label": "checkpoint",
             "parentId": "<ID4>",
             "targetId": "<ID4>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:05.000Z",
             "type": "label"
           },
           {
@@ -244,7 +244,7 @@
             },
             "id": "<ID6>",
             "parentId": "<ID5>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:06.000Z",
             "type": "custom"
           },
           {
@@ -259,7 +259,7 @@
               ]
             },
             "targetId": "<ID3>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:07.000Z",
             "type": "context_edit"
           },
           {
@@ -268,7 +268,7 @@
             "display": true,
             "id": "<ID8>",
             "parentId": "<ID7>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:08.000Z",
             "type": "custom_message"
           },
           {
@@ -276,7 +276,7 @@
             "id": "<ID9>",
             "parentId": "<ID8>",
             "summary": "Branch summary",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:09.000Z",
             "type": "branch_summary"
           },
           {
@@ -285,7 +285,7 @@
             "model": "test-model",
             "parentId": "<ID9>",
             "provider": "stub",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:10.000Z",
             "type": "usage",
             "usage": {
               "cacheRead": 0,
@@ -306,7 +306,7 @@
             "id": "<ID11>",
             "name": "Named session",
             "parentId": "<ID10>",
-            "timestamp": "<ISO>",
+            "timestamp": "2026-01-01T00:00:11.000Z",
             "type": "session_info"
           }
         ],
@@ -347,7 +347,7 @@
                                                       "id": "<ID11>",
                                                       "name": "Named session",
                                                       "parentId": "<ID10>",
-                                                      "timestamp": "<ISO>",
+                                                      "timestamp": "2026-01-01T00:00:11.000Z",
                                                       "type": "session_info"
                                                     }
                                                   }
@@ -358,7 +358,7 @@
                                                   "model": "test-model",
                                                   "parentId": "<ID9>",
                                                   "provider": "stub",
-                                                  "timestamp": "<ISO>",
+                                                  "timestamp": "2026-01-01T00:00:10.000Z",
                                                   "type": "usage",
                                                   "usage": {
                                                     "cacheRead": 0,
@@ -382,7 +382,7 @@
                                               "id": "<ID9>",
                                               "parentId": "<ID8>",
                                               "summary": "Branch summary",
-                                              "timestamp": "<ISO>",
+                                              "timestamp": "2026-01-01T00:00:09.000Z",
                                               "type": "branch_summary"
                                             }
                                           }
@@ -393,7 +393,7 @@
                                           "display": true,
                                           "id": "<ID8>",
                                           "parentId": "<ID7>",
-                                          "timestamp": "<ISO>",
+                                          "timestamp": "2026-01-01T00:00:08.000Z",
                                           "type": "custom_message"
                                         }
                                       }
@@ -410,7 +410,7 @@
                                         ]
                                       },
                                       "targetId": "<ID3>",
-                                      "timestamp": "<ISO>",
+                                      "timestamp": "2026-01-01T00:00:07.000Z",
                                       "type": "context_edit"
                                     }
                                   }
@@ -422,7 +422,7 @@
                                   },
                                   "id": "<ID6>",
                                   "parentId": "<ID5>",
-                                  "timestamp": "<ISO>",
+                                  "timestamp": "2026-01-01T00:00:06.000Z",
                                   "type": "custom"
                                 }
                               }
@@ -432,7 +432,7 @@
                               "label": "checkpoint",
                               "parentId": "<ID4>",
                               "targetId": "<ID4>",
-                              "timestamp": "<ISO>",
+                              "timestamp": "2026-01-01T00:00:05.000Z",
                               "type": "label"
                             }
                           }
@@ -451,7 +451,7 @@
                             "provider": "stub",
                             "role": "assistant",
                             "stopReason": "stop",
-                            "timestamp": "<TS>",
+                            "timestamp": 1767225604000,
                             "usage": {
                               "cacheRead": 0,
                               "cacheWrite": 0,
@@ -468,11 +468,11 @@
                             }
                           },
                           "parentId": "<ID3>",
-                          "timestamp": "<ISO>",
+                          "timestamp": "2026-01-01T00:00:04.000Z",
                           "type": "message"
                         },
                         "label": "checkpoint",
-                        "labelTimestamp": "<ISO>"
+                        "labelTimestamp": "2026-01-01T00:00:05.000Z"
                       }
                     ],
                     "entry": {
@@ -485,10 +485,10 @@
                           }
                         ],
                         "role": "user",
-                        "timestamp": "<TS>"
+                        "timestamp": 1767225603000
                       },
                       "parentId": "<ID2>",
-                      "timestamp": "<ISO>",
+                      "timestamp": "2026-01-01T00:00:03.000Z",
                       "type": "message"
                     }
                   }
@@ -497,7 +497,7 @@
                   "id": "<ID2>",
                   "parentId": "<ID1>",
                   "thinkingLevel": "off",
-                  "timestamp": "<ISO>",
+                  "timestamp": "2026-01-01T00:00:02.000Z",
                   "type": "thinking_level_change"
                 }
               }
@@ -507,7 +507,7 @@
               "modelId": "test-model",
               "parentId": null,
               "provider": "stub",
-              "timestamp": "<ISO>",
+              "timestamp": "2026-01-01T00:00:01.000Z",
               "type": "model_change"
             }
           }
@@ -529,7 +529,7 @@
               }
             ],
             "role": "user",
-            "timestamp": "<TS>"
+            "timestamp": 1767225603000
           },
           {
             "api": "openai-completions",
@@ -543,7 +543,7 @@
             "provider": "stub",
             "role": "assistant",
             "stopReason": "stop",
-            "timestamp": "<TS>",
+            "timestamp": 1767225604000,
             "usage": {
               "cacheRead": 0,
               "cacheWrite": 0,
@@ -564,13 +564,13 @@
             "customType": "note",
             "display": true,
             "role": "custom",
-            "timestamp": "<TS>"
+            "timestamp": 1767225608000
           },
           {
             "fromId": "<ID4>",
             "role": "branchSummary",
             "summary": "Branch summary",
-            "timestamp": "<TS>"
+            "timestamp": 1767225609000
           }
         ]
       },

@@ -16,14 +16,14 @@
         "modelId": "test-model",
         "parentId": null,
         "provider": "stub",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:01.000Z",
         "type": "model_change"
       },
       {
         "id": "<ID2>",
         "parentId": "<ID1>",
         "thinkingLevel": "off",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:02.000Z",
         "type": "thinking_level_change"
       },
       {
@@ -36,10 +36,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225603000
         },
         "parentId": "<ID2>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
         "type": "message"
       },
       {
@@ -56,7 +56,7 @@
           "provider": "stub",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>",
+          "timestamp": 1767225604000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -73,7 +73,7 @@
           }
         },
         "parentId": "<ID3>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
         "type": "message"
       },
       {
@@ -81,7 +81,7 @@
         "label": "checkpoint",
         "parentId": "<ID4>",
         "targetId": "<ID4>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:05.000Z",
         "type": "label"
       },
       {
@@ -91,7 +91,7 @@
         },
         "id": "<ID6>",
         "parentId": "<ID5>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:06.000Z",
         "type": "custom"
       },
       {
@@ -104,10 +104,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225609000
         },
         "parentId": "<ID6>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:09.000Z",
         "type": "message"
       },
       {
@@ -120,10 +120,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225610000
         },
         "parentId": "<ID7>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:10.000Z",
         "type": "message"
       },
       {

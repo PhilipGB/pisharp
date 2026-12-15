@@ -1,9 +1,9 @@
 # Extensions
 
-Matrix: `EXT-001..EXT-006` (all **Open** — JavaScript extension host pending implementation and
-conformance fixtures; no scope reduction is approved), `CODE-003` (**Verified**). Fixture:
-`tool_search_contracts` (`CODE-003`). This document states the extension-host target contract
-and the verified `tool_search` discovery tool and BM25 ranking/catalog behavior it shares with
+Matrix: `EXT-001..EXT-006`, `CODE-003` (all **Verified**). Fixtures: `ext_*` extension-host
+fixtures and `tool_search_contracts` (`CODE-003`). The extension host runs unchanged extension
+modules in the Node sidecar (ADR 0002) while core contracts stay in C#; this document records the
+verified extension-host contract and the `tool_search` discovery/ranking behavior shared with
 codemode.
 
 ## Extension loading {#loading} (`EXT-001`)

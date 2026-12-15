@@ -1,6 +1,6 @@
 # Configuration, settings, resources and trust
 
-Matrix: CFG-001..CFG-006, CFG-011. Fixtures: `config_resources`, `config_untrusted`,
+Matrix: CFG-001..CFG-006, CFG-010, CFG-011. Fixtures: `config_resources`, `config_untrusted`,
 `config_trust_store`, `config_flags`, `config_prompt_args`, `config_skill_command`,
 `config_agent_dir`, `config_env_agent_dir`, `config_settings_merge`, `config_settings_invalid`,
 `config_skills_edges`.

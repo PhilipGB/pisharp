@@ -1,0 +1,1030 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "name": "isFull__a_b",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "isFull_C:_Users_a",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "isFull_C:_Users_a",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "isFull___srv_share_dir",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "isFull_rel_path",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "isFull_~_x",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "isFull__",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "normal__a__b_._c_.._d",
+        "ok": true,
+        "value": "/a/b/d"
+      },
+      {
+        "name": "normal__.._x",
+        "ok": true,
+        "value": "/x"
+      },
+      {
+        "name": "normal_C:_Users_a_.._b__c_d",
+        "ok": true,
+        "value": "C:\\Users\\b\\c\\d"
+      },
+      {
+        "name": "normal___srv_share_a_.._b",
+        "ok": true,
+        "value": "\\\\srv\\share\\b"
+      },
+      {
+        "name": "normal__",
+        "ok": true,
+        "value": "/"
+      },
+      {
+        "name": "resolved__a_b_c",
+        "ok": true,
+        "value": "/a/b/d"
+      },
+      {
+        "name": "resolved__a_b",
+        "ok": true,
+        "value": "/x/y"
+      },
+      {
+        "name": "resolved_Cc_x_y",
+        "ok": true,
+        "value": "C:\\x\\z"
+      },
+      {
+        "name": "resolved__a_b",
+        "ok": true,
+        "value": "C:\\x"
+      },
+      {
+        "name": "appended__a_b_c_d_dd_e",
+        "ok": true,
+        "value": "/a/b/c/e"
+      },
+      {
+        "name": "appended_Cc_x_d_dd_e",
+        "ok": true,
+        "value": "C:\\x\\e"
+      },
+      {
+        "name": "appended__a_Cc_x",
+        "ok": true,
+        "value": "/a/C:\\x"
+      },
+      {
+        "name": "appended__a_dd_up",
+        "ok": true,
+        "value": "/up"
+      },
+      {
+        "name": "parent__a_b_c",
+        "ok": true,
+        "value": "/a/b"
+      },
+      {
+        "name": "last__a_b_c",
+        "ok": true,
+        "value": "c"
+      },
+      {
+        "name": "parent__",
+        "ok": true,
+        "value": "/"
+      },
+      {
+        "name": "last__",
+        "ok": true,
+        "value": ""
+      },
+      {
+        "name": "parent_Cc_",
+        "ok": true,
+        "value": "C:\\"
+      },
+      {
+        "name": "last_Cc_",
+        "ok": true,
+        "value": ""
+      },
+      {
+        "name": "parent_Cc_x_y",
+        "ok": true,
+        "value": "C:\\x"
+      },
+      {
+        "name": "last_Cc_x_y",
+        "ok": true,
+        "value": "y"
+      },
+      {
+        "name": "parent___srv_share",
+        "ok": true,
+        "value": "\\\\srv\\share\\"
+      },
+      {
+        "name": "last___srv_share",
+        "ok": true,
+        "value": ""
+      },
+      {
+        "name": "below_72010",
+        "ok": true,
+        "value": [
+          "a",
+          "b"
+        ]
+      },
+      {
+        "name": "below_88706",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "below_91729",
+        "ok": true,
+        "value": []
+      },
+      {
+        "name": "below_41196",
+        "ok": true,
+        "value": [
+          "a"
+        ]
+      },
+      {
+        "name": "below_61920",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "fromhome_91729",
+        "ok": true,
+        "value": "~"
+      },
+      {
+        "name": "fromhome_45592",
+        "ok": true,
+        "value": "~/a/b"
+      },
+      {
+        "name": "fromhome_79416",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "fromhome_44435",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "segs_4723",
+        "ok": true,
+        "value": [
+          "a",
+          "b c",
+          "d"
+        ]
+      },
+      {
+        "name": "segs_82210",
+        "ok": true,
+        "value": [
+          "C:",
+          "a",
+          "b"
+        ]
+      },
+      {
+        "name": "segs_79984",
+        "ok": true,
+        "value": [
+          "%5C%5Csrv%5Cshare",
+          "dir",
+          "x"
+        ]
+      },
+      {
+        "name": "segs_52432",
+        "ok": true,
+        "value": [
+          "a%2525b"
+        ]
+      },
+      {
+        "name": "segs_path_posix",
+        "ok": true,
+        "value": "/a/b%c"
+      },
+      {
+        "name": "segs_path_win",
+        "ok": true,
+        "value": "C:\\Users\\a"
+      },
+      {
+        "name": "segs_path_share",
+        "ok": true,
+        "value": "\\\\srv\\share\\a"
+      },
+      {
+        "name": "segs_path_bad",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "segs_path_dot",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "fileurl_win",
+        "ok": true,
+        "value": "C:/Users/a b"
+      },
+      {
+        "name": "fileurl_posix",
+        "ok": true,
+        "value": "/home/x/y"
+      },
+      {
+        "name": "lastsep",
+        "ok": true,
+        "value": 4
+      },
+      {
+        "name": "lastsep_win",
+        "ok": true,
+        "value": 4
+      },
+      {
+        "name": "default",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "abc-1_x",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "A",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "-bad",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "a b",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "one_dir",
+        "ok": true,
+        "value": {
+          "cache": "/data/pi/cache",
+          "config": "/data/pi",
+          "data": "/data/pi",
+          "state": "/data/pi"
+        }
+      },
+      {
+        "name": "server_log",
+        "ok": true,
+        "value": "/data/state/logs/server.log"
+      },
+      {
+        "name": "pis_linux",
+        "ok": true,
+        "value": {
+          "cache": "/home/u/.cache/pi/pis",
+          "config": "/cfg/pi/pis",
+          "data": "/data/pi/pis",
+          "state": "/home/u/.local/state/pi/pis"
+        }
+      },
+      {
+        "name": "pis_darwin",
+        "ok": true,
+        "value": {
+          "cache": "/Users/u/Library/Caches/Pi/Pis",
+          "config": "/Users/u/.config/pi/pis",
+          "data": "/Users/u/Library/Application Support/Pi/Pis",
+          "state": "/Users/u/Library/Logs/Pi/Pis"
+        }
+      },
+      {
+        "name": "pis_win",
+        "ok": true,
+        "value": {
+          "cache": "C:\\Local\\Pi\\Cache\\Pis",
+          "config": "C:\\Roam\\Pi\\Pis",
+          "data": "C:\\Local\\Pi\\Pis",
+          "state": "C:\\Local\\Pi\\Logs\\Pis"
+        }
+      },
+      {
+        "name": "work",
+        "ok": true,
+        "value": {
+          "cache": "/home/u/.cache/pi/pis/work",
+          "config": "/cfg/pi/pis/work",
+          "data": "/home/u/.local/share/pi/pis/work",
+          "state": "/home/u/.local/state/pi/pis/work"
+        }
+      },
+      {
+        "name": "work",
+        "ok": true,
+        "value": {
+          "cache": "/Users/u/Library/Caches/Pi/Pis/work",
+          "config": "/Users/u/.config/pi/pis/work",
+          "data": "/Users/u/Library/Application Support/Pi/Pis/work",
+          "state": "/Users/u/Library/Logs/Pi/Pis/work"
+        }
+      },
+      {
+        "name": "work",
+        "ok": true,
+        "value": {
+          "cache": "C:\\Local\\Pi\\Cache\\Pis\\work",
+          "config": "C:\\Roam\\Pi\\Pis\\work",
+          "data": "C:\\Local\\Pi\\Pis\\work",
+          "state": "C:\\Local\\Pi\\Logs\\Pis\\work"
+        }
+      },
+      {
+        "name": "pipe_upper",
+        "ok": true,
+        "value": "\\\\.\\pipe\\p4-e13ac923244475a6f559be5b53d20387"
+      },
+      {
+        "name": "pipe_lower",
+        "ok": true,
+        "value": "\\\\.\\pipe\\p4-e13ac923244475a6f559be5b53d20387"
+      },
+      {
+        "name": "nonce_ok",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "nonce_bad",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "proof",
+        "ok": true,
+        "value": "50529c054d823e18e62558467abc5ff7e2edec7f30050284c8a878f6b7c88b79"
+      },
+      {
+        "name": "isproof_ok",
+        "ok": true,
+        "value": true
+      },
+      {
+        "name": "isproof_bad",
+        "ok": true,
+        "value": false
+      },
+      {
+        "name": "host_dirs",
+        "ok": true,
+        "value": {
+          "files": "/data/p2/files",
+          "plugins": "/data/p2/plugins",
+          "server": "/data/p2/server",
+          "session": "/data/p2/sessions/sess_1",
+          "store": "/data/p2/store.sqlite",
+          "telemetry": "/data/p2/telemetry.sqlite"
+        }
+      },
+      {
+        "error": "Invalid session id \"../bad\"",
+        "name": "host_dirs_bad",
+        "ok": false
+      },
+      {
+        "name": "server_name_55383",
+        "ok": true,
+        "value": "My Server"
+      },
+      {
+        "name": "server_name_72335",
+        "ok": true,
+        "value": "a b c"
+      },
+      {
+        "name": "server_name_63846",
+        "ok": true,
+        "value": "zero width"
+      },
+      {
+        "name": "server_name_50192",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "server_name_54783",
+        "ok": true,
+        "value": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+      },
+      {
+        "name": "server_name_44819",
+        "ok": true,
+        "value": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+      },
+      {
+        "name": "bom",
+        "ok": true,
+        "value": "{\"a\":1}"
+      },
+      {
+        "name": "comments",
+        "ok": true,
+        "value": "{\"a\":\"http://x // y\", \n \"b\": 1}"
+      },
+      {
+        "name": "loc_same",
+        "ok": true,
+        "value": {
+          "isRooted": true,
+          "joinPath": "/a/c",
+          "parsed": {
+            "kind": "parsed",
+            "location": {
+              "env": null,
+              "path": "~"
+            }
+          },
+          "same": true,
+          "shortPath": "~/x",
+          "text": "/a"
+        }
+      },
+      {
+        "name": "loc_diff",
+        "ok": true,
+        "value": {
+          "isRooted": true,
+          "joinPath": "/a/c",
+          "parsed": {
+            "kind": "parsed",
+            "location": {
+              "env": null,
+              "path": "~"
+            }
+          },
+          "same": false,
+          "shortPath": "~/x",
+          "text": "gpu:/a"
+        }
+      },
+      {
+        "name": "short_home",
+        "ok": true,
+        "value": {
+          "isRooted": true,
+          "joinPath": "/a/x",
+          "parsed": {
+            "kind": "parsed",
+            "location": {
+              "env": null,
+              "path": "~"
+            }
+          },
+          "same": true,
+          "shortPath": "~/a/b",
+          "text": "/home/u"
+        }
+      },
+      {
+        "name": "join_win",
+        "ok": true,
+        "value": {
+          "isRooted": true,
+          "joinPath": "C:\\a\\c",
+          "parsed": {
+            "kind": "parsed",
+            "location": {
+              "env": null,
+              "path": "~"
+            }
+          },
+          "same": true,
+          "shortPath": "~/x",
+          "text": "C:\\a"
+        }
+      },
+      {
+        "name": "pl_local",
+        "ok": true,
+        "value": {
+          "kind": "parsed",
+          "location": {
+            "env": null,
+            "path": "/abs dir"
+          }
+        }
+      },
+      {
+        "name": "pl_rel",
+        "ok": true,
+        "value": {
+          "kind": "parsed",
+          "location": {
+            "env": null,
+            "path": "/work/sub"
+          }
+        }
+      },
+      {
+        "name": "pl_env",
+        "ok": true,
+        "value": {
+          "kind": "parsed",
+          "location": {
+            "env": "gpu",
+            "path": "/x/y"
+          }
+        }
+      },
+      {
+        "name": "pl_local_prefix",
+        "ok": true,
+        "value": {
+          "kind": "parsed",
+          "location": {
+            "env": null,
+            "path": "~/rel"
+          }
+        }
+      },
+      {
+        "name": "pl_unknown",
+        "ok": true,
+        "value": {
+          "error": "Unknown environment \"nope\" (/envs lists them)",
+          "kind": "invalid"
+        }
+      },
+      {
+        "name": "pl_empty",
+        "ok": true,
+        "value": {
+          "kind": "parsed",
+          "location": {
+            "env": "gpu",
+            "path": "/work"
+          }
+        }
+      },
+      {
+        "name": "pl_tilde",
+        "ok": true,
+        "value": {
+          "kind": "parsed",
+          "location": {
+            "env": null,
+            "path": "~/x"
+          }
+        }
+      },
+      {
+        "name": "pl_win",
+        "ok": true,
+        "value": {
+          "kind": "parsed",
+          "location": {
+            "env": null,
+            "path": "C:\\x"
+          }
+        }
+      },
+      {
+        "name": "model_none",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "model_valid",
+        "ok": true,
+        "value": {
+          "modelId": "gpt",
+          "provider": "openai"
+        }
+      },
+      {
+        "name": "model_mobile",
+        "ok": true,
+        "value": {
+          "modelId": "claude",
+          "provider": "anthropic"
+        }
+      },
+      {
+        "error": "Set both P2_PROVIDER and P2_MODEL",
+        "name": "model_mismatch",
+        "ok": false
+      },
+      {
+        "name": "owner_http",
+        "ok": true,
+        "value": "http://127.0.0.1:8788"
+      },
+      {
+        "name": "owner_localhost",
+        "ok": true,
+        "value": "http://localhost:8788"
+      },
+      {
+        "name": "owner_https",
+        "ok": true,
+        "value": "https://p2.example.com"
+      },
+      {
+        "error": "Remote connections require HTTPS",
+        "name": "owner_bad_http",
+        "ok": false
+      },
+      {
+        "error": "Use an http(s) origin URL without credentials, path or query",
+        "name": "owner_cred",
+        "ok": false
+      },
+      {
+        "error": "Use an http(s) origin URL without credentials, path or query",
+        "name": "owner_path",
+        "ok": false
+      },
+      {
+        "name": "link_valid",
+        "ok": true,
+        "value": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+      },
+      {
+        "error": "Use an owner link for this origin with its token in the fragment",
+        "name": "link_bad_origin",
+        "ok": false
+      },
+      {
+        "error": "Use an owner link for this origin with its token in the fragment",
+        "name": "link_bad_frag",
+        "ok": false
+      },
+      {
+        "name": "owner_proof",
+        "ok": true,
+        "value": "f96b040f97184f71c87bd86b9b9a01bff555d84d9d00fbaaa3e3be0cc155c18c"
+      },
+      {
+        "name": "f_basic",
+        "ok": true,
+        "value": "hello\tworld\r\n"
+      },
+      {
+        "name": "f_sgr",
+        "ok": true,
+        "value": "a\u001b[31mred\u001b[0m b"
+      },
+      {
+        "name": "f_mode_ok",
+        "ok": true,
+        "value": "\u001b[?25l\u001b[?2004hx"
+      },
+      {
+        "name": "f_mode_bad",
+        "ok": true,
+        "value": "x"
+      },
+      {
+        "name": "f_osc",
+        "ok": true,
+        "value": "alinkb"
+      },
+      {
+        "name": "f_c1",
+        "ok": true,
+        "value": "ab"
+      },
+      {
+        "name": "f_mouse_off",
+        "ok": true,
+        "value": "x"
+      },
+      {
+        "name": "f_mouse_on",
+        "ok": true,
+        "value": "\u001b[?1000hx"
+      },
+      {
+        "name": "f_incomplete",
+        "ok": true,
+        "value": "abc"
+      },
+      {
+        "name": "f_escape_charset",
+        "ok": true,
+        "value": "ab"
+      },
+      {
+        "error": "TUI output frame exceeds 64 KiB",
+        "name": "f_too_big",
+        "ok": false
+      },
+      {
+        "name": "allowed_hosts",
+        "ok": true,
+        "value": [
+          "a.example",
+          "b.example"
+        ]
+      },
+      {
+        "name": "pr_local",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_localhost",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://localhost:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://localhost:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_proxy",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": null,
+          "pageNavigation": false,
+          "sameOrigin": null
+        }
+      },
+      {
+        "name": "pr_forwarded",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": null,
+          "pageNavigation": false,
+          "sameOrigin": null
+        }
+      },
+      {
+        "name": "pr_remote_allowed",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' wss://p2.example.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "https://p2.example.com",
+            "port": 8788,
+            "remote": true
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_remote_unknown",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": null,
+          "pageNavigation": false,
+          "sameOrigin": null
+        }
+      },
+      {
+        "name": "pr_nonloopback",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": null,
+          "pageNavigation": false,
+          "sameOrigin": null
+        }
+      },
+      {
+        "name": "pr_foreign_frame",
+        "ok": true,
+        "value": {
+          "crossSiteRead": true,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": true,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_foreign_none",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_same_origin_ok",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_same_origin_bad",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": false
+        }
+      },
+      {
+        "name": "pr_cross_get",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": true,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": true,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_cross_post",
+        "ok": true,
+        "value": {
+          "crossSiteRead": true,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": true,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_nav_app",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": true,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_nav_new",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": true,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "pr_nav_other",
+        "ok": true,
+        "value": {
+          "crossSiteRead": false,
+          "csp": "default-src 'none'; script-src 'self' 'nonce-n1' 'wasm-unsafe-eval'; connect-src 'self' ws://127.0.0.1:8788; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
+          "foreign": false,
+          "origin": {
+            "origin": "http://127.0.0.1:8788",
+            "port": 8788,
+            "remote": false
+          },
+          "pageNavigation": false,
+          "sameOrigin": true
+        }
+      },
+      {
+        "name": "csp_none",
+        "ok": true,
+        "value": "default-src 'none'; script-src 'self' 'nonce-abc' 'wasm-unsafe-eval'; connect-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' data: blob:; font-src 'self' data:; worker-src 'self' blob:; manifest-src 'self'; frame-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+      }
+    ]
+  },
+  "stderr": ""
+}

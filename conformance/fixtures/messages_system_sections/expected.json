@@ -7,7 +7,7 @@
         "max_completion_tokens": 4096,
         "messages": [
           {
-            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<tools>\n- read: Read file contents\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Use write only for new files or complete rewrites.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<tools>\n- read: Read file contents\n- write: Create or overwrite files\n\nAdditional tools may be available.\n</tools>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
             "role": "system"
           },
           {
@@ -114,7 +114,7 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
-        "content-length": "3478",
+        "content-length": "3361",
         "content-type": "application/json",
         "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
@@ -128,7 +128,7 @@
       {
         "cwd": "<PROJ>",
         "id": "sys-session",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:00.000Z",
         "type": "session",
         "version": 3
       },
@@ -137,14 +137,14 @@
         "modelId": "test-model",
         "parentId": null,
         "provider": "stub",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:01.000Z",
         "type": "model_change"
       },
       {
         "id": "<ID2>",
         "parentId": "<ID1>",
         "thinkingLevel": "off",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:02.000Z",
         "type": "thinking_level_change"
       },
       {
@@ -157,10 +157,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225603000
         },
         "parentId": "<ID2>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
         "type": "message"
       },
       {
@@ -173,7 +173,7 @@
             "preamble": "P1",
             "rules": "R1"
           },
-          "timestamp": "<TS>",
+          "timestamp": 1767225604000,
           "toolsAdded": [
             {
               "description": "Read file",
@@ -208,7 +208,7 @@
           ]
         },
         "parentId": "<ID3>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
         "type": "message"
       },
       {
@@ -225,7 +225,7 @@
           "provider": "stub",
           "role": "assistant",
           "stopReason": "stop",
-          "timestamp": "<TS>",
+          "timestamp": 1767225605000,
           "usage": {
             "cacheRead": 0,
             "cacheWrite": 0,
@@ -242,7 +242,7 @@
           }
         },
         "parentId": "<ID4>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:05.000Z",
         "type": "message"
       },
       {
@@ -254,7 +254,7 @@
             "custom": "C2",
             "extra": "E1"
           },
-          "timestamp": "<TS>",
+          "timestamp": 1767225606000,
           "toolsAdded": [
             {
               "description": "Write file",
@@ -271,7 +271,7 @@
           ]
         },
         "parentId": "<ID5>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:06.000Z",
         "type": "message"
       },
       {
@@ -279,11 +279,11 @@
         "message": {
           "role": "compactionSummary",
           "summary": "Old summary",
-          "timestamp": "<TS>",
+          "timestamp": 1767225607000,
           "tokensBefore": 1000
         },
         "parentId": "<ID6>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:07.000Z",
         "type": "message"
       },
       {
@@ -296,10 +296,10 @@
             }
           ],
           "role": "user",
-          "timestamp": "<TS>"
+          "timestamp": 1767225608000
         },
         "parentId": "<ID7>",
-        "timestamp": "<ISO>",
+        "timestamp": "2026-01-01T00:00:08.000Z",
         "type": "message"
       },
       {
@@ -310,7 +310,7 @@
           "sections": {
             "custom": null,
             "cwd": "<cwd>\n<PROJ>\n</cwd>",
-            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
             "extra": null,
             "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
             "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
@@ -449,7 +449,7 @@
     {
       "cwd": "<PROJ>",
       "id": "sys-session",
-      "timestamp": "<ISO>",
+      "timestamp": "2026-01-01T00:00:00.000Z",
       "type": "session",
       "version": 3
     },
@@ -466,7 +466,7 @@
         "sections": {
           "custom": null,
           "cwd": "<cwd>\n<PROJ>\n</cwd>",
-          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
           "extra": null,
           "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
           "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
@@ -547,7 +547,7 @@
         "sections": {
           "custom": null,
           "cwd": "<cwd>\n<PROJ>\n</cwd>",
-          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
           "extra": null,
           "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
           "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
@@ -827,7 +827,7 @@
           "sections": {
             "custom": null,
             "cwd": "<cwd>\n<PROJ>\n</cwd>",
-            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
             "extra": null,
             "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
             "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",

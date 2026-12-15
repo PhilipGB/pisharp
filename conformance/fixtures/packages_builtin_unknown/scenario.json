@@ -1,0 +1,13 @@
+{
+  "category": "packages",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "-e",
+    "builtin:wat"
+  ],
+  "responses": []
+}

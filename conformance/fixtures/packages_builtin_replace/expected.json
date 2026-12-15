@@ -1,0 +1,42 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "Warning: Extension package \"builtin:codemode\": Extension <AGENT>/extensions/custom.ts registers tool `codemode`, so built-in extension `codemode` was not loaded. To use `codemode`, run `pi config` and make sure it is enabled under Built-in extensions, then disable or remove the existing extension. We recommend only having one or the other loaded at a time.\nWarning: Extension package \"builtin:tool-search\": Extension <AGENT>/extensions/custom.ts registers tool `tool_search`, so built-in extension `tool-search` was not loaded. To use `tool-search`, run `pi config` and make sure it is enabled under Built-in extensions, then disable or remove the existing extension. We recommend only having one or the other loaded at a time.\nWarning: Extension package \"builtin:mcp\": Extension <AGENT>/extensions/custom.ts registers command `/mcp`, so built-in extension `mcp` was not loaded. To use `mcp`, run `pi config` and make sure it is enabled under Built-in extensions, then disable or remove the existing extension. We recommend only having one or the other loaded at a time.\n",
+  "stdout_records": [
+    {
+      "command": "get_commands",
+      "data": {
+        "commands": [
+          {
+            "description": "Custom MCP",
+            "name": "mcp",
+            "source": "extension",
+            "sourceInfo": {
+              "baseDir": "<AGENT>",
+              "origin": "top-level",
+              "path": "<AGENT>/extensions/custom.ts",
+              "scope": "user",
+              "source": "auto"
+            }
+          },
+          {
+            "description": "Manage llama.cpp router models",
+            "name": "llama",
+            "source": "extension",
+            "sourceInfo": {
+              "origin": "top-level",
+              "path": "builtin:llama.cpp",
+              "scope": "temporary",
+              "source": "builtin"
+            }
+          }
+        ]
+      },
+      "id": "1",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

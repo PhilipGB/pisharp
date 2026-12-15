@@ -1,8 +1,8 @@
 # Terminal UI (`pi-tui` and interactive mode)
 
-Matrix: `PLAT-010`, `CLI-015`, `TUI-001`, `TUI-002`, `TOOL-013` (all **Open** — implementation
-and fixtures are still pending; no scope reduction is approved). Related verified row:
-`PLAT-009` (`spec/terminal.md#capabilities`).
+Matrix: `PLAT-010`, `CLI-015`, `TUI-001`, `TUI-002`, `TOOL-013` (all **Verified**). Fixtures:
+`tui_framework_contracts`, `tui_components_contracts`, `interactive_components_contracts`,
+`tool_renderers_contracts`; related verified row `PLAT-009` (`spec/terminal.md#capabilities`).
 
 ## Rendering framework {#framework} (`TUI-001`, `PLAT-010`)
 
@@ -50,8 +50,10 @@ Built-in components and their contracts:
   `SettingsList` (grouped boolean/choice settings with scope indication), `Loader` and
   `CancellableLoader` (animation frames, cancellation), `MouseRegion`.
 - Every component renders deterministic lines for a given width/theme/state; visual snapshots and
-  interaction sequences are contract-tested against oracle fixtures (planned fixture files for
-  `TUI-001`/`TUI-002`).
+  interaction sequences are contract-tested against oracle fixtures. `tui_framework_contracts`
+  covers width/ANSI utilities, key parsing, main/alternate screen differential rendering, focus,
+  overlays, cursor handling, wheel input, resize and cleanup; `tui_components_contracts` snapshots
+  the built-in component set.
 
 ## Interactive mode (`CLI-015`)
 
@@ -94,5 +96,10 @@ tool while preserving exact result data in the session:
 - Custom tool renderers register per tool name and receive tool call/result/theme/render context;
   missing renderers fall back to generic text/JSON rendering.
 
-Fixture coverage planned for `PLAT-010`, `CLI-015`, `TUI-001`, `TUI-002`, `TOOL-013`; existing
-fixture `terminal_capabilities_contracts` verifies capability/image/keyboard helpers.
+Fixture coverage: `tui_framework_contracts` and `tui_components_contracts` (`TUI-001`/`TUI-002`),
+`interactive_components_contracts` (message/footer/compaction rendering, slash-command metadata and
+key hints), `tool_renderers_contracts` (`TOOL-013`), `terminal_capabilities_contracts`
+(capability/image/keyboard/escape-timeout helpers), `cli_non_tty_fallback` (non-TTY mode fallback),
+and `tui_framework_contracts` alternate-screen wheel/resize steps (`PLAT-010`). TTY-only interaction
+(such as real raw-mode terminal setup and interactive login prompts) is an integration surface rather
+than an oracle fixture.

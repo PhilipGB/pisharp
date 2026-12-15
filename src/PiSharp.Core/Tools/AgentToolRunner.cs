@@ -108,6 +108,7 @@ public static class AgentToolRunner
         try
         {
             if (tool is EditTool) preparedArgs = EditTool.PrepareArguments((JsonObject)rawArgs.DeepClone());
+            else preparedArgs = await tool.PrepareArgumentsAsync((JsonObject)rawArgs.DeepClone(), ct);
             if (PiJson.Str(toolCall, "argumentsError") is { } argError)
                 throw new ToolException($"Invalid arguments for tool \"{toolName}\": {argError}");
             var validated = ToolSchemaValidator.PrepareAndValidate(tool, preparedArgs, out _);

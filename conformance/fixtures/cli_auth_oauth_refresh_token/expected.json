@@ -1,0 +1,26 @@
+{
+  "agent_files": {
+    "auth.json": "{\n  \"kimi-coding\": {\n    \"type\": \"oauth\",\n    \"access\": \"new-access\",\n    \"refresh\": \"new-refresh\",\n    \"expires\": \"<EXPIRES>\"\n  }\n}"
+  },
+  "exit_code": 0,
+  "files": {},
+  "requests": [
+    {
+      "body": {
+        "__raw__": "client_id=17e5f671-d194-4dfb-9706-5516cb48c098&grant_type=refresh_token&refresh_token=old-refresh"
+      },
+      "headers": {
+        "accept": "application/json",
+        "content-length": "111",
+        "content-type": "application/x-www-form-urlencoded",
+        "host": "127.0.0.1:<PORT>",
+        "user-agent": "undici"
+      },
+      "method": "POST",
+      "path": "/api/oauth/token"
+    }
+  ],
+  "session_files": {},
+  "stderr": "",
+  "stdout_text": "new-access\n"
+}

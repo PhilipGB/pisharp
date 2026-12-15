@@ -1,8 +1,8 @@
 # Built-in tools
 
 Matrix: TOOL-001..TOOL-012, PLAT-005..PLAT-007. Fixtures: `tool_read_then_answer`,
-`tool_write_edit_bash`, `tool_read_ranges`, `tool_edit_errors`, `tool_bash_truncation`,
-`tool_grep`, `tool_find`, `tool_ls`.
+`tool_write_edit_bash`, `tool_read_ranges`, `tool_edit_errors`, `tool_bash_cases`,
+`tool_bash_edges`, `tool_grep_edges`, `tool_grep_ls`, `tool_find`, `tool_find_edges`.
 
 Common rules:
 - Argument validation coerces JSON loosely (`"10"` -> 10, single value -> array, null optional

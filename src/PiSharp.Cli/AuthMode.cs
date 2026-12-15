@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PiSharp.Cli.Cli;
+using PiSharp.Core.Auth;
 using PiSharp.Core.Config;
 using PiSharp.Core.Json;
 using PiSharp.Core.Models;
@@ -54,10 +55,7 @@ Other options:
         public long? MinExpiryMs { get; init; }
     }
 
-    public static Task<int> RunAsync(string[] args)
-    {
-        return Task.FromResult(Run(args));
-    }
+    public static Task<int> RunAsync(string[] args) => RunAsyncCore(args);
 
     private static string CommandName(string kind) => kind switch
     {
@@ -169,7 +167,7 @@ Other options:
         return o;
     }
 
-    private static int Run(string[] args)
+    private static async Task<int> RunAsyncCore(string[] args)
     {
         if (IsAuthHelp(args))
         {
@@ -177,7 +175,7 @@ Other options:
             return 0;
         }
         if (args.Length > 1 && args[1] == "login")
-            return RunLogin(args.Skip(2).Where(a => a != "--offline").ToArray());
+            return await RunLogin(args.Skip(2).Where(a => a != "--offline").ToArray()).ConfigureAwait(false);
         if (args.Length > 1 && args[1] == "logout")
             return RunLogout(args.Skip(2).Where(a => a != "--offline").ToArray());
 
@@ -204,7 +202,7 @@ Other options:
                 throw new AuthCommandError(string.Join("\n", parsed.Diagnostics.Select(d => d.Message)));
             if (command.Kind != "check")
             {
-                var printCredential = ResolveCredentialForPrint(parsed, runtime, command.Kind);
+                var printCredential = await ResolveCredentialForPrintAsync(parsed, runtime, command.Kind, command.MinExpiryMs);
                 Console.Out.Write(printCredential + "\n");
                 return 0;
             }
@@ -229,17 +227,41 @@ Other options:
                 var invalid = BuildCheckResult("invalid", match.Value.Id, "invalid_state");
                 return EmitCheck(invalid, command.Json, null);
             }
-            var auth = runtime.GetAuthForProvider(match.Value.Id);
-            if (auth is null)
+            var storedCredential = runtime.GetStoredCredential(match.Value.Id);
+            var storedType = storedCredential is null ? null : PiJson.Str(storedCredential, "type");
+            // checkAuth: stored OAuth credentials always count as configured without refreshing; other auth
+            // resolves through the normal credential chain.
+            if (storedType != "oauth" && runtime.GetAuthForProvider(match.Value.Id) is null)
             {
                 var notReady = BuildCheckResult("not_ready", match.Value.Id, "credentials_not_configured");
                 return EmitCheck(notReady, command.Json, null);
             }
-            var ready = BuildCheckResult("ready", match.Value.Id, null, auth.Type ?? "api_key");
+            var authType = storedType ?? runtime.GetAuthForProvider(match.Value.Id)?.Type ?? "api_key";
+            AuthResult? resolvedAuth = runtime.GetAuthForProvider(match.Value.Id);
+            if (!command.NoRefresh && storedType == "oauth")
+            {
+                AuthResult? refreshed;
+                try { refreshed = await runtime.GetAuthForProviderAsync(match.Value.Id); }
+                catch
+                {
+                    var invalid = BuildCheckResult("invalid", match.Value.Id, "invalid_state");
+                    return EmitCheck(invalid, command.Json, null);
+                }
+                if (refreshed is null)
+                {
+                    var notReady = BuildCheckResult("not_ready", match.Value.Id, "credentials_not_configured");
+                    return EmitCheck(notReady, command.Json, null);
+                }
+                resolvedAuth = refreshed;
+            }
+            var ready = BuildCheckResult("ready", match.Value.Id, null, authType);
             string? credential = null;
             if (command.Credentials)
             {
-                credential = GetAuthCredential(auth);
+                if (command.NoRefresh && storedType == "oauth" && storedCredential is not null)
+                    credential = PiJson.Str(storedCredential, "access");
+                else
+                    credential = GetAuthCredential(resolvedAuth);
                 if (credential is null)
                 {
                     var notReady = BuildCheckResult("not_ready", match.Value.Id, "credential_not_available");
@@ -253,7 +275,7 @@ Other options:
             Console.Error.WriteLine($"Error: {ex.Message}");
             return command.Kind == "check" ? 2 : 1;
         }
-        catch (Exception ex)
+        catch (Exception)
         {
             if (command.Kind == "check")
             {
@@ -261,7 +283,7 @@ Other options:
                 var invalid = BuildCheckResult("invalid", requested, "invalid_state");
                 return EmitCheck(invalid, command.Json, null);
             }
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            Console.Error.WriteLine("Error: Failed to resolve credential");
             return 1;
         }
     }
@@ -281,7 +303,7 @@ Other options:
         return status == "ready" ? 0 : status == "not_ready" ? 1 : 2;
     }
 
-    private static string ResolveCredentialForPrint(ParsedArgs parsed, ModelRuntime runtime, string kind)
+    private static async Task<string> ResolveCredentialForPrintAsync(ParsedArgs parsed, ModelRuntime runtime, string kind, long? minExpiryMs)
     {
         var (cliProvider, cliModel) = ValidateAuthArgs(parsed, kind);
         var credentialTypes = runtime.ListCredentials().ToDictionary(x => x.ProviderId, x => x.Type, StringComparer.Ordinal);
@@ -317,7 +339,9 @@ Other options:
             credentialTypes.TryGetValue(provider.Id, out var type);
             if (kind == "api_key" && type == "oauth") continue;
             if (kind == "bearer_token" && type != "oauth") continue;
-            var auth = runtime.GetAuthForProvider(provider.Id);
+            var auth = kind == "bearer_token"
+                ? await runtime.GetAuthForProviderAsync(provider.Id, minExpiryMs ?? 30 * 60_000L)
+                : runtime.GetAuthForProvider(provider.Id);
             var value = GetAuthCredential(auth);
             if (!string.IsNullOrEmpty(value)) credentials.Add((provider.Id, value));
         }
@@ -417,7 +441,7 @@ Other options:
         return 0;
     }
 
-    private static int RunLogin(string[] args)
+    private static async Task<int> RunLogin(string[] args)
     {
         const string usage = "Usage: pi auth login <provider> [--api-key] [--no-browser]";
         var providerRef = "";
@@ -474,7 +498,44 @@ Other options:
             Console.Out.WriteLine($"Saved API key for {provider.Value.Name}. Credentials saved to {AuthPath()}");
             return 0;
         }
-        Console.Error.WriteLine($"Failed to log in to {provider.Value.Name}: OAuth login is not available in this build");
-        return 1;
+        if (!OAuthRuntime.IsOAuthProvider(provider.Value.Id))
+        {
+            Console.Error.WriteLine($"{provider.Value.Name} is configured outside pi (ambient credentials).");
+            return 1;
+        }
+        try
+        {
+            var credential = await LoginOAuthAsync(provider.Value.Id, browser).ConfigureAwait(false);
+            var storedAuth = ReadAuthJson();
+            storedAuth[provider.Value.Id] = credential;
+            WriteAuthJson(storedAuth);
+            var def = OAuthRuntime.GetDefinition(provider.Value.Id);
+            var label = def?.SignedInLabel ?? $"Logged in to {provider.Value.Name}";
+            Console.Out.WriteLine($"{label}. Credentials saved to {AuthPath()}");
+            return 0;
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Failed to log in to {provider.Value.Name}: {ex.Message}");
+            return 1;
+        }
+    }
+
+    private sealed class ConsoleLoginPrompt : IOAuthLoginPrompt
+    {
+        public Task<string> AskAsync(string message, bool secret, CancellationToken ct)
+        {
+            Console.Error.Write(message + " ");
+            Console.Error.Flush();
+            var line = Console.ReadLine();
+            if (line is null) throw new InvalidOperationException("Login cancelled");
+            return Task.FromResult(line);
+        }
+        public void Info(string message) => Console.Out.WriteLine(message);
+    }
+
+    private static Task<JsonObject> LoginOAuthAsync(string providerId, bool browser)
+    {
+        return OAuthLogin.LoginAsync(providerId, new ConsoleLoginPrompt(), new HttpOAuthTransport(), Environment.GetEnvironmentVariable, !browser);
     }
 }

@@ -1,10 +1,19 @@
 # Behavioral evaluations (`pi-evals`)
 
-Matrix: `EVALS-001` (**Open** — implementation and conformance fixtures pending; no scope
-reduction is approved).
+Matrix: `EVALS-001` (**Verified**; fixture `evals_contracts`, test `conformance/tests/test_evals.py`).
 
 `pi-evals` is the behavioral evaluation runner and documentation-lift harness for Pi's coding
 agent. It is built around Vitest-style eval suites with a deterministic task plan/report layer.
+
+### Deterministic conformance coverage (`EVALS-001`)
+
+`conformance/fixtures/evals_contracts` (`conformance/tests/test_evals.py`) locks discovered-case
+parsing, task-plan generation/validation, model-selection resolution from explicit/env inputs,
+documentation-variant validation, Pi-documentation prompt exclusion, documentation-eval tool
+list, observation summarization/pairing/lift reporting, report formatting and errored
+observations. Docker image build/container execution, CLI process orchestration and the
+codemode loadout benchmark require Docker/provider services and are external runner integration
+contracts rather than single-process oracle fixture cases.
 
 ## File conventions and suites
 

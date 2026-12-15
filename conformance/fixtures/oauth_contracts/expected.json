@@ -1,0 +1,746 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "name": "meta_anthropic",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "name": "Anthropic (Claude Pro/Max)"
+        }
+      },
+      {
+        "name": "meta_openai-codex",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "name": "OpenAI (ChatGPT Plus/Pro)"
+        }
+      },
+      {
+        "name": "meta_openai",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "loginLabel": "Sign in with ChatGPT",
+          "name": "OpenAI (ChatGPT subscription)"
+        }
+      },
+      {
+        "name": "meta_github-copilot",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "name": "GitHub Copilot"
+        }
+      },
+      {
+        "name": "meta_google-ai-ultra",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "loginLabel": "Sign in with Google (AI Ultra)",
+          "name": "Google AI Ultra plan",
+          "signedInLabel": "Google AI Ultra plan connected"
+        }
+      },
+      {
+        "name": "meta_kimi-coding",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "loginLabel": "Sign in with Kimi Code",
+          "name": "Kimi Code (subscription)"
+        }
+      },
+      {
+        "name": "meta_meta",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "loginLabel": "Sign in with Meta",
+          "name": "Meta (Muse subscription)"
+        }
+      },
+      {
+        "name": "meta_openrouter",
+        "ok": true,
+        "value": {
+          "isSubscription": false,
+          "loginLabel": "Sign in with OpenRouter",
+          "name": "OpenRouter OAuth"
+        }
+      },
+      {
+        "name": "meta_xai",
+        "ok": true,
+        "value": {
+          "isSubscription": true,
+          "loginLabel": "Sign in with SuperGrok or X Premium",
+          "name": "xAI (Grok/X subscription)"
+        }
+      },
+      {
+        "name": "meta_radius",
+        "ok": true,
+        "value": {
+          "isSubscription": false,
+          "name": "Radius"
+        }
+      },
+      {
+        "name": "meta_unknown",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "to_auth_anthropic",
+        "ok": true,
+        "value": {
+          "apiKey": "a1"
+        }
+      },
+      {
+        "name": "to_auth_openai_codex",
+        "ok": true,
+        "value": {
+          "apiKey": "a2"
+        }
+      },
+      {
+        "name": "to_auth_openai",
+        "ok": true,
+        "value": {
+          "apiKey": "a3"
+        }
+      },
+      {
+        "name": "to_auth_github_proxy",
+        "ok": true,
+        "value": {
+          "apiKey": "tid=1;exp=999;proxy-ep=proxy.individual.githubcopilot.com;other=x",
+          "baseUrl": "https://api.individual.githubcopilot.com"
+        }
+      },
+      {
+        "name": "to_auth_github_enterprise",
+        "ok": true,
+        "value": {
+          "apiKey": "plain",
+          "baseUrl": "https://copilot-api.company.ghe.com"
+        }
+      },
+      {
+        "name": "to_auth_kimi",
+        "ok": true,
+        "value": {
+          "headers": {
+            "Authorization": "Bearer k-access"
+          }
+        }
+      },
+      {
+        "name": "to_auth_google",
+        "ok": true,
+        "value": {
+          "headers": {
+            "Authorization": "Bearer g-access"
+          }
+        }
+      },
+      {
+        "name": "to_auth_radius_nogw",
+        "ok": true,
+        "value": {
+          "apiKey": "rad"
+        }
+      },
+      {
+        "name": "to_auth_radius_match",
+        "ok": true,
+        "value": {
+          "apiKey": "rad"
+        }
+      },
+      {
+        "error": "This Radius sign-in is from https://other.example, not https://radius.pi.dev. Sign in to Radius again.",
+        "name": "to_auth_radius_mismatch",
+        "ok": false
+      },
+      {
+        "name": "to_auth_meta",
+        "ok": true,
+        "value": {
+          "apiKey": "meta"
+        }
+      },
+      {
+        "name": "to_auth_openrouter",
+        "ok": true,
+        "value": {
+          "apiKey": "or"
+        }
+      },
+      {
+        "name": "to_auth_xai",
+        "ok": true,
+        "value": {
+          "apiKey": "x"
+        }
+      },
+      {
+        "name": "refresh_anthropic_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": "{\"grant_type\":\"refresh_token\",\"client_id\":\"9d1c250a-e61b-44d9-88ed-5944d1962f5e\",\"refresh_token\":\"r-ant\"}",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/json"
+            },
+            "method": "POST",
+            "url": "https://platform.claude.com/v1/oauth/token"
+          }
+        ],
+        "value": {
+          "access": "a-new",
+          "expires": 1700003300000,
+          "refresh": "r-new",
+          "type": "oauth"
+        }
+      },
+      {
+        "name": "refresh_codex_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&refresh_token=r-cdx&client_id=app_EMoamEEZ73f0CkXaXp7hrann",
+            "headers": {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/oauth/token"
+          }
+        ],
+        "value": {
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2N0X25ldyJ9fQ.sig",
+          "accountId": "acct_new",
+          "expires": 1700003600000,
+          "refresh": "r-new",
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "Failed to extract accountId from token",
+        "name": "refresh_codex_bad_jwt",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&refresh_token=r-cdx&client_id=app_EMoamEEZ73f0CkXaXp7hrann",
+            "headers": {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/oauth/token"
+          }
+        ]
+      },
+      {
+        "error": "OpenAI Codex token refresh response missing fields: {\"access_token\":\"x\"}",
+        "name": "refresh_codex_missing",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&refresh_token=r-cdx&client_id=app_EMoamEEZ73f0CkXaXp7hrann",
+            "headers": {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/oauth/token"
+          }
+        ]
+      },
+      {
+        "name": "refresh_openai_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=client-1&refresh_token=r-oai&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/api/accounts/oauth/token"
+          }
+        ],
+        "value": {
+          "access": "a-new",
+          "clientId": "client-1",
+          "expires": 1700003420000,
+          "refresh": "r-new",
+          "scopes": [
+            "openid",
+            "chatgpt.tokens.use.direct",
+            "offline_access"
+          ],
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "Stored OpenAI OAuth credential does not contain an issued client ID; reconnect ChatGPT",
+        "name": "refresh_openai_missing_client",
+        "ok": false,
+        "requests": []
+      },
+      {
+        "error": "OpenAI OAuth grant did not include chatgpt.tokens.use.direct",
+        "name": "refresh_openai_bad_scope",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=client-1&refresh_token=r-oai&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/api/accounts/oauth/token"
+          }
+        ]
+      },
+      {
+        "error": "OpenAI OAuth token response must be an object",
+        "name": "refresh_openai_bad_json",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=client-1&refresh_token=r-oai&resource=https%3A%2F%2Fapi.openai.com%2Fv1",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/api/accounts/oauth/token"
+          }
+        ]
+      },
+      {
+        "name": "refresh_github_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": null,
+            "headers": {
+              "accept": "application/json",
+              "authorization": "Bearer gho_refresh",
+              "copilot-integration-id": "vscode-chat",
+              "editor-plugin-version": "copilot-chat/0.35.0",
+              "editor-version": "vscode/1.107.0",
+              "user-agent": "GitHubCopilotChat/0.35.0"
+            },
+            "method": "GET",
+            "url": "https://api.github.com/copilot_internal/v2/token"
+          },
+          {
+            "body": null,
+            "headers": {
+              "accept": "application/json",
+              "authorization": "Bearer gho_access",
+              "copilot-integration-id": "vscode-chat",
+              "editor-plugin-version": "copilot-chat/0.35.0",
+              "editor-version": "vscode/1.107.0",
+              "user-agent": "GitHubCopilotChat/0.35.0",
+              "x-github-api-version": "2026-06-01"
+            },
+            "method": "GET",
+            "url": "https://api.individual.githubcopilot.com/models"
+          }
+        ],
+        "value": {
+          "access": "gho_access",
+          "availableClassifierModelIds": [
+            "dec-1"
+          ],
+          "availableModelIds": [
+            "gpt-1"
+          ],
+          "expires": 1700003300000,
+          "refresh": "gho_refresh",
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "Your Google AI Ultra plan sign-in is no longer valid. Run /login to sign in again.",
+        "name": "refresh_google_no_key",
+        "ok": false,
+        "requests": []
+      },
+      {
+        "name": "refresh_kimi_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": "client_id=17e5f671-d194-4dfb-9706-5516cb48c098&grant_type=refresh_token&refresh_token=k-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.example/api/oauth/token"
+          }
+        ],
+        "value": {
+          "access": "a-k",
+          "expires": 1700007200000,
+          "refresh": "r-k",
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "Kimi Code token refresh unauthorized (status 401): expired",
+        "name": "refresh_kimi_unauthorized",
+        "ok": false,
+        "requests": [
+          {
+            "body": "client_id=17e5f671-d194-4dfb-9706-5516cb48c098&grant_type=refresh_token&refresh_token=k-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.example/api/oauth/token"
+          }
+        ]
+      },
+      {
+        "error": "Kimi Code token refresh response missing fields: {\"refresh_token\":\"r-k\"}",
+        "name": "refresh_kimi_missing",
+        "ok": false,
+        "requests": [
+          {
+            "body": "client_id=17e5f671-d194-4dfb-9706-5516cb48c098&grant_type=refresh_token&refresh_token=k-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.example/api/oauth/token"
+          }
+        ]
+      },
+      {
+        "name": "refresh_meta_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": "{}",
+            "headers": {
+              "accept": "application/json",
+              "authorization": "Bearer meta-id",
+              "content-type": "application/json",
+              "x-api-version": "1.0.0"
+            },
+            "method": "POST",
+            "url": "https://api.meta.ai/muse-code/key"
+          }
+        ],
+        "value": {
+          "access": "meta-key",
+          "expires": 1700086400000,
+          "refresh": "meta-id",
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "Meta session expired (status 401). Run `/login meta` to sign in again.: bad token",
+        "name": "refresh_meta_expired",
+        "ok": false,
+        "requests": [
+          {
+            "body": "{}",
+            "headers": {
+              "accept": "application/json",
+              "authorization": "Bearer meta-id",
+              "content-type": "application/json",
+              "x-api-version": "1.0.0"
+            },
+            "method": "POST",
+            "url": "https://api.meta.ai/muse-code/key"
+          }
+        ]
+      },
+      {
+        "error": "Meta did not issue an API key. Complete setup at https://setup.example/start",
+        "name": "refresh_meta_missing",
+        "ok": false,
+        "requests": [
+          {
+            "body": "{}",
+            "headers": {
+              "accept": "application/json",
+              "authorization": "Bearer meta-id",
+              "content-type": "application/json",
+              "x-api-version": "1.0.0"
+            },
+            "method": "POST",
+            "url": "https://api.meta.ai/muse-code/key"
+          }
+        ]
+      },
+      {
+        "name": "refresh_openrouter_noop",
+        "ok": true,
+        "requests": [],
+        "value": {
+          "access": "or-key",
+          "expires": 1700000005000,
+          "refresh": "",
+          "type": "oauth"
+        }
+      },
+      {
+        "name": "refresh_radius_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=pi-gateway&refresh_token=rad-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://radius.pi.dev/v1/oauth/token"
+          }
+        ],
+        "value": {
+          "access": "rad-a",
+          "expires": 1700001740000,
+          "gateway": "https://radius.pi.dev",
+          "refresh": "rad-r",
+          "scope": "gateway",
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "Radius OAuth token request failed: invalid_grant: bad",
+        "name": "refresh_radius_error",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=pi-gateway&refresh_token=rad-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://radius.pi.dev/v1/oauth/token"
+          }
+        ]
+      },
+      {
+        "name": "refresh_xai_ok",
+        "ok": true,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=b1a00492-073a-47ea-816f-4c329264a828&refresh_token=xai-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.x.ai/oauth2/token"
+          }
+        ],
+        "value": {
+          "access": "x-new",
+          "expires": 1700003300000,
+          "refresh": "xai-ref",
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "xAI OAuth token refresh failed (HTTP 400): invalid_request: bad request",
+        "name": "refresh_xai_error",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=b1a00492-073a-47ea-816f-4c329264a828&refresh_token=xai-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.x.ai/oauth2/token"
+          }
+        ]
+      },
+      {
+        "error": "Invalid xAI OAuth response field: access_token",
+        "name": "refresh_xai_missing",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&client_id=b1a00492-073a-47ea-816f-4c329264a828&refresh_token=xai-ref",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.x.ai/oauth2/token"
+          }
+        ]
+      },
+      {
+        "name": "resolve_fresh_no_refresh",
+        "ok": true,
+        "requests": [],
+        "stored": {
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2N0In19.sig",
+          "expires": 1700003600000,
+          "refresh": "r",
+          "type": "oauth"
+        },
+        "value": {
+          "apiKey": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2N0In19.sig"
+        }
+      },
+      {
+        "name": "resolve_expired_refresh",
+        "ok": true,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&refresh_token=r-old&client_id=app_EMoamEEZ73f0CkXaXp7hrann",
+            "headers": {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/oauth/token"
+          }
+        ],
+        "stored": {
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig",
+          "accountId": "new",
+          "expires": 1700003600000,
+          "refresh": "r-new",
+          "type": "oauth"
+        },
+        "value": {
+          "apiKey": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig"
+        }
+      },
+      {
+        "name": "resolve_twice_single_refresh",
+        "ok": true,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&refresh_token=r-old&client_id=app_EMoamEEZ73f0CkXaXp7hrann",
+            "headers": {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/oauth/token"
+          }
+        ],
+        "stored": {
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig",
+          "accountId": "new",
+          "expires": 1700003600000,
+          "refresh": "r-new",
+          "type": "oauth"
+        },
+        "value": {
+          "apiKey": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig"
+        }
+      },
+      {
+        "error": "OAuth refresh failed for openai-codex: OpenAI Codex token refresh failed (400): bad",
+        "name": "resolve_refresh_failure_preserves",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&refresh_token=r-old&client_id=app_EMoamEEZ73f0CkXaXp7hrann",
+            "headers": {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/oauth/token"
+          }
+        ],
+        "stored": {
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJvbGQifX0.sig",
+          "expires": 1699999999000,
+          "refresh": "r-old",
+          "type": "oauth"
+        }
+      },
+      {
+        "error": "OAuth refresh returned a token that expires too soon for openai-codex",
+        "name": "resolve_min_validity",
+        "ok": false,
+        "requests": [
+          {
+            "body": "grant_type=refresh_token&refresh_token=r-old&client_id=app_EMoamEEZ73f0CkXaXp7hrann",
+            "headers": {
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.openai.com/oauth/token"
+          }
+        ],
+        "stored": {
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig",
+          "accountId": "new",
+          "expires": 1700003600000,
+          "refresh": "r-new",
+          "type": "oauth"
+        }
+      },
+      {
+        "name": "resolve_no_credential",
+        "ok": true,
+        "requests": [],
+        "stored": null,
+        "value": null
+      },
+      {
+        "name": "resolve_api_key_stored",
+        "ok": true,
+        "requests": [],
+        "stored": {
+          "key": "sk",
+          "type": "api_key"
+        },
+        "value": null
+      },
+      {
+        "name": "resolve_kimi_headers",
+        "ok": true,
+        "requests": [
+          {
+            "body": "client_id=17e5f671-d194-4dfb-9706-5516cb48c098&grant_type=refresh_token&refresh_token=k",
+            "headers": {
+              "accept": "application/json",
+              "content-type": "application/x-www-form-urlencoded"
+            },
+            "method": "POST",
+            "url": "https://auth.example/api/oauth/token"
+          }
+        ],
+        "stored": {
+          "access": "a-new",
+          "expires": 1700003600000,
+          "refresh": "r-new",
+          "type": "oauth"
+        },
+        "value": {
+          "headers": {
+            "Authorization": "Bearer a-new"
+          }
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

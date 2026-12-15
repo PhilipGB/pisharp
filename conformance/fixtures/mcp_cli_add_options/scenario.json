@@ -1,0 +1,176 @@
+{
+  "category": "mcp",
+  "steps": [
+    {
+      "args": [
+        "mcp",
+        "add",
+        "bad",
+        "--exposure",
+        "bogus",
+        "--",
+        "node"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "stdiohead",
+        "--header",
+        "A=B",
+        "--",
+        "node"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "httpenv",
+        "--url",
+        "https://example.com/mcp",
+        "--env",
+        "A=1"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "http",
+        "--url",
+        "https://example.com/mcp",
+        "--oauth-client-id",
+        "cid",
+        "--oauth-client-secret",
+        "sec",
+        "--oauth-callback-port",
+        "abc",
+        "--oauth-client-name",
+        "My Client",
+        "--oauth-client-registration",
+        "dcr",
+        "--exposure",
+        "deferred",
+        "--description",
+        "Desc",
+        "--header",
+        "X-A=1"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "stdio",
+        "--env",
+        "A=1",
+        "--cwd",
+        "./sub",
+        "--",
+        "node",
+        "srv.js"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "pair",
+        "--url",
+        "https://example.com/mcp",
+        "--header",
+        "BADPAIR"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "nopair",
+        "--",
+        "node"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "remove"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "remove",
+        "http",
+        "extra"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "--bad"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "list",
+        "extra"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "login",
+        "http",
+        "--timeout",
+        "0"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "login",
+        "http",
+        "--timeout",
+        "abc"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "logout",
+        "http",
+        "--local"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "-l",
+        "--bad"
+      ],
+      "responses": []
+    }
+  ],
+  "agent_files_snapshot": [
+    "mcp.json"
+  ]
+}

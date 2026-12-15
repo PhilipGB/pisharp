@@ -1,0 +1,1027 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "name": "components",
+        "output": {
+          "box": {
+            "lines": [
+              "[            ]",
+              "[  inside    ]",
+              "[            ]"
+            ]
+          },
+          "editor_basic": {
+            "events": [
+              {
+                "change": "a"
+              },
+              {
+                "change": "ab"
+              },
+              {
+                "change": "ab\n"
+              },
+              {
+                "change": "ab\nc"
+              },
+              {
+                "change": "ab\ncd"
+              },
+              {
+                "change": "ab\nd"
+              },
+              {
+                "change": "ab\nline1\nline2    endd"
+              },
+              {
+                "change": ""
+              },
+              {
+                "submit": "ab\nline1\nline2    endd"
+              }
+            ],
+            "frames": [
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "start",
+                "lines": [
+                  "<────────────────────────>",
+                  "\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                       ",
+                  "<────────────────────────>"
+                ],
+                "text": ""
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "focus",
+                "lines": [
+                  "<────────────────────────>",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                       ",
+                  "<────────────────────────>"
+                ],
+                "text": ""
+              },
+              {
+                "cursor": {
+                  "col": 1,
+                  "line": 0
+                },
+                "label": "type_a",
+                "lines": [
+                  "<────────────────────────>",
+                  "a\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                      ",
+                  "<────────────────────────>"
+                ],
+                "text": "a"
+              },
+              {
+                "cursor": {
+                  "col": 2,
+                  "line": 0
+                },
+                "label": "type_b",
+                "lines": [
+                  "<────────────────────────>",
+                  "ab\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                     ",
+                  "<────────────────────────>"
+                ],
+                "text": "ab"
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 1
+                },
+                "label": "newline",
+                "lines": [
+                  "<────────────────────────>",
+                  "ab                      ",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                       ",
+                  "<────────────────────────>"
+                ],
+                "text": "ab\n"
+              },
+              {
+                "cursor": {
+                  "col": 1,
+                  "line": 1
+                },
+                "label": "type_c",
+                "lines": [
+                  "<────────────────────────>",
+                  "ab                      ",
+                  "c\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                      ",
+                  "<────────────────────────>"
+                ],
+                "text": "ab\nc"
+              },
+              {
+                "cursor": {
+                  "col": 2,
+                  "line": 1
+                },
+                "label": "type_d",
+                "lines": [
+                  "<────────────────────────>",
+                  "ab                      ",
+                  "cd\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                     ",
+                  "<────────────────────────>"
+                ],
+                "text": "ab\ncd"
+              },
+              {
+                "cursor": {
+                  "col": 1,
+                  "line": 1
+                },
+                "label": "left",
+                "lines": [
+                  "<────────────────────────>",
+                  "ab                      ",
+                  "c\u001b_pi:c\u0007\u001b_pi:fc\u0007d\u001b_pi:/fc\u0007                      ",
+                  "<────────────────────────>"
+                ],
+                "text": "ab\ncd"
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 1
+                },
+                "label": "backspace",
+                "lines": [
+                  "<────────────────────────>",
+                  "ab                      ",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007d\u001b_pi:/fc\u0007                       ",
+                  "<────────────────────────>"
+                ],
+                "text": "ab\nd"
+              },
+              {
+                "cursor": {
+                  "col": 12,
+                  "line": 2
+                },
+                "label": "paste",
+                "lines": [
+                  "<────────────────────────>",
+                  "ab                      ",
+                  "line1                   ",
+                  "line2    end\u001b_pi:c\u0007\u001b_pi:fc\u0007d\u001b_pi:/fc\u0007           ",
+                  "<────────────────────────>"
+                ],
+                "text": "ab\nline1\nline2    endd"
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "submit",
+                "lines": [
+                  "<────────────────────────>",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                       ",
+                  "<────────────────────────>"
+                ],
+                "text": ""
+              }
+            ]
+          },
+          "editor_history": {
+            "events": [
+              {
+                "change": "newer prompt"
+              },
+              {
+                "change": "older prompt"
+              },
+              {
+                "change": "newer prompt"
+              },
+              {
+                "change": ""
+              },
+              {
+                "change": "line one\nline two\nline three"
+              }
+            ],
+            "frames": [
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "start",
+                "lines": [
+                  "<────────────────────>",
+                  "\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                   ",
+                  "<────────────────────>"
+                ],
+                "text": ""
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "addHistory",
+                "lines": [
+                  "<────────────────────>",
+                  "\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                   ",
+                  "<────────────────────>"
+                ],
+                "text": ""
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "addHistory",
+                "lines": [
+                  "<────────────────────>",
+                  "\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                   ",
+                  "<────────────────────>"
+                ],
+                "text": ""
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "focus",
+                "lines": [
+                  "<────────────────────>",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                   ",
+                  "<────────────────────>"
+                ],
+                "text": ""
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "up1",
+                "lines": [
+                  "<────────────────────>",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007n\u001b_pi:/fc\u0007ewer prompt        ",
+                  "<────────────────────>"
+                ],
+                "text": "newer prompt"
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "up2",
+                "lines": [
+                  "<────────────────────>",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007o\u001b_pi:/fc\u0007lder prompt        ",
+                  "<────────────────────>"
+                ],
+                "text": "older prompt"
+              },
+              {
+                "cursor": {
+                  "col": 12,
+                  "line": 0
+                },
+                "label": "down1",
+                "lines": [
+                  "<────────────────────>",
+                  "newer prompt\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007       ",
+                  "<────────────────────>"
+                ],
+                "text": "newer prompt"
+              },
+              {
+                "cursor": {
+                  "col": 0,
+                  "line": 0
+                },
+                "label": "down2",
+                "lines": [
+                  "<────────────────────>",
+                  "\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                   ",
+                  "<────────────────────>"
+                ],
+                "text": ""
+              },
+              {
+                "cursor": {
+                  "col": 10,
+                  "line": 2
+                },
+                "label": "setText",
+                "lines": [
+                  "<────────────────────>",
+                  "line one            ",
+                  "line two            ",
+                  "line three\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007         ",
+                  "<────────────────────>"
+                ],
+                "text": "line one\nline two\nline three"
+              }
+            ]
+          },
+          "image_fallback": {
+            "lines": [
+              "[[Image: pic.png [image/png] 800x600]]"
+            ]
+          },
+          "input_basic": {
+            "events": [
+              {
+                "submit": "h"
+              },
+              {
+                "escape": true
+              }
+            ],
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "> \u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                 "
+                ],
+                "value": ""
+              },
+              {
+                "label": "focus",
+                "lines": [
+                  "> \u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                 "
+                ],
+                "value": ""
+              },
+              {
+                "label": "type_h",
+                "lines": [
+                  "> h\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
+                ],
+                "value": "h"
+              },
+              {
+                "label": "type_i",
+                "lines": [
+                  "> hi\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007               "
+                ],
+                "value": "hi"
+              },
+              {
+                "label": "left",
+                "lines": [
+                  "> h\u001b_pi:c\u0007\u001b_pi:fc\u0007i\u001b_pi:/fc\u0007                "
+                ],
+                "value": "hi"
+              },
+              {
+                "label": "insert_X",
+                "lines": [
+                  "> hX\u001b_pi:c\u0007\u001b_pi:fc\u0007i\u001b_pi:/fc\u0007               "
+                ],
+                "value": "hXi"
+              },
+              {
+                "label": "backspace",
+                "lines": [
+                  "> h\u001b_pi:c\u0007\u001b_pi:fc\u0007i\u001b_pi:/fc\u0007                "
+                ],
+                "value": "hi"
+              },
+              {
+                "label": "del",
+                "lines": [
+                  "> h\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
+                ],
+                "value": "h"
+              },
+              {
+                "label": "paste",
+                "lines": [
+                  "> hab    c\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007         "
+                ],
+                "value": "hab    c"
+              },
+              {
+                "label": "killEnd",
+                "lines": [
+                  "> hab    c\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007         "
+                ],
+                "value": "hab    c"
+              },
+              {
+                "label": "yank",
+                "lines": [
+                  "> hab    c\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007         "
+                ],
+                "value": "hab    c"
+              },
+              {
+                "label": "undo",
+                "lines": [
+                  "> h\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
+                ],
+                "value": "h"
+              },
+              {
+                "label": "submit",
+                "lines": [
+                  "> h\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
+                ],
+                "value": "h"
+              },
+              {
+                "label": "escape",
+                "lines": [
+                  "> h\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                "
+                ],
+                "value": "h"
+              }
+            ]
+          },
+          "input_placeholder": {
+            "events": [],
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "> \u001b_pi:fc\u0007<T>\u001b_pi:/fc\u0007<ype here>"
+                ],
+                "value": ""
+              },
+              {
+                "label": "focus",
+                "lines": [
+                  "> \u001b_pi:c\u0007\u001b_pi:fc\u0007<T>\u001b_pi:/fc\u0007<ype here>"
+                ],
+                "value": ""
+              },
+              {
+                "label": "type",
+                "lines": [
+                  "> a\u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007          "
+                ],
+                "value": "a"
+              }
+            ]
+          },
+          "input_scroll": {
+            "events": [],
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "> \u001b_pi:fc\u0007 \u001b_pi:/fc\u0007       "
+                ],
+                "value": ""
+              },
+              {
+                "label": "set",
+                "lines": [
+                  "> ijklmno\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007"
+                ],
+                "value": "abcdefghijklmno"
+              },
+              {
+                "label": "left",
+                "lines": [
+                  "> hijklmn\u001b_pi:fc\u0007o\u001b_pi:/fc\u0007"
+                ],
+                "value": "abcdefghijklmno"
+              },
+              {
+                "label": "left2",
+                "lines": [
+                  "> hijklm\u001b_pi:fc\u0007n\u001b_pi:/fc\u0007o"
+                ],
+                "value": "abcdefghijklmno"
+              }
+            ]
+          },
+          "loader": {
+            "aborted": true,
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "",
+                  " X [Loading data]   "
+                ]
+              },
+              {
+                "label": "message",
+                "lines": [
+                  "",
+                  " X [Still loading]  "
+                ]
+              }
+            ],
+            "onAbortCalled": true
+          },
+          "loader_cancel": {
+            "aborted": true,
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "",
+                  " X [Loading]        "
+                ]
+              }
+            ],
+            "onAbortCalled": true
+          },
+          "md_basic": {
+            "lines": [
+              "[H:[B:[UL:Title]]]                      ",
+              "                                        ",
+              "Paragraph with [B:bold], [I:italic],    ",
+              "[C:code], [S:gone], and [L:[UL:link]][U:",
+              "(https://example.com)].                 ",
+              "                                        ",
+              "[LB:- ]first item                       ",
+              "[LB:- ]second item                      ",
+              "                                        ",
+              "[LB:1. ]one                             ",
+              "[LB:2. ]two                             ",
+              "                                        ",
+              "[QB:│ ][Q:[I:quoted text]]              ",
+              "                                        ",
+              "[CBB:```js]                             ",
+              "  [CB:const x = 1;]                     ",
+              "  [CB:const y = 2;]                     ",
+              "[CBB:```]                               ",
+              "                                        ",
+              "[HR:────────────────────────────────────",
+              "────]                                   "
+            ]
+          },
+          "md_padding": {
+            "lines": [
+              "                              ",
+              " [FG:Hello ][B:[FG:world]]    ",
+              "                              "
+            ]
+          },
+          "md_table": {
+            "lines": [
+              "┌───────┬───────┐                       ",
+              "│ [B:Name ] │ [B:Value] │               ",
+              "├───────┼───────┤                       ",
+              "│ alpha │ 1     │                       ",
+              "├───────┼───────┤                       ",
+              "│ beta  │ 2     │                       ",
+              "└───────┴───────┘                       "
+            ]
+          },
+          "md_tasks": {
+            "lines": [
+              "[LB:- [ ] ]todo               ",
+              "[LB:- [x] ]done               ",
+              "                              ",
+              "<div>raw html</div>           "
+            ]
+          },
+          "scroll_basic": {
+            "frames": [
+              {
+                "following": false,
+                "label": "top",
+                "top": 0
+              },
+              {
+                "following": false,
+                "label": "by",
+                "returned": 0,
+                "top": 3
+              },
+              {
+                "following": false,
+                "label": "end",
+                "top": 6
+              },
+              {
+                "following": false,
+                "label": "start",
+                "top": 0
+              }
+            ],
+            "render": [
+              "L0        ",
+              "L1        ",
+              "L2        ",
+              "L3        ",
+              "L4        ",
+              "L5        ",
+              "L6        ",
+              "L7        ",
+              "L8        ",
+              "L9        "
+            ]
+          },
+          "scroll_follow": {
+            "frames": [
+              {
+                "following": false,
+                "label": "top",
+                "top": 0
+              },
+              {
+                "following": false,
+                "label": "by",
+                "returned": -3,
+                "top": 0
+              },
+              {
+                "following": true,
+                "label": "end",
+                "top": 6
+              },
+              {
+                "following": false,
+                "label": "start",
+                "top": 0
+              }
+            ],
+            "render": [
+              "L0        ",
+              "L1        ",
+              "L2        ",
+              "L3        ",
+              "L4        ",
+              "L5        ",
+              "L6        ",
+              "L7        ",
+              "L8        ",
+              "L9        "
+            ]
+          },
+          "select_basic": {
+            "events": [
+              {
+                "changed": "beta"
+              },
+              {
+                "changed": "gamma"
+              },
+              {
+                "changed": "delta"
+              },
+              {
+                "changed": "gamma"
+              },
+              {
+                "changed": "delta"
+              },
+              {
+                "changed": "alpha"
+              },
+              {
+                "select": "alpha"
+              },
+              {
+                "cancel": true
+              }
+            ],
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "[→ alpha                           First item]",
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "  gamma",
+                  "{  (1/4)}"
+                ],
+                "selected": "alpha"
+              },
+              {
+                "label": "down",
+                "lines": [
+                  "  alpha(                           First item)",
+                  "[→ beta                            Second item wi\u001b[0m]",
+                  "  gamma",
+                  "{  (2/4)}"
+                ],
+                "selected": "beta"
+              },
+              {
+                "label": "down2",
+                "lines": [
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "[→ gamma]",
+                  "  delta(                           Fourth)",
+                  "{  (3/4)}"
+                ],
+                "selected": "gamma"
+              },
+              {
+                "label": "down3",
+                "lines": [
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "  gamma",
+                  "[→ delta                           Fourth]",
+                  "{  (4/4)}"
+                ],
+                "selected": "delta"
+              },
+              {
+                "label": "up",
+                "lines": [
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "[→ gamma]",
+                  "  delta(                           Fourth)",
+                  "{  (3/4)}"
+                ],
+                "selected": "gamma"
+              },
+              {
+                "label": "pageDown",
+                "lines": [
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "  gamma",
+                  "[→ delta                           Fourth]",
+                  "{  (4/4)}"
+                ],
+                "selected": "delta"
+              },
+              {
+                "label": "pageUp",
+                "lines": [
+                  "[→ alpha                           First item]",
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "  gamma",
+                  "{  (1/4)}"
+                ],
+                "selected": "alpha"
+              },
+              {
+                "label": "confirm",
+                "lines": [
+                  "[→ alpha                           First item]",
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "  gamma",
+                  "{  (1/4)}"
+                ],
+                "selected": "alpha"
+              },
+              {
+                "label": "cancel",
+                "lines": [
+                  "[→ alpha                           First item]",
+                  "  beta(                            Second item wi\u001b[0m)",
+                  "  gamma",
+                  "{  (1/4)}"
+                ],
+                "selected": "alpha"
+              }
+            ]
+          },
+          "select_filter": {
+            "events": [
+              {
+                "changed": "apricot"
+              }
+            ],
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "[→ Apple]",
+                  "  Apricot",
+                  "{  (1/3)}"
+                ],
+                "selected": "apple"
+              },
+              {
+                "label": "down",
+                "lines": [
+                  "  Apple",
+                  "[→ Apricot]",
+                  "{  (2/3)}"
+                ],
+                "selected": "apricot"
+              },
+              {
+                "label": "filter",
+                "lines": [
+                  "[→ Apple]",
+                  "  Apricot"
+                ],
+                "selected": "apple"
+              },
+              {
+                "label": "nomatch",
+                "lines": [
+                  "!  No matching commands!"
+                ],
+                "selected": null
+              }
+            ]
+          },
+          "settings_basic": {
+            "events": [
+              {
+                "change": "theme",
+                "value": "light"
+              },
+              {
+                "cancel": true
+              }
+            ],
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "> [Theme  ]  (dark)",
+                  "  Verbose  off",
+                  "(  (1/3))",
+                  "",
+                  "{  Color theme selection}",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "toggle",
+                "lines": [
+                  "> [Theme  ]  (light)",
+                  "  Verbose  off",
+                  "(  (1/3))",
+                  "",
+                  "{  Color theme selection}",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "down",
+                "lines": [
+                  "  Theme    light",
+                  "> [Verbose]  (off)",
+                  "(  (2/3))",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "down2",
+                "lines": [
+                  "  Verbose  off",
+                  "> [Model  ]  (m1)",
+                  "(  (3/3))",
+                  "",
+                  "{  Active model}",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "cycle",
+                "lines": [
+                  "  Verbose  off",
+                  "> [Model  ]  (m1)",
+                  "(  (3/3))",
+                  "",
+                  "{  Active model}",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "up",
+                "lines": [
+                  "  Theme    light",
+                  "> [Verbose]  (off)",
+                  "(  (2/3))",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "update",
+                "lines": [
+                  "  Theme    light",
+                  "> [Verbose]  (maybe)",
+                  "(  (2/3))",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "cancel",
+                "lines": [
+                  "  Theme    light",
+                  "> [Verbose]  (maybe)",
+                  "(  (2/3))",
+                  "",
+                  "(  enter/space to change · escape/ctrl+c to can\u001b[0m...\u001b[0m"
+                ]
+              }
+            ]
+          },
+          "settings_search": {
+            "events": [],
+            "frames": [
+              {
+                "label": "start",
+                "lines": [
+                  "> \u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                     ",
+                  "",
+                  "> [Alpha ]  (1)",
+                  "  Beta    2",
+                  "  Alpine  3",
+                  "",
+                  "(  Type to search · enter/space to ch\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "search_a",
+                "lines": [
+                  "> a\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                    ",
+                  "",
+                  "> [Alpha ]  (1)",
+                  "  Alpine  3",
+                  "  Beta    2",
+                  "",
+                  "(  Type to search · enter/space to ch\u001b[0m...\u001b[0m"
+                ]
+              },
+              {
+                "label": "search_al",
+                "lines": [
+                  "> al\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                                   ",
+                  "",
+                  "> [Alpha ]  (1)",
+                  "  Alpine  3",
+                  "",
+                  "(  Type to search · enter/space to ch\u001b[0m...\u001b[0m"
+                ]
+              }
+            ]
+          },
+          "spacer2": {
+            "lines": [
+              "",
+              ""
+            ]
+          },
+          "stacks": {
+            "h": [
+              "\u001b[0m\u001b]8;;\u0007L1  \u001b[0m\u001b]8;;\u0007 \u001b[0m\u001b]8;;\u0007R1     \u001b[0m\u001b]8;;\u0007",
+              "\u001b[0m\u001b]8;;\u0007L2  \u001b[0m\u001b]8;;\u0007        "
+            ],
+            "v": [
+              "AA      ",
+              "",
+              "BBBB    ",
+              "",
+              "",
+              "CC      "
+            ]
+          },
+          "text_ansi": {
+            "lines": [
+              "\u001b[31mred\u001b[0m ok    "
+            ]
+          },
+          "text_bg": {
+            "lines": [
+              "[ hi     ]"
+            ]
+          },
+          "text_empty": {
+            "lines": []
+          },
+          "text_wrap": {
+            "lines": [
+              "            ",
+              " hello      ",
+              " world this ",
+              " wraps      ",
+              "            "
+            ]
+          },
+          "truncated": {
+            "lines": [
+              "        ",
+              " hel\u001b[0m...\u001b[0m ",
+              "        "
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

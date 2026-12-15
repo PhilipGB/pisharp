@@ -1,0 +1,352 @@
+{
+  "exit_code": 0,
+  "files": {
+    ".pi/extensions/extra.ts": "\nimport path from \"node:path\";\nexport default function (pi) {\n  const log = (type, data) => pi.appendEntry(type, data);\n  pi.on(\"session_start\", (e, ctx) => log(\"start\", { reason: e.reason }));\n  pi.on(\"resources_discover\", (e, ctx) => {\n    log(\"discover\", { reason: e.reason, cwdMatches: e.cwd === ctx.cwd });\n    return {\n      skillPaths: [path.join(e.cwd, \".pi\", \"exts\", \"skills\")],\n      promptPaths: [path.join(e.cwd, \".pi\", \"exts\", \"prompts\", \"greet.md\")],\n      themePaths: [],\n    };\n  });\n  pi.on(\"model_select\", (e) => log(\"model_select\", { model: e.model.id, provider: e.model.provider, previous: e.previousModel?.id ?? null, source: e.source }));\n  pi.on(\"thinking_level_select\", (e) => log(\"thinking_level_select\", { level: e.level, previous: e.previousLevel }));\n  pi.registerCommand(\"change-model\", { description: \"Change model\", handler: async (args, ctx) => {\n    const m2 = ctx.modelRegistry.find(\"stub\", \"reason-model\");\n    const ok = await pi.setModel(m2);\n    ctx.ui.notify(\"set-model:\" + ok, \"info\");\n    pi.setThinkingLevel(\"high\");\n    ctx.ui.notify(\"thinking:\" + pi.getThinkingLevel(), \"info\");\n  }});\n  pi.registerCommand(\"change-thinking\", { description: \"Change thinking\", handler: async (args, ctx) => {\n    pi.setThinkingLevel(\"low\");\n    ctx.ui.notify(\"thinking-low:\" + pi.getThinkingLevel(), \"info\");\n  }});\n}\n",
+    ".pi/exts/prompts/greet.md": "---\ndescription: Greet prompt\n---\n\nSay hello $ARGUMENTS\n",
+    ".pi/exts/skills/foo/SKILL.md": "---\nname: foo\ndescription: Foo skill description\n---\n\nDo foo.\n"
+  },
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_records": [
+    {
+      "entry": {
+        "customType": "start",
+        "data": {
+          "reason": "startup"
+        },
+        "id": "<ID1>",
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "entry": {
+        "customType": "discover",
+        "data": {
+          "cwdMatches": true,
+          "reason": "startup"
+        },
+        "id": "<ID3>",
+        "parentId": "<ID1>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "command": "get_commands",
+      "data": {
+        "commands": [
+          {
+            "description": "Change model",
+            "name": "change-model",
+            "source": "extension",
+            "sourceInfo": {
+              "baseDir": "<PROJ>/.pi",
+              "origin": "top-level",
+              "path": "<PROJ>/.pi/extensions/extra.ts",
+              "scope": "project",
+              "source": "auto"
+            }
+          },
+          {
+            "description": "Change thinking",
+            "name": "change-thinking",
+            "source": "extension",
+            "sourceInfo": {
+              "baseDir": "<PROJ>/.pi",
+              "origin": "top-level",
+              "path": "<PROJ>/.pi/extensions/extra.ts",
+              "scope": "project",
+              "source": "auto"
+            }
+          },
+          {
+            "description": "Manage llama.cpp router models",
+            "name": "llama",
+            "source": "extension",
+            "sourceInfo": {
+              "origin": "top-level",
+              "path": "builtin:llama.cpp",
+              "scope": "temporary",
+              "source": "builtin"
+            }
+          },
+          {
+            "description": "Manage MCP servers: sign in, reconnect, enable or disable, and change exposure",
+            "name": "mcp",
+            "source": "extension",
+            "sourceInfo": {
+              "origin": "top-level",
+              "path": "builtin:mcp",
+              "scope": "temporary",
+              "source": "builtin"
+            }
+          },
+          {
+            "description": "Greet prompt",
+            "name": "greet",
+            "source": "prompt",
+            "sourceInfo": {
+              "baseDir": "<PROJ>/.pi/extensions",
+              "origin": "top-level",
+              "path": "<PROJ>/.pi/exts/prompts/greet.md",
+              "scope": "temporary",
+              "source": "extension:extra"
+            }
+          },
+          {
+            "description": "Foo skill description",
+            "name": "skill:foo",
+            "source": "skill",
+            "sourceInfo": {
+              "baseDir": "<PROJ>/.pi/extensions",
+              "origin": "top-level",
+              "path": "<PROJ>/.pi/exts/skills/foo/SKILL.md",
+              "scope": "temporary",
+              "source": "extension:extra"
+            }
+          }
+        ]
+      },
+      "id": "c1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "entry": {
+        "customType": "model_select",
+        "data": {
+          "model": "reason-model",
+          "previous": "test-model",
+          "provider": "stub",
+          "source": "set"
+        },
+        "id": "<ID4>",
+        "parentId": "<ID5>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "id": "<UI_ID>",
+      "message": "set-model:true",
+      "method": "notify",
+      "notifyType": "info",
+      "type": "extension_ui_request"
+    },
+    {
+      "level": "high",
+      "type": "thinking_level_changed"
+    },
+    {
+      "entry": {
+        "customType": "thinking_level_select",
+        "data": {
+          "level": "high",
+          "previous": "off"
+        },
+        "id": "<ID6>",
+        "parentId": "<ID7>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "id": "<UI_ID>",
+      "message": "thinking:high",
+      "method": "notify",
+      "notifyType": "info",
+      "type": "extension_ui_request"
+    },
+    {
+      "command": "prompt",
+      "data": {
+        "disposition": "handled"
+      },
+      "id": "p1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_state",
+      "data": {
+        "autoCompactionEnabled": true,
+        "followUpMode": "one-at-a-time",
+        "isCompacting": false,
+        "isStreaming": false,
+        "messageCount": 0,
+        "model": {
+          "api": "openai-completions",
+          "baseUrl": "http://127.0.0.1:<PORT>/v1",
+          "contextWindow": 32000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "id": "reason-model",
+          "input": [
+            "text"
+          ],
+          "maxTokens": 4096,
+          "name": "Reason Model",
+          "provider": "stub",
+          "reasoning": true
+        },
+        "pendingMessageCount": 0,
+        "sessionFile": "<AGENT>/sessions/<SESSION_FILE>.jsonl",
+        "sessionId": "<SESSION_ID>",
+        "steeringMode": "one-at-a-time",
+        "thinkingLevel": "high"
+      },
+      "id": "s1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "level": "low",
+      "type": "thinking_level_changed"
+    },
+    {
+      "entry": {
+        "customType": "thinking_level_select",
+        "data": {
+          "level": "low",
+          "previous": "high"
+        },
+        "id": "<ID8>",
+        "parentId": "<ID9>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "id": "<UI_ID>",
+      "message": "thinking-low:low",
+      "method": "notify",
+      "notifyType": "info",
+      "type": "extension_ui_request"
+    },
+    {
+      "command": "prompt",
+      "data": {
+        "disposition": "handled"
+      },
+      "id": "p2",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_entries",
+      "data": {
+        "entries": [
+          {
+            "id": "<ID10>",
+            "modelId": "test-model",
+            "parentId": null,
+            "provider": "stub",
+            "timestamp": "<ISO>",
+            "type": "model_change"
+          },
+          {
+            "id": "<ID2>",
+            "parentId": "<ID10>",
+            "thinkingLevel": "off",
+            "timestamp": "<ISO>",
+            "type": "thinking_level_change"
+          },
+          {
+            "customType": "start",
+            "data": {
+              "reason": "startup"
+            },
+            "id": "<ID1>",
+            "parentId": "<ID2>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "customType": "discover",
+            "data": {
+              "cwdMatches": true,
+              "reason": "startup"
+            },
+            "id": "<ID3>",
+            "parentId": "<ID1>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "id": "<ID5>",
+            "modelId": "reason-model",
+            "parentId": "<ID3>",
+            "provider": "stub",
+            "timestamp": "<ISO>",
+            "type": "model_change"
+          },
+          {
+            "customType": "model_select",
+            "data": {
+              "model": "reason-model",
+              "previous": "test-model",
+              "provider": "stub",
+              "source": "set"
+            },
+            "id": "<ID4>",
+            "parentId": "<ID5>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "id": "<ID7>",
+            "parentId": "<ID4>",
+            "thinkingLevel": "high",
+            "timestamp": "<ISO>",
+            "type": "thinking_level_change"
+          },
+          {
+            "customType": "thinking_level_select",
+            "data": {
+              "level": "high",
+              "previous": "off"
+            },
+            "id": "<ID6>",
+            "parentId": "<ID7>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "id": "<ID9>",
+            "parentId": "<ID6>",
+            "thinkingLevel": "low",
+            "timestamp": "<ISO>",
+            "type": "thinking_level_change"
+          },
+          {
+            "customType": "thinking_level_select",
+            "data": {
+              "level": "low",
+              "previous": "high"
+            },
+            "id": "<ID8>",
+            "parentId": "<ID9>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          }
+        ],
+        "leafId": "<ID8>"
+      },
+      "id": "e1",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

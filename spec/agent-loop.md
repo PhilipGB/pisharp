@@ -64,8 +64,10 @@ partial assistant content is finalized with `stopReason:"aborted"`,
 emitted; `turn_end` and `agent_end {willRetry:false}` follow, `agent_settled` has `aborted:true`.
 `abort_bash` cancels session-level RPC bash and returns cancelled output as described in
 `spec/rpc.md`; `abort_retry` cancels retry backoff before the event loop continues. Abort during
-tool execution, queued messages, and retry are covered by the same cancellation token; dedicated
-oracle fixtures for hook-triggered aborts remain pending.
+tool execution (`rpc_abort_tool`), stream (`rpc_abort_stream`), queued messages
+(`rpc_abort_queue`), bash (`rpc_bash_abort`) and retry (`rpc_retry_abort`) use the same run
+cancellation token; extension hook callbacks receive that token (`agent_hooks_contracts`,
+`ext_tool_hooks`).
 
 ## Tool hooks / validation {#tool-hooks} (`AGENT-005`)
 
