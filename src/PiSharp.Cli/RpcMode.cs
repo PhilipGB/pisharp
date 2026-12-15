@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Json.Nodes;
 using PiSharp.Cli.Cli;
 using PiSharp.Core.Config;
+using PiSharp.Core.Extensions;
 using PiSharp.Core.Json;
 using PiSharp.Core.Messages;
 using PiSharp.Core.Models;
@@ -60,11 +61,15 @@ public sealed class RpcServer
     private AgentSession _session;
     private Action? _unsubscribe;
     private int _activeCommands;
+    private readonly RpcExtensionUiContext _extensionUi;
+
+    public IExtensionUiContext ExtensionUi => _extensionUi;
 
     public RpcServer(RpcRuntime runtime)
     {
         _runtime = runtime;
         _session = runtime.Session;
+        _extensionUi = new RpcExtensionUiContext(WriteRecord);
         Subscribe();
     }
 
@@ -234,7 +239,11 @@ public sealed class RpcServer
             return;
         }
         var type = PiJson.Str(command, "type") ?? "";
-        if (type == "extension_ui_response") return;
+        if (type == "extension_ui_response")
+        {
+            _extensionUi.HandleResponse(command);
+            return;
+        }
         _activeCommands++;
         try
         {

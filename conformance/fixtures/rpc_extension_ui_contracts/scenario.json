@@ -1,0 +1,449 @@
+{
+  "category": "rpc",
+  "probe": "rpc-extension-ui",
+  "timeout": 60,
+  "probe_input": {
+    "cases": [
+      {
+        "name": "dialogs_values_and_cancel",
+        "steps": [
+          {
+            "method": "select",
+            "args": [
+              "Allow dangerous command?",
+              [
+                "Allow",
+                "Block"
+              ]
+            ],
+            "response": {
+              "value": "Allow"
+            }
+          },
+          {
+            "method": "confirm",
+            "args": [
+              "Clear session?",
+              "All messages will be lost."
+            ],
+            "response": {
+              "confirmed": true
+            }
+          },
+          {
+            "method": "input",
+            "args": [
+              "Enter a value",
+              "type something..."
+            ],
+            "response": {
+              "value": "typed text"
+            }
+          },
+          {
+            "method": "editor",
+            "args": [
+              "Edit some text",
+              "Line 1\nLine 2\nLine 3"
+            ],
+            "response": {
+              "value": "edited\nlines"
+            }
+          },
+          {
+            "method": "select",
+            "args": [
+              "Pick one",
+              [
+                "A",
+                "B"
+              ]
+            ],
+            "response": {
+              "cancelled": true
+            }
+          },
+          {
+            "method": "confirm",
+            "args": [
+              "Proceed?",
+              "This cannot be undone."
+            ],
+            "response": {
+              "cancelled": true
+            }
+          },
+          {
+            "method": "input",
+            "args": [
+              "Value",
+              "placeholder"
+            ],
+            "response": {
+              "cancelled": true
+            }
+          },
+          {
+            "method": "editor",
+            "args": [
+              "Edit"
+            ],
+            "response": {
+              "cancelled": true
+            }
+          }
+        ]
+      },
+      {
+        "name": "dialog_requests_without_responses_fallbacks",
+        "steps": [
+          {
+            "method": "select",
+            "args": [
+              "Pick",
+              [
+                "A"
+              ]
+            ],
+            "response": {}
+          },
+          {
+            "method": "confirm",
+            "args": [
+              "Sure",
+              "Message"
+            ],
+            "response": {}
+          },
+          {
+            "method": "input",
+            "args": [
+              "Value",
+              ""
+            ],
+            "response": {
+              "cancelled": false,
+              "value": "kept"
+            }
+          },
+          {
+            "method": "editor",
+            "args": [
+              "Edit",
+              "prefill"
+            ],
+            "response": {
+              "cancelled": false
+            }
+          },
+          {
+            "method": "confirm",
+            "args": [
+              "No",
+              "Message"
+            ],
+            "response": {
+              "cancelled": false,
+              "confirmed": false
+            }
+          }
+        ]
+      },
+      {
+        "name": "dialogs_timeout",
+        "steps": [
+          {
+            "method": "select",
+            "args": [
+              "Timeout select",
+              [
+                "A",
+                "B"
+              ]
+            ],
+            "timeout": 20
+          },
+          {
+            "method": "confirm",
+            "args": [
+              "Timeout confirm",
+              "Message"
+            ],
+            "timeout": 20
+          },
+          {
+            "method": "input",
+            "args": [
+              "Timeout input",
+              "Placeholder"
+            ],
+            "timeout": 20
+          }
+        ]
+      },
+      {
+        "name": "dialogs_cancellation",
+        "steps": [
+          {
+            "method": "select",
+            "args": [
+              "Already aborted",
+              [
+                "A"
+              ]
+            ],
+            "abortBefore": true
+          },
+          {
+            "method": "confirm",
+            "args": [
+              "Already aborted",
+              "Message"
+            ],
+            "abortBefore": true
+          },
+          {
+            "method": "input",
+            "args": [
+              "Abort later",
+              "Placeholder"
+            ],
+            "abortAfterMs": 10
+          },
+          {
+            "method": "editor",
+            "args": [
+              "Still works",
+              "P"
+            ],
+            "response": {
+              "value": "ok"
+            }
+          }
+        ]
+      },
+      {
+        "name": "fire_and_forget",
+        "steps": [
+          {
+            "method": "notify",
+            "args": [
+              "Command blocked by user",
+              "warning"
+            ]
+          },
+          {
+            "method": "notify",
+            "args": [
+              "Hello"
+            ]
+          },
+          {
+            "method": "setStatus",
+            "args": [
+              "my-ext",
+              "Turn 3 running..."
+            ]
+          },
+          {
+            "method": "setStatus",
+            "args": [
+              "my-ext"
+            ]
+          },
+          {
+            "method": "setWidget",
+            "args": [
+              "my-ext",
+              [
+                "--- My Widget ---",
+                "Line 1"
+              ],
+              {
+                "placement": "belowEditor"
+              }
+            ]
+          },
+          {
+            "method": "setWidget",
+            "args": [
+              "my-ext"
+            ]
+          },
+          {
+            "method": "setWidget",
+            "args": [
+              "my-ext",
+              [
+                "ignored"
+              ]
+            ],
+            "factory": true
+          },
+          {
+            "method": "setTitle",
+            "args": [
+              "pi - my project"
+            ]
+          },
+          {
+            "method": "setEditorText",
+            "args": [
+              "prefilled text for the user"
+            ]
+          },
+          {
+            "method": "pasteToEditor",
+            "args": [
+              "pasted text"
+            ]
+          }
+        ]
+      },
+      {
+        "name": "rpc_limitations",
+        "steps": [
+          {
+            "method": "custom"
+          },
+          {
+            "method": "onTerminalInput"
+          },
+          {
+            "method": "setWorkingMessage",
+            "args": [
+              "Working"
+            ]
+          },
+          {
+            "method": "setWorkingVisible",
+            "args": [
+              true
+            ]
+          },
+          {
+            "method": "setWorkingIndicator"
+          },
+          {
+            "method": "setHiddenThinkingLabel",
+            "args": [
+              "Thinking"
+            ]
+          },
+          {
+            "method": "setFooter"
+          },
+          {
+            "method": "setHeader"
+          },
+          {
+            "method": "setFooter",
+            "factory": true
+          },
+          {
+            "method": "setHeader",
+            "factory": true
+          },
+          {
+            "method": "getEditorText"
+          },
+          {
+            "method": "addAutocompleteProvider"
+          },
+          {
+            "method": "setEditorComponent",
+            "factory": true
+          },
+          {
+            "method": "getEditorComponent"
+          },
+          {
+            "method": "getAllThemes"
+          },
+          {
+            "method": "getTheme",
+            "args": [
+              "dark"
+            ]
+          },
+          {
+            "method": "setTheme",
+            "args": [
+              "dark"
+            ]
+          },
+          {
+            "method": "getToolsExpanded"
+          },
+          {
+            "method": "setToolsExpanded",
+            "args": [
+              true
+            ]
+          }
+        ]
+      },
+      {
+        "name": "select_empty_and_clear_widget_placement",
+        "steps": [
+          {
+            "method": "select",
+            "args": [
+              "Empty",
+              [
+                ""
+              ]
+            ],
+            "response": {
+              "value": ""
+            }
+          },
+          {
+            "method": "input",
+            "args": [
+              "No placeholder"
+            ],
+            "response": {
+              "value": ""
+            }
+          },
+          {
+            "method": "editor",
+            "args": [
+              "No prefill"
+            ],
+            "response": {
+              "value": ""
+            }
+          },
+          {
+            "method": "setWidget",
+            "args": [
+              "w",
+              [
+                "a"
+              ],
+              {
+                "placement": "aboveEditor"
+              }
+            ]
+          },
+          {
+            "method": "setWidget",
+            "args": [
+              "w",
+              []
+            ]
+          },
+          {
+            "method": "setStatus",
+            "args": [
+              "k",
+              ""
+            ]
+          }
+        ]
+      }
+    ]
+  }
+}

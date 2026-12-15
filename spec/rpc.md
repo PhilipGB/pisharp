@@ -1,8 +1,7 @@
 # RPC protocol
 
 Matrix: CLI-009..CLI-011. Fixtures: `rpc_basic`, `rpc_compact`, `rpc_session_ops`,
-`rpc_bash_cases`, `rpc_bash_abort`, `rpc_retry_abort`. Extension UI subprotocol (CLI-011) remains
-pending. `export_html` command remains pending.
+`rpc_bash_cases`, `rpc_bash_abort`, `rpc_retry_abort`, `rpc_extension_ui_contracts` (`CLI-011`).
 
 ## Framing and lifecycle (`CLI-009`)
 
@@ -93,8 +92,84 @@ files are enumerated under the configured session directory; `switch_session` to
 file exposes its header id and messages. `fork` with an unknown entry returns error
 `Invalid entry ID for forking`. Event stream continues on the replacement session.
 
-## Extension UI (`CLI-011`)
+## Extension UI {#extension-ui} (`CLI-011`)
 
-Pending implementation with the extension host: `extension_ui_request` records and
-`extension_ui_response` input handling for select/confirm/input/editor/notify/setStatus/setWidget
-and RPC limitations.
+Fixture `rpc_extension_ui_contracts`. In RPC mode extension UI calls become a request/response
+subprotocol alongside RPC commands and session events. `ctx.mode` is `"rpc"` and `ctx.hasUI` is
+`true`; the dialog and fire-and-forget methods below are functional through the protocol. Requests
+are stdout JSONL records with `type:"extension_ui_request"`, a unique `id` (opaque to the client;
+the fixtures normalize IDs in order as `req-1`, `req-2`, ...), and `method`. JSON fields whose value
+is undefined (absent optional text, placement, lines) are omitted from the serialized record; an
+explicit empty string or empty array is preserved.
+
+### Dialog methods
+
+`select(title, options, opts?)`, `confirm(title, message, opts?)`, `input(title, placeholder?,
+opts?)`, and `editor(title, prefill?)` emit a request and return a task that completes only when a
+matching `extension_ui_response` input record arrives, the dialog's timeout expires, its abort
+signal is cancelled, or the input stream shuts down. The request is emitted synchronously before
+the call waits; the request fields are:
+
+- `select`: `id`, `method:"select"`, `title`, `options` (string array), and optional `timeout` in
+  milliseconds (`timeout` is included whenever the dialog options carry a timeout value, even zero).
+- `confirm`: `id`, `method:"confirm"`, `title`, `message`, optional `timeout`.
+- `input`: `id`, `method:"input"`, `title`, optional `placeholder`, optional `timeout`.
+- `editor`: `id`, `method:"editor"`, `title`, optional `prefill` (no timeout option).
+
+A matching response is an input JSONL record `{type:"extension_ui_response", id, ...}`. It is
+consumed silently (no response record is written) and resolves the pending dialog; unknown ids are
+ignored. Field rules:
+
+- `select`/`input`/`editor`: `value` (string) resolves the chosen/entered text; `cancelled:true`
+  resolves `undefined`/null. A cancelled flag wins over any `value`; a response missing both fields
+  or missing `value` resolves null/undefined.
+- `confirm`: `confirmed` boolean resolves to that boolean; `cancelled:true` resolves false; a
+  missing `confirmed` resolves false. `cancelled:false` with `confirmed` uses `confirmed`.
+- If dialog options include an abort signal that is already cancelled before the call, the method
+  resolves to its default (`undefined` for select/input/editor, `false` for confirm) without
+  emitting a request. If the signal is cancelled while waiting, the pending request's task resolves
+  to the default immediately and the request entry is removed; a late response is ignored.
+- A dialog with a timeout value auto-resolves to its default when the timeout elapses; the
+  client does not send a timeout response. The timer and cancellation registration are cleaned up
+  on every resolution path.
+
+### Fire-and-forget methods
+
+These emit `extension_ui_request` records without waiting for a response:
+
+- `notify(message, type?)`: `method:"notify"`, `message`, optional `notifyType` (`"info"`,
+  `"warning"`, or `"error"`; omitted when no type was supplied).
+- `setStatus(key, text)`: `method:"setStatus"`, `statusKey`, optional `statusText` (omitted when
+  text is undefined to clear the entry; an empty string is sent).
+- `setWidget(key, content, options?)`: `method:"setWidget"`, `widgetKey`, optional `widgetLines`
+  string array (omitted when content is undefined to clear; empty array clears to no lines), and
+  optional `widgetPlacement` (`"aboveEditor"` or `"belowEditor"`; omitted when unset). A component
+  factory (non-array, non-undefined content) is ignored and emits no record.
+- `setTitle(title)`: `method:"setTitle"`, `title`.
+- `set_editor_text` (`setEditorText(text)`): `method:"set_editor_text"`, `text`.
+- `pasteToEditor(text)` delegates to `setEditorText` without terminal paste handling, emitting
+  `set_editor_text`.
+
+### Limitations
+
+Terminal-only UI methods are degraded as follows in RPC mode (no request records):
+
+- `custom()` returns `undefined`/null.
+- `onTerminalInput(handler)` returns a no-op unsubscribe function.
+- `setWorkingMessage()`, `setWorkingVisible()`, `setWorkingIndicator()`,
+  `setHiddenThinkingLabel()`, `setFooter()`, `setHeader()`, `addAutocompleteProvider()`,
+  `setEditorComponent()`, and `setToolsExpanded()` are no-ops.
+- `getEditorText()` returns `""`; `getEditorComponent()` returns `undefined`/null; even after
+  `setEditorComponent(factory)` it still returns undefined.
+- `getToolsExpanded()` returns `false`.
+- `getAllThemes()` returns `[]`; `getTheme(name)` returns `undefined`/null.
+- `setTheme(nameOrTheme)` returns `{success:false, error:"Theme switching not supported in RPC
+  mode"}`.
+
+The RPC server's extension UI context is `RpcExtensionUiContext` in the core library: it owns
+pending dialog completions and writes request records through the same stdout lock as command
+responses and session events. Input lines with `type:"extension_ui_response"` are routed to
+`HandleResponse` before command dispatch and are not counted as active commands. Fixture
+`rpc_extension_ui_contracts` verifies every request shape, response/fallback/cancel/timeout/abort
+behavior, fire-and-forget omission rules, and all limitations against an oracle child process
+running the reference RPC mode with a scripted session.

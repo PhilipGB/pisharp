@@ -2694,6 +2694,108 @@ try {
       results.push({ name, compileError, values });
     }
     result = { cases: results };
+  } else if (probe === "rpc-extension-ui") {
+    const { spawn } = await import("node:child_process");
+    const childPath = resolve(root, "conformance/rpc_extension_ui_child.mjs");
+    const rpcModeUrl = pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/modes/rpc/rpc-mode.js")).href;
+    const emitsRequest = (step) => {
+      if (step.method === "select" || step.method === "confirm" || step.method === "input" || step.method === "editor")
+        return !step.abortBefore;
+      if (step.method === "setWidget") return !step.factory;
+      if (step.method === "pasteToEditor") return true;
+      return ["notify", "setStatus", "setTitle", "setEditorText"].includes(step.method);
+    };
+    const runCase = (c) => new Promise((resolveCase, rejectCase) => {
+      const child = spawn(process.execPath, [childPath], {
+        env: { ...process.env, RPC_MODE_URL: rpcModeUrl },
+        stdio: ["pipe", "pipe", "pipe"],
+      });
+      let stdoutBuffer = "";
+      let stderrBuffer = "";
+      let stderr = "";
+      const requests = [];
+      const steps = c.steps ?? [];
+      let requestCount = 0;
+      let stepPointer = 0;
+      let settled = false;
+      const timer = setTimeout(() => {
+        if (settled) return;
+        settled = true;
+        child.kill();
+        rejectCase(new Error(`rpc extension UI case timed out: ${c.name}`));
+      }, 10000);
+      const finish = (value, error) => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        child.kill();
+        if (error) rejectCase(error);
+        else resolveCase(value);
+      };
+      child.stderr.on("data", (chunk) => {
+        stderrBuffer += chunk.toString("utf8");
+        let newlineIndex;
+        while ((newlineIndex = stderrBuffer.indexOf("\n")) !== -1) {
+          const line = stderrBuffer.slice(0, newlineIndex);
+          stderrBuffer = stderrBuffer.slice(newlineIndex + 1);
+          if (!line) continue;
+          try {
+            const parsed = JSON.parse(line);
+            if (parsed && parsed.type === "probe_result") {
+              finish({ requests, log: parsed.log });
+              return;
+            }
+          } catch {}
+          stderr += line + "\n";
+        }
+      });
+      child.on("error", (error) => finish(null, error));
+      child.on("exit", (code) => {
+        if (!settled) finish(null, new Error(`child exited ${code}: ${stderr}`));
+      });
+      const matchStep = (method) => {
+        while (stepPointer < steps.length) {
+          const candidate = steps[stepPointer++];
+          if (candidate.method === method && emitsRequest(candidate)) return candidate;
+        }
+        return null;
+      };
+      child.stdout.on("data", (chunk) => {
+        stdoutBuffer += chunk.toString("utf8");
+        let newline;
+        while ((newline = stdoutBuffer.indexOf("\n")) !== -1) {
+          const line = stdoutBuffer.slice(0, newline);
+          stdoutBuffer = stdoutBuffer.slice(newline + 1);
+          if (!line) continue;
+          let parsed;
+          try { parsed = JSON.parse(line); } catch { continue; }
+          if (parsed.type === "extension_ui_request") {
+            const normalizedId = `req-${++requestCount}`;
+            const requestCopy = { ...parsed, id: normalizedId };
+            requests.push(requestCopy);
+            const step = matchStep(parsed.method);
+            if (step && step.response !== undefined) {
+              child.stdin.write(JSON.stringify({
+                type: "extension_ui_response",
+                id: parsed.id,
+                ...step.response,
+              }) + "\n");
+            }
+          }
+        }
+      });
+      child.stdin.write(JSON.stringify({
+        id: "case",
+        type: "prompt",
+        message: JSON.stringify({ steps }),
+      }) + "\n");
+    });
+    const cases = [];
+    for (const c of input.cases ?? []) {
+      const outcome = await runCase(c);
+      cases.push({ name: c.name ?? "", requests: outcome.requests, log: outcome.log });
+    }
+    result = { cases };
   } else if (probe === "models-extra") {
     const { AuthStorage } = await load("core/auth-storage.js");
     const allMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/all.js")).href);

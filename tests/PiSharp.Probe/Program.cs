@@ -3264,6 +3264,11 @@ try
             result = ProbeSchema.Run(input);
             break;
         }
+        case "rpc-extension-ui":
+        {
+            result = await ProbeRpcExtensionUi.RunAsync(input);
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }

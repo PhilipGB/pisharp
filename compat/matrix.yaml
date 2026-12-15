@@ -185,7 +185,8 @@ rows:
     source: packages/coding-agent/src/modes/rpc/rpc-mode.ts, docs/rpc-extension-ui.md
     spec: spec/rpc.md#extension-ui
     tests: conformance/tests/test_rpc.py
-    status: Open
+    evidence: ['conformance/fixtures/rpc_extension_ui_contracts']
+    status: Verified
   - id: CLI-012
     title: 'Auth CLI commands (login/logout/check/print-api-key/print-bearer-token) and exit codes'
     package: coding-agent
