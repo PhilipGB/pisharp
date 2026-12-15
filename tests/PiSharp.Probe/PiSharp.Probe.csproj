@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>PiSharp.Probe</AssemblyName>
+    <RootNamespace>PiSharp.Probe</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../src/PiSharp.Core/PiSharp.Core.csproj" />
+  </ItemGroup>
+</Project>

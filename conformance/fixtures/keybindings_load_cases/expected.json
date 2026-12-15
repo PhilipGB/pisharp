@@ -1,0 +1,1037 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "keys": {
+          "app.exit": [
+            "ctrl+d"
+          ],
+          "tui.editor.undo": [
+            "ctrl+-"
+          ]
+        },
+        "loadError": null,
+        "name": "missing",
+        "resolved": {
+          "app.clear": "ctrl+c",
+          "app.clipboard.pasteImage": "ctrl+v",
+          "app.editor.external": "ctrl+g",
+          "app.exit": "ctrl+d",
+          "app.interrupt": "escape",
+          "app.message.copy": "ctrl+x",
+          "app.message.dequeue": "alt+up",
+          "app.message.followUp": "alt+enter",
+          "app.model.cycleBackward": "shift+ctrl+p",
+          "app.model.cycleForward": "ctrl+p",
+          "app.model.select": "ctrl+l",
+          "app.models.clearAll": "ctrl+x",
+          "app.models.enableAll": "ctrl+a",
+          "app.models.reorderDown": "alt+down",
+          "app.models.reorderUp": "alt+up",
+          "app.models.save": "ctrl+s",
+          "app.models.toggleProvider": "ctrl+p",
+          "app.session.delete": "ctrl+d",
+          "app.session.deleteNoninvasive": "ctrl+backspace",
+          "app.session.fork": [],
+          "app.session.new": [],
+          "app.session.rename": "ctrl+r",
+          "app.session.resume": [],
+          "app.session.toggleNamedFilter": "ctrl+n",
+          "app.session.togglePath": "ctrl+p",
+          "app.session.toggleSort": "ctrl+s",
+          "app.session.tree": [],
+          "app.suspend": "ctrl+z",
+          "app.thinking.cycle": "shift+tab",
+          "app.thinking.save": "ctrl+s",
+          "app.thinking.toggle": "ctrl+t",
+          "app.tools.expand": "ctrl+o",
+          "app.tree.editLabel": "shift+l",
+          "app.tree.filter.all": "ctrl+a",
+          "app.tree.filter.cycleBackward": "shift+ctrl+o",
+          "app.tree.filter.cycleForward": "ctrl+o",
+          "app.tree.filter.default": "ctrl+d",
+          "app.tree.filter.labeledOnly": "ctrl+l",
+          "app.tree.filter.noTools": "ctrl+t",
+          "app.tree.filter.userOnly": "ctrl+u",
+          "app.tree.foldOrUp": [
+            "ctrl+left",
+            "alt+left"
+          ],
+          "app.tree.toggleLabelTimestamp": "shift+t",
+          "app.tree.unfoldOrDown": [
+            "ctrl+right",
+            "alt+right"
+          ],
+          "tui.altScreen.bottom": "ctrl+end",
+          "tui.altScreen.halfPageDown": [],
+          "tui.altScreen.halfPageUp": [],
+          "tui.altScreen.lineDown": [],
+          "tui.altScreen.lineUp": [],
+          "tui.altScreen.nextPrompt": [
+            "ctrl+shift+down",
+            "ctrl+down"
+          ],
+          "tui.altScreen.pageDown": "pageDown",
+          "tui.altScreen.pageUp": "pageUp",
+          "tui.altScreen.previousPrompt": [
+            "ctrl+shift+up",
+            "ctrl+up"
+          ],
+          "tui.altScreen.search": "ctrl+shift+f",
+          "tui.altScreen.searchClose": "escape",
+          "tui.altScreen.searchNext": [
+            "enter",
+            "ctrl+g"
+          ],
+          "tui.altScreen.searchPrevious": [
+            "shift+enter",
+            "ctrl+shift+g"
+          ],
+          "tui.altScreen.top": "ctrl+home",
+          "tui.editor.cursorDown": "down",
+          "tui.editor.cursorLeft": [
+            "left",
+            "ctrl+b"
+          ],
+          "tui.editor.cursorLineEnd": [
+            "end",
+            "ctrl+e"
+          ],
+          "tui.editor.cursorLineStart": [
+            "home",
+            "ctrl+a"
+          ],
+          "tui.editor.cursorRight": [
+            "right",
+            "ctrl+f"
+          ],
+          "tui.editor.cursorUp": "up",
+          "tui.editor.cursorWordLeft": [
+            "alt+left",
+            "ctrl+left",
+            "alt+b"
+          ],
+          "tui.editor.cursorWordRight": [
+            "alt+right",
+            "ctrl+right",
+            "alt+f"
+          ],
+          "tui.editor.deleteCharBackward": [
+            "backspace",
+            "shift+backspace"
+          ],
+          "tui.editor.deleteCharForward": [
+            "delete",
+            "shift+delete",
+            "ctrl+d"
+          ],
+          "tui.editor.deleteToLineEnd": "ctrl+k",
+          "tui.editor.deleteToLineStart": "ctrl+u",
+          "tui.editor.deleteWordBackward": [
+            "ctrl+w",
+            "alt+backspace"
+          ],
+          "tui.editor.deleteWordForward": [
+            "alt+d",
+            "alt+delete"
+          ],
+          "tui.editor.historyNext": [],
+          "tui.editor.historyPrevious": [],
+          "tui.editor.jumpBackward": "ctrl+alt+]",
+          "tui.editor.jumpForward": "ctrl+]",
+          "tui.editor.pageDown": [
+            "pageDown",
+            "ctrl+pageDown"
+          ],
+          "tui.editor.pageUp": [
+            "pageUp",
+            "ctrl+pageUp"
+          ],
+          "tui.editor.undo": "ctrl+-",
+          "tui.editor.yank": "ctrl+y",
+          "tui.editor.yankPop": "alt+y",
+          "tui.input.copy": "ctrl+c",
+          "tui.input.newLine": [
+            "shift+enter",
+            "ctrl+j"
+          ],
+          "tui.input.submit": "enter",
+          "tui.input.tab": "tab",
+          "tui.select.cancel": [
+            "escape",
+            "ctrl+c"
+          ],
+          "tui.select.confirm": "enter",
+          "tui.select.down": "down",
+          "tui.select.pageDown": "pageDown",
+          "tui.select.pageUp": "pageUp",
+          "tui.select.up": "up"
+        },
+        "userBindings": {}
+      },
+      {
+        "keys": {
+          "app.interrupt": [
+            "ctrl+x"
+          ],
+          "app.tools.expand": [
+            "ctrl+x"
+          ],
+          "tui.editor.cursorUp": [
+            "up",
+            "ctrl+p"
+          ],
+          "tui.editor.undo": [
+            "ctrl+-"
+          ],
+          "tui.select.confirm": [
+            "enter"
+          ],
+          "unknown.action": []
+        },
+        "loadError": null,
+        "name": "merge",
+        "resolved": {
+          "app.clear": "ctrl+c",
+          "app.clipboard.pasteImage": "ctrl+v",
+          "app.editor.external": "ctrl+g",
+          "app.exit": "ctrl+d",
+          "app.interrupt": "ctrl+x",
+          "app.message.copy": "ctrl+x",
+          "app.message.dequeue": "alt+up",
+          "app.message.followUp": "alt+enter",
+          "app.model.cycleBackward": "shift+ctrl+p",
+          "app.model.cycleForward": "ctrl+p",
+          "app.model.select": "ctrl+l",
+          "app.models.clearAll": "ctrl+x",
+          "app.models.enableAll": "ctrl+a",
+          "app.models.reorderDown": "alt+down",
+          "app.models.reorderUp": "alt+up",
+          "app.models.save": "ctrl+s",
+          "app.models.toggleProvider": "ctrl+p",
+          "app.session.delete": "ctrl+d",
+          "app.session.deleteNoninvasive": "ctrl+backspace",
+          "app.session.fork": [],
+          "app.session.new": [],
+          "app.session.rename": "ctrl+r",
+          "app.session.resume": [],
+          "app.session.toggleNamedFilter": "ctrl+n",
+          "app.session.togglePath": "ctrl+p",
+          "app.session.toggleSort": "ctrl+s",
+          "app.session.tree": [],
+          "app.suspend": "ctrl+z",
+          "app.thinking.cycle": "shift+tab",
+          "app.thinking.save": "ctrl+s",
+          "app.thinking.toggle": "ctrl+t",
+          "app.tools.expand": "ctrl+x",
+          "app.tree.editLabel": "shift+l",
+          "app.tree.filter.all": "ctrl+a",
+          "app.tree.filter.cycleBackward": "shift+ctrl+o",
+          "app.tree.filter.cycleForward": "ctrl+o",
+          "app.tree.filter.default": "ctrl+d",
+          "app.tree.filter.labeledOnly": "ctrl+l",
+          "app.tree.filter.noTools": "ctrl+t",
+          "app.tree.filter.userOnly": "ctrl+u",
+          "app.tree.foldOrUp": [
+            "ctrl+left",
+            "alt+left"
+          ],
+          "app.tree.toggleLabelTimestamp": "shift+t",
+          "app.tree.unfoldOrDown": [
+            "ctrl+right",
+            "alt+right"
+          ],
+          "tui.altScreen.bottom": "ctrl+end",
+          "tui.altScreen.halfPageDown": [],
+          "tui.altScreen.halfPageUp": [],
+          "tui.altScreen.lineDown": [],
+          "tui.altScreen.lineUp": [],
+          "tui.altScreen.nextPrompt": [
+            "ctrl+shift+down",
+            "ctrl+down"
+          ],
+          "tui.altScreen.pageDown": "pageDown",
+          "tui.altScreen.pageUp": "pageUp",
+          "tui.altScreen.previousPrompt": [
+            "ctrl+shift+up",
+            "ctrl+up"
+          ],
+          "tui.altScreen.search": "ctrl+shift+f",
+          "tui.altScreen.searchClose": "escape",
+          "tui.altScreen.searchNext": [
+            "enter",
+            "ctrl+g"
+          ],
+          "tui.altScreen.searchPrevious": [
+            "shift+enter",
+            "ctrl+shift+g"
+          ],
+          "tui.altScreen.top": "ctrl+home",
+          "tui.editor.cursorDown": "down",
+          "tui.editor.cursorLeft": [
+            "left",
+            "ctrl+b"
+          ],
+          "tui.editor.cursorLineEnd": [
+            "end",
+            "ctrl+e"
+          ],
+          "tui.editor.cursorLineStart": [
+            "home",
+            "ctrl+a"
+          ],
+          "tui.editor.cursorRight": [
+            "right",
+            "ctrl+f"
+          ],
+          "tui.editor.cursorUp": [
+            "up",
+            "ctrl+p"
+          ],
+          "tui.editor.cursorWordLeft": [
+            "alt+left",
+            "ctrl+left",
+            "alt+b"
+          ],
+          "tui.editor.cursorWordRight": [
+            "alt+right",
+            "ctrl+right",
+            "alt+f"
+          ],
+          "tui.editor.deleteCharBackward": [
+            "backspace",
+            "shift+backspace"
+          ],
+          "tui.editor.deleteCharForward": [
+            "delete",
+            "shift+delete",
+            "ctrl+d"
+          ],
+          "tui.editor.deleteToLineEnd": "ctrl+k",
+          "tui.editor.deleteToLineStart": "ctrl+u",
+          "tui.editor.deleteWordBackward": [
+            "ctrl+w",
+            "alt+backspace"
+          ],
+          "tui.editor.deleteWordForward": [
+            "alt+d",
+            "alt+delete"
+          ],
+          "tui.editor.historyNext": [],
+          "tui.editor.historyPrevious": [],
+          "tui.editor.jumpBackward": "ctrl+alt+]",
+          "tui.editor.jumpForward": "ctrl+]",
+          "tui.editor.pageDown": [
+            "pageDown",
+            "ctrl+pageDown"
+          ],
+          "tui.editor.pageUp": [
+            "pageUp",
+            "ctrl+pageUp"
+          ],
+          "tui.editor.undo": "ctrl+-",
+          "tui.editor.yank": "ctrl+y",
+          "tui.editor.yankPop": "alt+y",
+          "tui.input.copy": "ctrl+c",
+          "tui.input.newLine": [
+            "shift+enter",
+            "ctrl+j"
+          ],
+          "tui.input.submit": "enter",
+          "tui.input.tab": "tab",
+          "tui.select.cancel": [
+            "escape",
+            "ctrl+c"
+          ],
+          "tui.select.confirm": "enter",
+          "tui.select.down": "down",
+          "tui.select.pageDown": "pageDown",
+          "tui.select.pageUp": "pageUp",
+          "tui.select.up": "up"
+        },
+        "userBindings": {
+          "app.interrupt": "ctrl+x",
+          "app.tools.expand": "ctrl+x",
+          "tui.editor.cursorUp": [
+            "up",
+            "ctrl+p"
+          ],
+          "tui.select.confirm": "enter",
+          "unknown.action": "alt+z"
+        }
+      },
+      {
+        "keys": {
+          "app.tools.expand": [
+            "ctrl+y"
+          ]
+        },
+        "loadError": null,
+        "name": "new-wins",
+        "resolved": {
+          "app.clear": "ctrl+c",
+          "app.clipboard.pasteImage": "ctrl+v",
+          "app.editor.external": "ctrl+g",
+          "app.exit": "ctrl+d",
+          "app.interrupt": "escape",
+          "app.message.copy": "ctrl+x",
+          "app.message.dequeue": "alt+up",
+          "app.message.followUp": "alt+enter",
+          "app.model.cycleBackward": "shift+ctrl+p",
+          "app.model.cycleForward": "ctrl+p",
+          "app.model.select": "ctrl+l",
+          "app.models.clearAll": "ctrl+x",
+          "app.models.enableAll": "ctrl+a",
+          "app.models.reorderDown": "alt+down",
+          "app.models.reorderUp": "alt+up",
+          "app.models.save": "ctrl+s",
+          "app.models.toggleProvider": "ctrl+p",
+          "app.session.delete": "ctrl+d",
+          "app.session.deleteNoninvasive": "ctrl+backspace",
+          "app.session.fork": [],
+          "app.session.new": [],
+          "app.session.rename": "ctrl+r",
+          "app.session.resume": [],
+          "app.session.toggleNamedFilter": "ctrl+n",
+          "app.session.togglePath": "ctrl+p",
+          "app.session.toggleSort": "ctrl+s",
+          "app.session.tree": [],
+          "app.suspend": "ctrl+z",
+          "app.thinking.cycle": "shift+tab",
+          "app.thinking.save": "ctrl+s",
+          "app.thinking.toggle": "ctrl+t",
+          "app.tools.expand": "ctrl+y",
+          "app.tree.editLabel": "shift+l",
+          "app.tree.filter.all": "ctrl+a",
+          "app.tree.filter.cycleBackward": "shift+ctrl+o",
+          "app.tree.filter.cycleForward": "ctrl+o",
+          "app.tree.filter.default": "ctrl+d",
+          "app.tree.filter.labeledOnly": "ctrl+l",
+          "app.tree.filter.noTools": "ctrl+t",
+          "app.tree.filter.userOnly": "ctrl+u",
+          "app.tree.foldOrUp": [
+            "ctrl+left",
+            "alt+left"
+          ],
+          "app.tree.toggleLabelTimestamp": "shift+t",
+          "app.tree.unfoldOrDown": [
+            "ctrl+right",
+            "alt+right"
+          ],
+          "tui.altScreen.bottom": "ctrl+end",
+          "tui.altScreen.halfPageDown": [],
+          "tui.altScreen.halfPageUp": [],
+          "tui.altScreen.lineDown": [],
+          "tui.altScreen.lineUp": [],
+          "tui.altScreen.nextPrompt": [
+            "ctrl+shift+down",
+            "ctrl+down"
+          ],
+          "tui.altScreen.pageDown": "pageDown",
+          "tui.altScreen.pageUp": "pageUp",
+          "tui.altScreen.previousPrompt": [
+            "ctrl+shift+up",
+            "ctrl+up"
+          ],
+          "tui.altScreen.search": "ctrl+shift+f",
+          "tui.altScreen.searchClose": "escape",
+          "tui.altScreen.searchNext": [
+            "enter",
+            "ctrl+g"
+          ],
+          "tui.altScreen.searchPrevious": [
+            "shift+enter",
+            "ctrl+shift+g"
+          ],
+          "tui.altScreen.top": "ctrl+home",
+          "tui.editor.cursorDown": "down",
+          "tui.editor.cursorLeft": [
+            "left",
+            "ctrl+b"
+          ],
+          "tui.editor.cursorLineEnd": [
+            "end",
+            "ctrl+e"
+          ],
+          "tui.editor.cursorLineStart": [
+            "home",
+            "ctrl+a"
+          ],
+          "tui.editor.cursorRight": [
+            "right",
+            "ctrl+f"
+          ],
+          "tui.editor.cursorUp": "up",
+          "tui.editor.cursorWordLeft": [
+            "alt+left",
+            "ctrl+left",
+            "alt+b"
+          ],
+          "tui.editor.cursorWordRight": [
+            "alt+right",
+            "ctrl+right",
+            "alt+f"
+          ],
+          "tui.editor.deleteCharBackward": [
+            "backspace",
+            "shift+backspace"
+          ],
+          "tui.editor.deleteCharForward": [
+            "delete",
+            "shift+delete",
+            "ctrl+d"
+          ],
+          "tui.editor.deleteToLineEnd": "ctrl+k",
+          "tui.editor.deleteToLineStart": "ctrl+u",
+          "tui.editor.deleteWordBackward": [
+            "ctrl+w",
+            "alt+backspace"
+          ],
+          "tui.editor.deleteWordForward": [
+            "alt+d",
+            "alt+delete"
+          ],
+          "tui.editor.historyNext": [],
+          "tui.editor.historyPrevious": [],
+          "tui.editor.jumpBackward": "ctrl+alt+]",
+          "tui.editor.jumpForward": "ctrl+]",
+          "tui.editor.pageDown": [
+            "pageDown",
+            "ctrl+pageDown"
+          ],
+          "tui.editor.pageUp": [
+            "pageUp",
+            "ctrl+pageUp"
+          ],
+          "tui.editor.undo": "ctrl+-",
+          "tui.editor.yank": "ctrl+y",
+          "tui.editor.yankPop": "alt+y",
+          "tui.input.copy": "ctrl+c",
+          "tui.input.newLine": [
+            "shift+enter",
+            "ctrl+j"
+          ],
+          "tui.input.submit": "enter",
+          "tui.input.tab": "tab",
+          "tui.select.cancel": [
+            "escape",
+            "ctrl+c"
+          ],
+          "tui.select.confirm": "enter",
+          "tui.select.down": "down",
+          "tui.select.pageDown": "pageDown",
+          "tui.select.pageUp": "pageUp",
+          "tui.select.up": "up"
+        },
+        "userBindings": {
+          "app.tools.expand": "ctrl+y"
+        }
+      },
+      {
+        "keys": {
+          "app.exit": [
+            "ctrl+d"
+          ]
+        },
+        "loadError": "Invalid keybindings file <AGENT>/keybindings.json: Expected double-quoted property name in JSON at position 24 (line 1 column 25)",
+        "name": "invalid-json",
+        "resolved": {
+          "app.clear": "ctrl+c",
+          "app.clipboard.pasteImage": "ctrl+v",
+          "app.editor.external": "ctrl+g",
+          "app.exit": "ctrl+d",
+          "app.interrupt": "escape",
+          "app.message.copy": "ctrl+x",
+          "app.message.dequeue": "alt+up",
+          "app.message.followUp": "alt+enter",
+          "app.model.cycleBackward": "shift+ctrl+p",
+          "app.model.cycleForward": "ctrl+p",
+          "app.model.select": "ctrl+l",
+          "app.models.clearAll": "ctrl+x",
+          "app.models.enableAll": "ctrl+a",
+          "app.models.reorderDown": "alt+down",
+          "app.models.reorderUp": "alt+up",
+          "app.models.save": "ctrl+s",
+          "app.models.toggleProvider": "ctrl+p",
+          "app.session.delete": "ctrl+d",
+          "app.session.deleteNoninvasive": "ctrl+backspace",
+          "app.session.fork": [],
+          "app.session.new": [],
+          "app.session.rename": "ctrl+r",
+          "app.session.resume": [],
+          "app.session.toggleNamedFilter": "ctrl+n",
+          "app.session.togglePath": "ctrl+p",
+          "app.session.toggleSort": "ctrl+s",
+          "app.session.tree": [],
+          "app.suspend": "ctrl+z",
+          "app.thinking.cycle": "shift+tab",
+          "app.thinking.save": "ctrl+s",
+          "app.thinking.toggle": "ctrl+t",
+          "app.tools.expand": "ctrl+o",
+          "app.tree.editLabel": "shift+l",
+          "app.tree.filter.all": "ctrl+a",
+          "app.tree.filter.cycleBackward": "shift+ctrl+o",
+          "app.tree.filter.cycleForward": "ctrl+o",
+          "app.tree.filter.default": "ctrl+d",
+          "app.tree.filter.labeledOnly": "ctrl+l",
+          "app.tree.filter.noTools": "ctrl+t",
+          "app.tree.filter.userOnly": "ctrl+u",
+          "app.tree.foldOrUp": [
+            "ctrl+left",
+            "alt+left"
+          ],
+          "app.tree.toggleLabelTimestamp": "shift+t",
+          "app.tree.unfoldOrDown": [
+            "ctrl+right",
+            "alt+right"
+          ],
+          "tui.altScreen.bottom": "ctrl+end",
+          "tui.altScreen.halfPageDown": [],
+          "tui.altScreen.halfPageUp": [],
+          "tui.altScreen.lineDown": [],
+          "tui.altScreen.lineUp": [],
+          "tui.altScreen.nextPrompt": [
+            "ctrl+shift+down",
+            "ctrl+down"
+          ],
+          "tui.altScreen.pageDown": "pageDown",
+          "tui.altScreen.pageUp": "pageUp",
+          "tui.altScreen.previousPrompt": [
+            "ctrl+shift+up",
+            "ctrl+up"
+          ],
+          "tui.altScreen.search": "ctrl+shift+f",
+          "tui.altScreen.searchClose": "escape",
+          "tui.altScreen.searchNext": [
+            "enter",
+            "ctrl+g"
+          ],
+          "tui.altScreen.searchPrevious": [
+            "shift+enter",
+            "ctrl+shift+g"
+          ],
+          "tui.altScreen.top": "ctrl+home",
+          "tui.editor.cursorDown": "down",
+          "tui.editor.cursorLeft": [
+            "left",
+            "ctrl+b"
+          ],
+          "tui.editor.cursorLineEnd": [
+            "end",
+            "ctrl+e"
+          ],
+          "tui.editor.cursorLineStart": [
+            "home",
+            "ctrl+a"
+          ],
+          "tui.editor.cursorRight": [
+            "right",
+            "ctrl+f"
+          ],
+          "tui.editor.cursorUp": "up",
+          "tui.editor.cursorWordLeft": [
+            "alt+left",
+            "ctrl+left",
+            "alt+b"
+          ],
+          "tui.editor.cursorWordRight": [
+            "alt+right",
+            "ctrl+right",
+            "alt+f"
+          ],
+          "tui.editor.deleteCharBackward": [
+            "backspace",
+            "shift+backspace"
+          ],
+          "tui.editor.deleteCharForward": [
+            "delete",
+            "shift+delete",
+            "ctrl+d"
+          ],
+          "tui.editor.deleteToLineEnd": "ctrl+k",
+          "tui.editor.deleteToLineStart": "ctrl+u",
+          "tui.editor.deleteWordBackward": [
+            "ctrl+w",
+            "alt+backspace"
+          ],
+          "tui.editor.deleteWordForward": [
+            "alt+d",
+            "alt+delete"
+          ],
+          "tui.editor.historyNext": [],
+          "tui.editor.historyPrevious": [],
+          "tui.editor.jumpBackward": "ctrl+alt+]",
+          "tui.editor.jumpForward": "ctrl+]",
+          "tui.editor.pageDown": [
+            "pageDown",
+            "ctrl+pageDown"
+          ],
+          "tui.editor.pageUp": [
+            "pageUp",
+            "ctrl+pageUp"
+          ],
+          "tui.editor.undo": "ctrl+-",
+          "tui.editor.yank": "ctrl+y",
+          "tui.editor.yankPop": "alt+y",
+          "tui.input.copy": "ctrl+c",
+          "tui.input.newLine": [
+            "shift+enter",
+            "ctrl+j"
+          ],
+          "tui.input.submit": "enter",
+          "tui.input.tab": "tab",
+          "tui.select.cancel": [
+            "escape",
+            "ctrl+c"
+          ],
+          "tui.select.confirm": "enter",
+          "tui.select.down": "down",
+          "tui.select.pageDown": "pageDown",
+          "tui.select.pageUp": "pageUp",
+          "tui.select.up": "up"
+        },
+        "userBindings": {}
+      },
+      {
+        "keys": {
+          "app.exit": [
+            "ctrl+d"
+          ]
+        },
+        "loadError": "Invalid keybindings file <AGENT>/keybindings.json: expected a JSON object",
+        "name": "array-root",
+        "resolved": {
+          "app.clear": "ctrl+c",
+          "app.clipboard.pasteImage": "ctrl+v",
+          "app.editor.external": "ctrl+g",
+          "app.exit": "ctrl+d",
+          "app.interrupt": "escape",
+          "app.message.copy": "ctrl+x",
+          "app.message.dequeue": "alt+up",
+          "app.message.followUp": "alt+enter",
+          "app.model.cycleBackward": "shift+ctrl+p",
+          "app.model.cycleForward": "ctrl+p",
+          "app.model.select": "ctrl+l",
+          "app.models.clearAll": "ctrl+x",
+          "app.models.enableAll": "ctrl+a",
+          "app.models.reorderDown": "alt+down",
+          "app.models.reorderUp": "alt+up",
+          "app.models.save": "ctrl+s",
+          "app.models.toggleProvider": "ctrl+p",
+          "app.session.delete": "ctrl+d",
+          "app.session.deleteNoninvasive": "ctrl+backspace",
+          "app.session.fork": [],
+          "app.session.new": [],
+          "app.session.rename": "ctrl+r",
+          "app.session.resume": [],
+          "app.session.toggleNamedFilter": "ctrl+n",
+          "app.session.togglePath": "ctrl+p",
+          "app.session.toggleSort": "ctrl+s",
+          "app.session.tree": [],
+          "app.suspend": "ctrl+z",
+          "app.thinking.cycle": "shift+tab",
+          "app.thinking.save": "ctrl+s",
+          "app.thinking.toggle": "ctrl+t",
+          "app.tools.expand": "ctrl+o",
+          "app.tree.editLabel": "shift+l",
+          "app.tree.filter.all": "ctrl+a",
+          "app.tree.filter.cycleBackward": "shift+ctrl+o",
+          "app.tree.filter.cycleForward": "ctrl+o",
+          "app.tree.filter.default": "ctrl+d",
+          "app.tree.filter.labeledOnly": "ctrl+l",
+          "app.tree.filter.noTools": "ctrl+t",
+          "app.tree.filter.userOnly": "ctrl+u",
+          "app.tree.foldOrUp": [
+            "ctrl+left",
+            "alt+left"
+          ],
+          "app.tree.toggleLabelTimestamp": "shift+t",
+          "app.tree.unfoldOrDown": [
+            "ctrl+right",
+            "alt+right"
+          ],
+          "tui.altScreen.bottom": "ctrl+end",
+          "tui.altScreen.halfPageDown": [],
+          "tui.altScreen.halfPageUp": [],
+          "tui.altScreen.lineDown": [],
+          "tui.altScreen.lineUp": [],
+          "tui.altScreen.nextPrompt": [
+            "ctrl+shift+down",
+            "ctrl+down"
+          ],
+          "tui.altScreen.pageDown": "pageDown",
+          "tui.altScreen.pageUp": "pageUp",
+          "tui.altScreen.previousPrompt": [
+            "ctrl+shift+up",
+            "ctrl+up"
+          ],
+          "tui.altScreen.search": "ctrl+shift+f",
+          "tui.altScreen.searchClose": "escape",
+          "tui.altScreen.searchNext": [
+            "enter",
+            "ctrl+g"
+          ],
+          "tui.altScreen.searchPrevious": [
+            "shift+enter",
+            "ctrl+shift+g"
+          ],
+          "tui.altScreen.top": "ctrl+home",
+          "tui.editor.cursorDown": "down",
+          "tui.editor.cursorLeft": [
+            "left",
+            "ctrl+b"
+          ],
+          "tui.editor.cursorLineEnd": [
+            "end",
+            "ctrl+e"
+          ],
+          "tui.editor.cursorLineStart": [
+            "home",
+            "ctrl+a"
+          ],
+          "tui.editor.cursorRight": [
+            "right",
+            "ctrl+f"
+          ],
+          "tui.editor.cursorUp": "up",
+          "tui.editor.cursorWordLeft": [
+            "alt+left",
+            "ctrl+left",
+            "alt+b"
+          ],
+          "tui.editor.cursorWordRight": [
+            "alt+right",
+            "ctrl+right",
+            "alt+f"
+          ],
+          "tui.editor.deleteCharBackward": [
+            "backspace",
+            "shift+backspace"
+          ],
+          "tui.editor.deleteCharForward": [
+            "delete",
+            "shift+delete",
+            "ctrl+d"
+          ],
+          "tui.editor.deleteToLineEnd": "ctrl+k",
+          "tui.editor.deleteToLineStart": "ctrl+u",
+          "tui.editor.deleteWordBackward": [
+            "ctrl+w",
+            "alt+backspace"
+          ],
+          "tui.editor.deleteWordForward": [
+            "alt+d",
+            "alt+delete"
+          ],
+          "tui.editor.historyNext": [],
+          "tui.editor.historyPrevious": [],
+          "tui.editor.jumpBackward": "ctrl+alt+]",
+          "tui.editor.jumpForward": "ctrl+]",
+          "tui.editor.pageDown": [
+            "pageDown",
+            "ctrl+pageDown"
+          ],
+          "tui.editor.pageUp": [
+            "pageUp",
+            "ctrl+pageUp"
+          ],
+          "tui.editor.undo": "ctrl+-",
+          "tui.editor.yank": "ctrl+y",
+          "tui.editor.yankPop": "alt+y",
+          "tui.input.copy": "ctrl+c",
+          "tui.input.newLine": [
+            "shift+enter",
+            "ctrl+j"
+          ],
+          "tui.input.submit": "enter",
+          "tui.input.tab": "tab",
+          "tui.select.cancel": [
+            "escape",
+            "ctrl+c"
+          ],
+          "tui.select.confirm": "enter",
+          "tui.select.down": "down",
+          "tui.select.pageDown": "pageDown",
+          "tui.select.pageUp": "pageUp",
+          "tui.select.up": "up"
+        },
+        "userBindings": {}
+      },
+      {
+        "keys": {
+          "app.clear": [
+            "ctrl+n"
+          ],
+          "app.exit": [
+            "ctrl+d"
+          ],
+          "bad": []
+        },
+        "loadError": null,
+        "name": "invalid-values",
+        "resolved": {
+          "app.clear": "ctrl+n",
+          "app.clipboard.pasteImage": "ctrl+v",
+          "app.editor.external": "ctrl+g",
+          "app.exit": "ctrl+d",
+          "app.interrupt": "escape",
+          "app.message.copy": "ctrl+x",
+          "app.message.dequeue": "alt+up",
+          "app.message.followUp": "alt+enter",
+          "app.model.cycleBackward": "shift+ctrl+p",
+          "app.model.cycleForward": "ctrl+p",
+          "app.model.select": "ctrl+l",
+          "app.models.clearAll": "ctrl+x",
+          "app.models.enableAll": "ctrl+a",
+          "app.models.reorderDown": "alt+down",
+          "app.models.reorderUp": "alt+up",
+          "app.models.save": "ctrl+s",
+          "app.models.toggleProvider": "ctrl+p",
+          "app.session.delete": "ctrl+d",
+          "app.session.deleteNoninvasive": "ctrl+backspace",
+          "app.session.fork": [],
+          "app.session.new": [],
+          "app.session.rename": "ctrl+r",
+          "app.session.resume": [],
+          "app.session.toggleNamedFilter": "ctrl+n",
+          "app.session.togglePath": "ctrl+p",
+          "app.session.toggleSort": "ctrl+s",
+          "app.session.tree": [],
+          "app.suspend": "ctrl+z",
+          "app.thinking.cycle": "shift+tab",
+          "app.thinking.save": "ctrl+s",
+          "app.thinking.toggle": "ctrl+t",
+          "app.tools.expand": "ctrl+o",
+          "app.tree.editLabel": "shift+l",
+          "app.tree.filter.all": "ctrl+a",
+          "app.tree.filter.cycleBackward": "shift+ctrl+o",
+          "app.tree.filter.cycleForward": "ctrl+o",
+          "app.tree.filter.default": "ctrl+d",
+          "app.tree.filter.labeledOnly": "ctrl+l",
+          "app.tree.filter.noTools": "ctrl+t",
+          "app.tree.filter.userOnly": "ctrl+u",
+          "app.tree.foldOrUp": [
+            "ctrl+left",
+            "alt+left"
+          ],
+          "app.tree.toggleLabelTimestamp": "shift+t",
+          "app.tree.unfoldOrDown": [
+            "ctrl+right",
+            "alt+right"
+          ],
+          "tui.altScreen.bottom": "ctrl+end",
+          "tui.altScreen.halfPageDown": [],
+          "tui.altScreen.halfPageUp": [],
+          "tui.altScreen.lineDown": [],
+          "tui.altScreen.lineUp": [],
+          "tui.altScreen.nextPrompt": [
+            "ctrl+shift+down",
+            "ctrl+down"
+          ],
+          "tui.altScreen.pageDown": "pageDown",
+          "tui.altScreen.pageUp": "pageUp",
+          "tui.altScreen.previousPrompt": [
+            "ctrl+shift+up",
+            "ctrl+up"
+          ],
+          "tui.altScreen.search": "ctrl+shift+f",
+          "tui.altScreen.searchClose": "escape",
+          "tui.altScreen.searchNext": [
+            "enter",
+            "ctrl+g"
+          ],
+          "tui.altScreen.searchPrevious": [
+            "shift+enter",
+            "ctrl+shift+g"
+          ],
+          "tui.altScreen.top": "ctrl+home",
+          "tui.editor.cursorDown": "down",
+          "tui.editor.cursorLeft": [
+            "left",
+            "ctrl+b"
+          ],
+          "tui.editor.cursorLineEnd": [
+            "end",
+            "ctrl+e"
+          ],
+          "tui.editor.cursorLineStart": [
+            "home",
+            "ctrl+a"
+          ],
+          "tui.editor.cursorRight": [
+            "right",
+            "ctrl+f"
+          ],
+          "tui.editor.cursorUp": "up",
+          "tui.editor.cursorWordLeft": [
+            "alt+left",
+            "ctrl+left",
+            "alt+b"
+          ],
+          "tui.editor.cursorWordRight": [
+            "alt+right",
+            "ctrl+right",
+            "alt+f"
+          ],
+          "tui.editor.deleteCharBackward": [
+            "backspace",
+            "shift+backspace"
+          ],
+          "tui.editor.deleteCharForward": [
+            "delete",
+            "shift+delete",
+            "ctrl+d"
+          ],
+          "tui.editor.deleteToLineEnd": "ctrl+k",
+          "tui.editor.deleteToLineStart": "ctrl+u",
+          "tui.editor.deleteWordBackward": [
+            "ctrl+w",
+            "alt+backspace"
+          ],
+          "tui.editor.deleteWordForward": [
+            "alt+d",
+            "alt+delete"
+          ],
+          "tui.editor.historyNext": [],
+          "tui.editor.historyPrevious": [],
+          "tui.editor.jumpBackward": "ctrl+alt+]",
+          "tui.editor.jumpForward": "ctrl+]",
+          "tui.editor.pageDown": [
+            "pageDown",
+            "ctrl+pageDown"
+          ],
+          "tui.editor.pageUp": [
+            "pageUp",
+            "ctrl+pageUp"
+          ],
+          "tui.editor.undo": "ctrl+-",
+          "tui.editor.yank": "ctrl+y",
+          "tui.editor.yankPop": "alt+y",
+          "tui.input.copy": "ctrl+c",
+          "tui.input.newLine": [
+            "shift+enter",
+            "ctrl+j"
+          ],
+          "tui.input.submit": "enter",
+          "tui.input.tab": "tab",
+          "tui.select.cancel": [
+            "escape",
+            "ctrl+c"
+          ],
+          "tui.select.confirm": "enter",
+          "tui.select.down": "down",
+          "tui.select.pageDown": "pageDown",
+          "tui.select.pageUp": "pageUp",
+          "tui.select.up": "up"
+        },
+        "userBindings": {
+          "app.clear": [
+            "ctrl+n"
+          ]
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

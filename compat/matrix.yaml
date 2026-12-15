@@ -705,8 +705,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/export-html/, packages/coding-agent/src/core/session-export.ts
     spec: spec/export.md
-    tests: conformance/tests/test_export.py
-    status: Open
+    tests: conformance/tests/test_sessions.py
+    evidence: ['conformance/fixtures/cli_export_html', 'conformance/fixtures/rpc_export_html', 'conformance/fixtures/session_export_jsonl_branch']
+    status: Verified
 
   # --- Compaction ---
   - id: COMP-001
@@ -826,8 +827,8 @@ rows:
     source: packages/coding-agent/src/core/keybindings.ts, packages/coding-agent/src/core/keybindings-schema.ts, docs/keybindings.md
     spec: spec/keybindings.md
     tests: conformance/tests/test_keybindings.py
-    evidence: ['conformance/fixtures/migrations_commands_tools_keybindings']
-    status: Open
+    evidence: ['conformance/fixtures/migrations_commands_tools_keybindings', 'conformance/fixtures/keybindings_load_cases', 'conformance/fixtures/keybindings_platform_check', 'conformance/fixtures/keybindings_platform_defaults', 'conformance/fixtures/keybindings_load_cases']
+    status: Verified
   - id: CFG-010
     title: 'Virtual models routing and state persistence'
     package: coding-agent

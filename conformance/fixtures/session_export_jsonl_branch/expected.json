@@ -1,0 +1,142 @@
+{
+  "exit_code": 0,
+  "output": {
+    "endsWithNewline": true,
+    "path": "nested/out.jsonl",
+    "records": [
+      {
+        "cwd": "<PROJ>",
+        "id": "<SESSION_ID>",
+        "timestamp": "<ISO>",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "<ISO>",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "<ISO>",
+        "type": "thinking_level_change"
+      },
+      {
+        "id": "<ID3>",
+        "message": {
+          "content": [
+            {
+              "text": "Hi",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID4>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Hello",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 1,
+            "output": 1,
+            "totalTokens": 2
+          }
+        },
+        "parentId": "<ID3>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID5>",
+        "label": "checkpoint",
+        "parentId": "<ID4>",
+        "targetId": "<ID4>",
+        "timestamp": "<ISO>",
+        "type": "label"
+      },
+      {
+        "customType": "state",
+        "data": {
+          "x": 1
+        },
+        "id": "<ID6>",
+        "parentId": "<ID5>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      {
+        "id": "<ID7>",
+        "message": {
+          "content": [
+            {
+              "text": "Branch B",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID6>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID8>",
+        "message": {
+          "content": [
+            {
+              "text": "On B",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID7>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "customType": "pi.share",
+        "data": {
+          "note": "trailing"
+        },
+        "id": "<ID9>",
+        "parentId": "<ID8>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      }
+    ]
+  },
+  "stderr": ""
+}

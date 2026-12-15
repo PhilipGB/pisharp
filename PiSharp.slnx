@@ -6,6 +6,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/PiSharp.Architecture.Tests/PiSharp.Architecture.Tests.csproj" />
     <Project Path="tests/PiSharp.Conformance.Tests/PiSharp.Conformance.Tests.csproj" />
+    <Project Path="tests/PiSharp.Probe/PiSharp.Probe.csproj" />
     <Project Path="tests/PiSharp.Core.Tests/PiSharp.Core.Tests.csproj" />
   </Folder>
 </Solution>

@@ -1,0 +1,98 @@
+{
+  "category": "keybindings",
+  "probe": "keybindings",
+  "probe_input": {
+    "op": "platform-defaults",
+    "cases": [
+      {
+        "platform": "linux",
+        "env": {},
+        "keys": [
+          "app.suspend",
+          "app.model.cycleBackward",
+          "app.message.followUp",
+          "app.message.dequeue",
+          "app.clipboard.pasteImage",
+          "tui.editor.undo",
+          "tui.altScreen.previousPrompt",
+          "tui.altScreen.nextPrompt",
+          "tui.altScreen.search",
+          "app.tree.foldOrUp",
+          "app.tree.unfoldOrDown"
+        ]
+      },
+      {
+        "platform": "win32",
+        "env": {},
+        "keys": [
+          "app.suspend",
+          "app.model.cycleBackward",
+          "app.message.followUp",
+          "app.message.dequeue",
+          "app.clipboard.pasteImage",
+          "tui.editor.undo",
+          "tui.altScreen.previousPrompt",
+          "tui.altScreen.nextPrompt",
+          "tui.altScreen.search",
+          "app.tree.foldOrUp",
+          "app.tree.unfoldOrDown"
+        ]
+      },
+      {
+        "platform": "darwin",
+        "env": {},
+        "keys": [
+          "app.suspend",
+          "app.model.cycleBackward",
+          "app.message.followUp",
+          "app.message.dequeue",
+          "app.clipboard.pasteImage",
+          "tui.editor.undo",
+          "tui.altScreen.previousPrompt",
+          "tui.altScreen.nextPrompt",
+          "tui.altScreen.search",
+          "app.tree.foldOrUp",
+          "app.tree.unfoldOrDown"
+        ]
+      },
+      {
+        "platform": "linux",
+        "env": {
+          "WSL_DISTRO_NAME": "Ubuntu"
+        },
+        "keys": [
+          "app.suspend",
+          "app.model.cycleBackward",
+          "app.message.followUp",
+          "app.message.dequeue",
+          "app.clipboard.pasteImage",
+          "tui.editor.undo",
+          "tui.altScreen.previousPrompt",
+          "tui.altScreen.nextPrompt",
+          "tui.altScreen.search",
+          "app.tree.foldOrUp",
+          "app.tree.unfoldOrDown"
+        ]
+      },
+      {
+        "platform": "linux",
+        "env": {
+          "WSLENV": "A"
+        },
+        "keys": [
+          "app.suspend",
+          "app.model.cycleBackward",
+          "app.message.followUp",
+          "app.message.dequeue",
+          "app.clipboard.pasteImage",
+          "tui.editor.undo",
+          "tui.altScreen.previousPrompt",
+          "tui.altScreen.nextPrompt",
+          "tui.altScreen.search",
+          "app.tree.foldOrUp",
+          "app.tree.unfoldOrDown"
+        ]
+      }
+    ]
+  }
+}

@@ -52,8 +52,20 @@ AgentSession state system prompt, empty string for loaded sessions) and `tools` 
 path. Fixture `rpc_export_html` covers explicit output paths and exact HTML bytes (modulo base64
 embedded temp cwd normalization).
 
-## JSONL export
+## JSONL export (`SESS-009`)
 
-Pending: current-branch JSONL serialization (`serializeSessionBranch`/`exportSessionToJsonl`,
-used by TUI share/deep links) with fresh header timestamp/id, reparented branch entries and
-optional trailing entries.
+`serializeSessionBranch(sessionManager, createTrailingEntries?)` writes the current branch as
+newline-delimited compact JSON ending with a trailing newline:
+1. A fresh session header `{type:"session", version:3, id:<session id>, timestamp:<now ISO>,
+   cwd:<session cwd>}` (key order preserved as listed).
+2. Each entry on the current branch from root to leaf in tree order, with `parentId` rewritten to
+   the previous serialized entry's id (`null` for the first); entry contents are otherwise copied
+   (including labels, custom entries, branch summaries, compaction and context edits).
+3. Optional trailing entries produced by `createTrailingEntries(parentId, timestamp)`, where
+   `parentId` is the last branch entry id (or `null`).
+`exportSessionToJsonl(sessionManager, outputPath?, createTrailingEntries?)` resolves `outputPath`
+against the current working directory (default `session-<ISO timestamp with : and . replaced by
+->.jsonl`), creates parent directories, writes UTF-8 bytes and returns the resolved absolute path.
+Fixture `session_export_jsonl_branch` exports a branched session with labels/custom entries and a
+`pi.share` trailing custom entry to a nested output path, comparing the resolved relative path,
+newline termination and every serialized record (`SESS-009`).

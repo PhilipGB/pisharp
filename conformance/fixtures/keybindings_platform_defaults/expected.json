@@ -1,0 +1,198 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "app.clipboard.pasteImage": [
+          "ctrl+v"
+        ],
+        "app.message.dequeue": [
+          "alt+up"
+        ],
+        "app.message.followUp": [
+          "alt+enter"
+        ],
+        "app.model.cycleBackward": [
+          "shift+ctrl+p"
+        ],
+        "app.suspend": [
+          "ctrl+z"
+        ],
+        "app.tree.foldOrUp": [
+          "ctrl+left",
+          "alt+left"
+        ],
+        "app.tree.unfoldOrDown": [
+          "ctrl+right",
+          "alt+right"
+        ],
+        "tui.altScreen.nextPrompt": [
+          "ctrl+shift+down",
+          "ctrl+down"
+        ],
+        "tui.altScreen.previousPrompt": [
+          "ctrl+shift+up",
+          "ctrl+up"
+        ],
+        "tui.altScreen.search": [
+          "ctrl+shift+f"
+        ],
+        "tui.editor.undo": [
+          "ctrl+-"
+        ]
+      },
+      {
+        "app.clipboard.pasteImage": [
+          "alt+v",
+          "ctrl+v"
+        ],
+        "app.message.dequeue": [
+          "alt+q"
+        ],
+        "app.message.followUp": [
+          "ctrl+q"
+        ],
+        "app.model.cycleBackward": [
+          "alt+p"
+        ],
+        "app.suspend": [],
+        "app.tree.foldOrUp": [
+          "ctrl+left",
+          "alt+left"
+        ],
+        "app.tree.unfoldOrDown": [
+          "ctrl+right",
+          "alt+right"
+        ],
+        "tui.altScreen.nextPrompt": [
+          "ctrl+down"
+        ],
+        "tui.altScreen.previousPrompt": [
+          "ctrl+up"
+        ],
+        "tui.altScreen.search": [
+          "ctrl+f"
+        ],
+        "tui.editor.undo": [
+          "ctrl+z"
+        ]
+      },
+      {
+        "app.clipboard.pasteImage": [
+          "ctrl+v"
+        ],
+        "app.message.dequeue": [
+          "alt+up"
+        ],
+        "app.message.followUp": [
+          "alt+enter"
+        ],
+        "app.model.cycleBackward": [
+          "shift+ctrl+p"
+        ],
+        "app.suspend": [
+          "ctrl+z"
+        ],
+        "app.tree.foldOrUp": [
+          "alt+left",
+          "ctrl+left"
+        ],
+        "app.tree.unfoldOrDown": [
+          "alt+right",
+          "ctrl+right"
+        ],
+        "tui.altScreen.nextPrompt": [
+          "ctrl+shift+down",
+          "ctrl+down"
+        ],
+        "tui.altScreen.previousPrompt": [
+          "ctrl+shift+up",
+          "ctrl+up"
+        ],
+        "tui.altScreen.search": [
+          "ctrl+shift+f"
+        ],
+        "tui.editor.undo": [
+          "ctrl+-"
+        ]
+      },
+      {
+        "app.clipboard.pasteImage": [
+          "alt+v",
+          "ctrl+v"
+        ],
+        "app.message.dequeue": [
+          "alt+q"
+        ],
+        "app.message.followUp": [
+          "ctrl+q"
+        ],
+        "app.model.cycleBackward": [
+          "alt+p"
+        ],
+        "app.suspend": [
+          "ctrl+z"
+        ],
+        "app.tree.foldOrUp": [
+          "ctrl+left",
+          "alt+left"
+        ],
+        "app.tree.unfoldOrDown": [
+          "ctrl+right",
+          "alt+right"
+        ],
+        "tui.altScreen.nextPrompt": [
+          "ctrl+down"
+        ],
+        "tui.altScreen.previousPrompt": [
+          "ctrl+up"
+        ],
+        "tui.altScreen.search": [
+          "ctrl+f"
+        ],
+        "tui.editor.undo": [
+          "alt+z"
+        ]
+      },
+      {
+        "app.clipboard.pasteImage": [
+          "alt+v",
+          "ctrl+v"
+        ],
+        "app.message.dequeue": [
+          "alt+q"
+        ],
+        "app.message.followUp": [
+          "ctrl+q"
+        ],
+        "app.model.cycleBackward": [
+          "alt+p"
+        ],
+        "app.suspend": [
+          "ctrl+z"
+        ],
+        "app.tree.foldOrUp": [
+          "ctrl+left",
+          "alt+left"
+        ],
+        "app.tree.unfoldOrDown": [
+          "ctrl+right",
+          "alt+right"
+        ],
+        "tui.altScreen.nextPrompt": [
+          "ctrl+down"
+        ],
+        "tui.altScreen.previousPrompt": [
+          "ctrl+up"
+        ],
+        "tui.altScreen.search": [
+          "ctrl+f"
+        ],
+        "tui.editor.undo": [
+          "alt+z"
+        ]
+      }
+    ]
+  },
+  "stderr": ""
+}

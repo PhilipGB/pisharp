@@ -136,10 +136,10 @@ public static class Keybindings
     public static bool UseWindowsKeybindings(string? platform = null, Func<string, string?>? getEnv = null) =>
         (platform ?? (OperatingSystem.IsWindows() ? "win32" : OperatingSystem.IsMacOS() ? "darwin" : "linux")) == "win32" || IsWsl(platform, getEnv);
 
-    public static Dictionary<string, KeybindingDefinition> Definitions(string? platform = null)
+    public static Dictionary<string, KeybindingDefinition> Definitions(string? platform = null, Func<string, string?>? getEnv = null)
     {
         var p = platform ?? (OperatingSystem.IsWindows() ? "win32" : OperatingSystem.IsMacOS() ? "darwin" : "linux");
-        var win = UseWindowsKeybindings(platform);
+        var win = UseWindowsKeybindings(platform, getEnv);
         var dict = new Dictionary<string, KeybindingDefinition>
         {
             ["tui.editor.cursorUp"] = D("up", "Move cursor up"),
@@ -371,12 +371,9 @@ public sealed class KeybindingsManager
 
     public string[] GetKeys(string keybinding)
     {
-        if (_definitions.TryGetValue(keybinding, out var def))
-        {
-            if (_userBindings.TryGetValue(keybinding, out var user)) return NormalizeKeys(user);
-            return def.DefaultKeys;
-        }
-        return _userBindings.TryGetValue(keybinding, out var u) ? NormalizeKeys(u) : [];
+        if (!_definitions.TryGetValue(keybinding, out var def)) return [];
+        if (_userBindings.TryGetValue(keybinding, out var user)) return NormalizeKeys(user);
+        return def.DefaultKeys;
     }
 
     public KeybindingDefinition? GetDefinition(string keybinding) => _definitions.GetValueOrDefault(keybinding);

@@ -29,6 +29,8 @@ ROOT = Path(__file__).resolve().parent.parent
 ORACLE_CLI = ROOT / ".oracle" / "pi" / "packages" / "coding-agent" / "dist" / "cli.js"
 PORT_DLL = ROOT / "src" / "PiSharp.Cli" / "bin" / "Debug" / "net10.0" / "pi.dll"
 PORT_PROJECT = ROOT / "src" / "PiSharp.Cli" / "PiSharp.Cli.csproj"
+PROBE_DLL = ROOT / "tests" / "PiSharp.Probe" / "bin" / "Debug" / "net10.0" / "PiSharp.Probe.dll"
+ORACLE_PROBE = Path(__file__).resolve().parent / "oracle_probe.mjs"
 PACKAGE_DIR = str(ROOT / ".verify" / "pi-package")
 FIXTURES = Path(__file__).resolve().parent / "fixtures"
 
@@ -171,11 +173,59 @@ def make_temp_dir(prefix: str) -> Path:
 
 
 def run_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
+    if scenario.get("probe"):
+        return run_probe_scenario(scenario, runner)
     if scenario.get("rpc_script"):
         return run_rpc_scenario(scenario, runner, request_delay)
     if scenario.get("steps"):
         return run_multistep_scenario(scenario, runner, request_delay)
     return run_single_scenario(scenario, runner, request_delay)
+
+
+def run_probe_scenario(scenario: dict[str, Any], runner: str) -> dict[str, Any]:
+    tmp = make_temp_dir("pi-conformance-")
+    try:
+        home = tmp / "home"; agent = tmp / "agent"; proj = tmp / "proj"
+        home.mkdir(); agent.mkdir(); proj.mkdir()
+        def repl_str(value: str) -> str:
+            return value.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)).replace("{TMP}", str(tmp))
+        for rel, content in (scenario.get("files") or {}).items():
+            path = proj / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, dict) and "base64" in content: path.write_bytes(base64.b64decode(content["base64"]))
+            else: path.write_text(repl_str(str(content)), encoding="utf-8")
+        for rel, content in (scenario.get("agent_files") or {}).items():
+            path = agent / repl_str(rel); path.parent.mkdir(parents=True, exist_ok=True)
+            c = repl_str(str(content)) if isinstance(content, str) else json.dumps(content)
+            path.write_text(c, encoding="utf-8")
+        for rel, content in (scenario.get("project_pi_files") or {}).items():
+            path = proj / ".pi" / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(repl_str(str(content)), encoding="utf-8")
+        input_path = tmp / "probe-input.json"; output_path = tmp / "probe-output.json"
+        input_path.write_text(json.dumps(scenario.get("probe_input") or {}, ensure_ascii=False), encoding="utf-8")
+        env = {"PATH": str(ROOT / "tools" / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"),
+               "HOME": str(home), "PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1",
+               "PI_SKIP_VERSION_CHECK": "1", "PI_PACKAGE_DIR": PACKAGE_DIR,
+               "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC"}
+        for k, v in (scenario.get("env") or {}).items(): env[k] = repl_str(str(v))
+        if runner == "oracle":
+            cmd = ["node", str(ORACLE_PROBE), scenario["probe"], str(input_path), str(output_path)]
+        else:
+            cmd = ["dotnet", str(PROBE_DLL), scenario["probe"], str(input_path), str(output_path)]
+        p = subprocess.run(cmd, cwd=str(proj), env=env, capture_output=True, text=True, timeout=scenario.get("timeout", 30))
+        out: dict[str, Any] = {"exit_code": p.returncode,
+                               "stderr": p.stderr.replace(str(proj), "<PROJ>").replace(str(agent), "<AGENT>").replace(str(tmp), "<TMP>")}
+        if output_path.exists():
+            parsed = json.loads(output_path.read_text(encoding="utf-8"))
+            if isinstance(parsed, dict) and isinstance(parsed.get("records"), list):
+                parsed["records"] = replace_paths(normalize_records(parsed["records"], scenario), str(tmp), str(proj), str(agent))
+                for k, v in list(parsed.items()):
+                    if k != "records": parsed[k] = replace_paths(normalize_value(v, scenario), str(tmp), str(proj), str(agent))
+                out["output"] = parsed
+            else:
+                out["output"] = replace_paths(normalize_value(parsed, scenario), str(tmp), str(proj), str(agent))
+        return out
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
 
 
 def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
