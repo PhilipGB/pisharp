@@ -586,7 +586,17 @@ public sealed class RpcServer
                 return Success(command, "clone", new JsonObject { ["cancelled"] = false });
             }
             case "export_html":
-                throw new InvalidOperationException("Session HTML export is not implemented in this slice");
+            {
+                var outputPath = PiJson.Str(command, "outputPath");
+                var tools = new JsonArray(_session.Tools.Select(t => (JsonNode?)new JsonObject
+                {
+                    ["name"] = t.Name,
+                    ["description"] = PiJson.Str(t.Declaration, "description"),
+                    ["parameters"] = t.Declaration["parameters"]?.DeepClone(),
+                }).ToArray());
+                var exported = SessionExportHtml.ExportSessionToHtml(_session.SessionManager, outputPath, "", tools, _session.Cwd);
+                return Success(command, "export_html", new JsonObject { ["path"] = exported });
+            }
             default:
                 return Error(command, type, $"Unknown command: {type}");
         }

@@ -146,8 +146,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/export-html/index.ts, packages/coding-agent/src/core/session-export.ts
     spec: spec/export.md
-    tests: conformance/tests/test_export.py
-    status: Open
+    tests: conformance/fixtures/cli_export_html
+    evidence: ['conformance/fixtures/cli_export_html', 'conformance/fixtures/rpc_export_html']
+    status: Verified
   - id: CLI-009
     title: 'RPC mode framing, command dispatch, responses, session events, parse errors, shutdown semantics'
     package: coding-agent
@@ -162,8 +163,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/modes/rpc/rpc-mode.ts, docs/rpc-commands.md
     spec: spec/rpc.md#commands
-    tests: conformance/tests/test_rpc.py
-    status: Open
+    tests: conformance/fixtures/rpc_basic
+    evidence: ['conformance/fixtures/rpc_basic', 'conformance/fixtures/rpc_session_ops', 'conformance/fixtures/rpc_compact', 'conformance/fixtures/rpc_bash_cases', 'conformance/fixtures/rpc_bash_abort', 'conformance/fixtures/rpc_retry_abort', 'conformance/fixtures/rpc_export_html']
+    status: Verified
   - id: CLI-011
     title: 'RPC extension UI request/response subprotocol and method limitations'
     package: coding-agent

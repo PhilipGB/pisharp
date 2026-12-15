@@ -9,5 +9,11 @@
   </ItemGroup>
   <ItemGroup>
     <EmbeddedResource Include="Resources/models.json" LogicalName="PiSharp.Core.Resources.models.json" />
+    <EmbeddedResource Include="Resources/ExportHtml/template.html" LogicalName="PiSharp.Core.Resources.ExportHtml.template.html" />
+    <EmbeddedResource Include="Resources/ExportHtml/template.css" LogicalName="PiSharp.Core.Resources.ExportHtml.template.css" />
+    <EmbeddedResource Include="Resources/ExportHtml/template.js" LogicalName="PiSharp.Core.Resources.ExportHtml.template.js" />
+    <EmbeddedResource Include="Resources/ExportHtml/vendor/marked.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.marked.min.js" />
+    <EmbeddedResource Include="Resources/ExportHtml/vendor/marked-cjk-friendly.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.marked-cjk-friendly.min.js" />
+    <EmbeddedResource Include="Resources/ExportHtml/vendor/highlight.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.highlight.min.js" />
   </ItemGroup>
 </Project>

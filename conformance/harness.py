@@ -43,6 +43,12 @@ def ensure_package_dir() -> None:
     readme = pkg / "README.md"
     if not readme.exists():
         readme.write_text("# pi\n", encoding="utf-8")
+    dist = ROOT / ".oracle" / "pi" / "packages" / "coding-agent" / "dist"
+    for rel in ("core/export-html", "modes/interactive/theme"):
+        src_dir = dist / rel
+        dst_dir = pkg / "dist" / rel
+        if src_dir.exists() and not dst_dir.exists():
+            shutil.copytree(src_dir, dst_dir)
 
 
 ensure_package_dir()
@@ -524,10 +530,24 @@ def normalize_run(data: dict[str, Any], scenario: dict[str, Any], tmp: str, proj
                     lines.append({"__unparsed__": line})
         sessions["sessions/" + name] = replace_paths(normalize_records(lines, scenario), tmp, proj, agent)
     norm["session_files"] = sessions
-    norm["files"] = {k: v for k, v in data["files"].items()}
+    norm["files"] = {k: normalize_file_content(k, v, tmp, proj, agent) for k, v in data["files"].items()}
     if "agent_files" in data:
         norm["agent_files"] = {k: replace_paths(normalize_value(v, scenario), tmp, proj, agent) for k, v in data["agent_files"].items()}
     return norm
+
+
+def normalize_file_content(name: str, content: Any, tmp: str, proj: str, agent: str) -> Any:
+    if not isinstance(content, str) or "session-data" not in content:
+        return content
+    def repl(match: re.Match[str]) -> str:
+        try:
+            raw = base64.b64decode(match.group(1)).decode("utf-8")
+            raw = replace_paths(raw, tmp, proj, agent)
+            return '<script id="session-data" type="application/json">' + base64.b64encode(raw.encode("utf-8")).decode("ascii") + "</script>"
+        except Exception:
+            return match.group(0)
+    content = re.sub(r'<script id="session-data" type="application/json">([^<]+)</script>', repl, content)
+    return replace_paths(content, tmp, proj, agent)
 
 
 def normalize_request(req: dict[str, Any], proj: str, agent: str, tmp: str) -> dict[str, Any]:

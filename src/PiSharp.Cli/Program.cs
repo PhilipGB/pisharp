@@ -75,8 +75,18 @@ public static class Program
 
         if (parsed.Export is not null)
         {
-            Console.Error.WriteLine("Error: Session HTML export is not implemented in this slice");
-            return 1;
+            try
+            {
+                var outputPath = parsed.Messages.Count > 0 ? parsed.Messages[0] : null;
+                var exported = SessionExportHtml.ExportFromFile(parsed.Export, outputPath, cwd);
+                Console.Out.WriteLine($"Exported to: {exported}");
+                return 0;
+            }
+            catch (Exception ex)
+            {
+                Console.Error.WriteLine($"Error: {ex.Message}");
+                return 1;
+            }
         }
 
         var isRpc = parsed.Mode == "rpc";
