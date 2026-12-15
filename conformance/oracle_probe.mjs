@@ -2115,6 +2115,393 @@ try {
     const results = {};
     for (const c of input.cases ?? []) results[c.name] = await runCase(c);
     result = results;
+  } else if (probe === "compaction-hooks") {
+    const { mkdtempSync, mkdirSync, writeFileSync, rmSync } = await import("node:fs");
+    const { tmpdir } = await import("node:os");
+    const ai = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/compat.js")).href);
+    const authStorageMod = await load("core/auth-storage.js");
+    const modelRuntimeMod = await load("core/model-runtime.js");
+    const sessionManagerMod = await load("core/session-manager.js");
+    const settingsManagerMod = await load("core/settings-manager.js");
+    const sdkMod = await load("core/sdk.js");
+    const agentDirEnv = process.env.PI_CODING_AGENT_DIR;
+    const cwd = process.cwd();
+    const contentText = (content) => {
+      if (typeof content === "string") return content;
+      if (!Array.isArray(content)) return "";
+      return content.filter((b) => b && b.type === "text").map((b) => b.text ?? "").join("\n");
+    };
+    const briefMessage = (message) => ({
+      role: message?.role ?? null,
+      text: contentText(message?.content),
+    });
+    const entryIndex = (sm, id) => {
+      if (id === null || id === undefined) return -1;
+      return sm.getEntries().findIndex((e) => e.id === id);
+    };
+    const sortedSetArray = (value) => value instanceof Set ? [...value].sort() : Array.isArray(value) ? [...value].sort() : [];
+    const snapshotBeforeCompact = (event, sm) => {
+      const prep = event.preparation;
+      const firstKeptIndex = event.branchEntries.findIndex((e) => e.id === prep.firstKeptEntryId);
+      return {
+        hook: "session_before_compact",
+        reason: event.reason,
+        willRetry: event.willRetry === true,
+        customInstructions: event.customInstructions ?? null,
+        hasSignal: event.signal instanceof AbortSignal,
+        preparation: {
+          firstKeptEntryIndex: firstKeptIndex,
+          tokensBefore: prep.tokensBefore,
+          isSplitTurn: prep.isSplitTurn === true,
+          messagesToSummarize: prep.messagesToSummarize.map(briefMessage),
+          turnPrefixMessages: prep.turnPrefixMessages.map(briefMessage),
+          previousSummary: prep.previousSummary ?? null,
+          fileOps: {
+            read: sortedSetArray(prep.fileOps?.read),
+            written: sortedSetArray(prep.fileOps?.written),
+            edited: sortedSetArray(prep.fileOps?.edited),
+          },
+          settings: {
+            enabled: prep.settings?.enabled === true,
+            reserveTokens: prep.settings?.reserveTokens ?? 0,
+            keepRecentTokens: prep.settings?.keepRecentTokens ?? 0,
+          },
+        },
+        branchEntries: event.branchEntries.map((entry) =>
+          `${entry.type}${entry.message?.role ? `:${entry.message.role}` : ""}`),
+      };
+    };
+    const snapshotCompact = (event, sm) => ({
+      hook: "session_compact",
+      reason: event.reason,
+      willRetry: event.willRetry === true,
+      fromExtension: event.fromExtension === true,
+      compactionEntry: {
+        summary: event.compactionEntry?.summary ?? null,
+        tokensBefore: event.compactionEntry?.tokensBefore ?? 0,
+        firstKeptEntryIndex: entryIndex(sm, event.compactionEntry?.firstKeptEntryId),
+        fromHook: event.compactionEntry?.fromHook ?? null,
+        details: event.compactionEntry?.details ?? null,
+        usage: event.compactionEntry?.usage ?? null,
+      },
+    });
+    const snapshotCompactFailed = (event) => ({
+      hook: "session_compact_failed",
+      reason: event.reason,
+      errorMessage: event.errorMessage ?? null,
+      aborted: event.aborted === true,
+      willRetry: event.willRetry === true,
+      fromExtension: event.fromExtension === true,
+    });
+    const entryBrief = (entry) => ({
+      type: entry.type,
+      ...(entry.message ? { role: entry.message.role ?? null, text: contentText(entry.message.content) } : {}),
+      ...(entry.summary !== undefined ? { summary: entry.summary } : {}),
+    });
+    const snapshotBeforeTree = (event, sm) => {
+      const prep = event.preparation;
+      return {
+        hook: "session_before_tree",
+        hasSignal: event.signal instanceof AbortSignal,
+        preparation: {
+          targetIndex: entryIndex(sm, prep.targetId),
+          oldLeafIndex: entryIndex(sm, prep.oldLeafId),
+          commonAncestorIndex: entryIndex(sm, prep.commonAncestorId),
+          entriesToSummarize: prep.entriesToSummarize.map(entryBrief),
+          userWantsSummary: prep.userWantsSummary === true,
+          customInstructions: prep.customInstructions ?? null,
+          replaceInstructions: prep.replaceInstructions === undefined ? null : prep.replaceInstructions,
+          label: prep.label ?? null,
+        },
+      };
+    };
+    const snapshotTree = (event, sm) => {
+      const summary = event.summaryEntry;
+      return {
+        hook: "session_tree",
+        newLeafIndex: entryIndex(sm, event.newLeafId),
+        oldLeafIndex: entryIndex(sm, event.oldLeafId),
+        summaryEntry: summary ? {
+          type: summary.type,
+          summary: summary.summary,
+          fromHook: summary.fromHook ?? null,
+          details: summary.details ?? null,
+          usage: summary.usage ?? null,
+          parentIndex: entryIndex(sm, summary.parentId),
+          fromIdIndex: entryIndex(sm, summary.fromId),
+        } : null,
+        fromExtension: event.fromExtension === undefined ? null : event.fromExtension,
+      };
+    };
+    const snapshotEvents = (events) => events.flatMap((event) => {
+      if (event.type === "compaction_start") return [{ type: "compaction_start", reason: event.reason }];
+      if (event.type === "compaction_end") {
+        const out = {
+          type: "compaction_end",
+          reason: event.reason,
+          aborted: event.aborted === true,
+          willRetry: event.willRetry === true,
+        };
+        if (event.errorMessage !== undefined) out.errorMessage = event.errorMessage;
+        if (event.result) {
+          out.result = {
+            summary: event.result.summary,
+            tokensBefore: event.result.tokensBefore ?? 0,
+            estimatedTokensAfter: event.result.estimatedTokensAfter ?? null,
+            usage: event.result.usage ?? null,
+            details: event.result.details ?? null,
+          };
+        }
+        return [out];
+      }
+      return [];
+    });
+    const snapshotEntries = (sm) => sm.getEntries().map((entry) => {
+      const out = { type: entry.type };
+      if (entry.message) {
+        out.role = entry.message.role ?? null;
+        out.text = contentText(entry.message.content);
+      }
+      if (entry.type === "compaction") {
+        out.summary = entry.summary ?? null;
+        out.tokensBefore = entry.tokensBefore ?? 0;
+        out.firstKeptEntryIndex = entryIndex(sm, entry.firstKeptEntryId);
+        out.fromHook = entry.fromHook ?? null;
+        out.details = entry.details ?? null;
+        out.usage = entry.usage ?? null;
+      } else if (entry.type === "branch_summary") {
+        out.summary = entry.summary ?? null;
+        out.fromHook = entry.fromHook ?? null;
+        out.details = entry.details ?? null;
+        out.usage = entry.usage ?? null;
+        out.parentIndex = entryIndex(sm, entry.parentId);
+        out.fromIdIndex = entryIndex(sm, entry.fromId);
+      } else if (entry.type === "label") {
+        out.targetIndex = entryIndex(sm, entry.targetId);
+        out.label = entry.label ?? null;
+      }
+      return out;
+    });
+    const results = [];
+    let caseIndex = 0;
+    for (const c of input.cases ?? []) {
+      const caseRoot = mkdtempSync(resolve(agentDirEnv, "cp-"));
+      const caseAgentDir = resolve(caseRoot, "agent");
+      mkdirSync(caseAgentDir, { recursive: true });
+      const faux = ai.registerFauxProvider({
+        models: [{
+          id: "faux-1", name: "Faux 1", reasoning: false, input: ["text"],
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 10000, maxTokens: 1000,
+        }],
+      });
+      writeFileSync(resolve(caseAgentDir, "models.json"), JSON.stringify({
+        providers: {
+          faux: {
+            baseUrl: "http://x", api: faux.api, apiKey: "sk-test",
+            models: [{
+              id: "faux-1", name: "Faux 1", reasoning: false, input: ["text"], contextWindow: 10000, maxTokens: 1000,
+              cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+            }],
+          },
+        },
+      }));
+      const summaryRequests = [];
+      const responseSpecs = c.responses ?? [];
+      let responseIndex = 0;
+      faux.setResponses(responseSpecs.map((spec) => (context) => {
+        const lastUser = [...(context.messages ?? [])].reverse().find((m) => m.role === "user");
+        summaryRequests.push(lastUser ? contentText(lastUser.content) : "");
+        const picked = spec ?? { text: "default summary" };
+        if (picked.kind === "error") {
+          return ai.fauxAssistantMessage("", { stopReason: "error", errorMessage: picked.errorMessage ?? "error" });
+        }
+        return ai.fauxAssistantMessage(picked.text ?? "default summary");
+      }));
+      const credentials = authStorageMod.AuthStorage.inMemory();
+      const modelRuntime = await modelRuntimeMod.ModelRuntime.create({
+        credentials, modelsPath: resolve(caseAgentDir, "models.json"), allowModelNetwork: false,
+      });
+      const model = modelRuntime.getModel("faux", "faux-1");
+      const sm = sessionManagerMod.SessionManager.inMemory(cwd);
+      for (const init of c.initial ?? []) {
+        if (init.role === "assistant") {
+          sm.appendMessage({
+            role: "assistant", content: [{ type: "text", text: init.text ?? "" }],
+            api: model.api, provider: model.provider, model: model.id,
+            usage: init.usage ?? { input: 10, output: 5, cacheRead: 0, cacheWrite: 0, totalTokens: 15,
+              cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+            stopReason: "stop", timestamp: init.timestamp ?? 1001,
+          });
+        } else {
+          sm.appendMessage({ role: "user", content: init.text ?? "", timestamp: init.timestamp ?? 1000 });
+        }
+      }
+      const settingsManager = settingsManagerMod.SettingsManager.inMemory(c.settings ?? {});
+      const hookLogs = [];
+      const events = [];
+      const hooks = c.hooks ?? {};
+      let sessionRef;
+      const extensionFactory = (pi) => {
+        if (hooks.beforeCompact !== undefined) {
+          pi.on("session_before_compact", async (event) => {
+            hookLogs.push(snapshotBeforeCompact(event, sm));
+            const action = hooks.beforeCompact;
+            if (action === "throw") throw new Error("before compact boom");
+            if (action === "cancel") return { cancel: true };
+            if (action === "abort") {
+              sessionRef.abortCompaction();
+              return undefined;
+            }
+            if (action === "custom" || action === "abortThenCustom") {
+              if (action === "abortThenCustom") sessionRef.abortCompaction();
+              const compaction = {
+                summary: hooks.customSummary ?? "custom summary",
+                firstKeptEntryId: event.preparation.firstKeptEntryId,
+                tokensBefore: hooks.customTokensBefore ?? event.preparation.tokensBefore,
+              };
+              if (Object.hasOwn(hooks, "customDetails")) compaction.details = hooks.customDetails;
+              if (Object.hasOwn(hooks, "customUsage")) compaction.usage = hooks.customUsage;
+              return { compaction };
+            }
+            return undefined;
+          });
+        }
+        if (hooks.abortInsideCustom !== undefined) {
+          pi.on("session_before_compact", () => {
+            sessionRef.abortCompaction();
+            return undefined;
+          });
+        }
+        if (hooks.compact !== undefined) {
+          pi.on("session_compact", (event) => {
+            hookLogs.push(snapshotCompact(event, sm));
+            if (hooks.compact === "throw") throw new Error("compact boom");
+          });
+        }
+        if (hooks.compactFailed !== undefined) {
+          pi.on("session_compact_failed", (event) => {
+            hookLogs.push(snapshotCompactFailed(event));
+            if (hooks.compactFailed === "throw") throw new Error("compact failed boom");
+          });
+        }
+        if (hooks.beforeTree !== undefined) {
+          pi.on("session_before_tree", async (event) => {
+            hookLogs.push(snapshotBeforeTree(event, sm));
+            const action = hooks.beforeTree;
+            if (action === "throw") throw new Error("before tree boom");
+            if (action === "cancel") return { cancel: true };
+            if (action === "abort") {
+              sessionRef.abortBranchSummary();
+              return undefined;
+            }
+            if (action === "summary") {
+              const summary = { summary: hooks.treeSummary ?? "extension branch summary" };
+              if (Object.hasOwn(hooks, "treeDetails")) summary.details = hooks.treeDetails;
+              if (Object.hasOwn(hooks, "treeUsage")) summary.usage = hooks.treeUsage;
+              return { summary };
+            }
+            if (action === "overrides") {
+              const out = {};
+              if (Object.hasOwn(hooks, "treeCustomInstructions")) out.customInstructions = hooks.treeCustomInstructions;
+              if (Object.hasOwn(hooks, "treeReplaceInstructions")) out.replaceInstructions = hooks.treeReplaceInstructions;
+              if (Object.hasOwn(hooks, "treeLabel")) out.label = hooks.treeLabel;
+              return out;
+            }
+            return undefined;
+          });
+        }
+        if (hooks.tree !== undefined) {
+          pi.on("session_tree", (event) => {
+            hookLogs.push(snapshotTree(event, sm));
+            if (hooks.tree === "throw") throw new Error("tree boom");
+          });
+        }
+      };
+      const services = await sdkMod.createAgentSessionServices({
+        cwd,
+        agentDir: caseAgentDir,
+        modelRuntime,
+        settingsManager,
+        resourceLoaderOptions: { extensionFactories: [extensionFactory] },
+      });
+      const { session } = await sdkMod.createAgentSessionFromServices({
+        services,
+        sessionManager: sm,
+        model,
+        thinkingLevel: "off",
+        noTools: true,
+      });
+      sessionRef = session;
+      session.subscribe((event) => events.push(event));
+      const action = c.action ?? "compact";
+      const actionArgs = c.actionArgs ?? {};
+      let error = null;
+      let actionResult = null;
+      try {
+        if (action === "compact") {
+          const result = await session.compact(actionArgs.customInstructions);
+          actionResult = {
+            summary: result.summary,
+            firstKeptEntryIndex: entryIndex(sm, result.firstKeptEntryId),
+            tokensBefore: result.tokensBefore,
+            estimatedTokensAfter: result.estimatedTokensAfter ?? null,
+            usage: result.usage ?? null,
+            details: result.details ?? null,
+          };
+        } else if (action === "autoCompact") {
+          const returned = await session._runAutoCompaction(
+            actionArgs.reason ?? "threshold", actionArgs.willRetry === true);
+          actionResult = { returned: returned === true };
+        } else if (action === "navigate") {
+          const entries = sm.getEntries();
+          const targetIndex = actionArgs.targetEntryIndex ?? 0;
+          const targetId = entries[targetIndex]?.id;
+          const navigation = await session.navigateTree(targetId, {
+            summarize: actionArgs.summarize === true,
+            ...(actionArgs.customInstructions !== undefined ? { customInstructions: actionArgs.customInstructions } : {}),
+            ...(actionArgs.replaceInstructions === true ? { replaceInstructions: true } : {}),
+            ...(actionArgs.label !== undefined ? { label: actionArgs.label } : {}),
+          });
+          const summaryEntry = navigation.summaryEntry;
+          actionResult = {
+            editorText: navigation.editorText ?? null,
+            cancelled: navigation.cancelled === true,
+            aborted: navigation.aborted === true,
+            summaryEntry: summaryEntry ? {
+              type: summaryEntry.type,
+              summary: summaryEntry.summary,
+              fromHook: summaryEntry.fromHook ?? null,
+              details: summaryEntry.details ?? null,
+              usage: summaryEntry.usage ?? null,
+              parentIndex: entryIndex(sm, summaryEntry.parentId),
+              fromIdIndex: entryIndex(sm, summaryEntry.fromId),
+            } : null,
+          };
+        } else {
+          throw new Error(`unknown action: ${action}`);
+        }
+      } catch (err) {
+        error = err instanceof Error ? err.message : String(err);
+      }
+      const stats = session.getSessionStats();
+      results.push({
+        name: c.name ?? "",
+        output: {
+          hookLogs,
+          events: snapshotEvents(events),
+          result: actionResult,
+          error,
+          summaryRequests,
+          entries: snapshotEntries(sm),
+          stats: { tokens: stats.tokens, cost: stats.cost },
+        },
+      });
+      try { session.dispose(); } catch {}
+      try { faux.unregister(); } catch {}
+      rmSync(caseRoot, { recursive: true, force: true });
+      caseIndex += 1;
+    }
+    result = { cases: results };
   } else if (probe === "models-extra") {
     const { AuthStorage } = await load("core/auth-storage.js");
     const allMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/all.js")).href);

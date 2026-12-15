@@ -1,8 +1,9 @@
 # Compaction and branch summaries
 
 Matrix: COMP-001..COMP-006. Fixtures: `rpc_compact`, `compaction_iterative`, `compaction_threshold`,
-`compaction_pre_prompt`, `compaction_overflow` (manual/iterative split-turn compaction, entry
-format, usage, rebuilt context, automatic threshold/overflow). Branch-summary fixtures are pending.
+`compaction_pre_prompt`, `compaction_overflow`, `branch_summarization_contracts`,
+`compaction_hooks_contracts` (manual/iterative split-turn compaction, entry format, usage, rebuilt
+context, automatic threshold/overflow, branch summarization and extension hooks).
 
 ## Settings
 
@@ -200,11 +201,109 @@ On success navigation attaches a `branch_summary` entry at the target position w
 usage, and `fromHook:false`; `branchWithSummary(null, ...)` attaches at root. Without a summary,
 navigation to root resets the leaf, otherwise selects the target leaf. A non-empty label is appended
 to the summary entry when summarizing, otherwise to the selected target entry. Navigation refreshes
-the finalized context from the canonical session projection. Extension hook events
-(`session_before_compact`, `session_compact`, `session_compact_failed`, `session_before_tree`,
-`session_tree`) are tracked by `COMP-006`.
+the finalized context from the canonical session projection.
 
 Probe fixture `branch_summarization_contracts` covers ancestor collection (diverge, ancestor, root,
 same leaf, unknown ids), entry conversion/context edits/cumulative file tracking and budget rules,
 navigation target resolution, prompt/option propagation, custom/replace instructions, tool call and
 error/length/abort results, empty branches, budget exclusion and compaction summaries.
+
+## Extension hooks and cancellation {#hooks} (`COMP-006`)
+
+Fixture `compaction_hooks_contracts`. The core session exposes five hook callbacks mirroring the
+extension events (`session_before_compact`, `session_compact`, `session_compact_failed`,
+`session_before_tree`, `session_tree`). A host may register one or more handlers; for the
+`session_before_*` events the last non-empty result before any cancel wins, errors thrown by a
+handler are swallowed (the operation continues with its default behavior), and a result with
+`cancel:true` returns immediately. A handler throwing does not fail compaction or navigation.
+
+### `session_before_compact`
+
+Invoked after preparation succeeds and before any summarization request, for manual compaction
+(`reason:"manual"`, `willRetry:false`), automatic threshold compaction (`reason:"threshold"`,
+`willRetry:false`) and overflow recovery (`reason:"overflow"`, `willRetry` true/false as for the
+auto-compaction call). The event is:
+
+```
+{
+  type: "session_before_compact",
+  preparation: {
+    firstKeptEntryId, messagesToSummarize, turnPrefixMessages, isSplitTurn,
+    tokensBefore, previousSummary?, fileOps: {read, written, edited},
+    settings: {enabled, reserveTokens, keepRecentTokens}
+  },
+  branchEntries: [...],
+  customInstructions?, reason, willRetry, signal
+}
+```
+
+`fileOps` are sets in the reference object (serialized as arrays here); messages are the projected
+messages from `prepareCompaction`. The callback may return `{cancel:true}`, which marks the
+compaction aborted (`aborted:true`, `errorMessage` omitted, `fromExtension:false`) and rejects a
+manual `compact()` with `Compaction cancelled` (automatic compaction returns `false`), or return
+`{compaction:{summary, firstKeptEntryId, tokensBefore, details?, usage?}}`, which is used verbatim
+instead of generating a summary and sets `fromExtension` (`fromHook:true`) on the appended
+compaction entry. Returning nothing continues with the default summary generator. If the abort
+signal fires during or after the hook, the compaction rejects with `Compaction cancelled` and is
+recorded as aborted; if a custom compaction was already selected, `fromExtension` is true in the
+failure event.
+
+### `session_compact` and `session_compact_failed`
+
+After a compaction entry is appended (manual or automatic), `session_compact` is delivered with
+`{type:"session_compact", compactionEntry, fromExtension, reason, willRetry}`. It runs before
+`compaction_end` and after the entry/usage are persisted; a handler error is ignored.
+
+On any failure or cancellation after `compaction_start` has been emitted, the session emits
+`compaction_end` and then `session_compact_failed` with:
+`{type:"session_compact_failed", reason, errorMessage?, aborted, willRetry:false, fromExtension}`.
+Manual failures use `errorMessage:"Compaction failed: <message>"`; automatic failures use
+`"Auto-compaction failed: <message>"` or `"Context overflow recovery failed: <message>"`. When
+`aborted` is true `errorMessage` is omitted. A hook cancellation counts as `aborted:true`, while
+errors thrown by a hook are ignored. The duplicate overflow-recovery guard (second overflow in one
+turn) also emits `session_compact_failed` with `reason:"overflow"`, `aborted:false`, its recovery
+error message and `fromExtension:false`. `session_compact_failed` handler errors are ignored.
+
+`abortCompaction()` cancels the active manual or automatic compaction signal, and `abort()` cancels
+both compaction and branch summarization. Test fixtures directly exercise automatic compaction
+through the session's auto-compaction entry point for deterministic reason/willRetry values.
+
+### `session_before_tree` and `session_tree`
+
+Before navigating (and after target resolution/collection, unless navigation is a no-op or
+summarization was requested without a model), `session_before_tree` receives:
+
+```
+{
+  type: "session_before_tree",
+  preparation: {
+    targetId, oldLeafId, commonAncestorId, entriesToSummarize,
+    userWantsSummary, customInstructions?, replaceInstructions?, label?
+  },
+  signal
+}
+```
+
+The result may contain:
+
+- `cancel:true`: returns `{cancelled:true}` without changing the leaf, writing entries, or emitting
+  `session_tree`; compacting state is cleared.
+- `summary:{summary, details?, usage?}`: used only when `summarize` is true; it skips the default
+  branch summarizer and creates the `branch_summary` entry with `fromHook:true`,
+  `details`/`usage` from the result (defaulting to absent), attached at the target position with
+  `fromId` set to the old leaf (or `root`).
+- `customInstructions`, `replaceInstructions`, `label`: override the corresponding navigation
+  options for the default summarizer and label attachment (even if undefined/null returns). When
+  supplied with `summarize:false`, summary is ignored but overrides still apply.
+
+If the abort signal fires before the default summarizer runs (for example `abortBranchSummary()`
+called from the hook), navigation returns `{cancelled:true, aborted:true}` without emitting
+`session_tree`. Handler exceptions are ignored and navigation proceeds with defaults.
+
+After the leaf/branch summary is installed and the finalized context refreshed, `session_tree` is
+emitted with `{type:"session_tree", newLeafId, oldLeafId, summaryEntry?, fromExtension?}`;
+`fromExtension` is present only when a summary was written and equals whether the summary came from
+the hook. Compaction/tree-navigation state is cleared before `session_tree` so handlers may observe
+an idle session. Handler errors are ignored. A successful navigation returns the editor text,
+`{cancelled:false}`, and the summary entry when one was written; explicit labels attach to the
+summary entry when summarizing, otherwise to the selected target entry.

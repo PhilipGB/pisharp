@@ -48,7 +48,7 @@ public sealed class CompactionResult
     public long TokensBefore { get; init; }
     public long? EstimatedTokensAfter { get; init; }
     public JsonObject? Usage { get; init; }
-    public JsonObject? Details { get; init; }
+    public JsonNode? Details { get; init; }
 
     public JsonObject ToJson()
     {

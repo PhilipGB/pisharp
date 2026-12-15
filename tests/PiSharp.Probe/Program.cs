@@ -3254,6 +3254,11 @@ try
             result = await ProbeModelsExtra.RunAsync(input, agentDir);
             break;
         }
+        case "compaction-hooks":
+        {
+            result = await ProbeCompactionHooks.RunAsync(input, agentDir, Directory.GetCurrentDirectory());
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }

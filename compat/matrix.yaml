@@ -769,7 +769,8 @@ rows:
     source: packages/coding-agent/src/core/extensions/, packages/coding-agent/src/core/agent-session.ts
     spec: spec/compaction.md#hooks
     tests: conformance/tests/test_compaction.py
-    status: Open
+    evidence: ['conformance/fixtures/compaction_hooks_contracts']
+    status: Verified
 
   # --- Configuration / resources ---
   - id: CFG-001

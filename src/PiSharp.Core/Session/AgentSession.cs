@@ -1345,6 +1345,8 @@ public sealed partial class AgentSession
     {
         _aborted = true;
         _runCts?.Cancel();
+        AbortCompaction();
+        AbortBranchSummary();
         while (IsStreaming) await Task.Delay(5);
     }
 
@@ -1419,15 +1421,48 @@ public sealed partial class AgentSession
             throw new InvalidOperationException("No model available for summarization");
         var collected = BranchSummarization.CollectEntriesForBranchSummary(SessionManager, oldLeafId, newLeafId);
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        _branchSummaryCts = cts;
         var token = cts.Token;
         var wasCompacting = IsCompacting;
         IsCompacting = true;
         try
         {
-            string? summaryText = null;
-            JsonObject? summaryDetails = null;
+            JsonNode? summaryDetails = null;
             JsonObject? summaryUsage = null;
-            if (summarize && collected.Entries.Count > 0)
+            var fromExtension = false;
+            var hookResult = await InvokeBeforeTreeAsync(
+                targetId, oldLeafId, collected.CommonAncestorId, collected.Entries,
+                summarize, customInstructions, replaceInstructions, label, token);
+            if (HookRequestsCancel(hookResult)) return new NavigateTreeResult { Cancelled = true };
+            JsonObject? extensionSummary = null;
+            if (hookResult is not null)
+            {
+                if (hookResult.TryGetPropertyValue("summary", out var summaryNode) && summaryNode is JsonObject summaryObject)
+                {
+                    if (summarize)
+                    {
+                        extensionSummary = summaryObject;
+                        fromExtension = true;
+                    }
+                }
+                if (hookResult.TryGetPropertyValue("customInstructions", out var ciNode))
+                    customInstructions = MediaJson.String(ciNode);
+                if (hookResult.TryGetPropertyValue("replaceInstructions", out var riNode) && MediaJson.Bool(riNode) is { } ri)
+                    replaceInstructions = ri;
+                if (hookResult.TryGetPropertyValue("label", out var labelNode))
+                {
+                    if (labelNode is null) label = null;
+                    else label = MediaJson.String(labelNode);
+                }
+            }
+            string? summaryText = null;
+            if (extensionSummary is not null)
+            {
+                summaryText = PiJson.Str(extensionSummary, "summary") ?? "";
+                summaryDetails = extensionSummary["details"]?.DeepClone();
+                summaryUsage = extensionSummary["usage"] is JsonObject su ? (JsonObject)su.DeepClone() : null;
+            }
+            else if (summarize && collected.Entries.Count > 0)
             {
                 var model = Model!;
                 var auth = ModelRuntime.GetAuth(model);
@@ -1459,7 +1494,7 @@ public sealed partial class AgentSession
             JsonObject? summaryEntry = null;
             if (!string.IsNullOrEmpty(summaryText))
             {
-                var summaryId = SessionManager.BranchWithSummary(newLeafId, summaryText, summaryDetails, false, summaryUsage);
+                var summaryId = SessionManager.BranchWithSummary(newLeafId, summaryText, summaryDetails, fromExtension, summaryUsage);
                 summaryEntry = SessionManager.GetEntry(summaryId);
                 if (!string.IsNullOrEmpty(label)) SessionManager.AppendLabel(summaryId, label);
             }
@@ -1476,6 +1511,11 @@ public sealed partial class AgentSession
             _transcript.Clear();
             _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
             _transcriptInitialized = true;
+            if (ReferenceEquals(_branchSummaryCts, cts)) _branchSummaryCts = null;
+            IsCompacting = wasCompacting;
+            await EmitTreeAsync(SessionManager.LeafId, oldLeafId,
+                summaryEntry is null ? null : (JsonObject)summaryEntry.DeepClone(),
+                summaryText is null ? null : fromExtension);
             return new NavigateTreeResult
             {
                 EditorText = editorText,
@@ -1485,6 +1525,7 @@ public sealed partial class AgentSession
         }
         finally
         {
+            if (ReferenceEquals(_branchSummaryCts, cts)) _branchSummaryCts = null;
             IsCompacting = wasCompacting;
         }
     }
@@ -1657,6 +1698,7 @@ public sealed partial class AgentSession
                     ["type"] = "compaction_end", ["reason"] = "overflow", ["aborted"] = false,
                     ["willRetry"] = false, ["errorMessage"] = errorMessage,
                 });
+                await EmitCompactFailedAsync("overflow", errorMessage, false, false, false);
                 return false;
             }
             _overflowRecoveryAttempted = true;
@@ -1691,7 +1733,7 @@ public sealed partial class AgentSession
         return false;
     }
 
-    private async Task<bool> RunAutoCompactionAsync(string reason, bool willRetry)
+    internal async Task<bool> RunAutoCompactionAsync(string reason, bool willRetry)
     {
         var model = Model;
         if (model is null) return false;
@@ -1699,15 +1741,47 @@ public sealed partial class AgentSession
         var pathEntries = SessionManager.GetBranch();
         var preparation = Compaction.PrepareCompaction(pathEntries, settings);
         if (preparation is null) return false;
+        using var cts = new CancellationTokenSource();
+        _autoCompactionCts = cts;
+        var ct = cts.Token;
         IsCompacting = true;
         Emit(new JsonObject { ["type"] = "compaction_start", ["reason"] = reason });
+        var fromExtension = false;
+        var cancelledByExtension = false;
         try
         {
-            var auth = ModelRuntime.GetAuth(model);
-            var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
-            var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
-            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, null, CancellationToken.None, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, reason);
-            SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, false, result.Usage);
+            ct.ThrowIfCancellationRequested();
+            var hookResult = await InvokeBeforeCompactAsync(preparation, pathEntries, null, reason, willRetry, ct);
+            if (HookRequestsCancel(hookResult))
+            {
+                cancelledByExtension = true;
+                throw new InvalidOperationException("Compaction cancelled");
+            }
+            var extensionCompaction = HookCompactionResult(hookResult);
+            if (extensionCompaction is not null) fromExtension = true;
+            if (ct.IsCancellationRequested) throw new OperationCanceledException("Compaction cancelled");
+
+            CompactionResult result;
+            if (extensionCompaction is not null)
+            {
+                result = new CompactionResult
+                {
+                    Summary = extensionCompaction.Summary,
+                    FirstKeptEntryId = extensionCompaction.FirstKeptEntryId,
+                    TokensBefore = extensionCompaction.TokensBefore,
+                    Usage = extensionCompaction.Usage,
+                    Details = extensionCompaction.Details,
+                };
+            }
+            else
+            {
+                var auth = ModelRuntime.GetAuth(model);
+                var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
+                var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
+                result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, null, ct, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, reason);
+            }
+            if (ct.IsCancellationRequested) throw new OperationCanceledException("Compaction cancelled");
+            var entryId = SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, fromExtension, result.Usage);
             var estimatedTokensAfter = Compaction.EstimateMessagesTokens(SessionManager.BuildSessionProjection().Messages);
             _transcript.Clear();
             _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
@@ -1721,6 +1795,9 @@ public sealed partial class AgentSession
                 Usage = result.Usage,
                 Details = result.Details,
             };
+            var saved = SessionManager.GetEntry(entryId);
+            if (saved is not null)
+                await EmitCompactAsync((JsonObject)saved.DeepClone(), fromExtension, reason, willRetry);
             Emit(new JsonObject
             {
                 ["type"] = "compaction_end",
@@ -1734,26 +1811,39 @@ public sealed partial class AgentSession
         }
         catch (Exception ex)
         {
-            var errorMessage = reason == "overflow"
-                ? $"Context overflow recovery failed: {ex.Message}"
-                : $"Auto-compaction failed: {ex.Message}";
-            Emit(new JsonObject
+            var aborted = ct.IsCancellationRequested || cancelledByExtension;
+            var errorMessage = aborted
+                ? null
+                : reason == "overflow"
+                    ? $"Context overflow recovery failed: {ex.Message}"
+                    : $"Auto-compaction failed: {ex.Message}";
+            var endEvent = new JsonObject
             {
-                ["type"] = "compaction_end", ["reason"] = reason, ["aborted"] = false,
-                ["willRetry"] = false, ["errorMessage"] = errorMessage,
-            });
+                ["type"] = "compaction_end", ["reason"] = reason, ["aborted"] = aborted,
+                ["willRetry"] = false,
+            };
+            if (errorMessage is not null) endEvent["errorMessage"] = errorMessage;
+            Emit(endEvent);
+            await EmitCompactFailedAsync(reason, errorMessage, aborted, false, fromExtension);
             return false;
         }
-        finally { IsCompacting = false; }
+        finally
+        {
+            if (ReferenceEquals(_autoCompactionCts, cts)) _autoCompactionCts = null;
+            IsCompacting = false;
+        }
     }
 
     public async Task<CompactionResult> CompactAsync(string? customInstructions = null, CancellationToken? externalCt = null)
     {
         if (IsStreaming) await AbortAsync();
         using var cts = CancellationTokenSource.CreateLinkedTokenSource(externalCt ?? CancellationToken.None);
+        _manualCompactionCts = cts;
         var ct = cts.Token;
         IsCompacting = true;
         Emit(new JsonObject { ["type"] = "compaction_start", ["reason"] = "manual" });
+        var fromExtension = false;
+        var cancelledByExtension = false;
         try
         {
             var model = Model ?? throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
@@ -1767,12 +1857,36 @@ public sealed partial class AgentSession
                     throw new InvalidOperationException("Already compacted");
                 throw new InvalidOperationException("Nothing to compact (session too small)");
             }
-            var auth = ModelRuntime.GetAuth(model);
-            var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
-            var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
-            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, customInstructions, ct, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, "manual");
+            var hookResult = await InvokeBeforeCompactAsync(preparation, pathEntries, customInstructions, "manual", false, ct);
+            if (HookRequestsCancel(hookResult))
+            {
+                cancelledByExtension = true;
+                throw new InvalidOperationException("Compaction cancelled");
+            }
+            var extensionCompaction = HookCompactionResult(hookResult);
+            if (extensionCompaction is not null) fromExtension = true;
+
+            CompactionResult result;
+            if (extensionCompaction is not null)
+            {
+                result = new CompactionResult
+                {
+                    Summary = extensionCompaction.Summary,
+                    FirstKeptEntryId = extensionCompaction.FirstKeptEntryId,
+                    TokensBefore = extensionCompaction.TokensBefore,
+                    Usage = extensionCompaction.Usage,
+                    Details = extensionCompaction.Details,
+                };
+            }
+            else
+            {
+                var auth = ModelRuntime.GetAuth(model);
+                var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
+                var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
+                result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, customInstructions, ct, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, "manual");
+            }
             if (ct.IsCancellationRequested) throw new OperationCanceledException("Compaction cancelled");
-            SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, false, result.Usage);
+            var entryId = SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, fromExtension, result.Usage);
             var estimatedTokensAfter = Compaction.EstimateMessagesTokens(SessionManager.BuildSessionProjection().Messages);
             _transcript.Clear();
             _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
@@ -1786,6 +1900,11 @@ public sealed partial class AgentSession
                 Usage = result.Usage,
                 Details = result.Details,
             };
+            var saved = SessionManager.GetEntry(entryId);
+            if (saved is not null)
+                await EmitCompactAsync((JsonObject)saved.DeepClone(), fromExtension, "manual", false);
+            if (ReferenceEquals(_manualCompactionCts, cts)) _manualCompactionCts = null;
+            IsCompacting = false;
             Emit(new JsonObject
             {
                 ["type"] = "compaction_end",
@@ -1798,8 +1917,10 @@ public sealed partial class AgentSession
         }
         catch (Exception ex)
         {
-            var aborted = ct.IsCancellationRequested;
+            var aborted = ct.IsCancellationRequested || cancelledByExtension;
             var errorMessage = aborted ? (string?)null : $"Compaction failed: {ex.Message}";
+            if (ReferenceEquals(_manualCompactionCts, cts)) _manualCompactionCts = null;
+            IsCompacting = false;
             var endEvent = new JsonObject
             {
                 ["type"] = "compaction_end",
@@ -1809,10 +1930,12 @@ public sealed partial class AgentSession
             };
             if (errorMessage is not null) endEvent["errorMessage"] = errorMessage;
             Emit(endEvent);
+            await EmitCompactFailedAsync("manual", errorMessage, aborted, false, fromExtension);
             throw;
         }
         finally
         {
+            if (ReferenceEquals(_manualCompactionCts, cts)) _manualCompactionCts = null;
             IsCompacting = false;
         }
     }

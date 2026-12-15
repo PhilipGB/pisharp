@@ -351,7 +351,7 @@ public sealed class SessionManager
         return entry;
     }
 
-    public string AppendCompaction(string summary, string firstKeptEntryId, int tokensBefore, JsonObject? details = null, bool? fromHook = null, JsonObject? usage = null, JsonObject? systemMessage = null)
+    public string AppendCompaction(string summary, string firstKeptEntryId, int tokensBefore, JsonNode? details = null, bool? fromHook = null, JsonObject? usage = null, JsonObject? systemMessage = null)
     {
         var entry = BaseEntry("compaction", GenerateId());
         entry["summary"] = summary;
@@ -372,7 +372,7 @@ public sealed class SessionManager
         return AppendEntry(entry);
     }
 
-    public string AppendBranchSummary(string fromId, string summary, JsonObject? details = null, JsonObject? usage = null, bool? fromHook = null)
+    public string AppendBranchSummary(string fromId, string summary, JsonNode? details = null, JsonObject? usage = null, bool? fromHook = null)
     {
         var entry = BaseEntry("branch_summary", GenerateId());
         entry["fromId"] = fromId;
@@ -563,7 +563,7 @@ public sealed class SessionManager
         _leafId = null;
     }
 
-    public string BranchWithSummary(string? branchFromId, string summary, JsonObject? details = null, bool? fromHook = null, JsonObject? usage = null)
+    public string BranchWithSummary(string? branchFromId, string summary, JsonNode? details = null, bool? fromHook = null, JsonObject? usage = null)
     {
         if (branchFromId is not null && !_byId.ContainsKey(branchFromId))
             throw new InvalidOperationException($"Entry {branchFromId} not found");

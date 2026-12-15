@@ -314,6 +314,7 @@ public static class BranchSummarization
     public static async Task<BranchSummaryResult> GenerateBranchSummaryAsync(
         List<JsonObject> entries, GenerateBranchSummaryOptions options, CancellationToken ct = default)
     {
+        if (ct.IsCancellationRequested) return new BranchSummaryResult { Aborted = true };
         var contextWindow = options.Model.ContextWindow > 0 ? options.Model.ContextWindow : 128000;
         var tokenBudget = contextWindow - options.ReserveTokens;
         var preparation = PrepareBranchEntries(entries, tokenBudget);
