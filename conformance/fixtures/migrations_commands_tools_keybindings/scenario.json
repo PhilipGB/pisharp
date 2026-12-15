@@ -1,0 +1,91 @@
+{
+  "category": "sessions",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ],
+        "apiKey": "sk-test"
+      }
+    }
+  },
+  "agent_files": {
+    "commands/legacy.md": "---\ndescription: Legacy command\nargument-hint: \"<x>\"\n---\nLegacy prompt $1\n",
+    "keybindings.json": "{\"$schema\": \"https://pi.dev/schemas/keybindings.schema.json\", \"cursorUp\": [\"up\", \"ctrl+p\"], \"expandTools\": \"ctrl+x\", \"selectConfirm\": \"enter\", \"interrupt\": \"ctrl+x\"}",
+    "tools/fd": "fake-fd",
+    "tools/rg": "old-rg",
+    "bin/rg": "new-rg"
+  },
+  "project_pi_files": {
+    "commands/proj.md": "---\ndescription: Project legacy\n---\nProject body\n"
+  },
+  "agent_files_snapshot": [
+    "commands/legacy.md",
+    "prompts/legacy.md",
+    "keybindings.json",
+    "tools/fd",
+    "tools/rg",
+    "bin/fd",
+    "bin/rg"
+  ],
+  "steps": [
+    {
+      "args": [
+        "--no-session",
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--mode",
+        "json",
+        "/legacy X"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Done"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

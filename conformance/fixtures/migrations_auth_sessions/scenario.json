@@ -1,0 +1,126 @@
+{
+  "category": "sessions",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "oauth.json": "{\"anthropic\": {\"access\": \"legacy-token\", \"refresh\": \"legacy-refresh\", \"expires\": 9999999999999}}",
+    "settings.json": "{\"apiKeys\": {\"stub\": \"sk-migrated\"}, \"defaultProvider\": \"stub\", \"defaultModel\": \"test-model\", \"defaultThinkingLevel\": \"off\"}",
+    "legacy.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"legacy-session\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"model_change\", \"id\": \"aa000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n{\"type\": \"thinking_level_change\", \"id\": \"aa000002\", \"parentId\": \"aa000001\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"thinkingLevel\": \"off\"}\n{\"type\": \"message\", \"id\": \"aa000003\", \"parentId\": \"aa000002\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Old\"}], \"timestamp\": 1767225603000}}\n{\"type\": \"message\", \"id\": \"aa000004\", \"parentId\": \"aa000003\", \"timestamp\": \"2026-01-01T00:00:04.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Old reply\"}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 1, \"output\": 1, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 2, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"stop\", \"timestamp\": 1767225604000}}\n"
+  },
+  "agent_files_snapshot": [
+    "settings.json",
+    "auth.json",
+    "oauth.json",
+    "oauth.json.migrated",
+    "legacy.jsonl"
+  ],
+  "steps": [
+    {
+      "args": [
+        "--continue",
+        "--mode",
+        "json",
+        "New message"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Answer"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "auth",
+        "print-bearer-token",
+        "--provider",
+        "anthropic"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--no-session",
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "verify key"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c2",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Again"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

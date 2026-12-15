@@ -132,6 +132,7 @@ public static class Program
             catch (Exception ex) { Console.Error.WriteLine($"Error: {ex.Message}"); return 1; }
         }
 
+        Migrations.Run(cwd, agentDir, appMode == "interactive" ? Console.Out.WriteLine : Console.Error.WriteLine);
         var bootstrapSettings = SettingsManager.Create(cwd, agentDir, projectTrusted: false);
         var defaultTrust = PiJson.Str(bootstrapSettings.Global, "defaultProjectTrust") is "always" or "never"
             ? PiJson.Str(bootstrapSettings.Global, "defaultProjectTrust")

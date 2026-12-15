@@ -689,6 +689,7 @@ rows:
     source: packages/coding-agent/src/core/session-cwd.ts, packages/coding-agent/src/migrations.ts
     spec: spec/session.md#lifecycle
     tests: conformance/tests/test_sessions.py
+    evidence: ['conformance/fixtures/session_missing_cwd', 'conformance/fixtures/session_lifecycle', 'conformance/fixtures/session_migration', 'conformance/fixtures/migrations_auth_sessions', 'conformance/fixtures/migrations_commands_tools_keybindings']
     status: Open
   - id: SESS-008
     title: 'Session statistics (messages, tool calls, tokens, cost, context usage)'
@@ -824,6 +825,7 @@ rows:
     source: packages/coding-agent/src/core/keybindings.ts, packages/coding-agent/src/core/keybindings-schema.ts, docs/keybindings.md
     spec: spec/keybindings.md
     tests: conformance/tests/test_keybindings.py
+    evidence: ['conformance/fixtures/migrations_commands_tools_keybindings']
     status: Open
   - id: CFG-010
     title: 'Virtual models routing and state persistence'

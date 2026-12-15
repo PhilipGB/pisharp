@@ -71,3 +71,41 @@ Session stats count userMessages, assistantMessages, toolCalls, toolResults, tot
 tokens = input/output/cacheRead/cacheWrite/total including assistant usage, tool usage, compaction
 and branch-summary usage; cost USD; contextUsage tokens/contextWindow/percent (tokens/percent
 null right after compaction until next assistant usage).
+
+
+## Startup migrations {#lifecycle-migrations}
+
+On startup (after argument parsing, version/export handling, and fork/session-id validation, and
+only for normal CLI runs — not for `auth`, `mcp`, or package subcommands), Pi runs one-time
+migrations in this order. Migration informational messages go to stdout in interactive mode and to
+stderr in print/json/rpc modes (stdout is reserved for protocol output).
+
+1. **Legacy auth migration** (`migrateAuthToAuthJson`): if `<agentDir>/auth.json` does not exist,
+   migrate `<agentDir>/oauth.json` entries into `auth.json` as `{type:"oauth", ...cred}` and rename
+   the old file to `oauth.json.migrated`; then migrate string values of `settings.json` `apiKeys`
+   into `{type:"api_key", key}` in `auth.json` (skipping providers already migrated), remove
+   `apiKeys` from `settings.json`, and rewrite it as two-space JSON (no trailing newline). If any
+   credentials were migrated, write `auth.json` as two-space JSON with no trailing newline and mode
+   0600. When `auth.json` already exists no auth migration runs. Invalid source files are skipped.
+2. **Legacy session migration**: `.jsonl` files directly in `<agentDir>` whose first line is a
+   `session` header with a `cwd` are moved to
+   `<agentDir>/sessions/--<cwd without leading slash; / \ : replaced by ->--/<file>`; an existing
+   destination file is left untouched; malformed files are skipped.
+3. **Managed tools migration**: files `fd`, `rg`, `fd.exe`, `rg.exe` in `<agentDir>/tools` are moved
+   to `<agentDir>/bin` (or deleted when the destination already exists); if anything moved, log
+   `Migrated managed binaries tools/ → bin/`.
+4. **Keybindings migration**: `<agentDir>/keybindings.json` object entries using legacy names are
+   renamed to namespaced ids, the existing namespaced entry wins when both exist, entries are
+   reordered to the canonical KEYBINDINGS order with unknown entries (`$schema` etc.) sorted after,
+   and the file is rewritten as two-space JSON with trailing newline only when a rename occurred.
+5. **Extension directory migration**: `<agentDir>/commands` and `<cwd>/.pi/commands` are renamed to
+   `prompts` when `prompts` does not already exist, logging
+   `Migrated Global commands/ → prompts/` / `Migrated Project commands/ → prompts/` (or a warning
+   on failure). Deprecated `hooks/` and non-binary `tools/` directories are reported as deprecation
+   warnings in interactive mode.
+
+Fixtures `migrations_auth_sessions` (auth.json/oauth.json/settings apiKeys and legacy session
+migration; migrated API key used for a request and migrated OAuth token printable) and
+`migrations_commands_tools_keybindings` (keybindings rewrite, tools → bin migration with existing
+target cleanup, global and project commands → prompts with prompt template expansion).
+(`SESS-007`, `CFG-009`)
