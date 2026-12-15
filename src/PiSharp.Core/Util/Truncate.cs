@@ -14,7 +14,7 @@ public sealed record TruncationResult
     public required int OutputBytes { get; init; }
     public required bool LastLinePartial { get; init; }
     public required bool FirstLineExceedsLimit { get; init; }
-    public required int MaxLines { get; init; }
+    public required long MaxLines { get; init; }
     public required int MaxBytes { get; init; }
 
     public System.Text.Json.Nodes.JsonObject ToJson()
@@ -41,6 +41,7 @@ public sealed record TruncationResult
 public static class Truncate
 {
     public const int DefaultMaxLines = 2000;
+    public const long JsMaxSafeInteger = 9007199254740991L;
     public const int DefaultMaxBytes = 50 * 1024;
     public const int GrepMaxLineLength = 500;
 
@@ -61,7 +62,7 @@ public static class Truncate
 
     private static bool IsBlankLine(string line) => string.IsNullOrWhiteSpace(line);
 
-    public static TruncationResult TruncateHead(string content, int? maxLines = null, int? maxBytes = null)
+    public static TruncationResult TruncateHead(string content, long? maxLines = null, int? maxBytes = null)
     {
         var ml = maxLines ?? DefaultMaxLines;
         var mb = maxBytes ?? DefaultMaxBytes;
@@ -116,7 +117,7 @@ public static class Truncate
         };
     }
 
-    public static TruncationResult TruncateTail(string content, int? maxLines = null, int? maxBytes = null)
+    public static TruncationResult TruncateTail(string content, long? maxLines = null, int? maxBytes = null)
     {
         var ml = maxLines ?? DefaultMaxLines;
         var mb = maxBytes ?? DefaultMaxBytes;

@@ -41,8 +41,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/utils/shell.ts, packages/coding-agent/src/core/tools/bash.ts
     spec: spec/tools.md#bash
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_bash_cases
+    evidence: ['conformance/fixtures/tool_bash_cases', 'conformance/fixtures/tool_bash_edges', 'conformance/fixtures/tool_write_edit_bash']
+    status: Verified
   - id: PLAT-006
     title: 'PowerShell tool availability and discovery on native Windows'
     package: coding-agent
@@ -55,8 +56,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/bash.ts, docs/environment-variables.md
     spec: spec/tools.md#session-environment
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_bash_cases
+    evidence: ['conformance/fixtures/tool_bash_cases']
+    status: Verified
   - id: PLAT-008
     title: 'Process markers AI_AGENT=pi and PI_CODING_AGENT=true on CLI/RPC entrypoints'
     package: coding-agent
@@ -555,15 +557,17 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/grep.ts
     spec: spec/tools.md#grep
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_grep_ls
+    evidence: ['conformance/fixtures/tool_grep_ls', 'conformance/fixtures/tool_search_edges', 'conformance/fixtures/tool_grep_edges']
+    status: Verified
   - id: TOOL-007
     title: 'find tool fd glob search, gitignore, smart case, limits, truncation notices, abort/errors'
     package: coding-agent
     source: packages/coding-agent/src/core/tools/find.ts
     spec: spec/tools.md#find
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_find
+    evidence: ['conformance/fixtures/tool_find', 'conformance/fixtures/tool_search_edges', 'conformance/fixtures/tool_find_edges']
+    status: Verified
   - id: TOOL-008
     title: 'ls tool sorted directory listing, directory suffix, dotfiles, limits, truncation, abort/errors'
     package: coding-agent
@@ -585,22 +589,25 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/file-mutation-queue.ts
     spec: spec/tools.md#mutation-queue
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_mutation_queue
+    evidence: ['conformance/fixtures/tool_mutation_queue']
+    status: Verified
   - id: TOOL-011
     title: 'Tool output truncation utilities (head/tail/line) and formatSize'
     package: coding-agent
     source: packages/coding-agent/src/core/tools/truncate.ts
     spec: spec/tools.md#truncation
-    tests: conformance/tests/test_truncate.py
-    status: Open
+    tests: conformance/fixtures/tool_truncate_edges
+    evidence: ['conformance/fixtures/tool_truncate_edges', 'conformance/fixtures/tool_grep_edges', 'conformance/fixtures/tool_bash_cases']
+    status: Verified
   - id: TOOL-012
     title: 'Path resolution, ~ expansion, Unicode space/NFD/apostrophe/file-URL path candidates'
     package: coding-agent
     source: packages/coding-agent/src/core/tools/path-utils.ts, packages/coding-agent/src/utils/paths.ts
     spec: spec/tools.md#paths
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_read_edges
+    evidence: ['conformance/fixtures/tool_read_edges', 'conformance/fixtures/tool_path_edges']
+    status: Verified
   - id: TOOL-013
     title: 'Tool result rendering for TUI (bash/edit/read/write/grep/find/ls)'
     package: coding-agent

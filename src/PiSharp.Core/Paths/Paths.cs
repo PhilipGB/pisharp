@@ -25,13 +25,16 @@ public static class PiPaths
                 return Path.Combine(home, normalized[2..]);
         }
 
-        if (normalized.StartsWith("file://", StringComparison.OrdinalIgnoreCase))
+        if (normalized.StartsWith("file://", StringComparison.Ordinal))
         {
             try
             {
                 var uri = new Uri(normalized);
+                if (!string.IsNullOrEmpty(uri.Host) && !string.Equals(uri.Host, "localhost", StringComparison.OrdinalIgnoreCase))
+                    throw new InvalidOperationException($"File URL host must be \"localhost\" or empty on {PlatformName}");
                 return Uri.UnescapeDataString(uri.AbsolutePath);
             }
+            catch (InvalidOperationException) { throw; }
             catch
             {
                 // Malformed file URL stays as given, like fileURLToPath failures surfaced by callers.

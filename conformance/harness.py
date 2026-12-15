@@ -428,6 +428,12 @@ def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: fl
             models_json = json.dumps(models_cfg).replace("{BASE_URL_ROOT}", f"http://127.0.0.1:{server.port}").replace("{BASE_URL}", base_url)
             (agent / "models.json").write_text(models_json, encoding="utf-8")
 
+            def _repl(value):
+                if isinstance(value, dict): return {k: _repl(v) for k, v in value.items()}
+                if isinstance(value, list): return [_repl(v) for v in value]
+                if isinstance(value, str): return value.replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+                return value
+            server.responses = _repl(server.responses)
             args = [str(a).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) for a in scenario.get("args", [])]
             env = {
                 "PATH": str(ROOT / "tools" / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"),

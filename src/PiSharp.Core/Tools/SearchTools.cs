@@ -60,6 +60,7 @@ public sealed class GrepTool : ITool
         };
         foreach (var a in rgArgs) psi.ArgumentList.Add(a);
         using var proc = System.Diagnostics.Process.Start(psi)!;
+        using var abortReg = ct.Register(() => { try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); } catch { } });
         var stderrTask = proc.StandardError.ReadToEndAsync();
         var outputLines = new List<string>();
         var matchCount = 0;
@@ -127,7 +128,7 @@ public sealed class GrepTool : ITool
         if (matchCount == 0)
             return new ToolResult { Content = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "No matches found" }) };
         var rawOutput = string.Join("\n", outputLines);
-        var truncation = Truncate.TruncateHead(rawOutput, maxLines: int.MaxValue);
+        var truncation = Truncate.TruncateHead(rawOutput, maxLines: Truncate.JsMaxSafeInteger);
         truncation = truncation with { TotalLines = outputLineCount, TotalBytes = outputBytes - 1 };
         var output = truncation.Content;
         var details = new JsonObject();
@@ -214,7 +215,7 @@ public sealed class LsTool : ITool
         if (results.Count == 0)
             return new ToolResult { Content = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "(empty directory)" }) };
         var rawOutput = string.Join("\n", results);
-        var truncation = Truncate.TruncateHead(rawOutput, maxLines: int.MaxValue);
+        var truncation = Truncate.TruncateHead(rawOutput, maxLines: Truncate.JsMaxSafeInteger);
         var output = truncation.Content;
         var details = new JsonObject();
         var notices = new List<string>();
@@ -286,6 +287,7 @@ public sealed class FindTool : ITool
             var psi = new System.Diagnostics.ProcessStartInfo { FileName = fd, RedirectStandardOutput = true, RedirectStandardError = true, UseShellExecute = false };
             foreach (var a in argsList) psi.ArgumentList.Add(a);
             using var proc = System.Diagnostics.Process.Start(psi)!;
+            using var abortReg = ct.Register(() => { try { if (!proc.HasExited) proc.Kill(entireProcessTree: true); } catch { } });
             var stderrTask = proc.StandardError.ReadToEndAsync();
             var lines = new List<string>();
             string? l;
@@ -310,7 +312,7 @@ public sealed class FindTool : ITool
         if (shown.Count == 0)
             return new ToolResult { Content = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "No files found matching pattern" }) };
         var rawOutput = string.Join("\n", shown);
-        var truncation = Truncate.TruncateHead(rawOutput, maxLines: int.MaxValue);
+        var truncation = Truncate.TruncateHead(rawOutput, maxLines: Truncate.JsMaxSafeInteger);
         var output = truncation.Content;
         var details = new JsonObject();
         var notices = new List<string>();

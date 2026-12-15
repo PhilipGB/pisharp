@@ -22,13 +22,16 @@ with preceding space replaced by U+202F; NFD normalization; ASCII apostrophe rep
 and each of NFD/apostrophe variants; then all of the above after replacing Unicode spaces with
 ASCII space. Candidate paths are resolved against cwd with `~` expanded; `file://` URLs are decoded
 and varied. Only the given spelling is varied, never cwd/home. Deduplicate by absolute path. First
-existing candidate wins; errors name the spelling tried (as written if missing). (`TOOL-012`)
+existing candidate wins; errors name the spelling tried (as written if missing). `file://` URLs
+decode percent escapes and reject non-empty hosts other than `localhost` on Linux with
+`File URL host must be "localhost" or empty on linux` (other malformed URLs report the lookup
+failure). Fixtures `tool_read_edges`, `tool_path_edges`. (`TOOL-012`)
 
 ## truncate utilities {#truncation}
 
 Defaults: max 2000 lines, max 50 KiB UTF-8. Line count splits on `\n`, dropping one trailing empty
 line when content ends with `\n`. `formatSize`: `<1024` -> `NB`; `<1MiB` -> `X.YKB`; else `X.YMB`
-(one decimal, invariant culture). `truncateHead` keeps complete leading lines; if the first line
+(one decimal, invariant culture). Heads with no line cap use JS `Number.MAX_SAFE_INTEGER` (9007199254740991) in `details.truncation.maxLines`. Fixtures `tool_truncate_edges`, `tool_grep_edges`. `truncateHead` keeps complete leading lines; if the first line
 alone exceeds bytes -> empty content, `firstLineExceedsLimit=true`, `truncatedBy:"bytes"`.
 `truncateTail` keeps trailing lines and may take the end of an overlong last line at UTF-8
 character boundary (`lastLinePartial=true`). `truncateLine` cuts to 500 UTF-16 code units without
@@ -79,6 +82,22 @@ Prefers `pwsh.exe` then `powershell.exe` from PATH / standard install dirs; args
 UTF-8 output prefix and exit-code suffix documented in reference `powershell.ts`. Shares bash tool
 output/truncation/errors. (`TOOL-003`, `PLAT-006`)
 
+## Session environment {#session-environment}
+
+Bash starts from the process environment with `<agent-dir>/bin` prepended to PATH. Stale
+`PI_SESSION_ID`, `PI_SESSION_FILE`, `PI_PROVIDER`, `PI_MODEL` and `PI_REASONING_LEVEL` values are
+always removed before setting the active session's values: `PI_SESSION_ID` and (when the session is
+persisted) `PI_SESSION_FILE` from the session manager, `PI_PROVIDER`/`PI_MODEL` from the active
+model, and `PI_REASONING_LEVEL` from the current thinking level. Fixture `tool_bash_cases`.
+
+## File mutation queue {#mutation-queue}
+
+`write` and `edit` serialize mutations to the same file (and edits queue all path-candidate
+spellings) in tool-call request order using path comparison keys; operations on different files
+run in parallel. Parallel tool calls in one assistant turn are started in source order so queue
+registration follows request order. Fixture `tool_mutation_queue` (parallel write, write, edit on
+one file yields final `three`).
+
 ## edit {#edit}
 
 Parameters `path`, `edits` array of `{oldText,newText}`. `prepareArguments` accepts `edits` as a
@@ -113,7 +132,8 @@ line terminator and is truncated at 500 chars + `... [truncated]`. Stops saving 
 counts all; limit counts matches, allows trailing context, sets limit notice only when another
 match exists. Notices appended `\n\n[...]`: `<limit> matches limit reached. Use limit=<2n> for
 more, or refine pattern`; `50KB limit reached`; `Some lines truncated to 500 chars. Use read tool
-to see full lines`. No matches: `No matches found`. (`TOOL-006`)
+to see full lines`. No matches: `No matches found`. Process-tree kill on abort. Fixtures `tool_grep_ls`,
+`tool_search_edges`, `tool_grep_edges`. (`TOOL-006`)
 
 ## find {#find}
 
@@ -123,7 +143,8 @@ outside a git repo, `--glob --max-results <limit+1>`, `--full-path` for patterns
 smart case (all-lowercase => ignore case), relative path patterns anchored under search root with
 glob-escaped root. Results relativized posix; empty output `No files found matching pattern`;
 notices `[<limit> results limit reached. Use limit=<2n> for more, or refine pattern]` and/or
-`[50KB limit reached]`. (`TOOL-007`)
+`[50KB limit reached]`; abort kills fd. Fixtures `tool_find`, `tool_search_edges`,
+`tool_find_edges`. (`TOOL-007`)
 
 ## ls {#ls}
 

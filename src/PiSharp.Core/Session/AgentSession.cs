@@ -676,7 +676,8 @@ public sealed partial class AgentSession
                         slots.Add(immediate);
                     }
                 }
-                var tasks = prepared.Select(p => Task.Run(() => RunPreparedToolAsync(p.Index, p.Tool, p.Tc, p.Args, final, ct))).ToList();
+                var tasks = new List<Task<(int Index, FinalizedToolCall Final)>>();
+                foreach (var p in prepared) tasks.Add(RunPreparedToolAsync(p.Index, p.Tool, p.Tc, p.Args, final, ct));
                 var results = await Task.WhenAll(tasks);
                 foreach (var (index, finalized) in results)
                 {

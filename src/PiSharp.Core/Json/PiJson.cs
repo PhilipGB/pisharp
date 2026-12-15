@@ -27,8 +27,110 @@ public static class PiJson
         CommentHandling = JsonCommentHandling.Disallow,
     };
 
-    public static string Stringify(JsonNode? node, bool indented = false) =>
-        node is null ? "null" : node.ToJsonString(indented ? IndentedOptions : CompactOptions);
+    public static string Stringify(JsonNode? node, bool indented = false)
+    {
+        var sb = new StringBuilder();
+        WriteJsonNode(sb, node, indented, 0);
+        return sb.ToString();
+    }
+
+    private static void WriteJsonNode(StringBuilder sb, JsonNode? node, bool indented, int depth)
+    {
+        switch (node)
+        {
+            case null:
+                sb.Append("null");
+                return;
+            case JsonObject obj:
+                if (obj.Count == 0) { sb.Append("{}"); return; }
+                sb.Append('{');
+                if (indented) sb.Append('\n');
+                var firstProp = true;
+                foreach (var (key, value) in obj)
+                {
+                    if (!firstProp) { sb.Append(','); if (indented) sb.Append('\n'); }
+                    firstProp = false;
+                    if (indented) sb.Append(' ', (depth + 1) * 2);
+                    AppendJsonString(sb, key);
+                    sb.Append(indented ? ": " : ":");
+                    WriteJsonNode(sb, value, indented, depth + 1);
+                }
+                if (indented) { sb.Append('\n'); sb.Append(' ', depth * 2); }
+                sb.Append('}');
+                return;
+            case JsonArray arr:
+                if (arr.Count == 0) { sb.Append("[]"); return; }
+                sb.Append('[');
+                if (indented) sb.Append('\n');
+                for (var i = 0; i < arr.Count; i++)
+                {
+                    if (i > 0) { sb.Append(','); if (indented) sb.Append('\n'); }
+                    if (indented) sb.Append(' ', (depth + 1) * 2);
+                    WriteJsonNode(sb, arr[i], indented, depth + 1);
+                }
+                if (indented) { sb.Append('\n'); sb.Append(' ', depth * 2); }
+                sb.Append(']');
+                return;
+            case JsonValue value:
+                if (value.TryGetValue<string>(out var text)) { AppendJsonString(sb, text); return; }
+                if (value.TryGetValue<JsonElement>(out var element) && element.ValueKind == JsonValueKind.String)
+                {
+                    AppendJsonString(sb, element.GetString() ?? "");
+                    return;
+                }
+                sb.Append(value.ToJsonString(CompactOptions));
+                return;
+            default:
+                sb.Append(node.ToJsonString(CompactOptions));
+                return;
+        }
+    }
+
+    private static void AppendJsonString(StringBuilder sb, string value)
+    {
+        sb.Append('"');
+        for (var i = 0; i < value.Length; i++)
+        {
+            var c = value[i];
+            switch (c)
+            {
+                case '"': sb.Append("\\\""); break;
+                case '\\': sb.Append("\\\\"); break;
+                case '\b': sb.Append("\\b"); break;
+                case '\f': sb.Append("\\f"); break;
+                case '\n': sb.Append("\\n"); break;
+                case '\r': sb.Append("\\r"); break;
+                case '\t': sb.Append("\\t"); break;
+                default:
+                    if (c < 0x20)
+                    {
+                        sb.Append("\\u");
+                        sb.Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    }
+                    else if (char.IsHighSurrogate(c))
+                    {
+                        if (i + 1 < value.Length && char.IsLowSurrogate(value[i + 1]))
+                        {
+                            sb.Append(c);
+                            sb.Append(value[++i]);
+                        }
+                        else
+                        {
+                            sb.Append("\\u");
+                            sb.Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                        }
+                    }
+                    else if (char.IsLowSurrogate(c))
+                    {
+                        sb.Append("\\u");
+                        sb.Append(((int)c).ToString("x4", CultureInfo.InvariantCulture));
+                    }
+                    else sb.Append(c);
+                    break;
+            }
+        }
+        sb.Append('"');
+    }
 
     public static string DescribeJsonParseError(string text, Exception fallback)
     {

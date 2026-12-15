@@ -549,7 +549,7 @@ public sealed class EditTool : ITool
     }
 
     private sealed record Hunk(int OldStart, int OldLines, int NewStart, int NewLines, List<HunkLine> Lines);
-    private sealed record HunkLine(char Kind, string Text);
+    private sealed record HunkLine(char Kind, string Text, bool NoNewline = false);
 
     private static List<Hunk> StructuredPatch(string path, string oldText, string newText, int contextLines)
     {
@@ -577,13 +577,13 @@ public sealed class EditTool : ITool
                 {
                     if (parts[i].Added)
                     {
-                        lines.Add(new HunkLine('+', line));
+                        lines.Add(MakeHunkLine('+', line));
                         newLine++;
                         hunkNewCount++;
                     }
                     else
                     {
-                        lines.Add(new HunkLine('-', line));
+                        lines.Add(MakeHunkLine('-', line));
                         oldLine++;
                         hunkOldCount++;
                     }
@@ -604,7 +604,7 @@ public sealed class EditTool : ITool
                 }
                 foreach (var line in take)
                 {
-                    lines.Add(new HunkLine(' ', line));
+                    lines.Add(MakeHunkLine(' ', line));
                     oldLine++; newLine++;
                     hunkOldCount++; hunkNewCount++;
                 }
@@ -645,9 +645,14 @@ public sealed class EditTool : ITool
     private static List<string> SplitKeepEmpty(string text)
     {
         if (text.Length == 0) return [];
-        var lines = text.Split('\n').ToList();
-        if (text.EndsWith('\n')) lines.RemoveAt(lines.Count - 1);
-        return lines;
+        return Regex.Matches(text, @"[^\n]*\n|[^\n]+").Select(m => m.Value).ToList();
+    }
+
+    private static HunkLine MakeHunkLine(char kind, string raw)
+    {
+        var noNewline = raw.Length > 0 && !raw.EndsWith('\n');
+        var text = raw.EndsWith('\n') ? raw[..^1] : raw;
+        return new HunkLine(kind, text, noNewline);
     }
 
     private sealed record DiffPart(bool Added, bool Removed, List<string> Lines);
@@ -691,7 +696,11 @@ public sealed class EditTool : ITool
         foreach (var h in hunks)
         {
             sb.Append($"@@ -{h.OldStart},{h.OldLines} +{h.NewStart},{h.NewLines} @@\n");
-            foreach (var l in h.Lines) sb.Append(l.Kind).Append(l.Text).Append('\n');
+            foreach (var l in h.Lines)
+            {
+                sb.Append(l.Kind).Append(l.Text).Append('\n');
+                if (l.NoNewline) sb.Append("\\ No newline at end of file\n");
+            }
         }
         return sb.ToString();
     }
