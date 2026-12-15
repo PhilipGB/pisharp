@@ -986,14 +986,16 @@ rows:
     source: packages/schema/src/
     spec: spec/schema.md
     tests: conformance/tests/test_schema.py
-    status: Open
+    evidence: ['conformance/fixtures/schema_contracts', 'conformance/fixtures/schema_suite']
+    status: Verified
   - id: SCHEMA-002
     title: 'pi-schema coercion rules and TypeBox static schema support'
     package: schema
     source: packages/schema/src/coerce.ts, packages/schema/src/typebox-static.ts
     spec: spec/schema.md#coercion
     tests: conformance/tests/test_schema.py
-    status: Open
+    evidence: ['conformance/fixtures/schema_contracts', 'conformance/fixtures/schema_suite']
+    status: Verified
   - id: TELEM-001
     title: 'pi-telemetry context/span contracts, noop and in-memory adapter, metrics and typed schemas'
     package: telemetry

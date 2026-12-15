@@ -3259,6 +3259,11 @@ try
             result = await ProbeCompactionHooks.RunAsync(input, agentDir, Directory.GetCurrentDirectory());
             break;
         }
+        case "schema":
+        {
+            result = ProbeSchema.Run(input);
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }

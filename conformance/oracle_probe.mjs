@@ -2502,6 +2502,198 @@ try {
       caseIndex += 1;
     }
     result = { cases: results };
+  } else if (probe === "schema") {
+    const schemaDist = resolve(root, ".oracle/pi/packages/schema/dist");
+    const schemaMod = await import(pathToFileURL(resolve(schemaDist, "index.js")).href);
+    const formatsMod = await import(pathToFileURL(resolve(schemaDist, "formats/index.js")).href);
+    const { formats } = formatsMod;
+    const MARKER = "__piSchemaSpecial";
+    const decodeValue = (value) => {
+      if (Array.isArray(value)) return value.map(decodeValue);
+      if (value !== null && typeof value === "object") {
+        const tag = value[MARKER];
+        if (typeof tag === "string") {
+          if (tag === "undefined") return undefined;
+          if (tag === "bigint") return BigInt(value.value);
+          if (tag === "bytes") return Uint8Array.from(Buffer.from(value.base64, "base64"));
+          if (tag === "number") {
+            if (value.value === "NaN") return Number.NaN;
+            if (value.value === "Infinity") return Number.POSITIVE_INFINITY;
+            if (value.value === "-Infinity") return Number.NEGATIVE_INFINITY;
+            if (value.value === "-0") return -0;
+            return Number(value.value);
+          }
+        }
+        const out = {};
+        for (const [k, v] of Object.entries(value)) Object.defineProperty(out, k, { value: decodeValue(v), enumerable: true, writable: true, configurable: true });
+        return out;
+      }
+      return value;
+    };
+    const encodeValue = (value) => {
+      if (value === undefined) return { [MARKER]: "undefined" };
+      if (typeof value === "bigint") return { [MARKER]: "bigint", value: value.toString() };
+      if (value instanceof Uint8Array) return { [MARKER]: "bytes", base64: Buffer.from(value).toString("base64") };
+      if (typeof value === "number") {
+        if (Number.isNaN(value)) return { [MARKER]: "number", value: "NaN" };
+        if (value === Number.POSITIVE_INFINITY) return { [MARKER]: "number", value: "Infinity" };
+        if (value === Number.NEGATIVE_INFINITY) return { [MARKER]: "number", value: "-Infinity" };
+        if (Object.is(value, -0)) return { [MARKER]: "number", value: "-0" };
+        return value;
+      }
+      if (Array.isArray(value)) return value.map(encodeValue);
+      if (value !== null && typeof value === "object") {
+        const out = {};
+        for (const k of Object.keys(value)) Object.defineProperty(out, k, { value: encodeValue(value[k]), enumerable: true, writable: true, configurable: true });
+        return out;
+      }
+      return value;
+    };
+    const encodeErrors = (errors) => errors.map((e) => ({ path: e.path, keyword: e.keyword, message: e.message }));
+    const getPath = (root, path) => {
+      let current = root;
+      for (const key of path) {
+        if (current === null || current === undefined) return undefined;
+        current = current[key];
+      }
+      return current;
+    };
+    const encodeParseResult = (result) => result.ok
+      ? { ok: true, value: encodeValue(result.value) }
+      : { ok: false, errors: encodeErrors(result.errors) };
+    const readFormats = (options) => {
+      if (!options || !Object.hasOwn(options, "formats") || options.formats === undefined) return undefined;
+      if (options.formats === true) return formats;
+      if (Array.isArray(options.formats)) {
+        const selected = {};
+        for (const name of options.formats) if (Object.hasOwn(formats, name)) selected[name] = formats[name];
+        return selected;
+      }
+      return undefined;
+    };
+    const readOptions = (raw, sharedSchemas) => {
+      const options = {};
+      const draft = raw?.draft ?? "2020-12";
+      const unresolvedRefs = raw?.unresolvedRefs ?? "throw";
+      options.draft = draft;
+      options.unresolvedRefs = unresolvedRefs;
+      const selectedFormats = readFormats(raw);
+      if (selectedFormats !== undefined) options.formats = selectedFormats;
+      if (raw?.coerce === true) options.coerce = true;
+      if (raw?.schemas === "$shared" && sharedSchemas) {
+        options.schemas = sharedSchemas;
+      } else if (raw?.schemas && typeof raw.schemas === "object" && !Array.isArray(raw.schemas)) {
+        const schemas = {};
+        for (const [k, v] of Object.entries(raw.schemas)) Object.defineProperty(schemas, k, { value: decodeValue(v), enumerable: true, writable: true, configurable: true });
+        options.schemas = schemas;
+      }
+      return options;
+    };
+    const sharedSchemas = {};
+    if (input.sharedSchemas && typeof input.sharedSchemas === "object") {
+      for (const [k, v] of Object.entries(input.sharedSchemas)) Object.defineProperty(sharedSchemas, k, { value: decodeValue(v), enumerable: true, writable: true, configurable: true });
+    }
+    const buildBuilderSuite = () => {
+      const B = schemaMod;
+      const results = [];
+      const add = (name, output) => results.push({ name, output: encodeValue(output) });
+      add("str", B.str({ description: "File path", minLength: 1 }));
+      add("num", B.num({ minimum: 0, maximum: 10, exclusiveMinimum: -1, exclusiveMaximum: 11, multipleOf: 2 }));
+      add("int", B.int({ minimum: 1 }));
+      add("bigint", B.bigint({ minimum: 0n }));
+      add("bool", B.bool({ title: "b" }));
+      add("nul", B.nul());
+      add("unknown", B.unknown({ description: "u" }));
+      add("lit-number", B.lit(3));
+      add("lit-string", B.lit("text"));
+      add("oneOf", B.oneOf(["read", "write"]));
+      add("union", B.union([B.str(), B.num()], { description: "u" }));
+      add("nullable", B.nullable(B.str()));
+      add("arr", B.arr(B.str(), { minItems: 1, maxItems: 2, uniqueItems: true }));
+      add("tuple", B.tuple([B.str(), B.num()]));
+      add("map", B.map(B.num()));
+      add("unsafe-empty", B.unsafe());
+      add("unsafe-given", B.unsafe({ type: "string", enum: ["a", "b"] }));
+      add("bytes", B.bytes({ maxLength: 8 }));
+      add("str-annotations", B.str({ title: "T", description: "D", examples: ["a"], deprecated: true, default: "x" }));
+      add("bigint-bounds", B.bigint({ minimum: 0n, maximum: 10n, exclusiveMinimum: -1n, exclusiveMaximum: 11n, multipleOf: 5n }));
+      add("lit-bool", B.lit(true));
+      add("lit-null", B.lit(null));
+      add("nullable-options", B.nullable(B.str(), { description: "nullable" }));
+      add("obj", B.obj({
+        path: B.str({ description: "File path", minLength: 1 }),
+        offset: B.opt(B.int({ minimum: 1 })),
+        mode: B.oneOf(["read", "write"]),
+      }));
+      add("obj-open", B.obj({ a: B.str() }, { open: true }));
+      add("recursive", B.recursive("Tree", (self) => B.obj({ name: B.str(), children: B.arr(self) })));
+      return results;
+    };
+    const results = [];
+    for (const c of input.cases ?? []) {
+      const name = c.name ?? "";
+      const op = c.op ?? "compile";
+      if (op === "builders") {
+        results.push({ name, builders: buildBuilderSuite() });
+        continue;
+      }
+      if (op === "equal") {
+        const outcomes = [];
+        for (const pair of c.pairs ?? []) {
+          if (Array.isArray(pair) && pair.length >= 2) outcomes.push(schemaMod.equal(decodeValue(pair[0]), decodeValue(pair[1])));
+        }
+        results.push({ name, results: outcomes });
+        continue;
+      }
+      const schema = Object.hasOwn(c, "schema") ? decodeValue(c.schema) : undefined;
+      const options = readOptions(c.options, sharedSchemas);
+      const checkOnly = c.checkOnly === true;
+      let validator = null;
+      let compileError = null;
+      try {
+        validator = schemaMod.compile(schema, options);
+      } catch (err) {
+        compileError = err instanceof Error ? err.message : String(err);
+      }
+      if (checkOnly) {
+        const checks = [];
+        if (validator !== null) {
+          for (const raw of c.values ?? []) {
+            const value = decodeValue(raw);
+            const check = validator.check(value);
+            const errors = validator.errors(value);
+            checks.push({ check, errorsEmpty: errors.length === 0 });
+          }
+        }
+        results.push({ name, compileError, checks });
+        continue;
+      }
+      const values = [];
+      if (validator !== null) {
+        for (const raw of c.values ?? []) {
+          const value = decodeValue(raw);
+          const output = {
+            check: validator.check(value),
+            errors: encodeErrors(validator.errors(value)),
+            validate: encodeParseResult(validator.validate(value)),
+          };
+          if (options.coerce === true) {
+            const coerced = validator.coerce(value);
+            output.coerce = encodeValue(coerced);
+            output.coerceSame = coerced === value;
+            output.coerceSamePaths = (c.identityPaths ?? []).map((path) => {
+              if (!Array.isArray(path)) return false;
+              return getPath(value, path) === getPath(coerced, path);
+            });
+            output.originalAfter = encodeValue(value);
+            output.parse = encodeParseResult(validator.parse(value));
+          }
+          values.push(output);
+        }
+      }
+      results.push({ name, compileError, values });
+    }
+    result = { cases: results };
   } else if (probe === "models-extra") {
     const { AuthStorage } = await load("core/auth-storage.js");
     const allMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/all.js")).href);

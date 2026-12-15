@@ -8,7 +8,7 @@ import harness
 class Discovery(unittest.TestCase):
     def test_every_fixture_has_known_category(self):
         known = {"modes", "tools", "sessions", "cli_config", "providers", "compaction", "rpc",
-                 "extensions", "mcp", "streams", "errors", "auth", "packages", "caching", "keybindings", "telemetry", "terminal", "platform", "themes", "models_extra"}
+                 "extensions", "mcp", "streams", "errors", "auth", "packages", "caching", "keybindings", "telemetry", "terminal", "platform", "themes", "models_extra", "schema"}
         names = harness.list_fixtures()
         self.assertTrue(names, "no fixtures discovered")
         for name in names:

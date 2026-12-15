@@ -1,0 +1,3814 @@
+{
+  "category": "schema",
+  "probe": "schema",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "read_errors",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "integer",
+              "minimum": 1
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false
+        },
+        "values": [
+          {
+            "offset": 0,
+            "extra": true
+          },
+          {
+            "path": "a.ts"
+          },
+          {
+            "path": 1
+          },
+          {
+            "path": "a.ts",
+            "extra": 1
+          },
+          [],
+          "x"
+        ]
+      },
+      {
+        "name": "block_tagged",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "text"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "text"
+                ],
+                "additionalProperties": false
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "kind": {
+                    "const": "image"
+                  },
+                  "width": {
+                    "type": "integer",
+                    "minimum": 0
+                  }
+                },
+                "required": [
+                  "kind",
+                  "width"
+                ],
+                "additionalProperties": false
+              }
+            ]
+          }
+        },
+        "values": [
+          [
+            {
+              "kind": "text",
+              "text": "a"
+            },
+            {
+              "kind": "image",
+              "width": -1
+            }
+          ],
+          [
+            {
+              "kind": "video"
+            }
+          ],
+          [
+            {
+              "kind": "text",
+              "text": 1
+            }
+          ],
+          []
+        ]
+      },
+      {
+        "name": "pointer_escape",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a/b~c": {
+              "type": "string"
+            },
+            "": {
+              "type": "number"
+            }
+          }
+        },
+        "values": [
+          {
+            "a/b~c": 1
+          },
+          {
+            "1": 2
+          },
+          {
+            "": true
+          },
+          {
+            "a/b~c": "ok",
+            "": "2"
+          }
+        ]
+      },
+      {
+        "name": "refs_local",
+        "op": "compile",
+        "schema": {
+          "$defs": {
+            "point": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x"
+              ]
+            }
+          },
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/point"
+          }
+        },
+        "values": [
+          [
+            {
+              "x": 1
+            },
+            {}
+          ],
+          [
+            {
+              "x": "a"
+            }
+          ],
+          []
+        ]
+      },
+      {
+        "name": "recursive_tree",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$ref": "#"
+              }
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "values": [
+          {
+            "value": 1,
+            "children": [
+              {
+                "value": 2,
+                "children": [
+                  {
+                    "value": 3
+                  }
+                ]
+              }
+            ]
+          },
+          {
+            "value": 1,
+            "children": [
+              {
+                "value": 2,
+                "children": [
+                  {}
+                ]
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "root_relative_id",
+        "op": "compile",
+        "schema": {
+          "$id": "schemas/tool.json",
+          "type": "object",
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "count"
+          ],
+          "$defs": {
+            "count": {
+              "type": "integer"
+            }
+          }
+        },
+        "values": [
+          {
+            "count": 2
+          },
+          {
+            "count": "a"
+          },
+          {},
+          {
+            "count": "2"
+          }
+        ],
+        "options": {
+          "unresolvedRefs": "reject"
+        }
+      },
+      {
+        "name": "root_relative_id_coerce",
+        "op": "compile",
+        "schema": {
+          "$id": "schemas/tool.json",
+          "type": "object",
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "required": [
+            "count"
+          ],
+          "$defs": {
+            "count": {
+              "type": "integer"
+            }
+          }
+        },
+        "values": [
+          {
+            "count": "2"
+          },
+          {
+            "count": "x"
+          }
+        ],
+        "options": {
+          "unresolvedRefs": "reject",
+          "coerce": true
+        }
+      },
+      {
+        "name": "relative_id_unevaluated",
+        "op": "compile",
+        "schema": {
+          "$id": "schemas/tool.json",
+          "type": "object",
+          "properties": {
+            "count": {
+              "$ref": "#/$defs/count"
+            }
+          },
+          "$defs": {
+            "count": {
+              "type": "integer"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "values": [
+          {
+            "count": 2,
+            "extra": 1
+          },
+          {
+            "count": 2
+          }
+        ]
+      },
+      {
+        "name": "nested_relative_id_errors",
+        "op": "compile",
+        "schema": {
+          "$id": "https://example.com/root.json",
+          "allOf": [
+            {
+              "$ref": "#/$defs/child"
+            }
+          ],
+          "$defs": {
+            "child": {
+              "$id": "schemas/tool.json",
+              "$ref": "#/$defs/props",
+              "unevaluatedProperties": false,
+              "$defs": {
+                "props": {
+                  "properties": {
+                    "count": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "count": 2,
+            "extra": 1
+          },
+          {
+            "count": 2
+          }
+        ]
+      },
+      {
+        "name": "registered_schema",
+        "op": "compile",
+        "schema": {
+          "$ref": "https://example.com/point.json"
+        },
+        "values": [
+          {
+            "x": 1
+          },
+          {},
+          {
+            "x": "a"
+          }
+        ],
+        "options": {
+          "schemas": {
+            "https://example.com/point.json": {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "x"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "unresolved_throw",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "$ref": "#/definitions/Missing"
+            }
+          }
+        },
+        "values": [
+          {
+            "t": 1
+          }
+        ]
+      },
+      {
+        "name": "unresolved_reject",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "$ref": "#/definitions/Missing"
+            }
+          }
+        },
+        "values": [
+          {
+            "t": 1
+          },
+          {}
+        ],
+        "options": {
+          "unresolvedRefs": "reject"
+        }
+      },
+      {
+        "name": "unresolved_reject_coerce",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "$ref": "#/definitions/Missing"
+            }
+          }
+        },
+        "values": [
+          {
+            "t": "1"
+          }
+        ],
+        "options": {
+          "unresolvedRefs": "reject",
+          "coerce": true
+        }
+      },
+      {
+        "name": "draft7_ref_siblings",
+        "op": "compile",
+        "schema": {
+          "definitions": {
+            "s": {
+              "type": "string"
+            }
+          },
+          "$ref": "#/definitions/s",
+          "maxLength": 1
+        },
+        "values": [
+          "ab",
+          1
+        ],
+        "options": {
+          "draft": "7"
+        }
+      },
+      {
+        "name": "draft2020_ref_siblings",
+        "op": "compile",
+        "schema": {
+          "definitions": {
+            "s": {
+              "type": "string"
+            }
+          },
+          "$ref": "#/definitions/s",
+          "maxLength": 1
+        },
+        "values": [
+          "ab",
+          "a",
+          1
+        ]
+      },
+      {
+        "name": "draft7_items",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "items": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "number"
+            }
+          ],
+          "additionalItems": {
+            "type": "boolean"
+          }
+        },
+        "values": [
+          [
+            "a",
+            1,
+            true
+          ],
+          [
+            "a",
+            1,
+            "x"
+          ],
+          [
+            "a"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ],
+        "options": {
+          "draft": "7"
+        }
+      },
+      {
+        "name": "draft2020_prefix",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            }
+          ],
+          "items": {
+            "type": "number"
+          }
+        },
+        "values": [
+          [
+            "a",
+            1,
+            2
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            1
+          ]
+        ],
+        "options": {
+          "draft": "2020-12"
+        }
+      },
+      {
+        "name": "draft7_dependencies",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "dependencies": {
+            "a": [
+              "b"
+            ],
+            "c": {
+              "required": [
+                "d"
+              ]
+            },
+            "e": {
+              "properties": {
+                "e": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "a": 1
+          },
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "c": 1
+          },
+          {
+            "c": 1,
+            "d": 2
+          },
+          {
+            "e": "x"
+          }
+        ],
+        "options": {
+          "draft": "7"
+        }
+      },
+      {
+        "name": "dependent_2020",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "dependentRequired": {
+            "a": [
+              "b"
+            ]
+          },
+          "dependentSchemas": {
+            "c": {
+              "required": [
+                "d"
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "a": 1
+          },
+          {
+            "a": 1,
+            "b": 2
+          },
+          {
+            "c": 1
+          },
+          {
+            "c": 1,
+            "d": 2
+          }
+        ],
+        "options": {
+          "draft": "2020-12"
+        }
+      },
+      {
+        "name": "format_annotation_off",
+        "op": "compile",
+        "schema": {
+          "type": "string",
+          "format": "email"
+        },
+        "values": [
+          "not an email",
+          "a@example.com"
+        ]
+      },
+      {
+        "name": "format_email_on",
+        "op": "compile",
+        "schema": {
+          "type": "string",
+          "format": "email"
+        },
+        "values": [
+          "not an email",
+          "a@example.com",
+          "x@y"
+        ],
+        "options": {
+          "formats": true
+        }
+      },
+      {
+        "name": "format_formats_subset",
+        "op": "compile",
+        "schema": {
+          "type": "string",
+          "format": "email"
+        },
+        "values": [
+          "a@example.com",
+          "bad"
+        ],
+        "options": {
+          "formats": [
+            "email"
+          ]
+        }
+      },
+      {
+        "name": "format_date_time",
+        "op": "compile",
+        "schema": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "values": [
+          "2020-12-12T20:20:40+00:00",
+          "2020-02-30T00:00:00Z",
+          "2020-12-12 20:20:40Z"
+        ],
+        "options": {
+          "formats": true
+        }
+      },
+      {
+        "name": "format_url_fragment",
+        "op": "compile",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "url"
+            },
+            {
+              "type": "string",
+              "format": "json-pointer-uri-fragment"
+            }
+          ]
+        },
+        "values": [
+          "https://example.com/a?b=1",
+          "not a url",
+          "#/a/b~1c",
+          "#/a b",
+          "/a"
+        ],
+        "options": {
+          "formats": true
+        }
+      },
+      {
+        "name": "anchor_ref",
+        "op": "compile",
+        "schema": {
+          "$defs": {
+            "positive": {
+              "$anchor": "pos",
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "type": "object",
+          "properties": {
+            "n": {
+              "$ref": "#pos"
+            }
+          }
+        },
+        "values": [
+          {
+            "n": 2
+          },
+          {
+            "n": -1
+          },
+          {
+            "n": "x"
+          }
+        ]
+      },
+      {
+        "name": "dynamic_ref_tree",
+        "op": "compile",
+        "schema": {
+          "$id": "https://example.com/tree",
+          "$dynamicAnchor": "node",
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "string"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$dynamicRef": "#node"
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "data": "a",
+            "children": [
+              {
+                "data": "b",
+                "children": []
+              }
+            ]
+          },
+          {
+            "data": "a",
+            "children": [
+              {
+                "data": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "name": "dynamic_ref_nested_override",
+        "op": "compile",
+        "schema": {
+          "$id": "https://example.com/root.json",
+          "$dynamicAnchor": "node",
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "string"
+            },
+            "children": {
+              "$ref": "list.json"
+            }
+          },
+          "$defs": {
+            "list": {
+              "$id": "list.json",
+              "type": "array",
+              "items": {
+                "$dynamicRef": "#node"
+              }
+            },
+            "override": {
+              "$id": "strict.json",
+              "$dynamicAnchor": "node",
+              "type": "object",
+              "properties": {
+                "value": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "value"
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "data": "a",
+            "children": []
+          }
+        ]
+      },
+      {
+        "name": "unevaluated_props",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "number"
+            }
+          },
+          "allOf": [
+            {
+              "properties": {
+                "b": {
+                  "type": "string"
+                }
+              }
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "values": [
+          {
+            "a": 1,
+            "b": "x"
+          },
+          {
+            "a": 1,
+            "c": 2
+          },
+          {
+            "a": 1,
+            "b": 3
+          }
+        ]
+      },
+      {
+        "name": "unevaluated_props_schema",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "number"
+            }
+          },
+          "unevaluatedProperties": {
+            "type": "string"
+          }
+        },
+        "values": [
+          {
+            "a": 1,
+            "b": "x"
+          },
+          {
+            "a": 1,
+            "b": 2
+          }
+        ]
+      },
+      {
+        "name": "unevaluated_props_anyof",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "anyOf": [
+            {
+              "properties": {
+                "a": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "a"
+              ]
+            },
+            {
+              "properties": {
+                "b": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "b"
+              ]
+            }
+          ],
+          "unevaluatedProperties": false
+        },
+        "values": [
+          {
+            "a": 1
+          },
+          {
+            "b": "x"
+          },
+          {
+            "a": 1,
+            "b": "x",
+            "c": 2
+          }
+        ]
+      },
+      {
+        "name": "unevaluated_items",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            }
+          ],
+          "allOf": [
+            {
+              "prefixItems": [
+                true,
+                {
+                  "type": "number"
+                }
+              ]
+            }
+          ],
+          "unevaluatedItems": false
+        },
+        "values": [
+          [
+            "a",
+            1
+          ],
+          [
+            "a",
+            1,
+            2
+          ],
+          [
+            "a",
+            1,
+            2,
+            3
+          ]
+        ]
+      },
+      {
+        "name": "unevaluated_items_contains",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "contains": {
+            "type": "number"
+          },
+          "minContains": 1,
+          "unevaluatedItems": {
+            "type": "string"
+          }
+        },
+        "values": [
+          [
+            1,
+            "a"
+          ],
+          [
+            1,
+            2
+          ],
+          [
+            "a"
+          ]
+        ]
+      },
+      {
+        "name": "contains_messages",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "contains": {
+            "type": "number"
+          }
+        },
+        "values": [
+          [
+            "a"
+          ]
+        ]
+      },
+      {
+        "name": "contains_messages_min",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "contains": {
+            "type": "number"
+          },
+          "minContains": 2
+        },
+        "values": [
+          [
+            "a",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "contains_messages_max",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "contains": {
+            "type": "string"
+          },
+          "maxContains": 0,
+          "minContains": 0
+        },
+        "values": [
+          [
+            "a"
+          ]
+        ]
+      },
+      {
+        "name": "contains_messages_range",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "contains": {
+            "type": "number"
+          },
+          "minContains": 1,
+          "maxContains": 3
+        },
+        "values": [
+          [
+            "a"
+          ]
+        ]
+      },
+      {
+        "name": "enum_many",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "e": {
+              "type": "string",
+              "enum": [
+                "v0",
+                "v1",
+                "v2",
+                "v3",
+                "v4",
+                "v5",
+                "v6",
+                "v7",
+                "v8",
+                "v9",
+                "v10",
+                "v11",
+                "v12",
+                "v13",
+                "v14",
+                "v15",
+                "v16",
+                "v17",
+                "v18",
+                "v19",
+                "v20",
+                "v21",
+                "v22",
+                "v23",
+                "v24"
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "e": "v24"
+          },
+          {
+            "e": "v25"
+          }
+        ]
+      },
+      {
+        "name": "oneof_blame",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "where": {
+              "$ref": "#/$defs/F"
+            }
+          },
+          "$defs": {
+            "F": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "properties": {
+                    "field": {
+                      "type": "string"
+                    },
+                    "eq": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "field",
+                    "eq"
+                  ],
+                  "additionalProperties": false
+                },
+                {
+                  "type": "object",
+                  "properties": {
+                    "and": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/$defs/F"
+                      }
+                    }
+                  },
+                  "required": [
+                    "and"
+                  ],
+                  "additionalProperties": false
+                }
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "where": {
+              "and": [
+                {
+                  "field": "a",
+                  "eq": 1,
+                  "x": 2
+                }
+              ]
+            }
+          },
+          {
+            "where": {
+              "and": [
+                {
+                  "field": "a",
+                  "eq": "b"
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "shared_ref_errors",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "$ref": "#/$defs/P"
+            },
+            "b": {
+              "$ref": "#/$defs/P"
+            }
+          },
+          "$defs": {
+            "P": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "a": {
+              "n": "x"
+            },
+            "b": {
+              "n": "x"
+            }
+          }
+        ]
+      },
+      {
+        "name": "malformed_schema",
+        "op": "compile",
+        "schema": {
+          "properties": {
+            "a": 1
+          }
+        },
+        "values": []
+      },
+      {
+        "name": "malformed_root",
+        "op": "compile",
+        "schema": 3,
+        "values": []
+      },
+      {
+        "name": "false_schema",
+        "op": "compile",
+        "schema": false,
+        "values": [
+          null,
+          1
+        ]
+      },
+      {
+        "name": "true_schema",
+        "op": "compile",
+        "schema": true,
+        "values": [
+          null,
+          1,
+          "x"
+        ]
+      },
+      {
+        "name": "type_array_words",
+        "op": "compile",
+        "schema": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "values": [
+          "a",
+          null,
+          1
+        ]
+      },
+      {
+        "name": "type_unknown",
+        "op": "compile",
+        "schema": {
+          "type": "constructor"
+        },
+        "values": [
+          1,
+          "x"
+        ]
+      },
+      {
+        "name": "nan_number",
+        "op": "compile",
+        "schema": {
+          "type": "number"
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "number",
+            "value": "NaN"
+          },
+          {
+            "__piSchemaSpecial": "number",
+            "value": "Infinity"
+          },
+          1,
+          1.5
+        ]
+      },
+      {
+        "name": "multiple_decimals",
+        "op": "compile",
+        "schema": {
+          "type": "number",
+          "multipleOf": 0.0001
+        },
+        "values": [
+          0.0075,
+          0.00751,
+          1.2,
+          0
+        ]
+      },
+      {
+        "name": "bigint_union",
+        "op": "compile",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "bigint",
+              "minimum": {
+                "__piSchemaSpecial": "bigint",
+                "value": "0"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "5"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "0"
+          },
+          null,
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "-1"
+          },
+          5,
+          "5",
+          {
+            "__piSchemaSpecial": "undefined"
+          }
+        ]
+      },
+      {
+        "name": "bigint_errors",
+        "op": "compile",
+        "schema": {
+          "type": "bigint",
+          "minimum": {
+            "__piSchemaSpecial": "bigint",
+            "value": "0"
+          },
+          "maximum": {
+            "__piSchemaSpecial": "bigint",
+            "value": "10"
+          },
+          "multipleOf": {
+            "__piSchemaSpecial": "bigint",
+            "value": "5"
+          }
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "10"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "7"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "-2"
+          },
+          2
+        ]
+      },
+      {
+        "name": "bigint_multiple_large",
+        "op": "compile",
+        "schema": {
+          "type": "bigint",
+          "multipleOf": {
+            "__piSchemaSpecial": "bigint",
+            "value": "5"
+          }
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "10000000000000000000000000000000000000000"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "10000000000000000000000000000000000000001"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "name": "bytes_schema",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "type": "bytes",
+              "maxLength": 4
+            }
+          }
+        },
+        "values": [
+          {
+            "data": {
+              "__piSchemaSpecial": "bytes",
+              "base64": "AQIDBA=="
+            }
+          },
+          {
+            "data": {
+              "__piSchemaSpecial": "bytes",
+              "base64": "AQIDBAU="
+            }
+          },
+          {
+            "data": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "name": "bytes_not_object",
+        "op": "compile",
+        "schema": {
+          "type": "object"
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bytes",
+            "base64": "AQ=="
+          },
+          {}
+        ]
+      },
+      {
+        "name": "undefined_required",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "selection": {
+              "const": "average"
+            },
+            "principalId": {
+              "type": "undefined"
+            }
+          },
+          "required": [
+            "selection",
+            "principalId"
+          ],
+          "additionalProperties": false
+        },
+        "values": [
+          {
+            "selection": "average",
+            "principalId": {
+              "__piSchemaSpecial": "undefined"
+            }
+          },
+          {
+            "selection": "average"
+          },
+          {
+            "selection": "average",
+            "principalId": "x"
+          },
+          {
+            "selection": "average",
+            "principalId": null
+          }
+        ]
+      },
+      {
+        "name": "undefined_union_required",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "undefined"
+                }
+              ]
+            }
+          },
+          "required": [
+            "a"
+          ],
+          "additionalProperties": false
+        },
+        "values": [
+          {
+            "a": {
+              "__piSchemaSpecial": "undefined"
+            }
+          },
+          {},
+          {
+            "a": "x"
+          },
+          {
+            "a": null
+          }
+        ]
+      },
+      {
+        "name": "undefined_optional",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false
+        },
+        "values": [
+          {
+            "name": {
+              "__piSchemaSpecial": "undefined"
+            }
+          },
+          {
+            "name": "x"
+          },
+          {
+            "name": null
+          }
+        ]
+      },
+      {
+        "name": "coerce_basic",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "count": {
+              "type": "number"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          "required": [
+            "count",
+            "tags"
+          ]
+        },
+        "values": [
+          {
+            "count": "42",
+            "tags": "a"
+          },
+          {
+            "count": "many",
+            "name": 7
+          },
+          {
+            "count": 1,
+            "tags": [
+              "x"
+            ]
+          }
+        ],
+        "options": {
+          "coerce": true
+        },
+        "identityPaths": [
+          [
+            "count"
+          ],
+          [
+            "tags"
+          ]
+        ]
+      },
+      {
+        "name": "coerce_same",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "c": {
+              "type": "string"
+            }
+          }
+        },
+        "values": [
+          {
+            "a": {
+              "b": [
+                1,
+                2
+              ]
+            },
+            "c": "x"
+          },
+          {
+            "a": {
+              "b": [
+                "1",
+                2
+              ]
+            },
+            "c": "x"
+          }
+        ],
+        "options": {
+          "coerce": true
+        },
+        "identityPaths": [
+          [
+            "a"
+          ],
+          [
+            "c"
+          ],
+          [
+            "a",
+            "b"
+          ]
+        ]
+      },
+      {
+        "name": "coerce_optional_nulls",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "offset": {
+              "type": "number"
+            },
+            "nullable": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "metadata": {
+              "type": "object",
+              "properties": {
+                "enabled": {
+                  "type": "boolean"
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "values": [
+          {
+            "path": "file.txt",
+            "offset": null,
+            "nullable": null,
+            "metadata": {
+              "enabled": null
+            }
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_optional_nulls_nested",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "entry": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "required": [
+            "entry"
+          ]
+        },
+        "values": [
+          {
+            "entry": {
+              "n": null
+            }
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_ref_null_keep",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "$ref": "#/$defs/value"
+            }
+          },
+          "$defs": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "value": null
+          },
+          {
+            "value": "12"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_array_nulls",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a"
+            ]
+          }
+        },
+        "values": [
+          [
+            {
+              "a": "x",
+              "b": null
+            }
+          ]
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_primitives",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "number"
+            },
+            "i": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "boolean"
+            },
+            "s": {
+              "type": "string"
+            },
+            "z": {
+              "type": "null"
+            }
+          }
+        },
+        "values": [
+          {
+            "n": "42",
+            "i": "3.5",
+            "b": "1",
+            "s": 42,
+            "z": "null"
+          },
+          {
+            "n": "",
+            "i": 1.5,
+            "b": "FALSE",
+            "s": null,
+            "z": "null"
+          },
+          {
+            "n": null,
+            "i": true,
+            "b": "0",
+            "s": true,
+            "z": ""
+          },
+          {
+            "n": true,
+            "i": "42.1",
+            "b": 1,
+            "s": false,
+            "z": false
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_union",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "u": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "v": {
+              "oneOf": [
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "number"
+                }
+              ]
+            },
+            "w": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "x": {
+              "type": [
+                "boolean",
+                "number"
+              ]
+            },
+            "y": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "u": "42",
+            "v": "1",
+            "w": "5",
+            "x": "1",
+            "y": null
+          },
+          {
+            "u": "null",
+            "v": null,
+            "w": null,
+            "x": "1",
+            "y": "a"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_allof",
+        "op": "compile",
+        "schema": {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "boolean"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "values": [
+          {
+            "a": "1",
+            "b": "true"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_pattern_additional",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "number"
+            }
+          },
+          "patternProperties": {
+            "^n_": {
+              "type": "number"
+            }
+          },
+          "additionalProperties": {
+            "type": "boolean"
+          }
+        },
+        "values": [
+          {
+            "a": "1",
+            "n_x": "2",
+            "other": "true"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_const_enum",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "const": 1
+            },
+            "e": {
+              "enum": [
+                1,
+                2,
+                "hello"
+              ]
+            },
+            "f": {
+              "const": "1"
+            },
+            "g": {
+              "const": true
+            }
+          }
+        },
+        "values": [
+          {
+            "c": "1",
+            "e": "2",
+            "f": 1,
+            "g": "true"
+          },
+          {
+            "c": "2",
+            "e": "world",
+            "f": 2,
+            "g": 1
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_bigint_undefined",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "bigint",
+              "minimum": {
+                "__piSchemaSpecial": "bigint",
+                "value": "0"
+              }
+            },
+            "u": {
+              "type": "undefined"
+            }
+          }
+        },
+        "values": [
+          {
+            "n": "42",
+            "u": null
+          },
+          {
+            "n": "12n",
+            "u": 0
+          },
+          {
+            "n": "12.9",
+            "u": "null"
+          },
+          {
+            "n": true,
+            "u": false
+          },
+          {
+            "n": "x",
+            "u": "x"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_tuple",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "type": "array",
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ],
+              "items": false
+            }
+          }
+        },
+        "values": [
+          {
+            "t": [
+              "1",
+              "true"
+            ]
+          },
+          {
+            "t": "1"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_recursive",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "$ref": "#/$defs/Tree"
+            }
+          },
+          "$defs": {
+            "Tree": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Tree"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "t": [
+              "a",
+              [
+                "b"
+              ]
+            ]
+          },
+          {
+            "t": 5
+          },
+          {
+            "t": [
+              5
+            ]
+          },
+          {
+            "t": {}
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_recursive_json",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "data": {
+              "$ref": "#/$defs/Json"
+            }
+          },
+          "required": [
+            "data"
+          ],
+          "$defs": {
+            "Json": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/Json"
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "$ref": "#/$defs/Json"
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "data": {
+              "a": [
+                1,
+                null
+              ]
+            }
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_unresolved",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "t": {
+              "$ref": "#/definitions/Missing"
+            }
+          }
+        },
+        "values": [
+          {
+            "t": "1"
+          }
+        ],
+        "options": {
+          "coerce": true,
+          "unresolvedRefs": "reject"
+        }
+      },
+      {
+        "name": "coerce_union_members",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "integer"
+            }
+          },
+          "anyOf": [
+            {
+              "required": [
+                "a"
+              ]
+            },
+            {
+              "required": [
+                "b"
+              ]
+            }
+          ]
+        },
+        "values": [
+          {
+            "a": "3.5"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_union_node_props",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "c": {
+              "type": "integer"
+            }
+          },
+          "required": [
+            "c"
+          ],
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "a": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer"
+                  }
+                }
+              },
+              "required": [
+                "a"
+              ]
+            },
+            {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "b"
+              ]
+            }
+          ]
+        },
+        "values": [
+          {
+            "a": "3",
+            "c": "2"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_nested_identity",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "object",
+              "properties": {
+                "b": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                }
+              }
+            },
+            "c": {
+              "type": "object",
+              "properties": {
+                "d": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "a": {
+              "b": [
+                1,
+                2
+              ]
+            },
+            "c": {
+              "d": "1"
+            }
+          }
+        ],
+        "options": {
+          "coerce": true
+        },
+        "identityPaths": [
+          [
+            "a"
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            "c"
+          ],
+          [
+            "c",
+            "d"
+          ]
+        ]
+      },
+      {
+        "name": "errors_string",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "s": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 4,
+              "pattern": "^a+$",
+              "format": "email"
+            }
+          }
+        },
+        "values": [
+          {
+            "s": "a"
+          },
+          {
+            "s": "abcde"
+          },
+          {
+            "s": "bbb"
+          },
+          {
+            "s": "aa"
+          }
+        ],
+        "options": {
+          "formats": true
+        }
+      },
+      {
+        "name": "errors_number",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "number",
+              "minimum": 1,
+              "maximum": 5,
+              "exclusiveMinimum": 0,
+              "exclusiveMaximum": 6,
+              "multipleOf": 2
+            }
+          }
+        },
+        "values": [
+          {
+            "n": 0
+          },
+          {
+            "n": 7
+          },
+          {
+            "n": 5.5
+          },
+          {
+            "n": 6
+          },
+          {
+            "n": 3
+          },
+          {
+            "n": 2
+          }
+        ]
+      },
+      {
+        "name": "errors_array",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "array",
+              "minItems": 2,
+              "maxItems": 3,
+              "uniqueItems": true,
+              "prefixItems": [
+                {
+                  "type": "string"
+                }
+              ],
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "a": [
+              "x"
+            ]
+          },
+          {
+            "a": [
+              "x",
+              1,
+              2,
+              3
+            ]
+          },
+          {
+            "a": [
+              "x",
+              "x"
+            ]
+          },
+          {
+            "a": [
+              "x",
+              1
+            ]
+          },
+          {
+            "a": [
+              1,
+              2
+            ]
+          }
+        ]
+      },
+      {
+        "name": "errors_object",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "o": {
+              "type": "object",
+              "minProperties": 1,
+              "maxProperties": 2,
+              "propertyNames": {
+                "pattern": "^[a-z]+$"
+              },
+              "additionalProperties": false,
+              "properties": {
+                "a": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "a"
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "o": {
+              "a": 1,
+              "Bad": 2
+            }
+          },
+          {
+            "o": {}
+          },
+          {
+            "o": {
+              "a": 1,
+              "b": 2,
+              "c": 3
+            }
+          },
+          {
+            "o": {
+              "a": 1,
+              "b": 2
+            }
+          }
+        ]
+      },
+      {
+        "name": "errors_type_names",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "s": {
+              "type": "string"
+            },
+            "i": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "boolean"
+            },
+            "n": {
+              "type": "null"
+            },
+            "arr": {
+              "type": "array"
+            },
+            "obj": {
+              "type": "object"
+            }
+          }
+        },
+        "values": [
+          {
+            "s": 1,
+            "i": 1,
+            "b": "x",
+            "n": false,
+            "arr": {},
+            "obj": []
+          },
+          {
+            "s": null,
+            "i": null,
+            "b": null,
+            "n": null,
+            "arr": null,
+            "obj": null
+          }
+        ]
+      },
+      {
+        "name": "errors_not_if",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "not": {
+                "type": "string"
+              }
+            },
+            "y": {
+              "if": {
+                "type": "number"
+              },
+              "then": {
+                "minimum": 10
+              },
+              "else": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "x": "a"
+          },
+          {
+            "x": 1,
+            "y": 5
+          },
+          {
+            "x": 1,
+            "y": "ok"
+          }
+        ]
+      },
+      {
+        "name": "errors_unions",
+        "op": "compile",
+        "schema": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          ]
+        },
+        "values": [
+          true,
+          1,
+          "a"
+        ]
+      },
+      {
+        "name": "errors_oneof_multi",
+        "op": "compile",
+        "schema": {
+          "oneOf": [
+            {
+              "type": "number"
+            },
+            {
+              "minimum": 0
+            }
+          ]
+        },
+        "values": [
+          1,
+          -1,
+          "x"
+        ]
+      },
+      {
+        "name": "errors_unevaluated",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "number"
+            }
+          },
+          "unevaluatedProperties": false
+        },
+        "values": [
+          {
+            "a": 1,
+            "b": 2
+          }
+        ]
+      },
+      {
+        "name": "errors_unevaluated_items",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "string"
+            }
+          ],
+          "unevaluatedItems": false
+        },
+        "values": [
+          [
+            "a",
+            1
+          ]
+        ]
+      },
+      {
+        "name": "errors_lengths_emoji",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "s": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 2
+            }
+          }
+        },
+        "values": [
+          {
+            "s": "😀"
+          },
+          {
+            "s": "😀a"
+          },
+          {
+            "s": "a😀"
+          }
+        ]
+      },
+      {
+        "name": "errors_max_contains",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "contains": {
+            "type": "number"
+          },
+          "maxContains": 1
+        },
+        "values": [
+          [
+            1,
+            2
+          ]
+        ]
+      },
+      {
+        "name": "coerce_array_wrap",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "b": {
+              "type": "array",
+              "items": {
+                "type": "boolean"
+              }
+            },
+            "c": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "d": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "a": "1",
+            "b": true,
+            "c": true,
+            "d": null
+          },
+          {
+            "a": 42,
+            "b": 0,
+            "c": 42,
+            "d": false
+          },
+          {
+            "a": [],
+            "b": "hello",
+            "c": {
+              "x": 1
+            },
+            "d": [
+              1,
+              2
+            ]
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_array_items",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "values": [
+          [
+            1,
+            3.14,
+            "1",
+            "3.14",
+            true,
+            false,
+            "true",
+            "false",
+            "hello"
+          ]
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_array_bools",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "boolean"
+          }
+        },
+        "values": [
+          [
+            1,
+            3.14,
+            "1",
+            "3.14",
+            true,
+            false,
+            "true",
+            "false",
+            "hello"
+          ]
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_array_strings",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "values": [
+          [
+            1,
+            3.14,
+            "1",
+            "3.14",
+            true,
+            false,
+            "true",
+            "false",
+            "hello"
+          ]
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_intersect",
+        "op": "compile",
+        "schema": {
+          "allOf": [
+            {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "y": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "values": [
+          {
+            "x": "1",
+            "y": "2"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_intersect_scalar",
+        "op": "compile",
+        "schema": {
+          "allOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "x": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            },
+            {
+              "type": "object",
+              "properties": {
+                "y": {
+                  "type": "number"
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "values": [
+          "123"
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_literals",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "s1": {
+              "const": "1"
+            },
+            "s2": {
+              "const": "true"
+            },
+            "n1": {
+              "const": 3.14
+            },
+            "n2": {
+              "const": 1
+            },
+            "n3": {
+              "const": 0
+            },
+            "b1": {
+              "const": true
+            },
+            "b2": {
+              "const": false
+            }
+          }
+        },
+        "values": [
+          {
+            "s1": 1,
+            "s2": true,
+            "n1": "3.14",
+            "n2": true,
+            "n3": false,
+            "b1": 1,
+            "b2": "false"
+          },
+          {
+            "s1": 2,
+            "s2": false,
+            "n1": "3.15",
+            "n2": true,
+            "n3": true,
+            "b1": "0",
+            "b2": "0"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_pattern_record",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "patternProperties": {
+            "^-?(?:0|[1-9][0-9]*)$": {
+              "type": "boolean"
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "values": [
+          {
+            "1": "true",
+            "-2": "false",
+            "x": 7
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_pattern_union",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "patternProperties": {
+            "^n_": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          },
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "values": [
+          {
+            "n_a": "5",
+            "other": 7
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_optional_null_keep_pattern",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "additionalProperties": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          }
+        },
+        "values": [
+          {
+            "n": null
+          },
+          {
+            "n": "5"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_optional_null_pattern",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "patternProperties": {
+            "^entry$": {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "values": [
+          {
+            "entry": {
+              "n": null
+            }
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_tuple_nulls",
+        "op": "compile",
+        "schema": {
+          "type": "array",
+          "prefixItems": [
+            {
+              "type": "object",
+              "properties": {
+                "n": {
+                  "type": "integer"
+                }
+              },
+              "required": []
+            }
+          ]
+        },
+        "values": [
+          [
+            {
+              "n": null
+            }
+          ]
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_scalar_recursive",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "anyOf": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/properties/value"
+                  }
+                }
+              ]
+            }
+          },
+          "required": [
+            "value"
+          ]
+        },
+        "values": [
+          {
+            "value": "42"
+          },
+          {
+            "value": [
+              "1",
+              [
+                "2"
+              ]
+            ]
+          },
+          {
+            "value": {}
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_num_strings",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "number"
+            },
+            "b": {
+              "type": "number"
+            },
+            "c": {
+              "type": "number"
+            },
+            "d": {
+              "type": "number"
+            },
+            "e": {
+              "type": "number"
+            },
+            "f": {
+              "type": "number"
+            },
+            "g": {
+              "type": "number"
+            }
+          }
+        },
+        "values": [
+          {
+            "a": "0x10",
+            "b": "0b101",
+            "c": "0o17",
+            "d": " 42 ",
+            "e": "Infinity",
+            "f": "4x",
+            "g": "-0"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_boolean_strings",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "boolean"
+            },
+            "b": {
+              "type": "boolean"
+            },
+            "c": {
+              "type": "boolean"
+            },
+            "d": {
+              "type": "boolean"
+            },
+            "e": {
+              "type": "boolean"
+            }
+          }
+        },
+        "values": [
+          {
+            "a": "TRUE",
+            "b": "0",
+            "c": "1",
+            "d": 2,
+            "e": null
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_null_values",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "null"
+            }
+          }
+        },
+        "values": [
+          {
+            "n": "NULL"
+          },
+          {
+            "n": "undefined"
+          },
+          {
+            "n": "nil"
+          },
+          {
+            "n": 0
+          },
+          {
+            "n": false
+          },
+          {
+            "n": true
+          },
+          {
+            "n": 1
+          },
+          {
+            "n": null
+          },
+          {
+            "n": "0"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_bigint_values",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "n": {
+              "type": "bigint"
+            }
+          }
+        },
+        "values": [
+          {
+            "n": "123"
+          },
+          {
+            "n": "123n"
+          },
+          {
+            "n": -4.9
+          },
+          {
+            "n": true
+          },
+          {
+            "n": null
+          },
+          {
+            "n": "hello"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_undefined_values",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "u": {
+              "type": "undefined"
+            }
+          }
+        },
+        "values": [
+          {
+            "u": null
+          },
+          {
+            "u": 0
+          },
+          {
+            "u": false
+          },
+          {
+            "u": ""
+          },
+          {
+            "u": "0"
+          },
+          {
+            "u": "null"
+          },
+          {
+            "u": "undefined"
+          },
+          {
+            "u": "x"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_enum_object",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "x": {
+              "enum": [
+                1,
+                2,
+                "hello"
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "x": "1"
+          },
+          {
+            "x": "2"
+          },
+          {
+            "x": "hello"
+          },
+          {
+            "x": "world"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_defs_ref",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "item": {
+              "$ref": "#/$defs/item"
+            }
+          },
+          "$defs": {
+            "item": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "integer"
+                }
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "item": {
+              "id": "7"
+            }
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_relative_dynamic_ref",
+        "op": "compile",
+        "schema": {
+          "$id": "https://example.com/root.json",
+          "$dynamicAnchor": "node",
+          "type": "object",
+          "properties": {
+            "count": {
+              "$ref": "defs/n.json"
+            },
+            "children": {
+              "type": "array",
+              "items": {
+                "$dynamicRef": "#node"
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "count": "2"
+          },
+          {
+            "count": "3",
+            "children": [
+              {
+                "count": "4"
+              }
+            ]
+          }
+        ],
+        "options": {
+          "coerce": true,
+          "schemas": {
+            "https://example.com/defs/n.json": {
+              "type": "integer"
+            }
+          }
+        }
+      },
+      {
+        "name": "coerce_nullable_array",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "v": {
+              "type": [
+                "array",
+                "null"
+              ],
+              "items": {
+                "type": "string"
+              }
+            }
+          }
+        },
+        "values": [
+          {
+            "v": null
+          },
+          {
+            "v": "a"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "coerce_member_null_keep",
+        "op": "compile",
+        "schema": {
+          "type": "object",
+          "properties": {
+            "value": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            }
+          }
+        },
+        "values": [
+          {
+            "value": null
+          },
+          {
+            "value": "5"
+          }
+        ],
+        "options": {
+          "coerce": true
+        }
+      },
+      {
+        "name": "bigint_bounds_mixed",
+        "op": "compile",
+        "schema": {
+          "anyOf": [
+            {
+              "type": "bigint",
+              "minimum": 0.5,
+              "maximum": 10
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "1"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "10"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "0"
+          },
+          0.5,
+          1
+        ]
+      },
+      {
+        "name": "bigint_multiple_zero",
+        "op": "compile",
+        "schema": {
+          "type": "bigint",
+          "multipleOf": {
+            "__piSchemaSpecial": "bigint",
+            "value": "0"
+          }
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "4"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "0"
+          }
+        ]
+      },
+      {
+        "name": "bigint_multiple_fraction",
+        "op": "compile",
+        "schema": {
+          "type": "bigint",
+          "multipleOf": 0.5
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "3"
+          },
+          {
+            "__piSchemaSpecial": "bigint",
+            "value": "4"
+          }
+        ]
+      },
+      {
+        "name": "undefined_only",
+        "op": "compile",
+        "schema": {
+          "type": "undefined"
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "undefined"
+          },
+          null,
+          "x",
+          0
+        ]
+      },
+      {
+        "name": "bytes_lengths",
+        "op": "compile",
+        "schema": {
+          "type": "bytes",
+          "minLength": 2,
+          "maxLength": 3
+        },
+        "values": [
+          {
+            "__piSchemaSpecial": "bytes",
+            "base64": "AQ=="
+          },
+          {
+            "__piSchemaSpecial": "bytes",
+            "base64": "AQI="
+          },
+          {
+            "__piSchemaSpecial": "bytes",
+            "base64": "AQIDBA=="
+          },
+          [
+            1,
+            2
+          ],
+          null
+        ]
+      },
+      {
+        "name": "builders_suite",
+        "op": "builders"
+      },
+      {
+        "name": "equal_suite",
+        "op": "equal",
+        "pairs": [
+          [
+            1,
+            1
+          ],
+          [
+            "a",
+            "b"
+          ],
+          [
+            null,
+            null
+          ],
+          [
+            null,
+            {
+              "__piSchemaSpecial": "undefined"
+            }
+          ],
+          [
+            {
+              "a": 1,
+              "b": [
+                1,
+                {
+                  "c": 2
+                }
+              ]
+            },
+            {
+              "b": [
+                1,
+                {
+                  "c": 2
+                }
+              ],
+              "a": 1
+            }
+          ],
+          [
+            {
+              "a": 1
+            },
+            {
+              "a": 1,
+              "b": 2
+            }
+          ],
+          [
+            [
+              1,
+              2
+            ],
+            [
+              2,
+              1
+            ]
+          ],
+          [
+            [
+              1
+            ],
+            {
+              "0": 1
+            }
+          ],
+          [
+            {},
+            []
+          ],
+          [
+            {
+              "a": {
+                "__piSchemaSpecial": "undefined"
+              }
+            },
+            {}
+          ],
+          [
+            {
+              "__piSchemaSpecial": "bigint",
+              "value": "1"
+            },
+            {
+              "__piSchemaSpecial": "bigint",
+              "value": "1"
+            }
+          ],
+          [
+            {
+              "__piSchemaSpecial": "bigint",
+              "value": "1"
+            },
+            1
+          ]
+        ]
+      }
+    ]
+  }
+}
