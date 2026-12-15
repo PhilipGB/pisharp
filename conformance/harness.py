@@ -182,6 +182,23 @@ def run_scenario(scenario: dict[str, Any], runner: str, request_delay: float | N
     return run_single_scenario(scenario, runner, request_delay)
 
 
+_PROBE_UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+
+def normalize_telemetry_probe(value: Any) -> Any:
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            if k in ("startedMs", "endedMs", "timeMs", "intervalMs"):
+                out[k] = "<TIME>"
+            else:
+                out[k] = normalize_telemetry_probe(v)
+        return out
+    if isinstance(value, list):
+        return [normalize_telemetry_probe(v) for v in value]
+    if isinstance(value, str):
+        return _PROBE_UUID_RE.sub("<UUID>", value)
+    return value
+
 def run_probe_scenario(scenario: dict[str, Any], runner: str) -> dict[str, Any]:
     tmp = make_temp_dir("pi-conformance-")
     try:
@@ -223,6 +240,8 @@ def run_probe_scenario(scenario: dict[str, Any], runner: str) -> dict[str, Any]:
                 out["output"] = parsed
             else:
                 out["output"] = replace_paths(normalize_value(parsed, scenario), str(tmp), str(proj), str(agent))
+            if scenario["probe"] == "telemetry":
+                out["output"] = normalize_telemetry_probe(out["output"])
         return out
     finally:
         shutil.rmtree(tmp, ignore_errors=True)

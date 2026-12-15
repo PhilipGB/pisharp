@@ -983,7 +983,8 @@ rows:
     source: packages/telemetry/src/
     spec: spec/telemetry.md
     tests: conformance/tests/test_telemetry.py
-    status: Open
+    evidence: ['conformance/fixtures/telemetry_contracts']
+    status: Verified
   - id: DURABLE-001
     title: 'pi-durable conversation/task/document runtime, storage (sqlite/jsonl), persistence/resume, hooks, compaction'
     package: durable
