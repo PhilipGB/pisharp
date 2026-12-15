@@ -33,15 +33,15 @@
   Pi events/session persistence/retries/parallel tools, built-in read/write/edit/bash/grep/find/ls
   tools, JSONL session tree/migration/lifecycle, JSON/print/RPC basic modes, MAF `AIAgent` and
   `IChatClient` adapters, architecture tests.
-- Verified conformance fixtures (98): basic/print/json modes, CLI/help/version/list-models/stdin/
+- Verified conformance fixtures (105): basic/print/json modes, CLI/help/version/list-models/stdin/
   @files/errors, OpenAI streaming/reasoning/usage/errors/retries/multi-tools/unknown-tool/length,
   Anthropic basic/tool-use/thinking/cache/errors, read/edit/fuzzy/errors/bash/grep/find/ls tools,
   session persistence/migration/lifecycle, RPC basic command set plus manual compaction and
   clone/new_session/switch_session ops, threshold/pre-prompt/overflow auto-compaction, config
   resources/trust/prompts/skills, auth CLI check/print/logout/errors, OpenAI Responses basic/tools/reasoning/errors, Google Generative AI basic/thinking/tools/errors,
   Pi Messages basic/tools/errors, Mistral basic/tools/errors, session CLI flows/conflicts/dir, tool read/search/bash-edit edge cases, models.json extended/command auth and model
-  resolution/defaults, RPC bash/abort/retry abort/concurrent dispatch, CLI/RPC HTML session export, live stream abort, queue modes/steering/follow-up, tool validation/edit overlap, abort during tool/queued runs, Azure Responses/completions config and missing-key guidance.
-- Matrix: 44/130 rows Verified with fixture evidence; 86 Open.
+  resolution/defaults, RPC bash/abort/retry abort/concurrent dispatch, CLI/RPC HTML session export, live stream abort, queue modes/steering/follow-up, tool validation/edit overlap, abort during tool/queued runs, Azure Responses/completions config and missing-key guidance, Google Vertex and Interactions provider parity.
+- Matrix: 46/130 rows Verified with fixture evidence; 84 Open.
 
 ## Outstanding work
 
@@ -52,7 +52,7 @@
 - Branch summaries and extension compaction hooks (auto-compaction threshold/overflow done).
 - Config/resources remaining: themes/keybindings, virtual models, full skill ignore/validation
   diagnostics, OAuth login/refresh (auth check/print/logout implemented).
-- Remaining providers: Codex, Google Vertex/Interactions, Bedrock, deferred, faux,
+- Remaining providers: Codex, Bedrock, deferred, faux,
   image/classifier models, caching/cache warming.
 - Extensions JavaScript host, MCP client/extension, codemode, packages, tool_search.
 - Interactive TUI, terminal capabilities, themes/keybindings, session export.

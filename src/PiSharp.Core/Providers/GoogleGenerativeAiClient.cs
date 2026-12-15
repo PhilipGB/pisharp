@@ -11,6 +11,43 @@ namespace PiSharp.Core.Providers;
 
 public sealed class GoogleGenerativeAiClient : ILlmClient
 {
+    private readonly bool _vertex;
+    public GoogleGenerativeAiClient() { }
+    public GoogleGenerativeAiClient(bool vertex) { _vertex = vertex; }
+
+    private static string? EnvGet(LlmRequestOptions options, string name)
+    {
+        if (options.Env is not null && options.Env.TryGetValue(name, out var v) && !string.IsNullOrEmpty(v)) return v;
+        var p = Environment.GetEnvironmentVariable(name);
+        return string.IsNullOrEmpty(p) ? null : p;
+    }
+
+    private static bool BaseUrlHasVersion(string baseUrl)
+    {
+        if (Uri.TryCreate(baseUrl, UriKind.Absolute, out var uri))
+            return uri.AbsolutePath.Split('/', StringSplitOptions.RemoveEmptyEntries).Any(part => Regex.IsMatch(part, @"^v\d+(?:beta\d*)?$"));
+        return Regex.IsMatch(baseUrl, @"(?:^|/)v\d+(?:beta\d*)?(?:/|$)");
+    }
+
+    private static string BuildVertexUrl(ModelInfo model, LlmRequestOptions options)
+    {
+        var baseUrl = model.BaseUrl.Trim();
+        if (!string.IsNullOrEmpty(baseUrl) && !baseUrl.Contains("{location}"))
+        {
+            var trimmed = baseUrl.TrimEnd('/');
+            var prefix = BaseUrlHasVersion(trimmed) ? trimmed : trimmed + "/v1";
+            return prefix + $"/publishers/google/models/{model.Id}:streamGenerateContent?alt=sse";
+        }
+        var project = EnvGet(options, "GOOGLE_CLOUD_PROJECT") ?? EnvGet(options, "GCLOUD_PROJECT");
+        if (string.IsNullOrEmpty(project))
+            throw new InvalidOperationException("Vertex AI requires a project ID. Set GOOGLE_CLOUD_PROJECT/GCLOUD_PROJECT or pass project in options.");
+        var location = EnvGet(options, "GOOGLE_CLOUD_LOCATION");
+        if (string.IsNullOrEmpty(location))
+            throw new InvalidOperationException("Vertex AI requires a location. Set GOOGLE_CLOUD_LOCATION or pass location in options.");
+        var host = (string.IsNullOrEmpty(baseUrl) ? "https://{location}-aiplatform.googleapis.com" : baseUrl).Replace("{location}", location).TrimEnd('/');
+        return host + $"/v1/projects/{project}/locations/{location}/publishers/google/models/{model.Id}:streamGenerateContent?alt=sse";
+    }
+
     public async IAsyncEnumerable<ProviderEvent> StreamAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, [EnumeratorCancellation] CancellationToken ct)
     {
         var events = new List<ProviderEvent>();
@@ -278,7 +315,16 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
         string? errorBodyText = null;
         try
         {
-            if (string.IsNullOrEmpty(options.ApiKey)) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
+            var apiKey = options.ApiKey?.Trim();
+            if (_vertex && (string.IsNullOrEmpty(apiKey) || apiKey == "gcp-vertex-credentials" || apiKey == "ambient" || Regex.IsMatch(apiKey, @"^<[^>]+>$")))
+                apiKey = null;
+            if (!_vertex && string.IsNullOrEmpty(apiKey)) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
+            if (_vertex && apiKey is null)
+            {
+                // ADC path validates project/location before authentication.
+                _ = BuildVertexUrl(model, options);
+                throw new InvalidOperationException("Vertex AI application default credentials require network token acquisition");
+            }
             var collapsed = Transcript.CollapseSystemMessages(agentMessages);
             var contents = ConvertMessages(model, agentMessages);
             var initialSystem = collapsed.Count > 0 && PiJson.Str(collapsed[0], "role") == "system" ? collapsed[0] : null;
@@ -362,11 +408,13 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
             headers["x-goog-api-client"] = $"google-genai-sdk/3.6.1 gl-dotnet/{Environment.Version}";
             if (model.Headers is not null) foreach (var (k, v) in model.Headers) headers[k] = v;
             if (options.Headers is not null) foreach (var (k, v) in options.Headers) headers[k] = v;
-            headers["x-goog-api-key"] = options.ApiKey;
+            if (!string.IsNullOrEmpty(apiKey)) headers["x-goog-api-key"] = apiKey;
             headers["content-type"] = "application/json";
             headers["accept"] = "*/*";
 
-            var url = model.BaseUrl.TrimEnd('/') + $"/models/{model.Id}:streamGenerateContent?alt=sse";
+            var url = _vertex
+                ? BuildVertexUrl(model, options)
+                : model.BaseUrl.TrimEnd('/') + $"/models/{model.Id}:streamGenerateContent?alt=sse";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
             using var request = new HttpRequestMessage(HttpMethod.Post, url);
             foreach (var (k, v) in headers)
@@ -421,7 +469,7 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
                 if (chunk is null) continue;
                 receivedChunks++;
                 if (PiJson.Obj(chunk, "promptFeedback") is { } feedback && PiJson.Str(feedback, "blockReason") is { Length: > 0 })
-                    promptBlockError ??= FormatGooglePromptBlockError("Google", feedback);
+                    promptBlockError ??= FormatGooglePromptBlockError(_vertex ? "Google Vertex" : "Google", feedback);
                 if (string.IsNullOrEmpty(PiJson.Str(output, "responseId")) && PiJson.Str(chunk, "responseId") is { Length: > 0 } rid)
                     output["responseId"] = rid;
                 var pendingEvents = new List<ProviderEvent>();
@@ -535,7 +583,7 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
             {
                 if (promptBlockError is not null) throw new InvalidOperationException(promptBlockError);
                 var label = receivedChunks == 1 ? "chunk" : "chunks";
-                throw new InvalidOperationException($"Google stream ended without a finish reason after receiving {receivedChunks} {label}");
+                throw new InvalidOperationException($"{"Google" + (_vertex ? " Vertex" : "")} stream ended without a finish reason after receiving {receivedChunks} {label}");
             }
             if (PiJson.Str(output, "stopReason") is "aborted" or "error")
             {

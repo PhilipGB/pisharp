@@ -1,9 +1,11 @@
 # Other provider APIs
 
 Matrix: AI-012..AI-016. Fixtures: `google_basic`, `google_thinking`, `google_tools`,
-`google_error` (Google Generative AI); `pi_messages_basic`, `pi_messages_tools`,
-`pi_messages_error`; `mistral_basic`, `mistral_tools`, `mistral_error`.
-Google Vertex/Interactions, Bedrock and Codex/Azure transports remain pending.
+`google_error` (Google Generative AI); `google_vertex_basic`, `google_vertex_tools`,
+`google_vertex_error`, `google_vertex_baseurl` (Google Vertex); `google_interactions_basic`,
+`google_interactions_tools`, `google_interactions_error` (Google Interactions);
+`pi_messages_basic`, `pi_messages_tools`, `pi_messages_error`; `mistral_basic`,
+`mistral_tools`, `mistral_error`. Bedrock remains pending.
 
 ## Google Generative AI (`AI-012`)
 
@@ -98,6 +100,74 @@ map: stop->stop, length/model_length->length, tool_calls->toolUse, other->error
 `Mistral API error (<status>): <trimmed body truncated to 4000 chars>` or statusText when body
 empty. Fixtures cover text, tools and HTTP error.
 
-## Google Interactions, Vertex, Bedrock (`AI-012`, `AI-013`, `AI-014`)
+## Google Vertex (`AI-012`)
+
+`api: "google-vertex"` shares the Google message/tool/thinking conversion and
+GenerateContentResponse SSE parsing with Google Generative AI. Request body keys match
+`contents`, `systemInstruction`, `generationConfig`, `tools`, `toolConfig`. API key resolution
+treats empty, `gcp-vertex-credentials`, `ambient` or `<...>` placeholders as no API key and then
+requires `GOOGLE_CLOUD_PROJECT`/`GCLOUD_PROJECT` (error
+`Vertex AI requires a project ID. Set GOOGLE_CLOUD_PROJECT/GCLOUD_PROJECT or pass project in options.`)
+and `GOOGLE_CLOUD_LOCATION` (error
+`Vertex AI requires a location. Set GOOGLE_CLOUD_LOCATION or pass location in options.`).
+
+URL resolution: a custom `baseUrl` not containing `{location}` keeps its path; when any path segment
+matches `v<digits>[beta<digits>]` the model endpoint is
+`<baseUrl>/publishers/google/models/<id>:streamGenerateContent?alt=sse`, otherwise `/v1` is inserted
+before `publishers/...`. Default `https://{location}-aiplatform.googleapis.com` resolves to
+`https://<location>-aiplatform.googleapis.com/v1/projects/<project>/locations/<location>/publishers/google/models/<id>:streamGenerateContent?alt=sse`.
+Headers include user-agent, `x-goog-api-client: google-genai-sdk/3.6.1 ...`, `content-type: application/json`,
+`x-goog-api-key: <key>` when using an API key, and `accept: */*`. Differences from Google
+Generative AI: prompt-block errors use `Google Vertex prompt blocked: ...`, missing-finish errors
+use `Google Vertex stream ended without a finish reason after receiving N chunk(s)`. Fixtures cover
+basic thinking streaming, tool roundtrip, HTTP error, and base URL path (`google_vertex_*`).
+
+## Google Interactions (`AI-013`)
+
+`api: "google-interactions"` requires an `Authorization` header in resolved request headers (else
+`No credentials for provider: <provider>`), then posts the built request JSON to
+`<baseUrl>/interactions:createPerUserQuota` with headers identity user-agent, `accept:
+text/event-stream`, `content-type: application/json`, model headers and resolved auth headers.
+
+Request: `model`, `store:false`, `stream:true`, optional `system_instruction` (collapsed leading
+system prompt, sanitized), `tools` as `{type:"function",name,description,parameters}` when current
+tools exist, optional `generation_config` with `thinking_level` + `thinking_summaries:"auto"` when
+reasoning is enabled and clamped level is not off, `max_output_tokens` (maxTokens), and
+`tool_choice` when tools exist and tool choice is set. `input` is a step list after
+transformMessages without the initial system message:
+- user content -> `{type:"user_input",content:[{type:"text",text}|{type:"image",mime_type,data}]}`
+  (omitted when empty);
+- assistant -> thinking blocks become `thought` steps (signature retained; non-empty trimmed
+  thinking becomes `summary:[{type:"text",text}]`), empty text skipped, consecutive text blocks
+  merge into one `model_output` step; toolCall blocks insert
+  `{type:"thought",signature:"skip_thought_signature_validator"}` if no signed thinking preceded
+  them in the message, then `{type:"function_call",id,name,arguments}`;
+- toolResult -> `{type:"function_result",call_id,name,result,is_error?}` where result is sanitized
+  text or an array of text/image parts when images exist.
+
+SSE events are JSON data records (`[DONE]` ignored): `step.start` opens thinking/model_output/
+function_call blocks keyed by index and emits start events; `step.delta` handles `text` (text_delta),
+`thought_summary.content.text` (thinking_delta, empty ignored), `thought_signature` (append
+thinkingSignature), and `arguments_delta` (append raw args, emit toolcall_delta with parsed partial
+arguments object); `step.stop` emits text_end/thinking_end/toolcall_end (toolcall_end parses final
+arguments and sets `argumentsError` when malformed); `interaction.completed` sets responseId and
+usage `{input: total_input_tokens-cached, output: total_output_tokens+thought,
+cacheRead: total_cached_tokens, reasoning: total_thought_tokens, totalTokens: total_tokens}` and
+records status mapping `completed->stop`, `requires_action->toolUse`, `incomplete->length`, other
+statuses fail with `Interaction ended with status <status>`; `error` throws its error message
+(default `Google stream error`). Stream EOF before completion fails with
+`Google stream ended before interaction.completed`.
+
+HTTP error classification combines `<status> <Google message> [hint]`: 401 and 403 insufficient
+scope hint `Run /login to sign in again.`; 400 unsupported-per-user-quota or 429 zero-limit/upgrade
+without retry time is final with `<model> is not available on the Google AI Ultra plan. Choose
+another model.`; 429 allowance (monthly text, explicit quota violations, sanitized rate-limit text,
+or retry-after >= 300s) is final with reset-duration hint (`Xd Yh`/`Xh Ym`/`Xm`) or
+`Monthly Google AI Ultra allowance reached... Use a Gemini API key until then. Learn more: https://ai.dev/connect`;
+other 429 is retryable; 402/403 hint upgrade at `https://ai.dev/ultra`; 403 service disabled/unauthorized
+client hint plan unavailable. Fixtures cover basic thinking/text streaming, tool roundtrip, and 401
+error (`google_interactions_*`).
+
+## Amazon Bedrock (`AI-014`)
 
 Pending implementation.

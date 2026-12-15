@@ -1,0 +1,105 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "google-vertex",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "gemini-2.5-flash",
+            "name": "Gemini 2.5 Flash",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "files": {
+    "hello.txt": "hi\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "gemini-2.5-flash",
+    "--mode",
+    "json",
+    "Read"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "functionCall": {
+                      "name": "read",
+                      "args": {
+                        "path": "hello.txt"
+                      },
+                      "id": "call_g"
+                    }
+                  }
+                ]
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 20,
+            "candidatesTokenCount": 5,
+            "totalTokenCount": 25
+          },
+          "responseId": "resp_1"
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "text": "File read"
+                  }
+                ]
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 30,
+            "candidatesTokenCount": 2,
+            "totalTokenCount": 32
+          },
+          "responseId": "resp_2"
+        }
+      ]
+    }
+  ]
+}

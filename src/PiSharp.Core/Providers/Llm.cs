@@ -52,6 +52,8 @@ public static class LlmClients
         "azure-openai-responses" => new OpenAiResponsesClient(true),
         "pi-messages" => new PiMessagesClient(),
         "google-generative-ai" => new GoogleGenerativeAiClient(),
+        "google-vertex" => new GoogleGenerativeAiClient(true),
+        "google-interactions" => new GoogleInteractionsClient(),
         "mistral-conversations" => new MistralConversationsClient(),
         _ => new UnsupportedApiClient(api),
     };

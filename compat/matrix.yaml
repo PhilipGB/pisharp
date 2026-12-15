@@ -404,15 +404,17 @@ rows:
     package: ai
     source: packages/ai/src/api/google-generative-ai.ts, packages/ai/src/api/google-vertex.ts, packages/ai/src/api/google-shared.ts
     spec: spec/providers-other.md#google
-    tests: conformance/tests/test_provider_other.py
-    status: Open
+    tests: conformance/fixtures/google_basic
+    evidence: ['conformance/fixtures/google_basic', 'conformance/fixtures/google_thinking', 'conformance/fixtures/google_tools', 'conformance/fixtures/google_error', 'conformance/fixtures/google_vertex_basic', 'conformance/fixtures/google_vertex_tools', 'conformance/fixtures/google_vertex_error', 'conformance/fixtures/google_vertex_baseurl']
+    status: Verified
   - id: AI-013
     title: 'Google Interactions API requests/streaming'
     package: ai
     source: packages/ai/src/api/google-interactions.ts
     spec: spec/providers-other.md#google-interactions
-    tests: conformance/tests/test_provider_other.py
-    status: Open
+    tests: conformance/fixtures/google_interactions_basic
+    evidence: ['conformance/fixtures/google_interactions_basic', 'conformance/fixtures/google_interactions_tools', 'conformance/fixtures/google_interactions_error']
+    status: Verified
   - id: AI-014
     title: 'Amazon Bedrock Converse Stream requests/signing/streaming'
     package: ai
