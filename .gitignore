@@ -7,3 +7,7 @@
 
 # Local pinned read-only reference checkout (not part of port source)
 /reference/
+
+# Python caches
+__pycache__/
+*.pyc
