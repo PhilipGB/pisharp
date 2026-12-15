@@ -78,13 +78,50 @@ results, and mid-conversation system messages are held until pending tool result
 ## Tool schemas {#tools} (`AI-025`)
 
 Tool schemas convert to provider-specific function declarations honoring `constrainedSampling`
-strict/grammar support and tool choice. Azure Responses defaults strict on and emits strict
-parameter conversion (`required`, `additionalProperties:false`, optional `anyOf` null wrapper);
-OpenAI Responses emits `strict` only when compat enables it; Google converts `parametersJsonSchema`
-with strict conversion when supported and rewrites `const` to single-value `enum`; Mistral fills
-`parameters:{}` and strict mode from compat; Anthropic uses `input_schema`. Fixtures
-`azure_responses_basic`, `openai_responses_tool_roundtrip`, `google_tools`, `google_vertex_tools`,
-`mistral_tools`, `anthropic_tool_use`. (`AI-025`)
+(`json_schema` with `strict: "prefer" | "require"`, or `grammar` with `variants.openai_lark` /
+`variants.openai_regex`) and tool choice. Strict schema conversion clones the schema, rejects
+unsupported keywords (`$ref`, `$defs`, `definitions`, `allOf`, `oneOf`, `patternProperties`,
+`dependentSchemas`, `dependencies`, `unevaluatedProperties`, `propertyNames`, `contains`,
+`prefixItems`, `not`, `if`/`then`/`else`; Anthropic additionally rejects numeric/array/object bounds
+except `minItems` 0/1 and string format outside the supported set), rejects nodes without `type`
+(unless bare `enum` or `anyOf`), rejects structured `anyOf` branches/tuple `items`, recursively
+requires every property, wraps optional properties not already allowing null in
+`anyOf: [schema, {type:"null"}]`, and sets `additionalProperties: false`. A `"prefer"` tool that
+cannot be made strict falls back to non-strict; `"require"` fails with
+`Tool "<name>" requires JSON-schema constrained sampling, but <reason>.` (or `... strict tools are
+unsupported.`).
+
+Grammar tools are declared as OpenAI `custom` tools with format
+`{type:"grammar", grammar:{syntax, definition}}` on Chat Completions and
+`{type:"grammar",syntax,definition}` on Responses when compat `supportsOpenAIGrammarTools` is true;
+the grammar tool schema must be an object with exactly one required string property, whose value is
+the grammar input. Streaming grammar input deltas map to JSON argument deltas for that property
+(`{"<property>":"..."}`), and grammar calls replay as `custom` tool calls with the property value.
+A grammar tool with no supported variant fails with
+`Tool "<name>" cannot use grammar constrained sampling: no supported grammar variant was provided.`.
+
+Provider application:
+- OpenAI Chat Completions applies strict resolution when compat `supportsStrictMode` is true (else
+  omits `strict`), emits `strict: true|false` and transformed parameters, and converts grammar tools
+  to `custom`.
+- OpenAI Responses defaults `supportsStrictMode` to false (Azure defaults true); when enabled it
+  emits `strict` with resolved value and transformed parameters, and supports grammar custom tools
+  when `supportsOpenAIGrammarTools` is enabled.
+- Anthropic defaults `supportsStrictTools` to false; when enabled it resolves strict with
+  Anthropic's unsupported-keyword filter, emits `strict: true`, and builds `input_schema` from
+  `{type:"object", properties, required, additionalProperties?, $schema?, $defs?, definitions?}`
+  merged with the strict schema.
+- Google Generative AI / Vertex enables strict for Gemini major version >= 3 (or
+  `compat.supportsStrictMode` override), emits `parametersJsonSchema` with strict conversion and
+  `const` rewritten to single-value `enum`, and sets `toolConfig.functionCallingConfig.mode` to
+  `VALIDATED` when any tool resolves strict (explicit `none`/`any` choices win).
+- Mistral applies strict resolution from `compat.supportsStrictMode`, emits transformed parameters
+  and `strict: strict ?? false`.
+
+Fixtures `openai_strict_tools`, `anthropic_strict_tools`, `openai_responses_strict_tools`,
+`google_strict_tools`, `mistral_strict_tools`, `azure_responses_basic`,
+`openai_responses_tool_roundtrip`, `google_tools`, `google_vertex_tools`, `mistral_tools`,
+`anthropic_tool_use`. (`AI-025`)
 
 ## Usage and cost {#usage-cost} (`AI-018`)
 
@@ -113,5 +150,6 @@ user-agent. (`AI-024`)
 ## Deferred, faux, image/classifier and caching
 
 Provider error normalization, retry classification and timeout/abort handling are specified along
-with fixtures in `spec/retries.md`. Deferred responses (`AI-022`), faux provider (`AI-026`),
-image/classifier models (`AI-023`), and cache warming (`AI-020`) remain pending implementation.
+with fixtures in `spec/retries.md`. Cache retention markers, warming policy and usage entries are
+specified in `spec/caching.md`. Deferred responses (`AI-022`), faux provider (`AI-026`), and
+image/classifier models (`AI-023`) remain tracked by their open matrix rows.

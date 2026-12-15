@@ -719,14 +719,24 @@ public sealed class AnthropicMessagesClient : ILlmClient
         for (var index = 0; index < tools.Count; index++)
         {
             var tool = tools[index];
-            var parameters = PiJson.Obj(tool, "parameters") ?? new JsonObject();
-            var inputSchema = new JsonObject
+            var strict = ConstrainedSampling.ResolveJsonSchemaStrict(tool, compat.SupportsStrictTools, IsAnthropicStrictUnsupportedKeyword);
+            var parametersNode = ConstrainedSampling.GetJsonSchemaParameters(tool, strict);
+            var parameters = parametersNode as JsonObject ?? new JsonObject();
+            var legacyInputSchema = new JsonObject
             {
                 ["type"] = "object",
                 ["properties"] = (PiJson.Obj(parameters, "properties")?.DeepClone() ?? new JsonObject()),
                 ["required"] = (PiJson.Arr(parameters, "required")?.DeepClone() ?? new JsonArray()),
             };
-            if (parameters.TryGetPropertyValue("additionalProperties", out var ap)) inputSchema["additionalProperties"] = ap?.DeepClone();
+            foreach (var key in new[] { "additionalProperties", "$schema", "$defs", "definitions" })
+                if (parameters.TryGetPropertyValue(key, out var value) && value is not null) legacyInputSchema[key] = value.DeepClone();
+            JsonObject inputSchema;
+            if (strict == true)
+            {
+                inputSchema = (JsonObject)parameters.DeepClone();
+                foreach (var (k, v) in legacyInputSchema) inputSchema[k] = v?.DeepClone();
+            }
+            else inputSchema = legacyInputSchema;
             var name = PiJson.Str(tool, "name") ?? "";
             var def = new JsonObject
             {
@@ -734,12 +744,34 @@ public sealed class AnthropicMessagesClient : ILlmClient
                 ["description"] = PiJson.Str(tool, "description") ?? "",
             };
             if (compat.SupportsEagerToolInputStreaming) def["eager_input_streaming"] = true;
+            if (strict == true) def["strict"] = true;
             def["input_schema"] = inputSchema;
             if (cacheControl is not null && compat.SupportsCacheControlOnTools && index == tools.Count - 1)
                 def["cache_control"] = cacheControl.DeepClone();
             arr.Add(def);
         }
         return arr;
+    }
+
+    private static readonly HashSet<string> AnthropicStrictUnsupportedKeywords =
+    [
+        "minimum", "maximum", "exclusiveMinimum", "exclusiveMaximum", "multipleOf", "maxItems", "uniqueItems",
+        "minContains", "maxContains", "minProperties", "maxProperties",
+    ];
+
+    private static readonly HashSet<string> AnthropicStrictStringFormats =
+    [
+        "date-time", "time", "date", "duration", "email", "hostname", "uri", "ipv4", "ipv6", "uuid",
+    ];
+
+    private static bool IsAnthropicStrictUnsupportedKeyword(string key, JsonNode? value)
+    {
+        if (AnthropicStrictUnsupportedKeywords.Contains(key)) return true;
+        if (key == "minItems")
+            return !(value is JsonValue v && ((v.TryGetValue<long>(out var l) && (l == 0 || l == 1)) || (v.TryGetValue<double>(out var d) && (d == 0 || d == 1))));
+        if (key == "format")
+            return !(value is JsonValue fv && fv.TryGetValue<string>(out var fs) && AnthropicStrictStringFormats.Contains(fs));
+        return false;
     }
 
     private static (string StopReason, string? ErrorMessage) MapStopReason(string reason, JsonObject? stopDetails)

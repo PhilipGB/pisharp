@@ -480,7 +480,20 @@ public static class Program
             else
             {
                 var allKnown = builtin.ToList();
-                names = allKnown.Where(name => cliTools.Any(p => GlobMatch(name, p))).ToList();
+                var selected = new List<string>();
+                foreach (var pattern in cliTools)
+                {
+                    if (allKnown.Contains(pattern))
+                    {
+                        if (!selected.Contains(pattern)) selected.Add(pattern);
+                    }
+                    else if (pattern.Contains('*') || pattern.Contains('?'))
+                    {
+                        foreach (var name in allKnown.Where(name => GlobMatch(name, pattern)))
+                            if (!selected.Contains(name)) selected.Add(name);
+                    }
+                }
+                names = selected;
             }
         }
         if (parsed.ExcludeTools is { Count: > 0 } excludes)

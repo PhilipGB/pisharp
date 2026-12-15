@@ -208,6 +208,7 @@ public sealed class MistralConversationsClient : ILlmClient
                 var tools = new JsonArray();
                 foreach (var tool in currentTools)
                 {
+                    var strict = ConstrainedSampling.ResolveJsonSchemaStrict(tool, supportsStrict);
                     tools.Add(new JsonObject
                     {
                         ["type"] = "function",
@@ -215,8 +216,8 @@ public sealed class MistralConversationsClient : ILlmClient
                         {
                             ["name"] = PiJson.Str(tool, "name"),
                             ["description"] = PiJson.Str(tool, "description"),
-                            ["parameters"] = tool["parameters"]?.DeepClone() ?? new JsonObject(),
-                            ["strict"] = supportsStrict,
+                            ["parameters"] = ConstrainedSampling.GetJsonSchemaParameters(tool, strict) ?? new JsonObject(),
+                            ["strict"] = strict ?? false,
                         },
                     });
                 }

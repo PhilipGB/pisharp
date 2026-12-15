@@ -130,11 +130,8 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
         foreach (var tool in tools)
         {
             var name = PiJson.Str(tool, "name") ?? "";
-            var constrained = PiJson.Obj(tool, "constrainedSampling");
-            var cs = constrained is null ? null : PiJson.Str(constrained, "type") + ":" + PiJson.Str(constrained, "strict");
-            var parameters = tool["parameters"]?.DeepClone();
-            if (cs == "json_schema:prefer" && supportsStrict)
-                parameters = MakeStrictJsonSchema(parameters);
+            var strict = ConstrainedSampling.ResolveJsonSchemaStrict(tool, supportsStrict);
+            var parameters = ConstrainedSampling.GetJsonSchemaParameters(tool, strict);
             var decl = new JsonObject
             {
                 ["name"] = name,
@@ -337,12 +334,7 @@ public sealed class GoogleGenerativeAiClient : ILlmClient
             string? functionCallingMode = null;
             if (currentTools.Count > 0)
             {
-                var usesStrict = false;
-                foreach (var t in currentTools)
-                {
-                    var cs = PiJson.Obj(t, "constrainedSampling");
-                    if (cs is not null && PiJson.Str(cs, "type") == "json_schema" && supportsStrict) usesStrict = true;
-                }
+                var usesStrict = currentTools.Any(t => ConstrainedSampling.ResolveJsonSchemaStrict(t, supportsStrict) == true);
                 if (options.ToolChoice is "none" or "any") functionCallingMode = options.ToolChoice == "none" ? "NONE" : "ANY";
                 else if (usesStrict) functionCallingMode = "VALIDATED";
                 else if (!string.IsNullOrEmpty(options.ToolChoice)) functionCallingMode = options.ToolChoice == "auto" ? "AUTO" : "AUTO";

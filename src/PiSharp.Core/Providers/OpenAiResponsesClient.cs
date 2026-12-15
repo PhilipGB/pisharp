@@ -264,8 +264,26 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 var tools = new JsonArray();
                 foreach (var tool in requestTools)
                 {
-                    var strict = ResolveStrictSampling(tool, compat.SupportsStrictMode);
-                    var parametersNode = strict == true ? MakeStrictSchema(tool["parameters"]) : tool["parameters"]?.DeepClone();
+                    var grammar = ConstrainedSampling.ResolveGrammar(tool, compat.SupportsOpenAIGrammarTools);
+                    if (grammar is not null)
+                    {
+                        tools.Add(new JsonObject
+                        {
+                            ["type"] = "custom",
+                            ["name"] = PiJson.Str(tool, "name"),
+                            ["description"] = PiJson.Str(tool, "description"),
+                            ["format"] = new JsonObject
+                            {
+                                ["type"] = "grammar",
+                                ["syntax"] = grammar.Format,
+                                ["definition"] = grammar.Definition,
+                            },
+                        });
+                        continue;
+                    }
+                    var constrainedStrict = ConstrainedSampling.ResolveJsonSchemaStrict(tool, compat.SupportsStrictMode);
+                    var strict = constrainedStrict ?? false;
+                    var parametersNode = ConstrainedSampling.GetJsonSchemaParameters(tool, strict);
                     var t = new JsonObject
                     {
                         ["type"] = "function",
@@ -273,7 +291,7 @@ public sealed class OpenAiResponsesClient : ILlmClient
                         ["description"] = PiJson.Str(tool, "description"),
                         ["parameters"] = parametersNode,
                     };
-                    if (compat.SupportsStrictMode) t["strict"] = strict ?? false;
+                    if (compat.SupportsStrictMode) t["strict"] = strict;
                     tools.Add(t);
                 }
                 parameters["tools"] = tools;
