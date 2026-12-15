@@ -2115,6 +2115,280 @@ try {
     const results = {};
     for (const c of input.cases ?? []) results[c.name] = await runCase(c);
     result = results;
+  } else if (probe === "models-extra") {
+    const { AuthStorage } = await load("core/auth-storage.js");
+    const allMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/all.js")).href);
+    const imageModelsMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/image-models.js")).href);
+    const imagesMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/images.js")).href);
+    const typesafeMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/typesafe-system-one.js")).href);
+    const cfMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/cloudflare-workers-ai-system-one.js")).href);
+    const openaiDecisionsMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/openai-decisions.js")).href);
+    const piDecisionMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/pi-decision.js")).href);
+    const piImageMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/pi-image.js")).href);
+    const orImagesMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/openrouter-images.js")).href);
+    const orChatImagesMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/openrouter-chat-images.js")).href);
+    const llamaMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/llama-cpp-classify.js")).href);
+    const agentDir = process.env.PI_CODING_AGENT_DIR;
+    const normalizeResult = (result) => {
+      const cloned = JSON.parse(JSON.stringify(result));
+      if (cloned && typeof cloned === "object" && Object.hasOwn(cloned, "timestamp")) cloned.timestamp = "<TS>";
+      return cloned;
+    };
+    const makeFetch = (script, requests) => {
+      let index = 0;
+      return async (input, init) => {
+        const url = typeof input === "string" ? input : input instanceof URL ? input.toString() : input.url;
+        const headers = {};
+        for (const [k, v] of new Headers(init?.headers)) {
+          const lower = k.toLowerCase();
+          headers[lower] = lower === "user-agent" && v.startsWith("pi/1.10.0 (") ? "<UA>" : v;
+        }
+        const bodyText = init?.body != null ? String(init.body) : undefined;
+        let body = null;
+        if (bodyText !== undefined) {
+          try { body = JSON.parse(bodyText); } catch { body = bodyText; }
+        }
+        requests.push({
+          url,
+          method: init?.method ?? "GET",
+          headers,
+          body,
+          signalAborted: Boolean(init?.signal?.aborted),
+        });
+        const spec = index < script.length
+          ? script[index++]
+          : { status: 500, json: { error: { message: "no scripted response" } } };
+        if (Object.hasOwn(spec, "throw")) throw new Error(String(spec.throw));
+        if (spec.waitForAbort) {
+          const signal = init?.signal;
+          const keepAlive = setInterval(() => {}, 25);
+          await new Promise((_resolve, reject) => {
+            const rejectAbort = () => {
+              clearInterval(keepAlive);
+              reject(new Error("Request aborted"));
+            };
+            if (signal?.aborted) rejectAbort();
+            else signal?.addEventListener("abort", rejectAbort, { once: true });
+          });
+        }
+        const status = spec.status ?? 200;
+        const responseHeaders = new Headers();
+        for (const [k, v] of Object.entries(spec.headers ?? {})) responseHeaders.set(k, String(v));
+        if (!responseHeaders.has("content-type")) responseHeaders.set("content-type", spec.contentType ?? "application/json");
+        if (Object.hasOwn(spec, "bodyError")) {
+          const stream = new ReadableStream({
+            start(controller) { controller.error(new Error(String(spec.bodyError))); },
+          });
+          return new Response(stream, { status, headers: responseHeaders });
+        }
+        if (Object.hasOwn(spec, "raw")) return new Response(spec.raw === null ? "null" : String(spec.raw), { status, headers: responseHeaders });
+        const payload = spec.json === undefined ? {} : spec.json;
+        return new Response(JSON.stringify(payload), { status, headers: responseHeaders });
+      };
+    };
+    const applyCommon = (target, raw, script, requests, responses, payloads) => {
+      if (Object.hasOwn(raw, "apiKey")) target.apiKey = raw.apiKey;
+      if (Object.hasOwn(raw, "headers")) target.headers = raw.headers;
+      if (Object.hasOwn(raw, "env")) target.env = raw.env;
+      if (raw.abortAtStart) {
+        const controller = new AbortController();
+        controller.abort();
+        target.signal = controller.signal;
+      }
+      if (Object.hasOwn(raw, "timeoutMs")) target.timeoutMs = raw.timeoutMs;
+      if (Object.hasOwn(raw, "maxRetries")) target.maxRetries = raw.maxRetries;
+      if (Object.hasOwn(raw, "maxRetryDelayMs")) target.maxRetryDelayMs = raw.maxRetryDelayMs;
+      target.fetch = makeFetch(script, requests);
+      target.onResponse = async (response, _model) => {
+        const headers = {};
+        for (const [k, v] of Object.entries(response.headers ?? {})) headers[k.toLowerCase()] = v;
+        responses.push({ status: response.status, headers });
+      };
+      if (Object.hasOwn(raw, "onPayloadMerge")) {
+        target.onPayload = (payload, _model) => {
+          payloads.push(JSON.parse(JSON.stringify(payload)));
+          return { ...payload, ...raw.onPayloadMerge };
+        };
+      }
+    };
+    const buildImageOptions = (raw, script, requests, responses, payloads) => {
+      const options = {};
+      applyCommon(options, raw, script, requests, responses, payloads);
+      for (const key of ["aspectRatio", "size", "sessionId", "metadata"]) {
+        if (Object.hasOwn(raw, key)) options[key] = raw[key];
+      }
+      return options;
+    };
+    const buildClassifierOptions = (raw, script, requests, responses, payloads) => {
+      const options = {};
+      applyCommon(options, raw, script, requests, responses, payloads);
+      for (const key of ["temperature", "sessionId"]) {
+        if (Object.hasOwn(raw, key)) options[key] = raw[key];
+      }
+      return options;
+    };
+    const writeAuthFile = (credentials, index) => {
+      const path = resolve(agentDir, `probe-auth-${index}.json`);
+      if (credentials !== undefined) writeFileSync(path, JSON.stringify(credentials), "utf8");
+      return path;
+    };
+    const credentialStore = (credentials, index) =>
+      credentials !== undefined ? AuthStorage.create(writeAuthFile(credentials, index)) : undefined;
+    const lookupRuntimeModel = (models, kind, op) => {
+      if (op.model) return op.model;
+      const type = kind.includes("image") ? "image" : "classifier";
+      const base = type === "chat" ? models.getModel(op.provider, op.id) : models.getModelOfType(type, op.provider, op.id);
+      if (!base) throw new Error(`missing model ${op.provider}/${op.id}`);
+      return op.modelOverrides ? { ...base, ...op.modelOverrides } : base;
+    };
+    const getBuiltinSample = (sample) => {
+      if (sample.kind === "chat") return allMod.getBuiltinModel(sample.provider, sample.id);
+      if (sample.kind === "image") return allMod.getBuiltinImageModel(sample.provider, sample.id);
+      if (sample.kind === "classifier") return allMod.getBuiltinClassifierModel(sample.provider, sample.id);
+      if (sample.kind === "imageLegacy") return imageModelsMod.getImageModel(sample.provider, sample.id);
+      return undefined;
+    };
+    const runCatalog = async (op, opIndex) => {
+      const credentials = Object.hasOwn(op, "credentials") ? op.credentials : undefined;
+      const store = credentialStore(credentials, opIndex);
+      const models = store ? allMod.builtinModels({ credentials: store }) : allMod.builtinModels();
+      const providers = op.providers ?? [
+        "openrouter", "radius", "typesafe", "openai", "github-copilot", "cloudflare-workers-ai",
+        "baseten", "opencode", "opencode-go", "vercel-ai-gateway",
+      ];
+      const builtinSamples = (op.samples ?? []).map((sample) => ({
+        kind: sample.kind,
+        provider: sample.provider,
+        id: sample.id,
+        model: getBuiltinSample(sample) ?? null,
+      }));
+      const runtimeSamples = (op.samples ?? []).map((sample) => {
+        let model;
+        if (sample.kind === "chat") model = models.getModel(sample.provider, sample.id);
+        else if (sample.kind === "image" || sample.kind === "imageLegacy") model = models.getModelOfType("image", sample.provider, sample.id);
+        else if (sample.kind === "classifier") model = models.getModelOfType("classifier", sample.provider, sample.id);
+        return { kind: sample.kind, provider: sample.provider, id: sample.id, model: model ?? null };
+      });
+      const builtinProviderCounts = {};
+      const runtimeProviderCounts = {};
+      for (const provider of providers) {
+        const chat = allMod.getBuiltinModels(provider).length;
+        const image = allMod.getBuiltinImageModels(provider).length;
+        const classifier = allMod.getBuiltinClassifierModels(provider).length;
+        builtinProviderCounts[provider] = { chat, image, classifier, all: chat + image + classifier };
+        runtimeProviderCounts[provider] = {
+          chat: models.getModelsOfType("chat", provider).length,
+          image: models.getModelsOfType("image", provider).length,
+          classifier: models.getModelsOfType("classifier", provider).length,
+          all: models.getAllModels(provider).length,
+        };
+      }
+      const available = (await models.getAllAvailable()).map((model) => ({
+        provider: model.provider, id: model.id, type: model.type ?? "chat", api: model.api,
+      }));
+      const imageCounts = {};
+      for (const provider of imageModelsMod.getImageProviders()) imageCounts[provider] = imageModelsMod.getImageModels(provider).length;
+      return {
+        builtin: {
+          imageProviders: imageModelsMod.getImageProviders(),
+          imageCounts,
+          providerCounts: builtinProviderCounts,
+          samples: builtinSamples,
+        },
+        runtime: {
+          counts: {
+            chat: models.getModels().length,
+            image: models.getModelsOfType("image").length,
+            classifier: models.getModelsOfType("classifier").length,
+            all: models.getAllModels().length,
+          },
+          providerCounts: runtimeProviderCounts,
+          samples: runtimeSamples,
+          available,
+        },
+      };
+    };
+    const runCall = async (op, opIndex) => {
+      const kind = op.kind;
+      const rawOptions = op.options ?? {};
+      const script = rawOptions.fetch ?? [];
+      const requests = [];
+      const responses = [];
+      const payloads = [];
+      const context = JSON.parse(JSON.stringify(op.context ?? {}));
+      let result;
+      if (kind === "direct-image") {
+        const options = buildImageOptions(rawOptions, script, requests, responses, payloads);
+        const model = op.model;
+        const api = op.api ?? model.api;
+        if (api === "global") result = await imagesMod.generateImages(model, context, options);
+        else if (api === "pi-image") result = await piImageMod.generateImages(model, context, options);
+        else if (api === "openrouter-images") result = await orImagesMod.generateImages(model, context, options);
+        else if (api === "openrouter-chat-images") result = await orChatImagesMod.generateImages(model, context, options);
+        else throw new Error(`unknown direct image api ${api}`);
+      } else if (kind === "direct-classify") {
+        const options = buildClassifierOptions(rawOptions, script, requests, responses, payloads);
+        const model = op.model;
+        const api = op.api ?? model.api;
+        if (api === "typesafe-system-one") result = await typesafeMod.classify(model, context, options);
+        else if (api === "cloudflare-workers-ai-system-one") result = await cfMod.classify(model, context, options);
+        else if (api === "openai-decisions") result = await openaiDecisionsMod.classify(model, context, options);
+        else if (api === "pi-decision") result = await piDecisionMod.classify(model, context, options);
+        else if (api === "llama-cpp-classify") result = await llamaMod.classify(model, context, options);
+        else throw new Error(`unknown direct classifier api ${api}`);
+      } else if (kind === "models-image" || kind === "models-classify" || kind === "models-raw-image" || kind === "models-raw-classify") {
+        const isImage = kind.includes("image");
+        const options = isImage
+          ? buildImageOptions(rawOptions, script, requests, responses, payloads)
+          : buildClassifierOptions(rawOptions, script, requests, responses, payloads);
+        const credentials = Object.hasOwn(op, "credentials") ? op.credentials : undefined;
+        const store = credentialStore(credentials, opIndex);
+        const models = store ? allMod.builtinModels({ credentials: store }) : allMod.builtinModels();
+        const model = lookupRuntimeModel(models, kind, op);
+        result = isImage
+          ? await models.generateImages(model, context, options)
+          : await models.classify(model, context, options);
+      } else {
+        throw new Error(`unknown models-extra call kind: ${kind}`);
+      }
+      return {
+        result: normalizeResult(result),
+        requests,
+        responses,
+        payloads,
+      };
+    };
+    const runLlamaUtils = (op) => {
+      const output = {};
+      const utils = op.utils ?? {};
+      if (utils.serverRoots) output.serverRoots = utils.serverRoots.map((root) => llamaMod.llamaServerRoot(root));
+      if (utils.question && utils.questionContext) {
+        const rendered = llamaMod.renderQuestion(utils.questionContext, utils.question.id);
+        output.question = { content: rendered.content, labels: rendered.labels, keys: rendered.keys };
+      }
+      if (utils.labelProbabilities) {
+        output.labelProbabilities = llamaMod.labelProbabilities(
+          utils.labelProbabilities.logprobs, utils.labelProbabilities.temperature);
+      }
+      if (utils.peakConfidence) output.peakConfidence = llamaMod.peakConfidence(utils.peakConfidence);
+      if (utils.answerFromProbabilities && utils.questionObject) {
+        output.answerFromProbabilities = llamaMod.answerFromProbabilities(
+          utils.questionObject, utils.answerFromProbabilities.keys, utils.answerFromProbabilities.probabilities);
+      }
+      return output;
+    };
+    const results = [];
+    const ops = input.ops ?? [];
+    for (let index = 0; index < ops.length; index++) {
+      const op = ops[index];
+      let output;
+      if (op.op === "catalog") output = await runCatalog(op, index);
+      else if (op.op === "call") output = await runCall(op, index);
+      else if (op.op === "llama-utils") output = runLlamaUtils(op);
+      else throw new Error(`unknown op: ${op.op}`);
+      results.push({ name: op.name ?? "", ...output });
+    }
+    result = { results };
   } else {
     throw new Error(`unknown probe: ${probe}`);
   }

@@ -34,6 +34,8 @@ public sealed class ModelInfo
     public required string Api { get; init; }
     public required string Provider { get; init; }
     public required string BaseUrl { get; init; }
+    public string Type { get; init; } = "chat";
+    public List<string> Output { get; init; } = [];
     public bool Reasoning { get; init; }
     public JsonObject? ThinkingLevelMap { get; init; }
     public List<string> Input { get; init; } = ["text"];
@@ -49,6 +51,12 @@ public sealed class ModelInfo
     public int? Rank { get; init; }
     public string? Label { get; init; }
     public JsonObject? Extra { get; init; }
+    /// <summary>Original catalog entry JSON when this model was loaded from generated model data.</summary>
+    public JsonObject? RawJson { get; init; }
+
+    public bool IsChat => Type == "chat";
+    public bool IsImage => Type == "image";
+    public bool IsClassifier => Type == "classifier";
 
     public JsonObject ToJson()
     {
@@ -80,7 +88,61 @@ public sealed class ModelInfo
         return o;
     }
 
-    public static ModelInfo FromProviderModelJson(string providerId, JsonObject m, string? providerBaseUrl, string? providerApi, JsonObject? providerCompat, JsonObject? providerHeaders)
+    /// <summary>Reference-shaped model object used by catalog probes and typed APIs.</summary>
+    public JsonObject ToCatalogJson()
+    {
+        if (RawJson is not null)
+        {
+            var raw = (JsonObject)RawJson.DeepClone();
+            raw["id"] = Id;
+            raw["name"] = Name;
+            raw["api"] = Api;
+            raw["provider"] = Provider;
+            raw["baseUrl"] = BaseUrl;
+            if (IsImage)
+            {
+                raw["type"] = "image";
+                raw["output"] = new JsonArray(Output.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
+            }
+            else if (IsClassifier)
+            {
+                raw["type"] = "classifier";
+                raw["contextWindow"] = ContextWindow;
+            }
+            else if (raw.ContainsKey("type")) raw["type"] = "chat";
+            return raw;
+        }
+        var o = new JsonObject();
+        if (!IsChat) o["type"] = Type;
+        o["id"] = Id;
+        o["name"] = Name;
+        o["api"] = Api;
+        o["provider"] = Provider;
+        o["baseUrl"] = BaseUrl;
+        if (Reasoning || IsChat) o["reasoning"] = Reasoning;
+        o["input"] = new JsonArray(Input.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
+        if (IsImage) o["output"] = new JsonArray(Output.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray());
+        o["cost"] = Cost.ToJson();
+        o["contextWindow"] = ContextWindow;
+        if (IsChat) o["maxTokens"] = MaxTokens;
+        if (ThinkingLevelMap is not null) o["thinkingLevelMap"] = ThinkingLevelMap.DeepClone();
+        if (InputLimits is not null) o["inputLimits"] = InputLimits.DeepClone();
+        if (PromptCache is not null) o["promptCache"] = PromptCache.DeepClone();
+        if (SamplingParams is not null) o["samplingParams"] = SamplingParams.DeepClone();
+        if (SamplingParamsByThinkingLevel is not null) o["samplingParamsByThinkingLevel"] = SamplingParamsByThinkingLevel.DeepClone();
+        if (Headers is not null)
+        {
+            var h = new JsonObject();
+            foreach (var kv in Headers) h[kv.Key] = kv.Value;
+            o["headers"] = h;
+        }
+        if (Compat is not null) o["compat"] = Compat.DeepClone();
+        if (Rank is not null) o["rank"] = Rank.Value;
+        if (Label is not null) o["label"] = Label;
+        return o;
+    }
+
+    public static ModelInfo FromProviderModelJson(string providerId, JsonObject m, string? providerBaseUrl, string? providerApi, JsonObject? providerCompat, JsonObject? providerHeaders, bool preserveRaw = false)
     {
         var api = PiJson.Str(m, "api") ?? providerApi ?? "";
         var baseUrl = PiJson.Str(m, "baseUrl") ?? providerBaseUrl ?? "";
@@ -112,6 +174,13 @@ public sealed class ModelInfo
             foreach (var kv in mc) compat[kv.Key] = kv.Value?.DeepClone();
         }
 
+        var type = PiJson.Str(m, "type") ?? "chat";
+        if (type is not ("chat" or "image" or "classifier")) type = "chat";
+        var output = PiJson.Arr(m, "output")?.Select(x => x?.GetValue<string>() ?? "").Where(x => x is "text" or "image").ToList()
+            ?? (type == "image" ? ["image"] : []);
+        JsonObject? raw = null;
+        if (preserveRaw) raw = (JsonObject)m.DeepClone();
+
         return new ModelInfo
         {
             Id = PiJson.Str(m, "id") ?? "",
@@ -119,6 +188,8 @@ public sealed class ModelInfo
             Api = api,
             Provider = providerId,
             BaseUrl = baseUrl,
+            Type = type,
+            Output = output,
             Reasoning = PiJson.Bool(m, "reasoning") ?? false,
             ThinkingLevelMap = PiJson.Obj(m, "thinkingLevelMap")?.DeepClone() as JsonObject,
             Input = input,
@@ -133,6 +204,7 @@ public sealed class ModelInfo
             Compat = compat,
             Rank = PiJson.Long(m, "rank") is { } rank ? (int)rank : null,
             Label = PiJson.Str(m, "label"),
+            RawJson = raw,
         };
     }
 }

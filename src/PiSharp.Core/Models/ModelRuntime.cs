@@ -14,10 +14,20 @@ public sealed class AuthResult
     public IReadOnlyDictionary<string, string>? Env { get; init; }
     public string? Source { get; init; }
     public string? Type { get; init; }
+    public IReadOnlySet<string>? AvailableModelIds { get; init; }
+    public IReadOnlySet<string>? AvailableClassifierModelIds { get; init; }
+    public string? EnterpriseUrl { get; init; }
+}
+
+internal sealed class StoredCredentialMeta
+{
+    public required string Type { get; init; }
+    public IReadOnlySet<string>? AvailableModelIds { get; init; }
+    public IReadOnlySet<string>? AvailableClassifierModelIds { get; init; }
 }
 
 /// <summary>Provider/model catalog with models.json overlays and credential resolution.</summary>
-public sealed class ModelRuntime
+public sealed partial class ModelRuntime
 {
     private readonly List<ModelInfo> _models = new();
     private readonly Dictionary<string, List<RegisteredVirtualModel>> _virtualModels = new();
@@ -29,6 +39,7 @@ public sealed class ModelRuntime
     }
     private readonly Dictionary<string, AuthResult?> _runtimeKeys = new();
     private readonly Dictionary<string, AuthResult> _configured = new(StringComparer.OrdinalIgnoreCase);
+    private readonly Dictionary<string, StoredCredentialMeta> _storedCredentials = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _providerEnvVars = new()
     {
         ["anthropic"] = "ANTHROPIC_API_KEY",
@@ -114,64 +125,80 @@ public sealed class ModelRuntime
 
     private void LoadBuiltinCatalog()
     {
-        var asm = Assembly.GetExecutingAssembly();
-        using var stream = asm.GetManifestResourceStream("PiSharp.Core.Resources.models.json");
-        if (stream is null) return;
-        using var reader = new StreamReader(stream);
-        var node = PiJson.Parse(reader.ReadToEnd());
-        if (node is not JsonObject root || root["providers"] is not JsonObject providers) return;
-        foreach (var (providerId, pnode) in providers)
+        foreach (var provider in BuiltinCatalog.Providers)
         {
-            if (pnode is not JsonObject po) continue;
-            if (PiJson.Str(po, "name") is { Length: > 0 } pname) _providerNames[providerId] = pname;
-            var baseUrl = PiJson.Str(po, "baseUrl");
-            var headers = new Dictionary<string, string>();
-            if (PiJson.Obj(po, "headers") is { } h)
-                foreach (var kv in h)
-                    if (kv.Value is JsonValue v && v.TryGetValue<string>(out var s)) headers[kv.Key] = s;
-            if (PiJson.Arr(po, "models") is not { } marr) continue;
-            foreach (var m in marr)
+            if (!string.IsNullOrEmpty(provider.Name)) _providerNames[provider.Id] = provider.Name!;
+            foreach (var model in provider.Models)
             {
-                if (m is not JsonObject mo) continue;
-                var modelType = PiJson.Str(mo, "type");
-                if (modelType is not null && modelType != "chat") continue;
-                var model = ModelInfo.FromProviderModelJson(providerId, mo, baseUrl, null, null, null);
-                if (headers.Count > 0 && model.Headers is null)
+                var copy = model;
+                if (provider.Headers is not null && copy.Headers is null)
                 {
-                    var copy = model.ToJson();
-                    var hobj = new JsonObject();
-                    foreach (var kv in headers) hobj[kv.Key] = kv.Value;
-                    copy["headers"] = hobj;
+                    var headers = new Dictionary<string, string>(provider.Headers);
+                    copy = CloneModelWithHeaders(copy, headers);
                 }
-                _models.Add(model);
+                _models.Add(copy);
             }
         }
+    }
+
+    private static ModelInfo CloneModelWithHeaders(ModelInfo m, Dictionary<string, string> headers)
+    {
+        var raw = m.RawJson is null ? null : (JsonObject)m.RawJson.DeepClone();
+        if (raw is not null)
+        {
+            var h = new JsonObject();
+            foreach (var kv in headers) h[kv.Key] = kv.Value;
+            raw["headers"] = h;
+        }
+        return new ModelInfo
+        {
+            Id = m.Id, Name = m.Name, Api = m.Api, Provider = m.Provider, BaseUrl = m.BaseUrl,
+            Type = m.Type, Output = m.Output, Reasoning = m.Reasoning, ThinkingLevelMap = m.ThinkingLevelMap,
+            Input = m.Input, InputLimits = m.InputLimits, Cost = m.Cost, PromptCache = m.PromptCache,
+            ContextWindow = m.ContextWindow, MaxTokens = m.MaxTokens, SamplingParams = m.SamplingParams,
+            SamplingParamsByThinkingLevel = m.SamplingParamsByThinkingLevel, Headers = headers, Compat = m.Compat,
+            Rank = m.Rank, Label = m.Label, Extra = m.Extra, RawJson = raw,
+        };
     }
 
     private void ApplyModelsConfig(ModelConfig config)
     {
         foreach (var (providerId, provider) in config.Providers)
         {
-            // Built-in provider baseUrl override applies to its models.
-            if (!string.IsNullOrEmpty(provider.BaseUrl))
+            // The provider baseUrl override applies to every model type. Provider compat is merged for
+            // chat and classifier models (image models carry no compat).
+            for (var i = 0; i < _models.Count; i++)
             {
-                for (var i = 0; i < _models.Count; i++)
+                if (_models[i].Provider != providerId) continue;
+                var m = _models[i];
+                if (string.IsNullOrEmpty(provider.BaseUrl) && provider.Compat is null) continue;
+                var newBaseUrl = !string.IsNullOrEmpty(provider.BaseUrl) ? provider.BaseUrl! : m.BaseUrl;
+                JsonObject? newCompat = m.Compat;
+                if (provider.Compat is not null && !m.IsImage)
                 {
-                    if (_models[i].Provider != providerId) continue;
-                    var m = _models[i];
-                    _models[i] = new ModelInfo
-                    {
-                        Id = m.Id, Name = m.Name, Api = m.Api, Provider = m.Provider, BaseUrl = provider.BaseUrl!,
-                        Reasoning = m.Reasoning, ThinkingLevelMap = m.ThinkingLevelMap, Input = m.Input, InputLimits = m.InputLimits,
-                        Cost = m.Cost, PromptCache = m.PromptCache, ContextWindow = m.ContextWindow, MaxTokens = m.MaxTokens,
-                        SamplingParams = m.SamplingParams, SamplingParamsByThinkingLevel = m.SamplingParamsByThinkingLevel,
-                        Headers = m.Headers, Compat = m.Compat, Rank = m.Rank, Label = m.Label,
-                    };
+                    newCompat = m.Compat is null ? new JsonObject() : (JsonObject)m.Compat.DeepClone();
+                    foreach (var kv in provider.Compat) newCompat[kv.Key] = kv.Value?.DeepClone();
                 }
+                JsonObject? raw = m.RawJson is null ? null : (JsonObject)m.RawJson.DeepClone();
+                if (raw is not null)
+                {
+                    raw["baseUrl"] = newBaseUrl;
+                    if (newCompat is not null && !m.IsImage) raw["compat"] = newCompat.DeepClone();
+                }
+                _models[i] = new ModelInfo
+                {
+                    Id = m.Id, Name = m.Name, Api = m.Api, Provider = m.Provider, BaseUrl = newBaseUrl,
+                    Type = m.Type, Output = m.Output,
+                    Reasoning = m.Reasoning, ThinkingLevelMap = m.ThinkingLevelMap, Input = m.Input, InputLimits = m.InputLimits,
+                    Cost = m.Cost, PromptCache = m.PromptCache, ContextWindow = m.ContextWindow, MaxTokens = m.MaxTokens,
+                    SamplingParams = m.SamplingParams, SamplingParamsByThinkingLevel = m.SamplingParamsByThinkingLevel,
+                    Headers = m.Headers, Compat = newCompat, Rank = m.Rank, Label = m.Label, Extra = m.Extra, RawJson = raw,
+                };
             }
             foreach (var modelJson in provider.Models)
             {
-                var existingIndex = _models.FindIndex(x => x.Provider == providerId && x.Id == PiJson.Str(modelJson, "id"));
+                var modelId = PiJson.Str(modelJson, "id");
+                var existingIndex = _models.FindIndex(x => x.Provider == providerId && x.IsChat && x.Id == modelId);
                 ModelInfo model;
                 try
                 {
@@ -189,7 +216,7 @@ public sealed class ModelRuntime
             {
                 for (var i = 0; i < _models.Count; i++)
                 {
-                    if (_models[i].Provider != providerId || _models[i].Id != modelId) continue;
+                    if (_models[i].Provider != providerId || !_models[i].IsChat || _models[i].Id != modelId) continue;
                     _models[i] = ApplyOverride(_models[i], overrideJson);
                 }
             }
@@ -228,6 +255,8 @@ public sealed class ModelRuntime
             Api = m.Api,
             Provider = m.Provider,
             BaseUrl = m.BaseUrl,
+            Type = m.Type,
+            Output = m.Output,
             Reasoning = PiJson.Bool(o, "reasoning") ?? m.Reasoning,
             ThinkingLevelMap = PiJson.Obj(o, "thinkingLevelMap")?.DeepClone() as JsonObject ?? m.ThinkingLevelMap,
             Input = PiJson.Arr(o, "input")?.Select(x => x?.GetValue<string>() ?? "text").ToList() ?? m.Input,
@@ -242,6 +271,8 @@ public sealed class ModelRuntime
             Compat = compat,
             Rank = m.Rank,
             Label = m.Label,
+            Extra = m.Extra,
+            RawJson = m.RawJson is null ? null : (JsonObject)m.RawJson.DeepClone(),
         };
     }
 
@@ -249,6 +280,18 @@ public sealed class ModelRuntime
     {
         var result = baseObj is null ? new JsonObject() : (JsonObject)baseObj.DeepClone();
         foreach (var kv in overrides) result[kv.Key] = kv.Value?.DeepClone();
+        return result;
+    }
+
+    private static HashSet<string>? ReadStringSet(JsonObject cred, string name)
+    {
+        if (cred[name] is not JsonArray arr) return null;
+        var result = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var item in arr)
+        {
+            if (item is not JsonValue v || !v.TryGetValue<string>(out var s)) return null;
+            result.Add(s);
+        }
         return result;
     }
 
@@ -276,16 +319,33 @@ public sealed class ModelRuntime
                     {
                         var resolved = ConfigValue.Resolve(keyRaw);
                         if (!string.IsNullOrEmpty(resolved))
+                        {
                             _configured[providerId] = new AuthResult { ApiKey = resolved, Env = env, Source = "stored", Type = "api_key" };
+                            _storedCredentials[providerId] = new StoredCredentialMeta { Type = "api_key" };
+                        }
                     }
                     else if (!string.IsNullOrEmpty(keyRaw))
                     {
                         _configured[providerId] = new AuthResult { ApiKey = keyRaw, Env = env, Source = "stored", Type = "api_key" };
+                        _storedCredentials[providerId] = new StoredCredentialMeta { Type = "api_key" };
                     }
                 }
                 else if (type == "oauth" && PiJson.Str(cred, "access") is { Length: > 0 } access)
                 {
-                    _configured[providerId] = new AuthResult { ApiKey = access, Env = env, Source = "stored", Type = "oauth" };
+                    var availableModelIds = ReadStringSet(cred, "availableModelIds");
+                    var availableClassifierModelIds = ReadStringSet(cred, "availableClassifierModelIds");
+                    var enterpriseUrl = PiJson.Str(cred, "enterpriseUrl");
+                    _configured[providerId] = new AuthResult
+                    {
+                        ApiKey = access, Env = env, Source = "stored", Type = "oauth",
+                        AvailableModelIds = availableModelIds, AvailableClassifierModelIds = availableClassifierModelIds,
+                        EnterpriseUrl = enterpriseUrl,
+                    };
+                    _storedCredentials[providerId] = new StoredCredentialMeta
+                    {
+                        Type = "oauth", AvailableModelIds = availableModelIds,
+                        AvailableClassifierModelIds = availableClassifierModelIds,
+                    };
                 }
             }
         }
@@ -296,8 +356,11 @@ public sealed class ModelRuntime
         }
     }
 
-    public void SetRuntimeApiKey(string provider, string apiKey) =>
+    public void SetRuntimeApiKey(string provider, string apiKey)
+    {
         _runtimeKeys[provider] = new AuthResult { ApiKey = apiKey, Source = "runtime", Type = "api_key" };
+        _storedCredentials[provider] = new StoredCredentialMeta { Type = "api_key" };
+    }
 
     public void RemoveRuntimeApiKey(string provider) => _runtimeKeys.Remove(provider);
 
@@ -332,30 +395,56 @@ public sealed class ModelRuntime
     private bool IsVirtualId(string provider, string id) =>
         _virtualModels.TryGetValue(provider, out var list) && list.Any(r => r.Model.Id == id);
 
-    public IReadOnlyList<ModelInfo> GetModels()
+    private List<string> PhysicalProviderOrder()
     {
-        var result = new List<ModelInfo>();
-        var seenProviders = new HashSet<string>();
-        var physicalProviders = new List<string>();
+        var result = new List<string>();
+        var seen = new HashSet<string>();
         foreach (var model in _models)
+            if (seen.Add(model.Provider)) result.Add(model.Provider);
+        return result;
+    }
+
+    private IEnumerable<ModelInfo> AllModelsInOrder()
+    {
+        foreach (var provider in PhysicalProviderOrder())
         {
-            if (seenProviders.Add(model.Provider)) physicalProviders.Add(model.Provider);
-        }
-        foreach (var provider in physicalProviders)
-        {
-            result.AddRange(_models.Where(m => m.Provider == provider && !IsVirtualId(provider, m.Id)));
-            result.AddRange(VirtualModelsFor(provider));
+            foreach (var m in _models)
+                if (m.Provider == provider && !IsVirtualId(provider, m.Id))
+                    yield return m;
+            foreach (var vm in VirtualModelsFor(provider)) yield return vm;
         }
         foreach (var provider in _virtualModels.Keys)
         {
-            if (seenProviders.Contains(provider)) continue;
-            seenProviders.Add(provider);
-            result.AddRange(VirtualModelsFor(provider));
+            if (PhysicalProviderOrder().Contains(provider)) continue;
+            foreach (var vm in VirtualModelsFor(provider)) yield return vm;
+        }
+    }
+
+    public IReadOnlyList<ModelInfo> GetModels()
+    {
+        var result = new List<ModelInfo>();
+        foreach (var provider in PhysicalProviderOrder())
+        {
+            result.AddRange(_models.Where(m => m.Provider == provider && m.IsChat && !IsVirtualId(provider, m.Id)));
+            result.AddRange(VirtualModelsFor(provider).Where(m => m.IsChat));
+        }
+        foreach (var provider in _virtualModels.Keys)
+        {
+            if (PhysicalProviderOrder().Contains(provider)) continue;
+            result.AddRange(VirtualModelsFor(provider).Where(m => m.IsChat));
         }
         return result;
     }
 
-    public IReadOnlyList<ModelInfo> GetAllModels() => GetModels();
+    public IReadOnlyList<ModelInfo> GetAllModels() => AllModelsInOrder().ToList();
+
+    public IReadOnlyList<ModelInfo> GetAllModels(string provider)
+    {
+        var result = new List<ModelInfo>();
+        result.AddRange(_models.Where(m => m.Provider == provider && !IsVirtualId(provider, m.Id)));
+        result.AddRange(VirtualModelsFor(provider));
+        return result;
+    }
 
     public ModelInfo? GetModel(string provider, string id)
     {
@@ -364,25 +453,34 @@ public sealed class ModelRuntime
             var virtualModel = list.FirstOrDefault(r => r.Model.Id == id)?.Model;
             if (virtualModel is not null) return virtualModel;
         }
-        return _models.FirstOrDefault(m => m.Provider == provider && m.Id == id && !VirtualModels.IsVirtualModel(m));
+        return _models.FirstOrDefault(m => m.Provider == provider && m.IsChat && m.Id == id && !VirtualModels.IsVirtualModel(m));
     }
 
     public ModelInfo? GetPhysicalModel(string provider, string id)
     {
         if (IsVirtualId(provider, id)) return null;
-        return _models.FirstOrDefault(m => m.Provider == provider && m.Id == id && !VirtualModels.IsVirtualModel(m));
+        return _models.FirstOrDefault(m => m.Provider == provider && m.IsChat && m.Id == id && !VirtualModels.IsVirtualModel(m));
     }
 
     public IReadOnlyList<ModelInfo> GetModels(string provider)
     {
-        var result = _models.Where(m => m.Provider == provider && !IsVirtualId(provider, m.Id)).ToList();
-        result.AddRange(VirtualModelsFor(provider));
+        var result = _models.Where(m => m.Provider == provider && m.IsChat && !IsVirtualId(provider, m.Id)).ToList();
+        result.AddRange(VirtualModelsFor(provider).Where(m => m.IsChat));
         return result;
     }
 
+    public IReadOnlyList<ModelInfo> GetModelsOfType(string type, string? provider = null)
+    {
+        IEnumerable<ModelInfo> source = provider is null ? AllModelsInOrder() : GetAllModels(provider);
+        return source.Where(m => m.Type == type).ToList();
+    }
+
+    public ModelInfo? GetModelOfType(string type, string provider, string id) =>
+        GetModelsOfType(type, provider).FirstOrDefault(m => m.Id == id);
+
     public IReadOnlyList<string> GetProviders()
     {
-        var ids = _models.Select(m => m.Provider).ToList();
+        var ids = PhysicalProviderOrder();
         foreach (var provider in _virtualModels.Keys)
             if (!ids.Contains(provider)) ids.Add(provider);
         return ids;
@@ -394,11 +492,42 @@ public sealed class ModelRuntime
     public bool HasConfiguredAuth(string provider) =>
         IsVirtualOnlyProvider(provider) || GetAuthForProvider(provider) is not null;
 
+    private IEnumerable<ModelInfo> FilterAvailableModels(string provider, IEnumerable<ModelInfo> models)
+    {
+        _storedCredentials.TryGetValue(provider, out var credential);
+        if (provider == "openai" && credential?.Type == "oauth")
+            return models.Where(m => !m.IsClassifier);
+        if (provider == "github-copilot" && credential?.Type == "oauth")
+        {
+            return models.Where(m =>
+            {
+                var available = m.IsClassifier ? credential.AvailableClassifierModelIds : credential.AvailableModelIds;
+                return available is null || available.Contains(m.Id);
+            });
+        }
+        return models;
+    }
+
+    public IReadOnlyList<ModelInfo> GetAllAvailable(string? providerId = null)
+    {
+        var providers = providerId is null ? GetProviders() : [providerId];
+        var result = new List<ModelInfo>();
+        foreach (var provider in providers)
+        {
+            if (!HasConfiguredAuth(provider)) continue;
+            result.AddRange(FilterAvailableModels(provider, GetAllModels(provider)));
+        }
+        return result;
+    }
+
     public IReadOnlyList<ModelInfo> GetAvailable()
     {
-        var available = GetModels().Where(m => HasConfiguredAuth(m.Provider)).ToList();
+        var available = GetAllAvailable().Where(m => m.IsChat).ToList();
         return available.Count > 0 ? available : [];
     }
+
+    public IReadOnlyList<ModelInfo> GetAvailableOfType(string type, string? providerId = null) =>
+        GetAllAvailable(providerId).Where(m => m.Type == type).ToList();
 
     public async Task<ModelRoute> ResolveModelAsync(
         ModelInfo model,
@@ -458,7 +587,12 @@ public sealed class ModelRuntime
             var resolvedKey = stored.ApiKey;
             if (resolvedKey is not null && resolvedKey.StartsWith('!')) resolvedKey = ConfigValue.Resolve(resolvedKey);
             if (!string.IsNullOrEmpty(resolvedKey) || (stored.Headers?.Count ?? 0) > 0)
-                baseAuth = new AuthResult { ApiKey = resolvedKey, Headers = stored.Headers, Env = stored.Env, Source = "stored", Type = stored.Type ?? "api_key" };
+                baseAuth = new AuthResult
+                {
+                    ApiKey = resolvedKey, Headers = stored.Headers, Env = stored.Env, Source = "stored",
+                    Type = stored.Type ?? "api_key", AvailableModelIds = stored.AvailableModelIds,
+                    AvailableClassifierModelIds = stored.AvailableClassifierModelIds, EnterpriseUrl = stored.EnterpriseUrl,
+                };
             else return null;
         }
         else if (Config.Providers.TryGetValue(provider, out var pc) && !string.IsNullOrEmpty(pc.ApiKey))
@@ -495,6 +629,17 @@ public sealed class ModelRuntime
                 baseAuth = new AuthResult { ApiKey = "ambient", Source = "environment", Type = "api_key" };
         }
         if (baseAuth is null) return null;
+        string? baseUrl = baseAuth.BaseUrl;
+        IReadOnlyDictionary<string, string>? envOut = baseAuth.Env;
+        if (provider == "github-copilot" && baseAuth.Type == "oauth" && !string.IsNullOrEmpty(baseAuth.ApiKey))
+            baseUrl = GitHubCopilotBaseUrl(baseAuth.ApiKey, baseAuth.EnterpriseUrl);
+        if (provider == "cloudflare-workers-ai")
+        {
+            var accountId = baseAuth.Env is not null && baseAuth.Env.TryGetValue("CLOUDFLARE_ACCOUNT_ID", out var storedAccount)
+                ? storedAccount : Environment.GetEnvironmentVariable("CLOUDFLARE_ACCOUNT_ID");
+            if (string.IsNullOrEmpty(baseAuth.ApiKey) || string.IsNullOrEmpty(accountId)) return null;
+            envOut = new Dictionary<string, string> { ["CLOUDFLARE_ACCOUNT_ID"] = accountId };
+        }
         // Apply configured provider headers and authHeader compatibility behavior.
         var headers = new Dictionary<string, string>();
         if (baseAuth.Headers is not null) foreach (var kv in baseAuth.Headers) headers[kv.Key] = kv.Value;
@@ -515,11 +660,39 @@ public sealed class ModelRuntime
         {
             ApiKey = baseAuth.ApiKey,
             Headers = headers,
-            BaseUrl = baseAuth.BaseUrl,
-            Env = baseAuth.Env,
+            BaseUrl = baseUrl,
+            Env = envOut,
             Source = baseAuth.Source,
             Type = baseAuth.Type,
+            AvailableModelIds = baseAuth.AvailableModelIds,
+            AvailableClassifierModelIds = baseAuth.AvailableClassifierModelIds,
+            EnterpriseUrl = baseAuth.EnterpriseUrl,
         };
+    }
+
+    internal static string GitHubCopilotBaseUrl(string token, string? enterpriseUrl)
+    {
+        var match = System.Text.RegularExpressions.Regex.Match(token, @"proxy-ep=([^;]+)");
+        if (match.Success)
+        {
+            var proxyHost = match.Groups[1].Value;
+            var apiHost = proxyHost.StartsWith("proxy.", StringComparison.Ordinal)
+                ? "api." + proxyHost["proxy.".Length..] : proxyHost;
+            return $"https://{apiHost}";
+        }
+        if (!string.IsNullOrEmpty(enterpriseUrl))
+        {
+            var trimmed = enterpriseUrl.Trim();
+            string? domain = null;
+            try
+            {
+                var uri = new Uri(trimmed.Contains("://") ? trimmed : $"https://{trimmed}");
+                domain = uri.Host;
+            }
+            catch { domain = null; }
+            if (!string.IsNullOrEmpty(domain)) return $"https://copilot-api.{domain}";
+        }
+        return "https://api.individual.githubcopilot.com";
     }
 
     public AuthResult? GetAuth(ModelInfo model)
@@ -536,6 +709,9 @@ public sealed class ModelRuntime
             Env = result.Env,
             Source = result.Source,
             Type = result.Type,
+            AvailableModelIds = result.AvailableModelIds,
+            AvailableClassifierModelIds = result.AvailableClassifierModelIds,
+            EnterpriseUrl = result.EnterpriseUrl,
         };
     }
 

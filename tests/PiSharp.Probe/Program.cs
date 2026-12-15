@@ -3249,6 +3249,11 @@ try
             result = output;
             break;
         }
+        case "models-extra":
+        {
+            result = await ProbeModelsExtra.RunAsync(input, agentDir);
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }

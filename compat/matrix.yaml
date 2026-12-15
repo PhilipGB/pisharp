@@ -515,7 +515,8 @@ rows:
     source: packages/ai/src/images.ts, packages/ai/src/image-models.ts, packages/ai/src/api/typesafe-system-one.ts, packages/ai/src/api/openai-decisions.ts
     spec: spec/models-extra.md
     tests: conformance/tests/test_models_extra.py
-    status: Open
+    evidence: ['conformance/fixtures/models_extra_catalog', 'conformance/fixtures/models_extra_images', 'conformance/fixtures/models_extra_classifiers']
+    status: Verified
   - id: AI-024
     title: 'User-Agent and attribution headers per provider identity'
     package: ai

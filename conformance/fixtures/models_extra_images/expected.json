@@ -1,0 +1,1610 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "name": "or_images_success",
+        "payloads": [
+          {
+            "aspect_ratio": "16:9",
+            "input_references": [
+              {
+                "image_url": {
+                  "url": "data:image/jpeg;base64,/9j/4AAQ"
+                },
+                "type": "image_url"
+              }
+            ],
+            "model": "black-forest-labs/flux-3-image",
+            "prompt": "Generate a dog",
+            "resolution": "2K",
+            "response_format": "b64_json"
+          }
+        ],
+        "requests": [
+          {
+            "body": {
+              "aspect_ratio": "16:9",
+              "input_references": [
+                {
+                  "image_url": {
+                    "url": "data:image/jpeg;base64,/9j/4AAQ"
+                  },
+                  "type": "image_url"
+                }
+              ],
+              "model": "black-forest-labs/flux-3-image",
+              "prompt": "Generate a dog",
+              "provider": {
+                "data_collection": "deny"
+              },
+              "resolution": "2K",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-images",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [
+            {
+              "data": "ZmFrZS1wbmc=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "openrouter",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0.0409985,
+              "total": 0.041,
+              "totalFromProvider": true
+            },
+            "input": 12,
+            "output": 4175,
+            "reasoning": 0,
+            "totalTokens": 4187
+          }
+        }
+      },
+      {
+        "name": "or_images_empty_prompt",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Image generation request requires a text prompt",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_images_global",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "model": "black-forest-labs/flux-3-image",
+              "prompt": "A compass",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-images",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [
+            {
+              "data": "UklGRg==",
+              "mimeType": "image/webp",
+              "type": "image"
+            }
+          ],
+          "provider": "openrouter",
+          "stopReason": "stop",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_images_http_error",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "model": "black-forest-labs/flux-3-image",
+              "prompt": "A compass",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 500
+          }
+        ],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "500: {\"error\":{\"message\":\"Resolution not supported\"}}",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_images_empty_data",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "model": "black-forest-labs/flux-3-image",
+              "prompt": "A compass",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Provider returned no images",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_images_missing_media_type",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "model": "black-forest-labs/flux-3-image",
+              "prompt": "A compass",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Provider returned an image without a media type",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_images_body_error_item",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "model": "black-forest-labs/flux-3-image",
+              "prompt": "A compass",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Provider returned no inline image data",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_images_abort",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "model": "black-forest-labs/flux-3-image",
+              "prompt": "Generate a dog",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": true,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Request aborted",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "aborted",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_chat_success",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "Generate a dog",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "google/gemini-3.1-flash-image-preview",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "model": "google/gemini-3.1-flash-image-preview",
+          "output": [
+            {
+              "text": "Here is your image.",
+              "type": "text"
+            },
+            {
+              "data": "ZmFrZS1wbmc=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "openrouter",
+          "responseId": "img-1",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 1.7999999999999997e-07,
+              "output": 1.02e-06,
+              "total": 1.2e-06,
+              "totalFromProvider": false
+            },
+            "input": 12,
+            "output": 34,
+            "reasoning": 0,
+            "totalTokens": 46
+          }
+        }
+      },
+      {
+        "name": "or_chat_image_only_options",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "image_config": {
+                "aspect_ratio": "16:9",
+                "image_size": "2K"
+              },
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A landscape",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image"
+              ],
+              "model": "black-forest-labs/flux.2-pro",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "model": "black-forest-labs/flux.2-pro",
+          "output": [
+            {
+              "data": "ZmFrZS1wbmc=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "openrouter",
+          "responseId": "img-2",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 1.7999999999999997e-07,
+              "output": 1.02e-06,
+              "total": 1.2e-06,
+              "totalFromProvider": false
+            },
+            "input": 12,
+            "output": 34,
+            "reasoning": 0,
+            "totalTokens": 46
+          }
+        }
+      },
+      {
+        "name": "or_chat_finish_error_cost",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A compass rose",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "openai/gpt-5-image",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "errorMessage": "Provider finish_reason: error",
+          "model": "openai/gpt-5-image",
+          "output": [],
+          "provider": "openrouter",
+          "responseId": "gen-err-1",
+          "stopReason": "error",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0.00012000000000000002,
+              "output": 0.00556,
+              "total": 0,
+              "totalFromProvider": true
+            },
+            "input": 12,
+            "output": 556,
+            "reasoning": 0,
+            "totalTokens": 568
+          }
+        }
+      },
+      {
+        "name": "or_chat_no_choices",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A compass rose",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "openai/gpt-5-image",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "errorMessage": "Provider returned no choices",
+          "model": "openai/gpt-5-image",
+          "output": [],
+          "provider": "openrouter",
+          "responseId": "gen-empty",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_chat_choice_error_fallback",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A compass rose",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "openai/gpt-5-image",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "errorMessage": "Top-level error",
+          "model": "openai/gpt-5-image",
+          "output": [],
+          "provider": "openrouter",
+          "responseId": "gen-choice-err",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_chat_native_reason",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A compass rose",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "openai/gpt-5-image",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "errorMessage": "Provider finish_reason: error (native_finish_reason: IMAGE_SAFETY)",
+          "model": "openai/gpt-5-image",
+          "output": [],
+          "provider": "openrouter",
+          "responseId": "gen-native-reason",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_chat_reasoning_image_tokens",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A compass rose",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "google/gemini-3-pro-image",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "model": "google/gemini-3-pro-image",
+          "output": [
+            {
+              "data": "ZmFrZS1wbmc=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "openrouter",
+          "responseId": "gen-reasoning-1",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 2.9999999999999997e-05,
+              "output": 0.14844,
+              "total": 0.14847,
+              "totalFromProvider": false
+            },
+            "imageOutput": 1120,
+            "input": 15,
+            "output": 2290,
+            "reasoning": 1000,
+            "totalTokens": 2305
+          }
+        }
+      },
+      {
+        "name": "or_chat_reported_cost",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A compass rose",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "google/gemini-3.1-flash-image-preview",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "model": "google/gemini-3.1-flash-image-preview",
+          "output": [
+            {
+              "data": "ZmFrZS1wbmc=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "openrouter",
+          "responseId": "gen-ok-1",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 2.25e-07,
+              "output": 3.87e-05,
+              "total": 0.042,
+              "totalFromProvider": true
+            },
+            "input": 15,
+            "output": 1290,
+            "reasoning": 0,
+            "totalTokens": 1305
+          }
+        }
+      },
+      {
+        "name": "or_chat_no_retry_500",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "A compass rose",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "google/gemini-3.1-flash-image-preview",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 500
+          }
+        ],
+        "result": {
+          "api": "openrouter-chat-images",
+          "errorMessage": "500: {\"error\":{\"message\":\"Upstream error\"}}",
+          "model": "google/gemini-3.1-flash-image-preview",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "or_chat_abort",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "messages": [
+                {
+                  "content": [
+                    {
+                      "text": "Generate a dog",
+                      "type": "text"
+                    }
+                  ],
+                  "role": "user"
+                }
+              ],
+              "modalities": [
+                "image",
+                "text"
+              ],
+              "model": "google/gemini-3.1-flash-image-preview",
+              "stream": false
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": true,
+            "url": "https://openrouter.ai/api/v1/chat/completions"
+          }
+        ],
+        "responses": [],
+        "result": {
+          "api": "openrouter-chat-images",
+          "errorMessage": "Request aborted",
+          "model": "google/gemini-3.1-flash-image-preview",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "aborted",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "pi_image_success",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red fox in the snow",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana",
+              "options": {
+                "aspectRatio": "16:9",
+                "metadata": {
+                  "tag": "demo"
+                },
+                "sessionId": "sess-1",
+                "size": "2K"
+              }
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "model": "nano-banana",
+          "output": [
+            {
+              "text": "Here is your fox.",
+              "type": "text"
+            },
+            {
+              "data": "iVBORw0KGgo=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "radius",
+          "responseId": "gen-img-1",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 4.5e-06,
+              "output": 0.003225,
+              "total": 0.0032295,
+              "totalFromProvider": true
+            },
+            "imageOutput": 1000,
+            "input": 15,
+            "output": 1290,
+            "reasoning": 200,
+            "totalTokens": 1305
+          }
+        }
+      },
+      {
+        "name": "pi_image_model_cost",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red fox",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "model": "nano-banana",
+          "output": [
+            {
+              "data": "AAAA",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "radius",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0.0003,
+              "output": 0.005,
+              "total": 0.0053,
+              "totalFromProvider": false
+            },
+            "input": 1000,
+            "output": 2000,
+            "totalTokens": 3000
+          }
+        }
+      },
+      {
+        "name": "pi_image_provider_cost_only",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red fox",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "model": "nano-banana",
+          "output": [
+            {
+              "data": "AAAA",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "radius",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0.04,
+              "total": 0.04,
+              "totalFromProvider": true
+            },
+            "input": 0,
+            "output": 0,
+            "totalTokens": 0
+          }
+        }
+      },
+      {
+        "name": "pi_image_error_envelope",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red fox",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 402
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "errorMessage": "Pi Image error (402): {\"error\":{\"message\":\"Insufficient credits\",\"code\":\"insufficient_credits\"}}",
+          "model": "nano-banana",
+          "output": [],
+          "provider": "radius",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "pi_image_onresponse_body_error",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red fox",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json",
+              "retry-after": "7"
+            },
+            "status": 503
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "errorMessage": "body stream failed",
+          "model": "nano-banana",
+          "output": [],
+          "provider": "radius",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "pi_image_malformed_output",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red fox",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "errorMessage": "Pi Image returned an invalid image block at index 0",
+          "model": "nano-banana",
+          "output": [],
+          "provider": "radius",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "pi_image_input_image",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "data": "AAAA",
+                    "mimeType": "image/png",
+                    "type": "image"
+                  },
+                  {
+                    "text": "Make it blue",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "model": "nano-banana",
+          "output": [
+            {
+              "data": "BBBB",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "radius",
+          "stopReason": "stop",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "pi_image_text_only_reject",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "pi-image",
+          "errorMessage": "Pi Image model nano-banana does not support image input",
+          "model": "nano-banana",
+          "output": [],
+          "provider": "radius",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "pi_image_abort",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red fox",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "nano-banana"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": true,
+            "url": "https://radius.example/v1/image"
+          }
+        ],
+        "responses": [],
+        "result": {
+          "api": "pi-image",
+          "errorMessage": "Request aborted",
+          "model": "nano-banana",
+          "output": [],
+          "provider": "radius",
+          "stopReason": "aborted",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "pi_image_wrong_api",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Unsupported image API: openrouter-images",
+          "model": "nano-banana",
+          "output": [],
+          "provider": "radius",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "models_or_images_success",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "model": "black-forest-labs/flux.2-pro",
+              "prompt": "A red circle",
+              "response_format": "b64_json"
+            },
+            "headers": {
+              "authorization": "Bearer test",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://openrouter.ai/api/v1/images"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "openrouter-images",
+          "model": "black-forest-labs/flux.2-pro",
+          "output": [
+            {
+              "data": "ZmFrZS1wbmc=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "openrouter",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0.0007324219,
+              "total": 0.0007324219,
+              "totalFromProvider": false
+            },
+            "input": 12,
+            "output": 100,
+            "reasoning": 0,
+            "totalTokens": 112
+          }
+        }
+      },
+      {
+        "name": "models_radius_images_success",
+        "payloads": [],
+        "requests": [
+          {
+            "body": {
+              "context": {
+                "input": [
+                  {
+                    "text": "A red circle",
+                    "type": "text"
+                  }
+                ]
+              },
+              "model": "flux-3-image"
+            },
+            "headers": {
+              "authorization": "Bearer radius-key",
+              "content-type": "application/json",
+              "user-agent": "<UA>"
+            },
+            "method": "POST",
+            "signalAborted": false,
+            "url": "https://radius.pi.dev/v1/image"
+          }
+        ],
+        "responses": [
+          {
+            "headers": {
+              "content-type": "application/json"
+            },
+            "status": 200
+          }
+        ],
+        "result": {
+          "api": "pi-image",
+          "model": "flux-3-image",
+          "output": [
+            {
+              "data": "AAAA",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "provider": "radius",
+          "stopReason": "stop",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "models_unconfigured",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Provider is not configured: openrouter",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "models_chat_as_image",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Model openrouter/c is not an image model",
+          "model": "c",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "models_unknown_provider",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Unknown provider: ghost",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "ghost",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "models_no_image_support",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "openrouter-images",
+          "errorMessage": "Provider openai does not support image generation",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openai",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      },
+      {
+        "name": "models_wrong_image_api",
+        "payloads": [],
+        "requests": [],
+        "responses": [],
+        "result": {
+          "api": "wrong",
+          "errorMessage": "Provider openrouter has no image generation implementation for \"wrong\"",
+          "model": "black-forest-labs/flux-3-image",
+          "output": [],
+          "provider": "openrouter",
+          "stopReason": "error",
+          "timestamp": "<TS>"
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}
