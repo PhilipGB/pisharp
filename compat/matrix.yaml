@@ -308,14 +308,16 @@ rows:
     source: packages/agent/src/agent-loop.ts, packages/agent/src/agent.ts
     spec: spec/agent-loop.md#hooks
     tests: conformance/tests/test_agent.py
-    status: Open
+    evidence: ['conformance/fixtures/agent_hooks_contracts']
+    status: Verified
   - id: AGENT-007
     title: 'Agent continue() validation and continue from non-assistant tails'
     package: agent
     source: packages/agent/src/agent.ts, packages/agent/README.md
     spec: spec/agent-loop.md#continue
     tests: conformance/tests/test_agent.py
-    status: Open
+    evidence: ['conformance/fixtures/agent_hooks_contracts']
+    status: Verified
   - id: AGENT-008
     title: 'Automatic retry on transient failures with exponential backoff and retry events'
     package: coding-agent

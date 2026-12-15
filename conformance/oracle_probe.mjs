@@ -1830,6 +1830,291 @@ try {
       }
     }
     result = { results };
+  } else if (probe === "agent-hooks") {
+    const { Agent } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/agent/dist/index.js")).href);
+    const { createAssistantMessageEventStream } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/utils/event-stream.js")).href);
+    const MODEL = {
+      id: "mock", name: "mock", api: "probe-scripted", provider: "scripted",
+      baseUrl: "https://example.invalid", reasoning: false, input: ["text"],
+      cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 8192, maxTokens: 2048,
+    };
+    const usage = () => ({ input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } });
+    const textOf = (content) => {
+      if (typeof content === "string") return content;
+      if (!Array.isArray(content)) return "";
+      return content.filter((b) => b && b.type === "text").map((b) => b.text ?? "").join("");
+    };
+    const simplifiedContent = (content) => {
+      if (typeof content === "string") return [{ type: "text", text: content }];
+      if (!Array.isArray(content)) return [];
+      const out = [];
+      for (const b of content) {
+        if (!b || typeof b !== "object") continue;
+        if (b.type === "text") out.push({ type: "text", text: b.text ?? "" });
+        else if (b.type === "toolCall") out.push({ type: "toolCall", id: b.id, name: b.name, arguments: b.arguments ?? {} });
+        else if (b.type === "thinking") out.push({ type: "thinking", thinking: b.thinking ?? "" });
+      }
+      return out;
+    };
+    const simplifyMessage = (m) => {
+      if (!m || typeof m !== "object") return m;
+      if (m.role === "user") return { role: "user", text: textOf(m.content), blocks: simplifiedContent(m.content).filter((b) => b.type !== "text") };
+      if (m.role === "assistant") return {
+        role: "assistant", text: textOf(m.content),
+        content: simplifiedContent(m.content),
+      };
+      if (m.role === "toolResult") return {
+        role: "toolResult", toolCallId: m.toolCallId, toolName: m.toolName, isError: m.isError === true,
+        text: textOf(m.content),
+      };
+      return { role: m.role, text: textOf(m.content) };
+    };
+    const simplifyMessages = (messages) => (messages ?? []).filter((m) => m && m.role !== "system").map(simplifyMessage);
+    const userContent = (text) => [{ type: "text", text }];
+    const createUser = (text) => ({ role: "user", content: userContent(text), timestamp: 100 });
+    const createAssistant = (content, stopReason = "stop", extra = {}) => ({
+      role: "assistant", content, api: MODEL.api, provider: MODEL.provider, model: MODEL.id,
+      usage: usage(), stopReason, timestamp: 101, ...extra,
+    });
+    const buildTool = (name, terminate) => {
+      const parameters = name === "echo"
+        ? { type: "object", properties: { value: { type: "string" } }, required: ["value"], additionalProperties: false }
+        : { type: "object", properties: {}, additionalProperties: false };
+      return {
+        name, label: name, description: `${name} tool`, parameters,
+        async execute(_id, args) {
+          const text = name === "echo" ? String(args.value) : "done";
+          return { content: [{ type: "text", text }], details: name === "echo" ? { value: args.value } : {}, ...(terminate ? { terminate: true } : {}) };
+        },
+      };
+    };
+    const buildInitialMessages = (c) => (c.initialMessages ?? []).map((m) => {
+      if (m.role === "system") return { role: "system", content: m.text ?? "", timestamp: 1 };
+      if (m.role === "user") return createUser(m.text ?? "");
+      if (m.role === "toolResult") return {
+        role: "toolResult", toolCallId: m.toolCallId, toolName: m.toolName,
+        content: [{ type: "text", text: m.text ?? "" }], isError: m.isError === true, timestamp: 102,
+      };
+      const content = [];
+      if (m.text) content.push({ type: "text", text: m.text });
+      for (const tc of m.toolCalls ?? []) content.push({ type: "toolCall", id: tc.id, name: tc.name, arguments: tc.arguments ?? {} });
+      return createAssistant(content, m.stopReason ?? "stop", m.errorMessage ? { errorMessage: m.errorMessage } : {});
+    });
+    const responseMessage = (spec, model) => {
+      const kind = spec.kind ?? "message";
+      const content = [];
+      if (spec.text !== undefined) content.push({ type: "text", text: spec.text });
+      for (const tc of spec.toolCalls ?? []) content.push({ type: "toolCall", id: tc.id, name: tc.name, arguments: tc.arguments ?? {} });
+      const stopReason = spec.stopReason ?? (kind === "error" ? "error" : kind === "aborted" ? "aborted" : (spec.toolCalls?.length ? "toolUse" : "stop"));
+      const msg = createAssistant(content, stopReason, { model: model.id });
+      if (kind === "error" || kind === "aborted") msg.errorMessage = spec.errorMessage ?? (kind === "aborted" ? "aborted" : "error");
+      return msg;
+    };
+    const runCase = async (c) => {
+      const timeline = [];
+      const hookLogs = [];
+      const requests = [];
+      const delivered = [];
+      let callIndex = 0;
+      let responseHoldStream = null;
+      let signalRef = null;
+      const streamFn = (model, context, options) => {
+        signalRef = options?.signal;
+        requests.push({
+          model: { id: model.id, name: model.name },
+          reasoning: options?.reasoning ?? null,
+          messages: simplifyMessages(context.messages),
+        });
+        const spec = (c.responses ?? [])[callIndex++];
+        const stream = createAssistantMessageEventStream();
+        if (!spec) {
+          const msg = createAssistant([], "error", { errorMessage: "no scripted response" });
+          queueMicrotask(() => stream.push({ type: "error", reason: "error", error: msg }));
+          return stream;
+        }
+        if (spec.kind === "hold") {
+          const partial = createAssistant([], "pending");
+          stream.push({ type: "start", partial });
+          const check = () => {
+            if (options?.signal?.aborted) {
+              const aborted = createAssistant([], "aborted", { errorMessage: "Aborted" });
+              stream.push({ type: "error", reason: "aborted", error: aborted });
+              return;
+            }
+            setTimeout(check, 5);
+          };
+          setTimeout(check, 5);
+          responseHoldStream = stream;
+          return stream;
+        }
+        queueMicrotask(() => {
+          const msg = responseMessage(spec, model);
+          if (spec.kind === "error") stream.push({ type: "error", reason: spec.reason ?? "error", error: msg });
+          else if (spec.kind === "aborted") stream.push({ type: "error", reason: spec.reason ?? "aborted", error: msg });
+          else stream.push({ type: "done", reason: msg.stopReason, message: msg });
+        });
+        return stream;
+      };
+      let decisionIndex = 0;
+      const finishDecisions = c.hooks?.finishTurn?.decisions ?? null;
+      const finishTurn = c.hooks?.finishTurn ? async (turn, signal) => {
+        timeline.push("finishTurn");
+        hookLogs.push({
+          hook: "finishTurn",
+          stopReason: turn.message.stopReason,
+          toolResultIds: turn.toolResults.map((r) => r.toolCallId),
+          context: simplifyMessages(turn.context.messages),
+          newMessages: simplifyMessages(turn.newMessages),
+          hasSignal: signal instanceof AbortSignal,
+        });
+        const decision = finishDecisions ? finishDecisions[Math.min(decisionIndex, finishDecisions.length - 1)] : null;
+        decisionIndex++;
+        if (decision === "end") return { action: "end" };
+        if (decision === "continue") return { action: "continue" };
+        return undefined;
+      } : undefined;
+      const prOption = c.hooks?.prepareRequest;
+      let prepareRequestCount = 0;
+      const prepareRequest = prOption ? async (request, signal) => {
+        timeline.push("prepareRequest");
+        prepareRequestCount++;
+        hookLogs.push({
+          hook: "prepareRequest",
+          model: request.model.id,
+          thinkingLevel: request.thinkingLevel,
+          messages: simplifyMessages(request.context.messages),
+          hasSignal: signal instanceof AbortSignal,
+        });
+        if (prOption === "replace") {
+          return {
+            context: { ...request.context, messages: [createUser("canonical projection")] },
+            model: { ...request.model, id: "replacement", name: "replacement" },
+            thinkingLevel: "high",
+          };
+        }
+        if (prOption === "queueLateSteeringOnce" && prepareRequestCount === 1) {
+          agentRef.steer(createUser("late steering"));
+        }
+        return undefined;
+      } : undefined;
+      const pnOption = c.hooks?.prepareNextTurn;
+      let prepareNextTurnCount = 0;
+      const buildNextTurnHandler = () => {
+        if (!pnOption) return {};
+        if (pnOption.kind === "signal") {
+          return {
+            prepareNextTurn: async (signal) => {
+              timeline.push("prepareNextTurnSignal");
+              hookLogs.push({ hook: "prepareNextTurnSignal", hasSignal: signal instanceof AbortSignal });
+              return undefined;
+            },
+          };
+        }
+        return {
+          prepareNextTurnWithContext: async (turn, signal) => {
+            timeline.push("prepareNextTurn");
+            prepareNextTurnCount++;
+            hookLogs.push({
+              hook: "prepareNextTurn",
+              context: simplifyMessages(turn.context.messages),
+              toolResultIds: turn.toolResults.map((r) => r.toolCallId),
+              hasSignal: signal instanceof AbortSignal,
+            });
+            const action = (pnOption.actions ?? [])[Math.min(prepareNextTurnCount - 1, (pnOption.actions ?? []).length - 1)];
+            if (!action) return undefined;
+            if (action.action === "replace") {
+              const messages = (action.messages ?? []).map((m) => m.role === "user" ? createUser(m.text ?? "") : { role: m.role, content: m.text ?? "", timestamp: 1 });
+              return {
+                context: { ...turn.context, messages: [...turn.context.messages] },
+                messages,
+                ...(action.model ? { model: { ...MODEL, ...action.model } } : {}),
+                ...(action.thinkingLevel ? { thinkingLevel: action.thinkingLevel } : {}),
+              };
+            }
+            if (action.action === "queueSteering") {
+              agentRef.steer(createUser(action.text ?? "steering"));
+            }
+            return undefined;
+          },
+        };
+      };
+      const tools = (c.tools ?? []).map((name) => buildTool(name, c.toolTerminate === true));
+      const initialMessages = buildInitialMessages(c);
+      let agentRef;
+      const agent = new Agent({
+        initialState: { model: MODEL, thinkingLevel: "off", tools, messages: initialMessages, systemPrompt: c.systemPrompt },
+        streamFn,
+        getApiKey: () => "test-key",
+        steeringMode: c.steeringMode ?? "one-at-a-time",
+        followUpMode: c.followUpMode ?? "one-at-a-time",
+        ...(finishTurn ? { finishTurn } : {}),
+        ...(prepareRequest ? { prepareRequest } : {}),
+        ...buildNextTurnHandler(),
+      });
+      agentRef = agent;
+      let queuedDuringAssistant = false;
+      const subscribeEvent = (event) => {
+        if (event.type === "message_start" || event.type === "message_end") {
+          const role = event.message?.role;
+          if (role === "system") return;
+          timeline.push(`${event.type}:${role}`);
+          if (event.type === "message_end") delivered.push(simplifyMessage(event.message));
+        } else if (event.type === "tool_execution_start") {
+          timeline.push(`tool_start:${event.toolName}`);
+        } else if (event.type === "tool_execution_end") {
+          timeline.push(`tool_end:${event.toolName}:${event.isError === true}`);
+        } else if (event.type === "agent_start" || event.type === "agent_start" || event.type === "turn_start" || event.type === "turn_end" || event.type === "agent_end") {
+          timeline.push(event.type);
+        }
+      };
+      agent.subscribe((event) => {
+        if (!queuedDuringAssistant && event.type === "message_end" && event.message?.role === "assistant" && c.queueDuringAssistant) {
+          queuedDuringAssistant = true;
+          for (const text of c.queueDuringAssistant.steering ?? []) agent.steer(createUser(text));
+          for (const text of c.queueDuringAssistant.followUp ?? []) agent.followUp(createUser(text));
+        }
+        subscribeEvent(event);
+      });
+      for (const text of c.preQueue?.steering ?? []) agent.steer(createUser(text));
+      for (const text of c.preQueue?.followUp ?? []) agent.followUp(createUser(text));
+      let error = null;
+      let wasStreaming = null;
+      let afterStreaming = null;
+      let continueError = null;
+      const action = c.action ?? "prompt";
+      if (action === "prompt") {
+        try { await agent.prompt(c.prompt ?? "run"); }
+        catch (e) { error = e instanceof Error ? e.message : String(e); }
+      } else if (action === "continue") {
+        try { await agent.continue(); }
+        catch (e) { error = e instanceof Error ? e.message : String(e); }
+      } else if (action === "continueWhileStreaming") {
+        const firstPrompt = agent.prompt(c.prompt ?? "First message");
+        await new Promise((resolve) => setTimeout(resolve, 20));
+        wasStreaming = agent.state.isStreaming;
+        try { await agent.continue(); }
+        catch (e) { continueError = e instanceof Error ? e.message : String(e); }
+        agent.abort();
+        await firstPrompt.catch(() => undefined);
+        await agent.waitForIdle();
+        afterStreaming = agent.state.isStreaming;
+      }
+      const queueTexts = (queue) => (queue?.messages ?? []).map((m) => textOf(m.content));
+      return {
+        timeline,
+        hookLogs,
+        requests,
+        delivered,
+        error,
+        continueError,
+        wasStreaming,
+        afterStreaming,
+        queues: { steering: queueTexts(agent.steeringQueue), followUp: queueTexts(agent.followUpQueue) },
+      };
+    };
+    const results = {};
+    for (const c of input.cases ?? []) results[c.name] = await runCase(c);
+    result = results;
   } else {
     throw new Error(`unknown probe: ${probe}`);
   }

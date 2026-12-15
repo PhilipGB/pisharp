@@ -2810,6 +2810,445 @@ try
             result = new JsonObject { ["results"] = results };
             break;
         }
+        case "agent-hooks":
+        {
+            var agentDirPath = PiPaths.GetAgentDir();
+            var modelRuntime = ModelRuntime.Create(agentDirPath);
+            modelRuntime.SetRuntimeApiKey("scripted", "sk-test");
+            var mockModel = modelRuntime.GetModel("scripted", "mock") ?? new ModelInfo
+            {
+                Id = "mock", Name = "mock", Api = "probe-scripted", Provider = "scripted",
+                BaseUrl = "https://example.invalid", Reasoning = false, Input = ["text"],
+                Cost = new ModelCost(), ContextWindow = 8192, MaxTokens = 2048,
+            };
+            var cwdPath = Directory.GetCurrentDirectory();
+            static string TextOf(JsonNode? content)
+            {
+                if (content is JsonValue v && v.TryGetValue<string>(out var s)) return s;
+                if (content is not JsonArray arr) return "";
+                return string.Concat(arr.OfType<JsonObject>().Where(b => PiJson.Str(b, "type") == "text").Select(b => PiJson.Str(b, "text") ?? ""));
+            }
+            static JsonArray SimplifiedContent(JsonNode? content)
+            {
+                var result = new JsonArray();
+                if (content is JsonValue sv && sv.TryGetValue<string>(out var s))
+                {
+                    result.Add(new JsonObject { ["type"] = "text", ["text"] = s });
+                    return result;
+                }
+                if (content is not JsonArray arr) return result;
+                foreach (var node in arr.OfType<JsonObject>())
+                {
+                    var type = PiJson.Str(node, "type");
+                    if (type == "text") result.Add(new JsonObject { ["type"] = "text", ["text"] = PiJson.Str(node, "text") ?? "" });
+                    else if (type == "toolCall") result.Add(new JsonObject { ["type"] = "toolCall", ["id"] = PiJson.Str(node, "id"), ["name"] = PiJson.Str(node, "name"), ["arguments"] = node["arguments"]?.DeepClone() ?? new JsonObject() });
+                    else if (type == "thinking") result.Add(new JsonObject { ["type"] = "thinking", ["thinking"] = PiJson.Str(node, "thinking") ?? "" });
+                }
+                return result;
+            }
+            static JsonObject SimplifyMessage(JsonObject m)
+            {
+                var role = PiJson.Str(m, "role");
+                if (role == "user")
+                {
+                    var blocks = SimplifiedContent(m["content"]);
+                    var nonText = new JsonArray(blocks.OfType<JsonObject>().Where(b => PiJson.Str(b, "type") != "text").Select(b => (JsonNode?)b.DeepClone()).ToArray());
+                    return new JsonObject { ["role"] = "user", ["text"] = TextOf(m["content"]), ["blocks"] = nonText };
+                }
+                if (role == "assistant")
+                {
+                    return new JsonObject
+                    {
+                        ["role"] = "assistant",
+                        ["text"] = TextOf(m["content"]),
+                        ["content"] = SimplifiedContent(m["content"]),
+                    };
+                }
+                if (role == "toolResult")
+                {
+                    return new JsonObject
+                    {
+                        ["role"] = "toolResult",
+                        ["toolCallId"] = PiJson.Str(m, "toolCallId"),
+                        ["toolName"] = PiJson.Str(m, "toolName"),
+                        ["isError"] = PiJson.Bool(m, "isError") == true,
+                        ["text"] = TextOf(m["content"]),
+                    };
+                }
+                return new JsonObject { ["role"] = role, ["text"] = TextOf(m["content"]) };
+            }
+            static JsonArray SimplifyMessages(IEnumerable<JsonObject> messages)
+            {
+                var arr = new JsonArray();
+                foreach (var m in messages)
+                {
+                    if (PiJson.Str(m, "role") == "system") continue;
+                    arr.Add(SimplifyMessage(m));
+                }
+                return arr;
+            }
+            static JsonObject BuildInitialMessage(JsonObject spec, ModelInfo model)
+            {
+                var role = PiJson.Str(spec, "role") ?? "user";
+                if (role == "system")
+                    return new JsonObject { ["role"] = "system", ["content"] = PiJson.Str(spec, "text") ?? "", ["timestamp"] = 1 };
+                if (role == "user")
+                {
+                    var msg = Transcript.CreateUserMessage(PiJson.Str(spec, "text") ?? "");
+                    msg["timestamp"] = 100;
+                    return msg;
+                }
+                if (role == "toolResult")
+                {
+                    return new JsonObject
+                    {
+                        ["role"] = "toolResult",
+                        ["toolCallId"] = PiJson.Str(spec, "toolCallId"),
+                        ["toolName"] = PiJson.Str(spec, "toolName"),
+                        ["content"] = Transcript.TextContent(PiJson.Str(spec, "text") ?? ""),
+                        ["isError"] = PiJson.Bool(spec, "isError") == true,
+                        ["timestamp"] = 102,
+                    };
+                }
+                var stopReason = PiJson.Str(spec, "stopReason") ?? "stop";
+                var assistant = Transcript.CreateAssistantMessage(model, stopReason);
+                var content = new JsonArray();
+                if (PiJson.Str(spec, "text") is { } text)
+                    content.Add(new JsonObject { ["type"] = "text", ["text"] = text });
+                foreach (var tc in (PiJson.Arr(spec, "toolCalls") ?? new JsonArray()).OfType<JsonObject>())
+                    content.Add(new JsonObject
+                    {
+                        ["type"] = "toolCall",
+                        ["id"] = PiJson.Str(tc, "id") ?? "",
+                        ["name"] = PiJson.Str(tc, "name") ?? "",
+                        ["arguments"] = tc["arguments"]?.DeepClone() ?? new JsonObject(),
+                    });
+                assistant["content"] = content;
+                assistant["timestamp"] = 101;
+                if (PiJson.Str(spec, "errorMessage") is { } err) assistant["errorMessage"] = err;
+                return assistant;
+            }
+            static JsonObject BuildResponseMessage(JsonObject spec, ModelInfo model, bool forcePending = false)
+            {
+                var kind = PiJson.Str(spec, "kind") ?? "message";
+                var toolCalls = PiJson.Arr(spec, "toolCalls");
+                var stopReason = forcePending ? "pending" : PiJson.Str(spec, "stopReason") ??
+                    (kind == "error" ? "error" : kind == "aborted" ? "aborted" : (toolCalls is { Count: > 0 } ? "toolUse" : "stop"));
+                var msg = Transcript.CreateAssistantMessage(model, stopReason);
+                var content = new JsonArray();
+                if (PiJson.Str(spec, "text") is { } text)
+                    content.Add(new JsonObject { ["type"] = "text", ["text"] = text });
+                if (toolCalls is not null)
+                    foreach (var tc in toolCalls.OfType<JsonObject>())
+                        content.Add(new JsonObject
+                        {
+                            ["type"] = "toolCall",
+                            ["id"] = PiJson.Str(tc, "id") ?? "",
+                            ["name"] = PiJson.Str(tc, "name") ?? "",
+                            ["arguments"] = tc["arguments"]?.DeepClone() ?? new JsonObject(),
+                        });
+                msg["content"] = content;
+                if (kind is "error" or "aborted")
+                    msg["errorMessage"] = PiJson.Str(spec, "errorMessage") ?? (kind == "aborted" ? "aborted" : "error");
+                return msg;
+            }
+            ProbeScriptedTool BuildTool(string name, bool terminate)
+            {
+                JsonObject parameters = name == "echo"
+                    ? new JsonObject
+                    {
+                        ["type"] = "object",
+                        ["properties"] = new JsonObject { ["value"] = new JsonObject { ["type"] = "string" } },
+                        ["required"] = new JsonArray("value"),
+                        ["additionalProperties"] = false,
+                    }
+                    : new JsonObject { ["type"] = "object", ["properties"] = new JsonObject(), ["additionalProperties"] = false };
+                return new ProbeScriptedTool
+                {
+                    Name = name,
+                    Declaration = new JsonObject { ["name"] = name, ["description"] = $"{name} tool", ["parameters"] = parameters },
+                    Execute = (id, args, ctx, onUpdate, ct) =>
+                    {
+                        var text = name == "echo" ? PiJson.Str(args, "value") ?? "" : "done";
+                        var result = new ToolResult
+                        {
+                            Content = Transcript.TextContent(text),
+                            Details = name == "echo" ? new JsonObject { ["value"] = args["value"]?.DeepClone() ?? "" } : new JsonObject(),
+                            Terminate = terminate,
+                        };
+                        return Task.FromResult(result);
+                    },
+                };
+            }
+
+            var output = new JsonObject();
+            foreach (var c in (PiJson.Arr(input, "cases") ?? new JsonArray()).OfType<JsonObject>())
+            {
+                var caseName = PiJson.Str(c, "name") ?? "";
+                var timeline = new JsonArray();
+                var hookLogs = new JsonArray();
+                var requests = new JsonArray();
+                var delivered = new JsonArray();
+                var responses = (PiJson.Arr(c, "responses") ?? new JsonArray()).OfType<JsonObject>().Select(o => (JsonObject)o.DeepClone()).ToList();
+                var tools = new List<ITool>();
+                var toolTerminate = PiJson.Bool(c, "toolTerminate") == true;
+                foreach (var nameNode in PiJson.Arr(c, "tools") ?? new JsonArray())
+                    if (nameNode is JsonValue v && v.TryGetValue<string>(out var toolName))
+                        tools.Add(BuildTool(toolName, toolTerminate));
+                var sm = SessionManager.InMemory(cwdPath);
+                foreach (var msgSpec in (PiJson.Arr(c, "initialMessages") ?? new JsonArray()).OfType<JsonObject>())
+                    sm.AppendMessage(BuildInitialMessage(msgSpec, mockModel));
+                SessionManager? activeSm = sm;
+                // AgentSession appends thinking/model metadata to existing sessions; pre-create transcript records are kept.
+                AgentSession? sessionRef = null;
+                var steeringMode = PiJson.Str(c, "steeringMode") ?? "one-at-a-time";
+                var followUpMode = PiJson.Str(c, "followUpMode") ?? "one-at-a-time";
+                var session = new AgentSession(new AgentSessionOptions
+                {
+                    Cwd = cwdPath,
+                    AgentDir = agentDirPath,
+                    ModelRuntime = modelRuntime,
+                    SessionManager = sm,
+                    ResourceLoader = new ResourceLoader(new ResourceLoaderOptions
+                    {
+                        Cwd = cwdPath, AgentDir = agentDirPath, NoContextFiles = true, NoSkills = true,
+                        NoPromptTemplates = true, NoThemes = true,
+                    }),
+                    Model = mockModel,
+                    ThinkingLevel = "off",
+                    Tools = tools,
+                    Settings = new JsonObject(),
+                    AutoCompactionEnabled = false,
+                    AutoRetryEnabled = false,
+                    SteeringMode = steeringMode,
+                    FollowUpMode = followUpMode,
+                });
+                sessionRef = session;
+                var scripted = new ProbeHooksLlmClient
+                {
+                    Responses = responses,
+                    OnRequest = (model, agentMessages, options) =>
+                    {
+                        var reqModel = new JsonObject { ["id"] = model.Id, ["name"] = model.Name };
+                        var logMessages = SimplifyMessages(agentMessages.OfType<JsonObject>());
+                        requests.Add(new JsonObject
+                        {
+                            ["model"] = reqModel,
+                            ["reasoning"] = options.Reasoning is null or "off" ? null : options.Reasoning,
+                            ["messages"] = logMessages,
+                        });
+                    },
+                    BuildMessage = (model, spec) => BuildResponseMessage(spec, model),
+                    BuildPending = (model, spec) => BuildResponseMessage(new JsonObject { ["kind"] = "message" }, model, forcePending: true),
+                };
+                LlmClients.Register("probe-scripted", scripted);
+                var queuedDuringAssistant = false;
+                session.Subscribe(ev =>
+                {
+                    var type = PiJson.Str(ev, "type") ?? "";
+                    if (type is "message_start" or "message_end")
+                    {
+                        if (ev["message"] is not JsonObject message) return;
+                        var role = PiJson.Str(message, "role");
+                        if (role == "system") return;
+                        timeline.Add($"{type}:{role}");
+                        if (type == "message_end") delivered.Add(SimplifyMessage(message));
+                        if (!queuedDuringAssistant && type == "message_end" && role == "assistant" && PiJson.Obj(c, "queueDuringAssistant") is { } qda)
+                        {
+                            queuedDuringAssistant = true;
+                            foreach (var t in PiJson.Arr(qda, "steering") ?? new JsonArray())
+                                if (t is JsonValue tv && tv.TryGetValue<string>(out var ts)) _ = session.SteerAsync(ts);
+                            foreach (var t in PiJson.Arr(qda, "followUp") ?? new JsonArray())
+                                if (t is JsonValue tv && tv.TryGetValue<string>(out var ts)) _ = session.FollowUpAsync(ts);
+                        }
+                    }
+                    else if (type == "tool_execution_start")
+                        timeline.Add($"tool_start:{PiJson.Str(ev, "toolName")}");
+                    else if (type == "tool_execution_end")
+                        timeline.Add($"tool_end:{PiJson.Str(ev, "toolName")}:{(PiJson.Bool(ev, "isError") == true ? "true" : "false")}");
+                    else if (type is "agent_start" or "turn_start" or "turn_end" or "agent_end")
+                        timeline.Add(type);
+                });
+                var hooks = PiJson.Obj(c, "hooks");
+                if (PiJson.Obj(hooks, "finishTurn") is { } finishConfig)
+                {
+                    var decisions = PiJson.Arr(finishConfig, "decisions");
+                    var decisionIndex = 0;
+                    session.FinishTurnHook = (turn, ct) =>
+                    {
+                        timeline.Add("finishTurn");
+                        var message = PiJson.Obj(turn, "message") ?? new JsonObject();
+                        var trIds = new JsonArray((PiJson.Arr(turn, "toolResults") ?? new JsonArray()).OfType<JsonObject>()
+                            .Select(r => (JsonNode?)JsonValue.Create(PiJson.Str(r, "toolCallId"))).ToArray());
+                        var contextMsgs = (turn["context"] as JsonObject)?["messages"] as JsonArray ?? new JsonArray();
+                        hookLogs.Add(new JsonObject
+                        {
+                            ["hook"] = "finishTurn",
+                            ["stopReason"] = PiJson.Str(message, "stopReason"),
+                            ["toolResultIds"] = trIds,
+                            ["context"] = SimplifyMessages(contextMsgs.OfType<JsonObject>()),
+                            ["newMessages"] = SimplifyMessages((PiJson.Arr(turn, "newMessages") ?? new JsonArray()).OfType<JsonObject>()),
+                            ["hasSignal"] = ct.CanBeCanceled,
+                        });
+                        JsonNode? decision = null;
+                        if (decisions is not null && decisions.Count > 0)
+                        {
+                            var idx = Math.Min(decisionIndex, decisions.Count - 1);
+                            decision = decisions[idx];
+                        }
+                        decisionIndex++;
+                        if (decision is JsonValue dv && dv.TryGetValue<string>(out var ds) && ds is "end" or "continue")
+                            return Task.FromResult<JsonObject?>(new JsonObject { ["action"] = ds });
+                        return Task.FromResult<JsonObject?>(null);
+                    };
+                }
+                var prOption = PiJson.Str(hooks, "prepareRequest");
+                if (prOption is not null)
+                {
+                    var prepareRequestCount = 0;
+                    session.PrepareRequestHook = async (request, ct) =>
+                    {
+                        timeline.Add("prepareRequest");
+                        prepareRequestCount++;
+                        var reqModel = PiJson.Obj(request, "model") ?? new JsonObject();
+                        var reqContext = PiJson.Obj(request, "context");
+                        hookLogs.Add(new JsonObject
+                        {
+                            ["hook"] = "prepareRequest",
+                            ["model"] = PiJson.Str(reqModel, "id"),
+                            ["thinkingLevel"] = PiJson.Str(request, "thinkingLevel"),
+                            ["messages"] = SimplifyMessages((PiJson.Arr(reqContext, "messages") ?? new JsonArray()).OfType<JsonObject>()),
+                            ["hasSignal"] = ct.CanBeCanceled,
+                        });
+                        if (prOption == "replace")
+                        {
+                            var replacement = (JsonObject)reqModel.DeepClone();
+                            replacement["id"] = "replacement";
+                            replacement["name"] = "replacement";
+                            var ctx = (JsonObject)(reqContext?.DeepClone() ?? new JsonObject());
+                            ctx["messages"] = new JsonArray(Transcript.CreateUserMessage("canonical projection"));
+                            return new JsonObject
+                            {
+                                ["context"] = ctx,
+                                ["model"] = replacement,
+                                ["thinkingLevel"] = "high",
+                            };
+                        }
+                        if (prOption == "queueLateSteeringOnce" && prepareRequestCount == 1)
+                            await sessionRef!.SteerAsync("late steering");
+                        return null;
+                    };
+                }
+                if (PiJson.Obj(hooks, "prepareNextTurn") is { } pnConfig)
+                {
+                    var kind = PiJson.Str(pnConfig, "kind");
+                    if (kind == "signal")
+                    {
+                        session.PrepareNextTurnSignalHook = ct =>
+                        {
+                            timeline.Add("prepareNextTurnSignal");
+                            hookLogs.Add(new JsonObject { ["hook"] = "prepareNextTurnSignal", ["hasSignal"] = ct.CanBeCanceled });
+                            return Task.FromResult<JsonObject?>(null);
+                        };
+                    }
+                    else
+                    {
+                        var actions = (PiJson.Arr(pnConfig, "actions") ?? new JsonArray()).OfType<JsonObject>().Select(o => (JsonObject)o.DeepClone()).ToList();
+                        var prepareNextTurnCount = 0;
+                        session.PrepareNextTurnHook = (turn, ct) =>
+                        {
+                            timeline.Add("prepareNextTurn");
+                            prepareNextTurnCount++;
+                            var turnContext = PiJson.Obj(turn, "context") ?? new JsonObject();
+                            hookLogs.Add(new JsonObject
+                            {
+                                ["hook"] = "prepareNextTurn",
+                                ["context"] = SimplifyMessages((PiJson.Arr(turnContext, "messages") ?? new JsonArray()).OfType<JsonObject>()),
+                                ["toolResultIds"] = new JsonArray((PiJson.Arr(turn, "toolResults") ?? new JsonArray()).OfType<JsonObject>()
+                                    .Select(r => (JsonNode?)JsonValue.Create(PiJson.Str(r, "toolCallId"))).ToArray()),
+                                ["hasSignal"] = ct.CanBeCanceled,
+                            });
+                            if (actions.Count == 0)
+                                return Task.FromResult<JsonObject?>(null);
+                            var action = actions[Math.Min(prepareNextTurnCount - 1, actions.Count - 1)];
+                            var actionName = PiJson.Str(action, "action");
+                            if (actionName == "replace")
+                            {
+                                var ctx = (JsonObject)(turnContext.DeepClone());
+                                var prepared = new JsonArray();
+                                foreach (var mSpec in (PiJson.Arr(action, "messages") ?? new JsonArray()).OfType<JsonObject>())
+                                {
+                                    if (PiJson.Str(mSpec, "role") == "user")
+                                        prepared.Add(Transcript.CreateUserMessage(PiJson.Str(mSpec, "text") ?? ""));
+                                    else
+                                        prepared.Add(new JsonObject { ["role"] = PiJson.Str(mSpec, "role"), ["content"] = PiJson.Str(mSpec, "text") ?? "", ["timestamp"] = 1 });
+                                }
+                                var update = new JsonObject { ["context"] = ctx, ["messages"] = prepared };
+                                if (PiJson.Str(action, "thinkingLevel") is { } tl) update["thinkingLevel"] = tl;
+                                if (PiJson.Obj(action, "model") is { } modelOverride)
+                                {
+                                    var merged = mockModel.ToJson();
+                                    foreach (var (k, v) in modelOverride) if (v is not null) merged[k] = v.DeepClone();
+                                    update["model"] = merged;
+                                }
+                                return Task.FromResult<JsonObject?>(update);
+                            }
+                            if (actionName == "queueSteering" && sessionRef is not null)
+                                return sessionRef.SteerAsync(PiJson.Str(action, "text") ?? "steering").ContinueWith(_ => (JsonObject?)null);
+                            return Task.FromResult<JsonObject?>(null);
+                        };
+                    }
+                }
+                foreach (var textNode in PiJson.Arr(PiJson.Obj(c, "preQueue"), "steering") ?? new JsonArray())
+                    if (textNode is JsonValue v && v.TryGetValue<string>(out var text)) _ = session.SteerAsync(text);
+                foreach (var textNode in PiJson.Arr(PiJson.Obj(c, "preQueue"), "followUp") ?? new JsonArray())
+                    if (textNode is JsonValue v && v.TryGetValue<string>(out var text)) _ = session.FollowUpAsync(text);
+                string? runError = null;
+                string? continueError = null;
+                bool? wasStreaming = null;
+                bool? afterStreaming = null;
+                var actionKind = PiJson.Str(c, "action") ?? "prompt";
+                if (actionKind == "prompt")
+                {
+                    try { await session.PromptAsync(PiJson.Str(c, "prompt") ?? "run"); }
+                    catch (Exception ex) { runError = ex.Message; }
+                }
+                else if (actionKind == "continue")
+                {
+                    try { await session.ContinueAsync(); }
+                    catch (Exception ex) { runError = ex.Message; }
+                }
+                else if (actionKind == "continueWhileStreaming")
+                {
+                    var promptTask = session.PromptAsync(PiJson.Str(c, "prompt") ?? "First message");
+                    await Task.Delay(20);
+                    wasStreaming = session.IsStreaming;
+                    try { await session.ContinueAsync(); }
+                    catch (Exception ex) { continueError = ex.Message; }
+                    await session.AbortAsync();
+                    try { await promptTask; } catch { }
+                    afterStreaming = session.IsStreaming;
+                }
+                output[caseName] = new JsonObject
+                {
+                    ["timeline"] = timeline,
+                    ["hookLogs"] = hookLogs,
+                    ["requests"] = requests,
+                    ["delivered"] = delivered,
+                    ["error"] = runError,
+                    ["continueError"] = continueError,
+                    ["wasStreaming"] = wasStreaming,
+                    ["afterStreaming"] = afterStreaming,
+                    ["queues"] = new JsonObject
+                    {
+                        ["steering"] = new JsonArray(session.GetSteeringMessages().Select(s => (JsonNode?)JsonValue.Create(s)).ToArray()),
+                        ["followUp"] = new JsonArray(session.GetFollowUpMessages().Select(s => (JsonNode?)JsonValue.Create(s)).ToArray()),
+                    },
+                };
+            }
+            result = output;
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }
@@ -2892,5 +3331,73 @@ sealed class ProbeThemeUi : IThemeControllerUi
         var p = Pending;
         Pending = null;
         p?.TrySetException(new InvalidOperationException("query failed"));
+    }
+}
+
+sealed class ProbeHooksLlmClient : ILlmClient
+{
+    public required List<JsonObject> Responses { get; init; }
+    public required Action<ModelInfo, List<JsonObject>, LlmRequestOptions> OnRequest { get; init; }
+    public required Func<ModelInfo, JsonObject, JsonObject> BuildMessage { get; init; }
+    public required Func<ModelInfo, JsonObject, JsonObject> BuildPending { get; init; }
+    private int _index;
+
+    public async IAsyncEnumerable<ProviderEvent> StreamAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+    {
+        OnRequest(model, agentMessages, options);
+        var spec = _index < Responses.Count ? Responses[_index++] : null;
+        if (spec is null)
+        {
+            var err = BuildMessage(model, new JsonObject { ["kind"] = "error", ["errorMessage"] = "no scripted response" });
+            yield return new ProviderEvent
+            {
+                Type = "error",
+                EventData = new JsonObject { ["type"] = "error", ["reason"] = "error" },
+                Partial = (JsonObject)err.DeepClone(),
+                Final = err,
+            };
+            yield break;
+        }
+        var kind = PiJson.Str(spec, "kind") ?? "message";
+        if (kind == "hold")
+        {
+            var partial = BuildPending(model, spec);
+            yield return new ProviderEvent
+            {
+                Type = "start",
+                EventData = new JsonObject { ["type"] = "start" },
+                Partial = partial,
+            };
+            try { await Task.Delay(Timeout.Infinite, ct); }
+            catch (OperationCanceledException) { }
+            var aborted = BuildMessage(model, new JsonObject { ["kind"] = "aborted", ["errorMessage"] = "Aborted" });
+            yield return new ProviderEvent
+            {
+                Type = "error",
+                EventData = new JsonObject { ["type"] = "error", ["reason"] = "aborted" },
+                Partial = (JsonObject)aborted.DeepClone(),
+                Final = aborted,
+            };
+            yield break;
+        }
+        var message = BuildMessage(model, spec);
+        if (kind is "error" or "aborted")
+        {
+            yield return new ProviderEvent
+            {
+                Type = "error",
+                EventData = new JsonObject { ["type"] = "error", ["reason"] = PiJson.Str(spec, "reason") ?? kind },
+                Partial = (JsonObject)message.DeepClone(),
+                Final = message,
+            };
+            yield break;
+        }
+        yield return new ProviderEvent
+        {
+            Type = "done",
+            EventData = new JsonObject { ["type"] = "done", ["reason"] = PiJson.Str(message, "stopReason") },
+            Partial = (JsonObject)message.DeepClone(),
+            Final = message,
+        };
     }
 }

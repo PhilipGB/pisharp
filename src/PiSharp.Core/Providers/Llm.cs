@@ -45,19 +45,38 @@ public interface ILlmClient
 
 public static class LlmClients
 {
-    public static ILlmClient ForApi(string api) => api switch
+    private static readonly object RegistryLock = new();
+    private static readonly Dictionary<string, ILlmClient> RegisteredClients = new(StringComparer.Ordinal);
+
+    /// <summary>Register a custom/faux API transport, e.g. for embeddings or tests.</summary>
+    public static void Register(string api, ILlmClient client)
     {
-        "openai-completions" => new OpenAiCompletionsClient(),
-        "anthropic-messages" => new AnthropicMessagesClient(),
-        "openai-responses" => new OpenAiResponsesClient(),
-        "azure-openai-responses" => new OpenAiResponsesClient(true),
-        "pi-messages" => new PiMessagesClient(),
-        "google-generative-ai" => new GoogleGenerativeAiClient(),
-        "google-vertex" => new GoogleGenerativeAiClient(true),
-        "google-interactions" => new GoogleInteractionsClient(),
-        "mistral-conversations" => new MistralConversationsClient(),
-        _ => new UnsupportedApiClient(api),
-    };
+        lock (RegistryLock) RegisteredClients[api] = client;
+    }
+
+    public static bool Unregister(string api)
+    {
+        lock (RegistryLock) return RegisteredClients.Remove(api);
+    }
+
+    public static ILlmClient ForApi(string api)
+    {
+        lock (RegistryLock)
+            if (RegisteredClients.TryGetValue(api, out var registered)) return registered;
+        return api switch
+        {
+            "openai-completions" => new OpenAiCompletionsClient(),
+            "anthropic-messages" => new AnthropicMessagesClient(),
+            "openai-responses" => new OpenAiResponsesClient(),
+            "azure-openai-responses" => new OpenAiResponsesClient(true),
+            "pi-messages" => new PiMessagesClient(),
+            "google-generative-ai" => new GoogleGenerativeAiClient(),
+            "google-vertex" => new GoogleGenerativeAiClient(true),
+            "google-interactions" => new GoogleInteractionsClient(),
+            "mistral-conversations" => new MistralConversationsClient(),
+            _ => new UnsupportedApiClient(api),
+        };
+    }
 }
 
 public static class IdentityHeaders

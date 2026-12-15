@@ -185,6 +185,15 @@ public sealed partial class AgentSession
     public Func<JsonObject, Task<JsonObject?>>? InputHook { get; set; }
     public Func<JsonObject, Task>? ExtensionEventHook { get; set; }
 
+    /// <summary>Runs immediately before every conversational provider request.</summary>
+    public Func<JsonObject, CancellationToken, Task<JsonObject?>>? PrepareRequestHook { get; set; }
+    /// <summary>Runs after a turn's assistant/tool messages are finalized and before turn_end.</summary>
+    public Func<JsonObject, CancellationToken, Task<JsonObject?>>? FinishTurnHook { get; set; }
+    /// <summary>Runs before every turn after the first to update context/messages/model/thinking level.</summary>
+    public Func<JsonObject, CancellationToken, Task<JsonObject?>>? PrepareNextTurnHook { get; set; }
+    /// <summary>Legacy signal-only prepareNextTurn hook, used when PrepareNextTurnHook is unset.</summary>
+    public Func<CancellationToken, Task<JsonObject?>>? PrepareNextTurnSignalHook { get; set; }
+
     public Action Subscribe(Action<JsonObject> listener)
     {
         _listeners.Add(listener);
@@ -348,6 +357,45 @@ public sealed partial class AgentSession
         await StartRunAsync(userMessage);
     }
 
+    /// <summary>
+    /// Continue from the current transcript. The tail must be a user or tool-result message, or ferry
+    /// queued steering/follow-up input when the tail is an assistant message.
+    /// </summary>
+    public async Task ContinueAsync()
+    {
+        if (IsStreaming)
+            throw new InvalidOperationException("Agent is already processing. Wait for completion before continuing.");
+        if (!_transcriptInitialized)
+        {
+            _transcript.Clear();
+            _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+            _transcriptInitialized = true;
+        }
+        if (_transcript.Count == 0 || _transcript.All(m => PiJson.Str(m, "role") == "system"))
+            throw new InvalidOperationException("No messages to continue from");
+        if (Model is null) throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
+        var auth = ModelRuntime.GetAuth(Model);
+        if (auth is null) throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(Model.Provider));
+        var last = _transcript[^1];
+        if (PiJson.Str(last, "role") == "assistant")
+        {
+            var steering = PollQueued(_steering, SteeringMode);
+            if (steering.Count > 0)
+            {
+                await StartContinuationAsync(steering, skipInitialSteeringPoll: true);
+                return;
+            }
+            var followUps = PollQueued(_followUp, FollowUpMode);
+            if (followUps.Count > 0)
+            {
+                await StartContinuationAsync(followUps, skipInitialSteeringPoll: false);
+                return;
+            }
+            throw new InvalidOperationException("Cannot continue from message role: assistant");
+        }
+        await StartContinuationAsync(new List<PendingLoopMessage>(), skipInitialSteeringPoll: false);
+    }
+
     private void RecordModelSelection()
     {
         var model = Model;
@@ -360,6 +408,29 @@ public sealed partial class AgentSession
         SessionManager.AppendModelChange(model.Provider, model.Id);
     }
 
+    private readonly record struct PendingLoopMessage(JsonObject Message, bool FromQueue, JsonArray? SteeringSnapshot = null, JsonArray? FollowUpSnapshot = null);
+
+    private List<PendingLoopMessage> PollQueued(Queue<(string Text, List<JsonObject>? Images)> queue, string mode)
+    {
+        var result = new List<PendingLoopMessage>();
+        void TakeOne()
+        {
+            var item = queue.Dequeue();
+            var steeringSnapshot = new JsonArray(_steering.Select(s => (JsonNode?)JsonValue.Create(s.Text)).ToArray());
+            var followUpSnapshot = new JsonArray(_followUp.Select(s => (JsonNode?)JsonValue.Create(s.Text)).ToArray());
+            result.Add(new PendingLoopMessage(Transcript.CreateUserMessage(item.Text, item.Images), true, steeringSnapshot, followUpSnapshot));
+        }
+        if (mode == "all")
+        {
+            while (queue.Count > 0) TakeOne();
+        }
+        else if (queue.Count > 0)
+        {
+            TakeOne();
+        }
+        return result;
+    }
+
     private async Task StartRunAsync(JsonObject userMessage)
     {
         IsStreaming = true;
@@ -368,7 +439,6 @@ public sealed partial class AgentSession
         _runCts = new CancellationTokenSource();
         var runMessages = new List<JsonObject>();
         _runMessages = runMessages;
-        var agentEndEmitted = false;
         try
         {
             var newPrompts = new List<JsonObject> { userMessage };
@@ -388,20 +458,207 @@ public sealed partial class AgentSession
                 currentContext.Add((JsonObject)msg.DeepClone());
                 runMessages.Add(msg);
             }
-            var model = Model!;
-            var thinking = ThinkingLevel;
-            while (true)
+            var agentEndEmitted = await RunLoopAsync(currentContext, runMessages, skipInitialSteeringPoll: false, _runCts.Token);
+            if (!agentEndEmitted)
+                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+            FlushPendingBashMessages();
+            _cacheWarmer.OnAgentSettled();
+            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+        }
+        catch (Exception ex)
+        {
+            EmitRunFailure(ex);
+        }
+        finally
+        {
+            IsStreaming = false;
+            _runCts?.Dispose();
+            _runCts = null;
+        }
+    }
+
+    private async Task StartContinuationAsync(List<PendingLoopMessage> initialMessages, bool skipInitialSteeringPoll)
+    {
+        IsStreaming = true;
+        _aborted = false;
+        _retryAttempt = 0;
+        _runCts = new CancellationTokenSource();
+        var runMessages = new List<JsonObject>();
+        _runMessages = runMessages;
+        try
+        {
+            var currentContext = _transcript;
+            Emit(new JsonObject { ["type"] = "agent_start" });
+            Emit(new JsonObject { ["type"] = "turn_start" });
+            foreach (var pending in initialMessages)
             {
-                var (assistantFinal, toolResults, terminated) = await RunTurnAsync(currentContext, runMessages, model, thinking, _runCts.Token);
+                if (pending.FromQueue)
+                {
+                    if (pending.SteeringSnapshot is not null && pending.FollowUpSnapshot is not null)
+                        Emit(new JsonObject { ["type"] = "queue_update", ["steering"] = pending.SteeringSnapshot.DeepClone(), ["followUp"] = pending.FollowUpSnapshot.DeepClone() });
+                    else EmitQueueUpdate();
+                }
+                Emit(new JsonObject { ["type"] = "message_start", ["message"] = pending.Message.DeepClone() });
+                Emit(new JsonObject { ["type"] = "message_end", ["message"] = pending.Message.DeepClone() });
+                PersistMessage(pending.Message);
+                currentContext.Add((JsonObject)pending.Message.DeepClone());
+                runMessages.Add((JsonObject)pending.Message.DeepClone());
+            }
+            var agentEndEmitted = await RunLoopAsync(currentContext, runMessages, skipInitialSteeringPoll, _runCts.Token);
+            if (!agentEndEmitted)
+                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+            FlushPendingBashMessages();
+            _cacheWarmer.OnAgentSettled();
+            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+        }
+        catch (Exception ex)
+        {
+            EmitRunFailure(ex);
+        }
+        finally
+        {
+            IsStreaming = false;
+            _runCts?.Dispose();
+            _runCts = null;
+        }
+    }
+
+    private void EmitRunFailure(Exception ex)
+    {
+        var errorMessage = ex is OperationCanceledException && _aborted ? "Request was aborted" : ex.Message;
+        var assistant = Transcript.CreateAssistantMessage(Model!, _aborted ? "aborted" : "error");
+        assistant["errorMessage"] = errorMessage;
+        assistant["thinkingLevel"] = ThinkingLevel;
+        Emit(new JsonObject { ["type"] = "message_start", ["message"] = assistant.DeepClone() });
+        Emit(new JsonObject { ["type"] = "message_end", ["message"] = assistant.DeepClone() });
+        Emit(new JsonObject { ["type"] = "turn_end", ["message"] = assistant.DeepClone(), ["toolResults"] = new JsonArray() });
+        Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(_runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+        _cacheWarmer.OnAgentSettled();
+        Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+    }
+
+    private JsonObject HookContextJson(List<JsonObject> context) => new()
+    {
+        ["messages"] = new JsonArray(context.Select(m => (JsonNode?)m.DeepClone()).ToArray()),
+        ["tools"] = new JsonArray(Tools.Select(t => (JsonNode?)t.Declaration.DeepClone()).ToArray()),
+    };
+
+    private JsonObject BuildTurnSnapshot(JsonObject message, List<JsonObject> toolResults, List<JsonObject> context, List<JsonObject> newMessages) => new()
+    {
+        ["message"] = message.DeepClone(),
+        ["toolResults"] = new JsonArray(toolResults.Select(t => (JsonNode?)t.DeepClone()).ToArray()),
+        ["context"] = HookContextJson(context),
+        ["newMessages"] = new JsonArray(newMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()),
+    };
+
+    private static ModelInfo ApplyHookModel(JsonObject hookModel, ModelInfo fallback)
+    {
+        var merged = fallback.ToJson();
+        foreach (var (key, value) in hookModel)
+            if (value is not null) merged[key] = value.DeepClone();
+        var provider = PiJson.Str(merged, "provider") ?? fallback.Provider;
+        return ModelInfo.FromProviderModelJson(provider, merged, PiJson.Str(merged, "baseUrl"), PiJson.Str(merged, "api"), null, null);
+    }
+
+    private async Task<JsonObject?> InvokePrepareNextTurnAsync(JsonObject lastCompletedTurn, ModelInfo model, string thinking, CancellationToken ct)
+    {
+        if (PrepareNextTurnHook is not null)
+            return await PrepareNextTurnHook(lastCompletedTurn, ct);
+        if (PrepareNextTurnSignalHook is not null)
+            return await PrepareNextTurnSignalHook(ct);
+        return null;
+    }
+
+    private async Task<bool> RunLoopAsync(List<JsonObject> initialContext, List<JsonObject> runMessages, bool skipInitialSteeringPoll, CancellationToken ct)
+    {
+        var currentContext = initialContext;
+        var model = Model!;
+        var thinking = ThinkingLevel;
+        var pendingMessages = new List<PendingLoopMessage>();
+        if (!skipInitialSteeringPoll) pendingMessages = PollQueued(_steering, SteeringMode);
+        JsonObject? lastCompletedTurn = null;
+        var explicitContinuation = false;
+        JsonObject? lastNormalAssistant = null;
+        var agentEndEmitted = false;
+    RestartLoop:
+        while (true)
+        {
+            var hasMoreToolCalls = true;
+            while (hasMoreToolCalls || pendingMessages.Count > 0)
+            {
+                var preparedMessages = new List<JsonObject>();
+                if (lastCompletedTurn is not null)
+                {
+                    var nextTurnSnapshot = await InvokePrepareNextTurnAsync(lastCompletedTurn, model, thinking, ct);
+                    if (nextTurnSnapshot is not null)
+                    {
+                        if (nextTurnSnapshot["context"] is JsonObject nextContext && nextContext["messages"] is JsonArray nextMessages)
+                            currentContext = nextMessages.OfType<JsonObject>().Select(m => (JsonObject)m.DeepClone()).ToList();
+                        if (nextTurnSnapshot["messages"] is JsonArray prepared)
+                            preparedMessages.AddRange(prepared.OfType<JsonObject>().Select(m => (JsonObject)m.DeepClone()));
+                        if (nextTurnSnapshot["model"] is JsonObject nextModel) model = ApplyHookModel(nextModel, model);
+                        if (nextTurnSnapshot.TryGetPropertyValue("thinkingLevel", out var nextLevelNode) && nextLevelNode is JsonValue nextLevelValue && nextLevelValue.TryGetValue<string>(out var nextLevel))
+                            thinking = nextLevel;
+                    }
+                    if (pendingMessages.Count == 0) pendingMessages = PollQueued(_steering, SteeringMode);
+                    Emit(new JsonObject { ["type"] = "turn_start" });
+                }
+                void DeliverMessage(JsonObject message, bool fromQueue, JsonArray? steeringSnapshot = null, JsonArray? followUpSnapshot = null)
+                {
+                    if (fromQueue)
+                    {
+                        if (steeringSnapshot is not null && followUpSnapshot is not null)
+                        {
+                            Emit(new JsonObject
+                            {
+                                ["type"] = "queue_update",
+                                ["steering"] = steeringSnapshot.DeepClone(),
+                                ["followUp"] = followUpSnapshot.DeepClone(),
+                            });
+                        }
+                        else EmitQueueUpdate();
+                    }
+                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = message.DeepClone() });
+                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = message.DeepClone() });
+                    PersistMessage(message);
+                    currentContext.Add((JsonObject)message.DeepClone());
+                    runMessages.Add((JsonObject)message.DeepClone());
+                }
+                foreach (var message in preparedMessages) DeliverMessage(message, false);
+                foreach (var pending in pendingMessages) DeliverMessage(pending.Message, pending.FromQueue, pending.SteeringSnapshot, pending.FollowUpSnapshot);
+                pendingMessages.Clear();
+
+                if (PrepareRequestHook is not null)
+                {
+                    var requestUpdate = await PrepareRequestHook(new JsonObject
+                    {
+                        ["context"] = HookContextJson(currentContext),
+                        ["model"] = model.ToJson(),
+                        ["thinkingLevel"] = thinking,
+                    }, ct);
+                    if (requestUpdate is not null)
+                    {
+                        if (requestUpdate["context"] is JsonObject nextContext && nextContext["messages"] is JsonArray nextMessages)
+                            currentContext = nextMessages.OfType<JsonObject>().Select(m => (JsonObject)m.DeepClone()).ToList();
+                        if (requestUpdate["model"] is JsonObject nextModel) model = ApplyHookModel(nextModel, model);
+                        if (requestUpdate.TryGetPropertyValue("thinkingLevel", out var nextLevelNode) && nextLevelNode is JsonValue nextLevelValue && nextLevelValue.TryGetValue<string>(out var nextLevel))
+                            thinking = nextLevel;
+                    }
+                }
+
+                var (assistantFinal, toolResults, terminated) = await RunTurnAsync(currentContext, runMessages, model, thinking, ct);
                 if (assistantFinal is null)
                 {
                     Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
                     agentEndEmitted = true;
-                    break;
+                    return true;
                 }
                 var stopReason = PiJson.Str(assistantFinal, "stopReason");
                 if (stopReason is "error" or "aborted")
                 {
+                    lastCompletedTurn = BuildTurnSnapshot(assistantFinal, toolResults, currentContext, runMessages);
+                    if (FinishTurnHook is not null) await FinishTurnHook((JsonObject)lastCompletedTurn.DeepClone(), ct);
+                    Emit(new JsonObject { ["type"] = "turn_end", ["message"] = assistantFinal.DeepClone(), ["toolResults"] = new JsonArray() });
                     var retryable = stopReason == "error" && AutoRetryEnabled && !_aborted && _retryAttempt < RetryMaxRetries &&
                         IsRetryableError(PiJson.Str(assistantFinal, "errorMessage") ?? "");
                     Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = retryable });
@@ -422,7 +679,7 @@ public sealed partial class AgentSession
                                 ["errorMessage"] = PiJson.Str(assistantFinal, "errorMessage") ?? "Unknown error",
                             });
                             OmitRecoveryAttempt(assistantFinal);
-                            retryCts = CancellationTokenSource.CreateLinkedTokenSource(_runCts.Token);
+                            retryCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
                             _retryDelayCts = retryCts;
                             _retryAbortedSignal = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
                             _retryAbortRelease = null;
@@ -439,7 +696,7 @@ public sealed partial class AgentSession
                                 release = _retryAbortRelease;
                             }
                             if (release is not null) await release.Task;
-                            break;
+                            return agentEndEmitted;
                         }
                         finally
                         {
@@ -451,13 +708,14 @@ public sealed partial class AgentSession
                                 _retryAbortRelease = null;
                             }
                         }
-                        // Rebuild canonical context (omitted failed attempt is not replayed).
                         _transcript.Clear();
                         _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
                         currentContext = _transcript;
-                        runMessages = new List<JsonObject>();
-                        _runMessages = runMessages;
+                        runMessages.Clear();
                         agentEndEmitted = false;
+                        lastCompletedTurn = null;
+                        pendingMessages.Clear();
+                        hasMoreToolCalls = true;
                         Emit(new JsonObject { ["type"] = "agent_start" });
                         Emit(new JsonObject { ["type"] = "turn_start" });
                         continue;
@@ -473,94 +731,69 @@ public sealed partial class AgentSession
                         _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
                         _transcriptInitialized = true;
                         currentContext = _transcript;
-                        runMessages = new List<JsonObject>();
-                        _runMessages = runMessages;
+                        runMessages.Clear();
                         agentEndEmitted = false;
+                        lastCompletedTurn = null;
+                        pendingMessages.Clear();
+                        hasMoreToolCalls = true;
                         Emit(new JsonObject { ["type"] = "agent_start" });
                         Emit(new JsonObject { ["type"] = "turn_start" });
                         continue;
                     }
-                    break;
+                    return agentEndEmitted;
                 }
-                bool DeliverQueued(Queue<(string Text, List<JsonObject>? Images)> queue, string mode)
+                lastNormalAssistant = assistantFinal;
+                hasMoreToolCalls = toolResults.Count > 0 && !terminated;
+                lastCompletedTurn = BuildTurnSnapshot(assistantFinal, toolResults, currentContext, runMessages);
+                JsonObject? decision = null;
+                if (FinishTurnHook is not null) decision = await FinishTurnHook((JsonObject)lastCompletedTurn.DeepClone(), ct);
+                Emit(new JsonObject
                 {
-                    var delivered = false;
-                    while (queue.Count > 0)
-                    {
-                        var item = queue.Dequeue();
-                        EmitQueueUpdate();
-                        var msg = Transcript.CreateUserMessage(item.Text, item.Images);
-                        Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
-                        Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
-                        PersistMessage(msg);
-                        currentContext.Add(msg);
-                        runMessages.Add(msg);
-                        delivered = true;
-                        if (mode != "all") break;
-                    }
-                    return delivered;
-                }
-                var hasMoreToolCalls = toolResults.Count > 0 && !terminated;
-                if (hasMoreToolCalls)
+                    ["type"] = "turn_end",
+                    ["message"] = assistantFinal.DeepClone(),
+                    ["toolResults"] = new JsonArray(toolResults.Select(t => (JsonNode?)t.DeepClone()).ToArray()),
+                });
+                if (PiJson.Str(decision, "action") == "end")
                 {
-                    Emit(new JsonObject { ["type"] = "turn_start" });
-                    DeliverQueued(_steering, SteeringMode);
-                    continue;
+                    Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+                    return true;
                 }
-                if (_steering.Count > 0)
-                {
-                    Emit(new JsonObject { ["type"] = "turn_start" });
-                    DeliverQueued(_steering, SteeringMode);
-                    continue;
-                }
-                if (_followUp.Count > 0)
-                {
-                    Emit(new JsonObject { ["type"] = "turn_start" });
-                    DeliverQueued(_followUp, FollowUpMode);
-                    continue;
-                }
-                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
-                agentEndEmitted = true;
-                if (await CheckCompactionAsync(assistantFinal))
-                {
-                    _transcript.Clear();
-                    _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
-                    _transcriptInitialized = true;
-                    currentContext = _transcript;
-                    runMessages = new List<JsonObject>();
-                    _runMessages = runMessages;
-                    agentEndEmitted = false;
-                    Emit(new JsonObject { ["type"] = "agent_start" });
-                    Emit(new JsonObject { ["type"] = "turn_start" });
-                    continue;
-                }
-                break;
+                explicitContinuation = PiJson.Str(decision, "action") == "continue";
+                pendingMessages = PollQueued(_steering, SteeringMode);
+                if (hasMoreToolCalls || pendingMessages.Count > 0) explicitContinuation = false;
             }
-            if (!agentEndEmitted)
-                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
-            FlushPendingBashMessages();
-            _cacheWarmer.OnAgentSettled();
-            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+            var followUpMessages = PollQueued(_followUp, FollowUpMode);
+            if (followUpMessages.Count > 0)
+            {
+                explicitContinuation = false;
+                pendingMessages = followUpMessages;
+                continue;
+            }
+            if (explicitContinuation)
+            {
+                explicitContinuation = false;
+                continue;
+            }
+            break;
         }
-        catch (Exception ex)
+        Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+        agentEndEmitted = true;
+        if (lastNormalAssistant is not null && await CheckCompactionAsync(lastNormalAssistant))
         {
-            var errorMessage = ex is OperationCanceledException && _aborted ? "Request was aborted" : ex.Message;
-            var assistant = Transcript.CreateAssistantMessage(Model!, _aborted ? "aborted" : "error");
-            assistant["errorMessage"] = errorMessage;
-            assistant["thinkingLevel"] = ThinkingLevel;
-            Emit(new JsonObject { ["type"] = "message_start", ["message"] = assistant.DeepClone() });
-            Emit(new JsonObject { ["type"] = "message_end", ["message"] = assistant.DeepClone() });
-            Emit(new JsonObject { ["type"] = "turn_end", ["message"] = assistant.DeepClone(), ["toolResults"] = new JsonArray() });
-            Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
-            _cacheWarmer.OnAgentSettled();
-            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+            _transcript.Clear();
+            _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+            _transcriptInitialized = true;
+            currentContext = _transcript;
+            runMessages.Clear();
+            agentEndEmitted = false;
+            lastCompletedTurn = null;
+            pendingMessages.Clear();
+            explicitContinuation = false;
+            Emit(new JsonObject { ["type"] = "agent_start" });
+            Emit(new JsonObject { ["type"] = "turn_start" });
+            goto RestartLoop;
         }
-        finally
-        {
-            IsStreaming = false;
-            _runCts?.Dispose();
-            _runCts = null;
-        }
+        return agentEndEmitted;
     }
 
     private void OmitRecoveryAttempt(JsonObject assistantMessage)
@@ -689,6 +922,9 @@ public sealed partial class AgentSession
             runMessages.Add(final);
         }
 
+        var finalStopForTools = PiJson.Str(final, "stopReason");
+        if (finalStopForTools is "error" or "aborted")
+            return (final, new List<JsonObject>(), false);
         var toolCalls = (final["content"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
             .Where(b => PiJson.Str(b, "type") == "toolCall").ToList();
         var toolResults = new List<JsonObject>();
@@ -822,12 +1058,6 @@ public sealed partial class AgentSession
                 }
             }
         }
-        Emit(new JsonObject
-        {
-            ["type"] = "turn_end",
-            ["message"] = final.DeepClone(),
-            ["toolResults"] = new JsonArray(toolResults.Select(t => (JsonNode?)t.DeepClone()).ToArray()),
-        });
         return (final, toolResults, terminated);
     }
 
