@@ -137,8 +137,74 @@ returns whether queued messages exist (causing a continuation run when true). Au
 failures emit `compaction_end` with `errorMessage` `Auto-compaction failed: <message>` or
 `Context overflow recovery failed: <message>` and do not throw.
 
-## Branch summarization (`COMP-005`, `COMP-006`)
+## Branch summarization {#branch-summary} (`COMP-005`, `COMP-006`)
 
-Pending implementation: navigation branch summaries with cumulative file tracking and extension
-hooks (`session_before_compact`, `session_compact`, `session_compact_failed`,
-`session_before_tree`, `session_tree`).
+Tree navigation targets resolve as follows: a selected user `message` or `custom_message` moves the
+leaf to its parent and returns the message text for the editor (string content as-is, arrays joining
+text blocks with newlines); any other entry becomes the leaf with no editor text. Navigating from
+`oldLeafId` to `newLeafId` (null = root) collects entries on the old path strictly below the deepest
+common ancestor with the new path, in chronological order. Finding the common ancestor walks the
+new path from leaf to root; null old leaf yields no entries and no common ancestor. The navigation
+no-op only when the selected entry is the leaf and remains the leaf; a user/custom message at the
+leaf still moves to its parent. Errors: streaming
+`Wait for the current response to finish before navigating the session tree.`, compacting
+`Wait for the current compaction or tree navigation to finish before navigating the session tree.`,
+unknown entry `Entry <id> not found`, and summarizing without a model
+`No model available for summarization`.
+
+`prepareBranchEntries(entries, tokenBudget = 0)` first accumulates file operations from all
+`branch_summary` entries with `fromHook !== true` and `details.readFiles` / `details.modifiedFiles`
+(modified files go into the edited set), even outside the token budget. Context edits apply the
+latest edit per target (`replacement: null` removes the message; replacement content replaces
+message content, converting string replacement to one text block for assistant/toolResult only).
+Walking newest to oldest: `message` entries with role toolResult are skipped; other messages keep
+their content (edited when targeted); `custom_message` becomes a custom message
+(`role:"custom"`, `customType`, `content`, `display`, `details`, timestamp ms); `branch_summary`
+becomes a branchSummary message (`summary`, `fromId`, timestamp ms); `compaction` becomes a
+compactionSummary message (`summary`, `tokensBefore`, timestamp ms, without `systemMessage`);
+metadata entries (`thinking_level_change`, `model_change`, `custom`, `label`, `session_info`,
+`context_edit`) produce no message. Assistant tool calls read/write/edit update file operations
+(including nested calls recorded on toolResult messages when those messages are supplied to the
+extractor). Token budget walks newest to oldest; when adding a message would exceed the budget, a
+compaction/branch_summary entry is still included if current total tokens are under 90% of the
+budget, then scanning stops. Tokens use the shared estimateTokens rule.
+
+`generateBranchSummary(entries, options)` computes the token budget as
+`(model.contextWindow || 128000) - reserveTokens` (default reserveTokens 16384), prepares the
+branch, and returns `{summary:"No content to summarize"}` without making a request when no messages
+remain. Otherwise it serializes `convertToLlm(messages)` with the shared conversation serializer
+and prompts with system `SUMMARIZATION_SYSTEM_PROMPT` and one user text message
+`<conversation>\n<conversationText>\n</conversation>\n\n<instructions>`. Instructions are the
+branch summary prompt, with `\n\nAdditional focus: <customInstructions>` appended unless
+`replaceInstructions` is true, in which case custom instructions replace the prompt entirely.
+The branch summary prompt is:
+`Create a structured summary of this conversation branch for context when returning later.` with
+sections Goal, Constraints & Preferences, Progress (Done/In Progress/Blocked), Key Decisions, Next
+Steps, ending `Keep each section concise. Preserve exact file paths, function names, and error messages.`
+The request uses `cacheRetention:"none"`, a fresh UUIDv7 session id, caller API key/headers/env, and
+`reasoning` only when the model is reasoning-capable and the thinking level is present and not
+`off`. A successful response prepends:
+`The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\n`
+to `contentText(response.content)`, appends file-list XML tags for non-modified read files and
+modified files (computed from cumulative file operations), and returns `usage`, `readFiles`,
+`modifiedFiles`. Stop reasons: `aborted` returns `{aborted:true}`; `error` returns
+`{error:"Branch summarization failed: <errorMessage or Unknown error>"}`; `length` returns
+`{error:"Branch summarization failed: generation hit the token cap and the summary is incomplete"}`;
+a response containing a toolCall returns `{error:"Branch summarization attempted to call a tool"}`.
+Retries use the configured prompter policy and emit `summarization_retry_scheduled`,
+`summarization_retry_attempt_start {source:"branchSummary"}`, and
+`summarization_retry_finished`.
+
+On success navigation attaches a `branch_summary` entry at the target position with
+`parentId: newLeafId`, `fromId: oldLeafId ?? "root"`, summary, details `{readFiles, modifiedFiles}`,
+usage, and `fromHook:false`; `branchWithSummary(null, ...)` attaches at root. Without a summary,
+navigation to root resets the leaf, otherwise selects the target leaf. A non-empty label is appended
+to the summary entry when summarizing, otherwise to the selected target entry. Navigation refreshes
+the finalized context from the canonical session projection. Extension hook events
+(`session_before_compact`, `session_compact`, `session_compact_failed`, `session_before_tree`,
+`session_tree`) are tracked by `COMP-006`.
+
+Probe fixture `branch_summarization_contracts` covers ancestor collection (diverge, ancestor, root,
+same leaf, unknown ids), entry conversion/context edits/cumulative file tracking and budget rules,
+navigation target resolution, prompt/option propagation, custom/replace instructions, tool call and
+error/length/abort results, empty branches, budget exclusion and compaction summaries.

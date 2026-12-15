@@ -1,0 +1,2150 @@
+{
+  "category": "compaction",
+  "probe": "branch-summarization",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "collect_diverge",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "e4",
+        "newLeafId": "e6"
+      },
+      {
+        "name": "collect_to_ancestor",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "e4",
+        "newLeafId": "e2"
+      },
+      {
+        "name": "collect_to_root",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "e4",
+        "newLeafId": null
+      },
+      {
+        "name": "collect_same_ancestor",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "e2",
+        "newLeafId": "e6"
+      },
+      {
+        "name": "collect_no_old",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": null,
+        "newLeafId": "e6"
+      },
+      {
+        "name": "collect_to_old_parent",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "e4",
+        "newLeafId": "e3"
+      },
+      {
+        "name": "collect_unknown_old",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "zz",
+        "newLeafId": "e6"
+      },
+      {
+        "name": "collect_unknown_new",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "e4",
+        "newLeafId": "zz"
+      },
+      {
+        "name": "collect_from_leaf_to_self",
+        "op": "collect",
+        "entries": [
+          {
+            "type": "message",
+            "id": "e1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "start",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e2",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "answer1"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e3",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch one",
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e4",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "one"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e5",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "message": {
+              "role": "user",
+              "content": "branch two",
+              "timestamp": 5000
+            }
+          },
+          {
+            "type": "message",
+            "id": "e6",
+            "parentId": "e5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "two"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 6000
+            }
+          }
+        ],
+        "oldLeafId": "e4",
+        "newLeafId": "e4"
+      },
+      {
+        "name": "prepare_basic_conversion",
+        "op": "prepare",
+        "entries": [
+          {
+            "type": "message",
+            "id": "p1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Investigate login",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "p2",
+            "parentId": "p1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "Checking files"
+                },
+                {
+                  "type": "toolCall",
+                  "id": "t1",
+                  "name": "read",
+                  "arguments": {
+                    "path": "src/a.ts"
+                  }
+                },
+                {
+                  "type": "toolCall",
+                  "id": "t2",
+                  "name": "edit",
+                  "arguments": {
+                    "path": "src/b.ts",
+                    "oldText": "a",
+                    "newText": "b"
+                  }
+                },
+                {
+                  "type": "toolCall",
+                  "id": "t3",
+                  "name": "write",
+                  "arguments": {
+                    "path": "src/c.ts",
+                    "content": "x"
+                  }
+                },
+                {
+                  "type": "toolCall",
+                  "id": "t4",
+                  "name": "bash",
+                  "arguments": {
+                    "command": "ls"
+                  }
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "p3",
+            "parentId": "p2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "toolResult",
+              "toolCallId": "t1",
+              "toolName": "read",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "file contents"
+                }
+              ],
+              "isError": false,
+              "timestamp": 3000
+            }
+          },
+          {
+            "type": "custom_message",
+            "id": "p4",
+            "parentId": "p3",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "customType": "note",
+            "content": "Custom note",
+            "display": true,
+            "details": {
+              "k": 1
+            }
+          },
+          {
+            "type": "branch_summary",
+            "id": "p5",
+            "parentId": "p4",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "fromId": "e2",
+            "summary": "Earlier branch",
+            "details": {
+              "readFiles": [
+                "old/read.txt",
+                "old/shared.txt"
+              ],
+              "modifiedFiles": [
+                "old/mod.txt",
+                "old/shared.txt"
+              ]
+            }
+          },
+          {
+            "type": "branch_summary",
+            "id": "p6",
+            "parentId": "p5",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "fromId": "e2",
+            "summary": "Hook branch",
+            "fromHook": true,
+            "details": {
+              "readFiles": [
+                "hook/read.txt"
+              ],
+              "modifiedFiles": [
+                "hook/mod.txt"
+              ]
+            }
+          },
+          {
+            "type": "compaction",
+            "id": "p7",
+            "parentId": "p6",
+            "timestamp": "2026-01-01T00:00:07.000Z",
+            "summary": "Compacted summary",
+            "tokensBefore": 100,
+            "firstKeptEntryId": "p1"
+          },
+          {
+            "type": "custom",
+            "id": "p8",
+            "parentId": "p7",
+            "timestamp": "2026-01-01T00:00:08.000Z",
+            "customType": "state",
+            "data": {
+              "x": 1
+            }
+          },
+          {
+            "type": "label",
+            "id": "p9",
+            "parentId": "p8",
+            "timestamp": "2026-01-01T00:00:09.000Z",
+            "targetId": "p2",
+            "label": "checkpoint"
+          },
+          {
+            "type": "thinking_level_change",
+            "id": "p10",
+            "parentId": "p9",
+            "timestamp": "2026-01-01T00:00:10.000Z",
+            "thinkingLevel": "high"
+          },
+          {
+            "type": "model_change",
+            "id": "p11",
+            "parentId": "p10",
+            "timestamp": "2026-01-01T00:00:11.000Z",
+            "provider": "anthropic",
+            "modelId": "test-model"
+          }
+        ]
+      },
+      {
+        "name": "prepare_context_edits",
+        "op": "prepare",
+        "entries": [
+          {
+            "type": "message",
+            "id": "u1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Investigate login",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "failed",
+            "parentId": "u1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "FAILED_ATTEMPT"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "error",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "context_edit",
+            "id": "e1",
+            "parentId": "failed",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "targetId": "failed",
+            "replacement": null
+          },
+          {
+            "type": "message",
+            "id": "ok",
+            "parentId": "e1",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "ORIGINAL_TEXT"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 4000
+            }
+          },
+          {
+            "type": "context_edit",
+            "id": "e2",
+            "parentId": "ok",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "targetId": "ok",
+            "replacement": {
+              "content": "REPLACED_TEXT"
+            }
+          },
+          {
+            "type": "custom_message",
+            "id": "cm",
+            "parentId": "e2",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "customType": "note",
+            "content": "CUSTOM_ORIGINAL",
+            "display": true
+          },
+          {
+            "type": "context_edit",
+            "id": "e3",
+            "parentId": "cm",
+            "timestamp": "2026-01-01T00:00:07.000Z",
+            "targetId": "cm",
+            "replacement": {
+              "content": [
+                {
+                  "type": "text",
+                  "text": "CUSTOM_REPLACED"
+                }
+              ]
+            }
+          },
+          {
+            "type": "message",
+            "id": "u2",
+            "parentId": "e3",
+            "timestamp": "2026-01-01T00:00:08.000Z",
+            "message": {
+              "role": "user",
+              "content": "plain user edited",
+              "timestamp": 8000
+            }
+          },
+          {
+            "type": "context_edit",
+            "id": "e4",
+            "parentId": "u2",
+            "timestamp": "2026-01-01T00:00:09.000Z",
+            "targetId": "u2",
+            "replacement": {
+              "content": "USER_REPLACED"
+            }
+          }
+        ]
+      },
+      {
+        "name": "prepare_edit_missing_target",
+        "op": "prepare",
+        "entries": [
+          {
+            "type": "message",
+            "id": "u1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "hello",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "context_edit",
+            "id": "e1",
+            "parentId": "u1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "targetId": "missing",
+            "replacement": {
+              "content": "nope"
+            }
+          }
+        ]
+      },
+      {
+        "name": "prepare_budget_newest",
+        "op": "prepare",
+        "entries": [
+          {
+            "type": "message",
+            "id": "b1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "b2",
+            "parentId": "b1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb"
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "message",
+            "id": "b3",
+            "parentId": "b2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "cccccccccccccccccccccccccccccccccccccccc",
+              "timestamp": 3000
+            }
+          }
+        ],
+        "tokenBudget": 150
+      },
+      {
+        "name": "prepare_budget_summary",
+        "op": "prepare",
+        "entries": [
+          {
+            "type": "compaction",
+            "id": "s1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "summary": "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+            "tokensBefore": 1,
+            "firstKeptEntryId": "s1"
+          },
+          {
+            "type": "branch_summary",
+            "id": "s2",
+            "parentId": "s1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "fromId": "s1",
+            "summary": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+          },
+          {
+            "type": "message",
+            "id": "s3",
+            "parentId": "s2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "message": {
+              "role": "user",
+              "content": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+              "timestamp": 3000
+            }
+          }
+        ],
+        "tokenBudget": 40
+      },
+      {
+        "name": "prepare_tool_result_skipped",
+        "op": "prepare",
+        "entries": [
+          {
+            "type": "message",
+            "id": "tr",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "toolResult",
+              "toolCallId": "x",
+              "toolName": "read",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+                }
+              ],
+              "isError": false,
+              "timestamp": 1000
+            }
+          }
+        ]
+      },
+      {
+        "name": "prepare_empty",
+        "op": "prepare",
+        "entries": []
+      },
+      {
+        "name": "generate_basic_success",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "text",
+          "text": "Summary text",
+          "usage": {
+            "input": 10,
+            "output": 5,
+            "cacheRead": 2,
+            "cacheWrite": 3,
+            "totalTokens": 20,
+            "cost": {
+              "input": 0.1,
+              "output": 0.2,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0.3
+            }
+          }
+        }
+      },
+      {
+        "name": "generate_custom_instructions",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "customInstructions": "Focus on files",
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "generate_replace_instructions",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "customInstructions": "Use bullet points only.",
+        "replaceInstructions": true,
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "generate_reasoning_xhigh",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "thinkingLevel": "xhigh",
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "generate_reasoning_off",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": true,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "thinkingLevel": "off",
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "generate_non_reasoning_high",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "thinkingLevel": "high",
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "generate_files",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "f1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Do work",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "f2",
+            "parentId": "f1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "assistant",
+              "content": [
+                {
+                  "type": "toolCall",
+                  "id": "1",
+                  "name": "read",
+                  "arguments": {
+                    "path": "src/z.ts"
+                  }
+                },
+                {
+                  "type": "toolCall",
+                  "id": "2",
+                  "name": "read",
+                  "arguments": {
+                    "path": "src/a.ts"
+                  }
+                },
+                {
+                  "type": "toolCall",
+                  "id": "3",
+                  "name": "edit",
+                  "arguments": {
+                    "path": "src/m.ts",
+                    "oldText": "a",
+                    "newText": "b"
+                  }
+                },
+                {
+                  "type": "toolCall",
+                  "id": "4",
+                  "name": "write",
+                  "arguments": {
+                    "path": "src/w.ts",
+                    "content": "x"
+                  }
+                },
+                {
+                  "type": "toolCall",
+                  "id": "5",
+                  "name": "read",
+                  "arguments": {
+                    "path": "src/m.ts"
+                  }
+                }
+              ],
+              "api": "anthropic-messages",
+              "provider": "anthropic",
+              "model": "test-model",
+              "stopReason": "stop",
+              "timestamp": 2000
+            }
+          },
+          {
+            "type": "branch_summary",
+            "id": "f3",
+            "parentId": "f2",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "fromId": "f1",
+            "summary": "old",
+            "details": {
+              "readFiles": [
+                "old/r.txt"
+              ],
+              "modifiedFiles": [
+                "old/m.txt"
+              ]
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "text",
+          "text": "Done"
+        }
+      },
+      {
+        "name": "generate_empty",
+        "op": "generate",
+        "entries": [],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "text",
+          "text": "unused"
+        }
+      },
+      {
+        "name": "generate_only_tool_result",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "tr",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "toolResult",
+              "toolCallId": "x",
+              "toolName": "read",
+              "content": [
+                {
+                  "type": "text",
+                  "text": "res"
+                }
+              ],
+              "isError": false,
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "text",
+          "text": "unused"
+        }
+      },
+      {
+        "name": "generate_error",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "error",
+          "text": "partial",
+          "errorMessage": "lost"
+        }
+      },
+      {
+        "name": "generate_error_no_text",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "error",
+          "errorMessage": "boom"
+        }
+      },
+      {
+        "name": "generate_length",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "length",
+          "text": "partial"
+        }
+      },
+      {
+        "name": "generate_tool_call",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "toolCall"
+        }
+      },
+      {
+        "name": "generate_aborted",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "aborted"
+        }
+      },
+      {
+        "name": "generate_budget",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "bg1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "OLD_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+              "timestamp": 1000
+            }
+          },
+          {
+            "type": "message",
+            "id": "bg2",
+            "parentId": "bg1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "user",
+              "content": "NEW_yyyyyyyyyyyyyyyyyyyy",
+              "timestamp": 2000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 1000,
+          "maxTokens": 8192
+        },
+        "reserveTokens": 900,
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "generate_compaction_summary",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "compaction",
+            "id": "c1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "summary": "Prior summary",
+            "tokensBefore": 50,
+            "firstKeptEntryId": "c1"
+          },
+          {
+            "type": "message",
+            "id": "c2",
+            "parentId": "c1",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "message": {
+              "role": "user",
+              "content": "after compaction",
+              "timestamp": 2000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "generate_propagates_options",
+        "op": "generate",
+        "entries": [
+          {
+            "type": "message",
+            "id": "g1",
+            "parentId": null,
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "message": {
+              "role": "user",
+              "content": "Abandoned request",
+              "timestamp": 1000
+            }
+          }
+        ],
+        "model": {
+          "id": "test-model",
+          "name": "Test Model",
+          "api": "anthropic-messages",
+          "provider": "anthropic",
+          "baseUrl": "https://api.anthropic.com",
+          "reasoning": false,
+          "input": [
+            "text"
+          ],
+          "contextWindow": 200000,
+          "maxTokens": 8192
+        },
+        "apiKey": "sk-test",
+        "headers": {
+          "x-a": "1",
+          "x-b": "2"
+        },
+        "env": {
+          "E": "v",
+          "F": "w"
+        },
+        "response": {
+          "kind": "text",
+          "text": "S"
+        }
+      },
+      {
+        "name": "target_user_string",
+        "op": "target",
+        "entry": {
+          "type": "message",
+          "id": "u1",
+          "parentId": "p1",
+          "timestamp": "2026-01-01T00:00:01.000Z",
+          "message": {
+            "role": "user",
+            "content": "Hello world",
+            "timestamp": 1
+          }
+        }
+      },
+      {
+        "name": "target_user_array",
+        "op": "target",
+        "entry": {
+          "type": "message",
+          "id": "u2",
+          "parentId": null,
+          "timestamp": "2026-01-01T00:00:01.000Z",
+          "message": {
+            "role": "user",
+            "content": [
+              {
+                "type": "text",
+                "text": "Line 1"
+              },
+              {
+                "type": "text",
+                "text": "Line 2"
+              }
+            ],
+            "timestamp": 1
+          }
+        }
+      },
+      {
+        "name": "target_custom_message",
+        "op": "target",
+        "entry": {
+          "type": "custom_message",
+          "id": "c1",
+          "parentId": "p2",
+          "timestamp": "2026-01-01T00:00:01.000Z",
+          "customType": "note",
+          "content": [
+            {
+              "type": "text",
+              "text": "Custom text"
+            }
+          ],
+          "display": true
+        }
+      },
+      {
+        "name": "target_assistant",
+        "op": "target",
+        "entry": {
+          "type": "message",
+          "id": "a1",
+          "parentId": "p1",
+          "timestamp": "2026-01-01T00:00:01.000Z",
+          "message": {
+            "role": "assistant",
+            "content": [
+              {
+                "type": "text",
+                "text": "Answer"
+              }
+            ],
+            "api": "anthropic-messages",
+            "provider": "anthropic",
+            "model": "m",
+            "stopReason": "stop",
+            "timestamp": 1
+          }
+        }
+      },
+      {
+        "name": "target_compaction",
+        "op": "target",
+        "entry": {
+          "type": "compaction",
+          "id": "k1",
+          "parentId": "p1",
+          "timestamp": "2026-01-01T00:00:01.000Z",
+          "summary": "s",
+          "firstKeptEntryId": "x",
+          "tokensBefore": 1
+        }
+      }
+    ]
+  }
+}

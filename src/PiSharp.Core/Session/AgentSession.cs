@@ -34,6 +34,20 @@ public sealed partial class AgentSessionOptions
     public int ProviderRetryMaxRetryDelayMs { get; set; } = 60_000;
 }
 
+public sealed class TreeNavigationTarget
+{
+    public string? NewLeafId { get; init; }
+    public string? EditorText { get; init; }
+}
+
+public sealed class NavigateTreeResult
+{
+    public string? EditorText { get; init; }
+    public bool Cancelled { get; init; }
+    public bool Aborted { get; init; }
+    public JsonObject? SummaryEntry { get; init; }
+}
+
 public sealed partial class AgentSession
 {
     public string Cwd { get; }
@@ -1066,6 +1080,113 @@ public sealed partial class AgentSession
     {
         SessionManager.AppendSessionInfo(name);
         Emit(new JsonObject { ["type"] = "session_info_changed", ["name"] = name });
+    }
+
+    public static TreeNavigationTarget ResolveTreeNavigationTarget(JsonObject entry)
+    {
+        var type = PiJson.Str(entry, "type");
+        if (type == "message" && PiJson.Obj(entry, "message") is { } message && PiJson.Str(message, "role") == "user")
+            return new TreeNavigationTarget
+            {
+                NewLeafId = PiJson.Str(entry, "parentId"),
+                EditorText = Transcript.ContentText(message["content"], ""),
+            };
+        if (type == "custom_message")
+            return new TreeNavigationTarget
+            {
+                NewLeafId = PiJson.Str(entry, "parentId"),
+                EditorText = Transcript.ContentText(entry["content"], ""),
+            };
+        return new TreeNavigationTarget { NewLeafId = PiJson.Str(entry, "id") };
+    }
+
+    public async Task<NavigateTreeResult> NavigateTreeAsync(
+        string targetId, bool summarize = false, string? customInstructions = null,
+        bool replaceInstructions = false, string? label = null, CancellationToken ct = default)
+    {
+        if (IsStreaming)
+            throw new InvalidOperationException("Wait for the current response to finish before navigating the session tree.");
+        if (IsCompacting)
+            throw new InvalidOperationException("Wait for the current compaction or tree navigation to finish before navigating the session tree.");
+        var oldLeafId = SessionManager.LeafId;
+        var targetEntry = SessionManager.GetEntry(targetId) ?? throw new InvalidOperationException($"Entry {targetId} not found");
+        var navTarget = ResolveTreeNavigationTarget(targetEntry);
+        var newLeafId = navTarget.NewLeafId;
+        var editorText = navTarget.EditorText;
+        if (targetId == oldLeafId && newLeafId == targetId)
+            return new NavigateTreeResult { Cancelled = false };
+        if (summarize && Model is null)
+            throw new InvalidOperationException("No model available for summarization");
+        var collected = BranchSummarization.CollectEntriesForBranchSummary(SessionManager, oldLeafId, newLeafId);
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(ct);
+        var token = cts.Token;
+        var wasCompacting = IsCompacting;
+        IsCompacting = true;
+        try
+        {
+            string? summaryText = null;
+            JsonObject? summaryDetails = null;
+            JsonObject? summaryUsage = null;
+            if (summarize && collected.Entries.Count > 0)
+            {
+                var model = Model!;
+                var auth = ModelRuntime.GetAuth(model);
+                var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
+                var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
+                var result = await BranchSummarization.GenerateBranchSummaryAsync(collected.Entries, new GenerateBranchSummaryOptions
+                {
+                    Model = model,
+                    ApiKey = auth?.ApiKey,
+                    Headers = headers,
+                    Env = auth?.Env,
+                    ThinkingLevel = ThinkingLevel,
+                    CustomInstructions = customInstructions,
+                    ReplaceInstructions = replaceInstructions,
+                    ReserveTokens = Settings["branchSummary"] is JsonObject bs && PiJson.Long(bs, "reserveTokens") is { } br ? (int)br : 16384,
+                    RetryPolicy = retryPolicy,
+                    Emit = Emit,
+                }, token);
+                if (result.Aborted) return new NavigateTreeResult { Cancelled = true, Aborted = true };
+                if (result.Error is not null) throw new InvalidOperationException(result.Error);
+                summaryText = result.Summary;
+                summaryUsage = result.Usage;
+                summaryDetails = new JsonObject
+                {
+                    ["readFiles"] = new JsonArray((result.ReadFiles ?? []).Select(x => (JsonNode?)x).ToArray()),
+                    ["modifiedFiles"] = new JsonArray((result.ModifiedFiles ?? []).Select(x => (JsonNode?)x).ToArray()),
+                };
+            }
+            JsonObject? summaryEntry = null;
+            if (!string.IsNullOrEmpty(summaryText))
+            {
+                var summaryId = SessionManager.BranchWithSummary(newLeafId, summaryText, summaryDetails, false, summaryUsage);
+                summaryEntry = SessionManager.GetEntry(summaryId);
+                if (!string.IsNullOrEmpty(label)) SessionManager.AppendLabel(summaryId, label);
+            }
+            else if (newLeafId is null)
+            {
+                SessionManager.ResetLeaf();
+            }
+            else
+            {
+                SessionManager.Branch(newLeafId);
+            }
+            if (!string.IsNullOrEmpty(label) && string.IsNullOrEmpty(summaryText))
+                SessionManager.AppendLabel(targetId, label);
+            _transcript.Clear();
+            _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+            _transcriptInitialized = true;
+            return new NavigateTreeResult
+            {
+                EditorText = editorText,
+                Cancelled = false,
+                SummaryEntry = summaryEntry is null ? null : (JsonObject)summaryEntry.DeepClone(),
+            };
+        }
+        finally
+        {
+            IsCompacting = wasCompacting;
+        }
     }
 
     public async Task<bool> WaitForIdleAsync()

@@ -750,7 +750,8 @@ rows:
     source: packages/coding-agent/src/core/compaction/branch-summarization.ts
     spec: spec/compaction.md#branch-summary
     tests: conformance/tests/test_compaction.py
-    status: Open
+    evidence: ['conformance/fixtures/branch_summarization_contracts']
+    status: Verified
   - id: COMP-006
     title: 'Compaction and branch-summary extension hooks and cancellation/failure events'
     package: coding-agent

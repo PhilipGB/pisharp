@@ -558,6 +558,49 @@ public sealed class SessionManager
         _leafId = branchFromId;
     }
 
+    public void ResetLeaf()
+    {
+        _leafId = null;
+    }
+
+    public string BranchWithSummary(string? branchFromId, string summary, JsonObject? details = null, bool? fromHook = null, JsonObject? usage = null)
+    {
+        if (branchFromId is not null && !_byId.ContainsKey(branchFromId))
+            throw new InvalidOperationException($"Entry {branchFromId} not found");
+        var fromId = _leafId ?? "root";
+        _leafId = branchFromId;
+        var entry = new JsonObject
+        {
+            ["type"] = "branch_summary",
+            ["id"] = GenerateId(),
+            ["parentId"] = branchFromId,
+            ["timestamp"] = PiJson.TimestampIso(),
+            ["fromId"] = fromId,
+            ["summary"] = summary,
+        };
+        if (details is not null) entry["details"] = details.DeepClone();
+        if (usage is not null) entry["usage"] = usage.DeepClone();
+        if (fromHook is not null) entry["fromHook"] = fromHook.Value;
+        return AppendEntry(entry);
+    }
+
+    public List<JsonObject> GetBranchForLeaf(string? leafId)
+    {
+        if (leafId is null) return [];
+        var index = _byId;
+        var path = new List<JsonObject>();
+        var current = index.GetValueOrDefault(leafId);
+        var guard = 0;
+        while (current is not null && guard++ < 100000)
+        {
+            path.Add(current);
+            var parent = PiJson.Str(current, "parentId");
+            current = parent is not null ? index.GetValueOrDefault(parent) : null;
+        }
+        path.Reverse();
+        return path;
+    }
+
     public JsonObject? GetEntry(string id) => _byId.GetValueOrDefault(id);
 
     public string? GetLabel(string id) => _labelsById.GetValueOrDefault(id);

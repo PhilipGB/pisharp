@@ -168,6 +168,8 @@ public sealed class SettingsManager
     public bool GetCompactionEnabled() => PiJson.Bool(PiJson.Obj(Settings, "compaction"), "enabled") ?? true;
     public int GetCompactionReserveTokens() => (int)(PiJson.Long(PiJson.Obj(Settings, "compaction"), "reserveTokens") ?? 16384);
     public int GetCompactionKeepRecentTokens() => (int)(PiJson.Long(PiJson.Obj(Settings, "compaction"), "keepRecentTokens") ?? 20000);
+    public int GetBranchSummaryReserveTokens() => (int)(PiJson.Long(PiJson.Obj(Settings, "branchSummary"), "reserveTokens") ?? 16384);
+    public bool GetBranchSummarySkipPrompt() => PiJson.Bool(PiJson.Obj(Settings, "branchSummary"), "skipPrompt") ?? false;
     public string GetSteeringMode() => PiJson.Str(Settings, "steeringMode") ?? "one-at-a-time";
     public string GetFollowUpMode() => PiJson.Str(Settings, "followUpMode") ?? "one-at-a-time";
     public int GetHttpIdleTimeoutMs()

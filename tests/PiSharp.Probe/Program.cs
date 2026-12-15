@@ -529,6 +529,240 @@ try
             result = results;
             break;
         }
+        case "branch-summarization":
+        {
+            static JsonObject BranchAttempt(Func<JsonObject> fn)
+            {
+                try { return fn(); }
+                catch (Exception ex) { return new JsonObject { ["error"] = ex.Message }; }
+            }
+            static JsonObject MkBranchUsage(JsonObject? u)
+            {
+                u ??= new JsonObject();
+                var cost = PiJson.Obj(u, "cost")?.DeepClone() ?? new JsonObject
+                {
+                    ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["total"] = 0,
+                };
+                return new JsonObject
+                {
+                    ["input"] = PiJson.Long(u, "input") ?? 0,
+                    ["output"] = PiJson.Long(u, "output") ?? 0,
+                    ["cacheRead"] = PiJson.Long(u, "cacheRead") ?? 0,
+                    ["cacheWrite"] = PiJson.Long(u, "cacheWrite") ?? 0,
+                    ["totalTokens"] = PiJson.Long(u, "totalTokens") ?? 0,
+                    ["cost"] = cost,
+                };
+            }
+            var outObj = new JsonObject();
+            foreach (var c in (PiJson.Arr(input, "cases") ?? new JsonArray()).OfType<JsonObject>())
+            {
+                var op = PiJson.Str(c, "op") ?? "";
+                JsonObject? item = null;
+                if (op == "collect")
+                {
+                    var entries = (PiJson.Arr(c, "entries") ?? new JsonArray()).OfType<JsonObject>()
+                        .Select(e => (JsonObject)e.DeepClone()).ToList();
+                    var sm = SessionManager.InMemory("/tmp/branch-probe-cwd", null, entries);
+                    item = BranchAttempt(() =>
+                    {
+                        var r = BranchSummarization.CollectEntriesForBranchSummary(sm, PiJson.Str(c, "oldLeafId"), PiJson.Str(c, "newLeafId"));
+                        return new JsonObject
+                        {
+                            ["entries"] = new JsonArray(r.Entries.Select(e => (JsonNode?)PiJson.Str(e, "id")).ToArray()),
+                            ["commonAncestorId"] = r.CommonAncestorId,
+                        };
+                    });
+                }
+                else if (op == "prepare")
+                {
+                    var entries = (PiJson.Arr(c, "entries") ?? new JsonArray()).OfType<JsonObject>()
+                        .Select(e => (JsonObject)e.DeepClone()).ToList();
+                    var budget = PiJson.Long(c, "tokenBudget") ?? 0;
+                    item = BranchAttempt(() =>
+                    {
+                        var r = BranchSummarization.PrepareBranchEntries(entries, budget);
+                        return new JsonObject
+                        {
+                            ["messages"] = new JsonArray(r.Messages.Select(m => (JsonNode?)m.DeepClone()).ToArray()),
+                            ["totalTokens"] = r.TotalTokens,
+                            ["fileOps"] = new JsonObject
+                            {
+                                ["read"] = new JsonArray(r.FileOps.Read.OrderBy(x => x, StringComparer.Ordinal).Select(x => (JsonNode?)x).ToArray()),
+                                ["written"] = new JsonArray(r.FileOps.Written.OrderBy(x => x, StringComparer.Ordinal).Select(x => (JsonNode?)x).ToArray()),
+                                ["edited"] = new JsonArray(r.FileOps.Edited.OrderBy(x => x, StringComparer.Ordinal).Select(x => (JsonNode?)x).ToArray()),
+                            },
+                        };
+                    });
+                }
+                else if (op == "target")
+                {
+                    var entryObj = PiJson.Obj(c, "entry") ?? new JsonObject();
+                    item = BranchAttempt(() =>
+                    {
+                        var r = AgentSession.ResolveTreeNavigationTarget(entryObj);
+                        return new JsonObject { ["newLeafId"] = r.NewLeafId, ["editorText"] = r.EditorText };
+                    });
+                }
+                else if (op == "generate")
+                {
+                    var modelObj = PiJson.Obj(c, "model") ?? new JsonObject();
+                    var model = new ModelInfo
+                    {
+                        Id = PiJson.Str(modelObj, "id") ?? "test-model",
+                        Name = PiJson.Str(modelObj, "name") ?? "Test Model",
+                        Api = PiJson.Str(modelObj, "api") ?? "anthropic-messages",
+                        Provider = PiJson.Str(modelObj, "provider") ?? "anthropic",
+                        BaseUrl = PiJson.Str(modelObj, "baseUrl") ?? "https://api.anthropic.com",
+                        Reasoning = PiJson.Bool(modelObj, "reasoning") ?? false,
+                        Input = (PiJson.Arr(modelObj, "input") ?? new JsonArray()).OfType<JsonValue>()
+                            .Select(v => v.TryGetValue<string>(out var s) ? s : null).Where(s => s is not null).Cast<string>().ToList(),
+                        ContextWindow = (int)(PiJson.Long(modelObj, "contextWindow") ?? 200000),
+                        MaxTokens = (int)(PiJson.Long(modelObj, "maxTokens") ?? 8192),
+                    };
+                    var entries = (PiJson.Arr(c, "entries") ?? new JsonArray()).OfType<JsonObject>()
+                        .Select(e => (JsonObject)e.DeepClone()).ToList();
+                    var spec = PiJson.Obj(c, "response") ?? new JsonObject { ["kind"] = "text", ["text"] = "summary" };
+                    JsonObject? capture = null;
+                    var streamCalls = 0;
+                    async IAsyncEnumerable<ProviderEvent> StreamFn(
+                        ModelInfo m, List<JsonObject> context, LlmRequestOptions requestOptions,
+                        [System.Runtime.CompilerServices.EnumeratorCancellation] CancellationToken ct)
+                    {
+                        streamCalls++;
+                        var sys = context.FirstOrDefault(x => PiJson.Str(x, "role") == "system");
+                        var user = context.FirstOrDefault(x => PiJson.Str(x, "role") == "user");
+                        var headersObj = new JsonObject();
+                        if (requestOptions.Headers is not null)
+                            foreach (var (k, v) in requestOptions.Headers) headersObj[k] = v;
+                        var envObj = new JsonObject();
+                        if (requestOptions.Env is not null)
+                            foreach (var (k, v) in requestOptions.Env) envObj[k] = v;
+                        var sid = requestOptions.SessionId;
+                        var sidUuid = sid is not null && System.Text.RegularExpressions.Regex.IsMatch(
+                            sid, "^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$");
+                        capture = new JsonObject
+                        {
+                            ["model"] = new JsonObject { ["id"] = m.Id, ["provider"] = m.Provider, ["api"] = m.Api },
+                            ["systemPrompt"] = sys is null ? "" : Transcript.ContentText(sys["content"], ""),
+                            ["userPrompt"] = user is null ? "" : Transcript.ContentText(user["content"], ""),
+                            ["options"] = new JsonObject
+                            {
+                                ["apiKey"] = requestOptions.ApiKey,
+                                ["headers"] = requestOptions.Headers is null ? null : headersObj,
+                                ["env"] = requestOptions.Env is null ? null : envObj,
+                                ["cacheRetention"] = requestOptions.CacheRetention,
+                                ["reasoning"] = requestOptions.Reasoning,
+                                ["sessionIdIsUuid"] = sidUuid,
+                                ["hasSignal"] = true,
+                            },
+                        };
+                        var kind = PiJson.Str(spec, "kind") ?? "text";
+                        var content = new JsonArray();
+                        var stopReason = "stop";
+                        string? errorMessage = null;
+                        if (kind == "toolCall")
+                        {
+                            content.Add(new JsonObject
+                            {
+                                ["type"] = "toolCall", ["id"] = "tool-call-1", ["name"] = "read",
+                                ["arguments"] = new JsonObject { ["path"] = "README.md" },
+                            });
+                            stopReason = "toolUse";
+                        }
+                        else if (kind == "error")
+                        {
+                            if (PiJson.Str(spec, "text") is { Length: > 0 } et)
+                                content.Add(new JsonObject { ["type"] = "text", ["text"] = et });
+                            stopReason = "error";
+                            errorMessage = PiJson.Str(spec, "errorMessage") ?? "lost";
+                        }
+                        else if (kind == "length")
+                        {
+                            content.Add(new JsonObject { ["type"] = "text", ["text"] = PiJson.Str(spec, "text") ?? "partial" });
+                            stopReason = "length";
+                        }
+                        else if (kind == "aborted")
+                        {
+                            stopReason = "aborted";
+                        }
+                        else
+                        {
+                            content.Add(new JsonObject { ["type"] = "text", ["text"] = PiJson.Str(spec, "text") ?? "summary" });
+                        }
+                        var message = new JsonObject
+                        {
+                            ["role"] = "assistant",
+                            ["content"] = content,
+                            ["api"] = model.Api,
+                            ["provider"] = model.Provider,
+                            ["model"] = model.Id,
+                            ["usage"] = MkBranchUsage(PiJson.Obj(spec, "usage")),
+                            ["stopReason"] = stopReason,
+                            ["timestamp"] = 0,
+                        };
+                        if (errorMessage is not null) message["errorMessage"] = errorMessage;
+                        yield return new ProviderEvent
+                        {
+                            Type = stopReason == "error" || kind == "aborted" && stopReason == "aborted" ? "error" : "done",
+                            EventData = new JsonObject { ["type"] = stopReason == "error" ? "error" : "done", ["reason"] = stopReason },
+                            Partial = (JsonObject)message.DeepClone(),
+                            Final = message,
+                        };
+                        await Task.CompletedTask;
+                    }
+                    var headers = new Dictionary<string, string>();
+                    if (PiJson.Obj(c, "headers") is { } hobj)
+                        foreach (var (k, v) in hobj)
+                            if (v is JsonValue hv && hv.TryGetValue<string>(out var hs)) headers[k] = hs;
+                    var env = new Dictionary<string, string>();
+                    if (PiJson.Obj(c, "env") is { } eobj)
+                        foreach (var (k, v) in eobj)
+                            if (v is JsonValue evv && evv.TryGetValue<string>(out var es)) env[k] = es;
+                    try
+                    {
+                        var res = await BranchSummarization.GenerateBranchSummaryAsync(entries, new GenerateBranchSummaryOptions
+                        {
+                            Model = model,
+                            ApiKey = PiJson.Str(c, "apiKey"),
+                            Headers = PiJson.Obj(c, "headers") is null ? null : headers,
+                            Env = PiJson.Obj(c, "env") is null ? null : env,
+                            ThinkingLevel = PiJson.Str(c, "thinkingLevel"),
+                            CustomInstructions = PiJson.Str(c, "customInstructions"),
+                            ReplaceInstructions = PiJson.Bool(c, "replaceInstructions") ?? false,
+                            ReserveTokens = (int)(PiJson.Long(c, "reserveTokens") ?? 16384),
+                            StreamFn = StreamFn,
+                        });
+                        var genResult = new JsonObject();
+                        if (res.Aborted) genResult["aborted"] = true;
+                        else if (res.Error is not null) genResult["error"] = res.Error;
+                        else
+                        {
+                            genResult["summary"] = res.Summary;
+                            if (res.Usage is not null) genResult["usage"] = res.Usage.DeepClone();
+                            if (res.ReadFiles is not null) genResult["readFiles"] = new JsonArray(res.ReadFiles.Select(x => (JsonNode?)x).ToArray());
+                            if (res.ModifiedFiles is not null) genResult["modifiedFiles"] = new JsonArray(res.ModifiedFiles.Select(x => (JsonNode?)x).ToArray());
+                        }
+                        item = new JsonObject
+                        {
+                            ["result"] = genResult,
+                            ["request"] = capture,
+                            ["streamCalls"] = streamCalls,
+                        };
+                    }
+                    catch (Exception ex)
+                    {
+                        item = new JsonObject { ["error"] = ex.Message };
+                    }
+                }
+                else
+                {
+                    throw new InvalidOperationException($"unknown branch-summarization op: {op}");
+                }
+                outObj[PiJson.Str(c, "name") ?? ""] = item;
+            }
+            result = outObj;
+            break;
+        }
         case "constrained-sampling":
         {
             static JsonObject CaseRun(Func<JsonObject> fn)

@@ -58,6 +58,139 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "branch-summarization") {
+    const bm = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/core/compaction/branch-summarization.js")).href);
+    const { SessionManager } = await load("core/session-manager.js");
+    const { contentText } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/utils/text.js")).href);
+    const attempt = (fn) => {
+      try { return fn(); }
+      catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
+    };
+    const out = {};
+    const mkUsage = (u) => ({
+      input: u?.input ?? 0, output: u?.output ?? 0, cacheRead: u?.cacheRead ?? 0, cacheWrite: u?.cacheWrite ?? 0,
+      totalTokens: u?.totalTokens ?? 0,
+      cost: u?.cost ?? { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 },
+    });
+    for (const c of input.cases ?? []) {
+      let item;
+      if (c.op === "collect") {
+        item = await attempt(async () => {
+          const sm = SessionManager.inMemory("/tmp/branch-probe-cwd", undefined, c.entries.map((e) => JSON.parse(JSON.stringify(e))));
+          const r = bm.collectEntriesForBranchSummary(sm, c.oldLeafId ?? null, c.newLeafId ?? null);
+          return { entries: r.entries.map((e) => e.id), commonAncestorId: r.commonAncestorId ?? null };
+        });
+      } else if (c.op === "prepare") {
+        item = attempt(() => {
+          const r = bm.prepareBranchEntries(c.entries, c.tokenBudget ?? 0);
+          return {
+            messages: r.messages,
+            totalTokens: r.totalTokens,
+            fileOps: { read: [...r.fileOps.read].sort(), written: [...r.fileOps.written].sort(), edited: [...r.fileOps.edited].sort() },
+          };
+        });
+      } else if (c.op === "target") {
+        const agentSession = await load("core/agent-session.js");
+        item = attempt(() => {
+          const r = agentSession.resolveTreeNavigationTarget(c.entry);
+          return { newLeafId: r.newLeafId ?? null, editorText: r.editorText ?? null };
+        });
+      } else if (c.op === "generate") {
+        const model = {
+          id: c.model?.id ?? "test-model",
+          name: c.model?.name ?? "Test Model",
+          api: c.model?.api ?? "anthropic-messages",
+          provider: c.model?.provider ?? "anthropic",
+          baseUrl: c.model?.baseUrl ?? "https://api.anthropic.com",
+          reasoning: c.model?.reasoning ?? false,
+          input: c.model?.input ?? ["text"],
+          cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 },
+          contextWindow: c.model?.contextWindow ?? 200000,
+          maxTokens: c.model?.maxTokens ?? 8192,
+        };
+        let capture = null;
+        let streamCalls = 0;
+        const streamFn = async (m, context, requestOptions) => {
+          streamCalls++;
+          const sys = context.messages.find((x) => x.role === "system");
+          const user = context.messages.find((x) => x.role === "user");
+          capture = {
+            model: { id: m.id, provider: m.provider, api: m.api },
+            systemPrompt: sys ? contentText(sys.content, "") : "",
+            userPrompt: user ? contentText(user.content, "") : "",
+            options: {
+              apiKey: requestOptions.apiKey ?? null,
+              headers: requestOptions.headers ?? null,
+              env: requestOptions.env ?? null,
+              cacheRetention: requestOptions.cacheRetention ?? null,
+              reasoning: requestOptions.reasoning ?? null,
+              sessionIdIsUuid: typeof requestOptions.sessionId === "string" && /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(requestOptions.sessionId),
+              hasSignal: requestOptions.signal !== undefined && requestOptions.signal !== null,
+            },
+          };
+          const spec = c.response ?? { kind: "text", text: "summary" };
+          let content;
+          let stopReason = "stop";
+          let errorMessage;
+          if (spec.kind === "toolCall") {
+            content = [{ type: "toolCall", id: "tool-call-1", name: "read", arguments: { path: "README.md" } }];
+            stopReason = "toolUse";
+          } else if (spec.kind === "error") {
+            content = spec.text ? [{ type: "text", text: spec.text }] : [];
+            stopReason = "error";
+            errorMessage = spec.errorMessage ?? "lost";
+          } else if (spec.kind === "length") {
+            content = [{ type: "text", text: spec.text ?? "partial" }];
+            stopReason = "length";
+          } else if (spec.kind === "aborted") {
+            content = [];
+            stopReason = "aborted";
+          } else {
+            content = [{ type: "text", text: spec.text ?? "summary" }];
+          }
+          const message = {
+            role: "assistant",
+            content,
+            api: model.api,
+            provider: model.provider,
+            model: model.id,
+            usage: mkUsage(spec.usage),
+            stopReason,
+            ...(errorMessage !== undefined ? { errorMessage } : {}),
+            timestamp: 0,
+          };
+          return { result: async () => message };
+        };
+        item = await attempt(async () => {
+          const r = await bm.generateBranchSummary(c.entries, {
+            model,
+            apiKey: c.apiKey,
+            headers: c.headers,
+            env: c.env,
+            signal: new AbortController().signal,
+            thinkingLevel: c.thinkingLevel,
+            customInstructions: c.customInstructions,
+            replaceInstructions: c.replaceInstructions,
+            reserveTokens: c.reserveTokens,
+            streamFn,
+          });
+          const result = {};
+          if (r.aborted) result.aborted = true;
+          else if (r.error !== undefined) result.error = r.error;
+          else {
+            result.summary = r.summary;
+            if (r.usage !== undefined) result.usage = r.usage;
+            if (r.readFiles !== undefined) result.readFiles = r.readFiles;
+            if (r.modifiedFiles !== undefined) result.modifiedFiles = r.modifiedFiles;
+          }
+          return { result, request: capture, streamCalls };
+        });
+      } else {
+        throw new Error(`unknown branch-summarization op: ${c.op}`);
+      }
+      out[c.name] = item;
+    }
+    result = out;
   } else if (probe === "constrained-sampling") {
     const cs = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/constrained-sampling.js")).href);
     const run = (fn) => {

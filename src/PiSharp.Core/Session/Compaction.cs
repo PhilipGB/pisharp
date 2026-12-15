@@ -324,9 +324,9 @@ public static class Compaction
         return new CutPointResult(cutIndex, turnStartIndex, !startsTurn && turnStartIndex != -1);
     }
 
-    private static FileOperations CreateFileOps() => new();
+    internal static FileOperations CreateFileOps() => new();
 
-    private static void ExtractFileOpsFromMessage(JsonObject message, FileOperations fileOps)
+    internal static void ExtractFileOpsFromMessage(JsonObject message, FileOperations fileOps)
     {
         var role = PiJson.Str(message, "role");
         if (role == "toolResult")
@@ -564,7 +564,7 @@ public static class Compaction
         return result;
     }
 
-    private static string GetSummarizationFailure(JsonObject response, string label)
+    internal static string GetSummarizationFailure(JsonObject response, string label)
     {
         var stop = PiJson.Str(response, "stopReason");
         if (stop == "error") return $"{label} failed: {PiJson.Str(response, "errorMessage") ?? "Unknown error"}";
@@ -572,7 +572,7 @@ public static class Compaction
         return "";
     }
 
-    private static List<JsonObject> BuildSummarizationContext(string promptText) =>
+    internal static List<JsonObject> BuildSummarizationContext(string promptText) =>
     [
         new JsonObject { ["role"] = "system", ["content"] = SummarizationSystemPrompt, ["timestamp"] = 0 },
         new JsonObject
