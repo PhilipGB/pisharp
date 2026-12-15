@@ -58,6 +58,169 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "faux") {
+    const compat = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/compat.js")).href);
+    const { registerFauxProvider, fauxAssistantMessage, fauxText, fauxThinking, fauxToolCall, stream, complete } = compat;
+    const FUTURE = 4102444800000;
+    const msg = (text) => fauxAssistantMessage(text, { timestamp: FUTURE });
+    const collect = async (eventStream) => {
+      const events = [];
+      for await (const event of eventStream) events.push(event);
+      return events;
+    };
+    const serialize = (events) => events.map((event) => {
+      if (event.type === "start") return { type: "start", partial: event.partial };
+      if (event.type === "done") return { type: "done", reason: event.reason, message: event.message };
+      if (event.type === "error") return { type: "error", reason: event.reason, error: event.error };
+      const out = { type: event.type };
+      if (event.contentIndex !== undefined) out.contentIndex = event.contentIndex;
+      if (event.delta !== undefined) out.delta = event.delta;
+      if (event.content !== undefined) out.content = event.content;
+      if (event.toolCall !== undefined) out.toolCall = event.toolCall;
+      return out;
+    });
+    const results = {};
+    const basic = registerFauxProvider({ api: "faux-basic" });
+    basic.setResponses([msg("hello world")]);
+    const basicModel = basic.getModel();
+    const basicContext = { messages: [{ role: "user", content: "hi there", timestamp: 1 }] };
+    const basicResp = await complete(basicModel, basicContext);
+    results.basic = {
+      message: basicResp,
+      callCount: basic.state.callCount,
+      model: { id: basicModel.id, name: basicModel.name, reasoning: basicModel.reasoning, input: basicModel.input, contextWindow: basicModel.contextWindow, maxTokens: basicModel.maxTokens, baseUrl: basicModel.baseUrl },
+    };
+    const basic2 = registerFauxProvider({ api: "faux-helpers" });
+    basic2.setResponses([fauxAssistantMessage([fauxThinking("think"), fauxToolCall("echo", { text: "hi" }, { id: "tool-1" }), fauxText("done")], { stopReason: "toolUse", timestamp: FUTURE })]);
+    results.helpers = await complete(basic2.getModel(), basicContext);
+    const multi = registerFauxProvider({ api: "faux-multi", models: [{ id: "faux-fast", name: "Faux Fast", reasoning: false }, { id: "faux-thinker", name: "Faux Thinker", reasoning: true }] });
+    multi.setResponses([
+      (_context, _options, _state, model) => fauxAssistantMessage(`${model.id}:${String(model.reasoning)}`),
+      (_context, _options, _state, model) => fauxAssistantMessage(`${model.id}:${String(model.reasoning)}`),
+    ]);
+    const fast = await complete(multi.getModel("faux-fast"), basicContext);
+    const thinker = await complete(multi.getModel("faux-thinker"), basicContext);
+    results.models = { ids: multi.models.map((m) => m.id), first: multi.getModel().id, fastReasoning: multi.getModel("faux-fast").reasoning, thinkerReasoning: multi.getModel("faux-thinker").reasoning, fast: fast.content, thinker: thinker.content, unknownNull: multi.getModel("nope") === undefined };
+    const rewritten = registerFauxProvider({ api: "custom-api", provider: "custom-provider", models: [{ id: "custom-model" }] });
+    rewritten.setResponses([msg("hello")]);
+    const rewriteResp = await complete(rewritten.getModel(), basicContext);
+    results.rewrite = { api: rewriteResp.api, provider: rewriteResp.provider, model: rewriteResp.model };
+    const queue = registerFauxProvider({ api: "faux-queue" });
+    queue.setResponses([msg("first"), msg("second")]);
+    const q1 = await complete(queue.getModel(), basicContext);
+    const q2 = await complete(queue.getModel(), basicContext);
+    const q3 = await complete(queue.getModel(), basicContext);
+    results.queue = { first: q1.content, second: q2.content, exhaustedStop: q3.stopReason, exhaustedError: q3.errorMessage, pending: queue.getPendingResponseCount(), calls: queue.state.callCount };
+    const queue2 = registerFauxProvider({ api: "faux-queue2" });
+    queue2.setResponses([msg("first")]);
+    const qa = await complete(queue2.getModel(), basicContext);
+    queue2.setResponses([msg("second")]);
+    const pendingAfterSet = queue2.getPendingResponseCount();
+    const qb = await complete(queue2.getModel(), basicContext);
+    queue2.appendResponses([msg("third"), msg("fourth")]);
+    const pendingAfterAppend = queue2.getPendingResponseCount();
+    const qc = await complete(queue2.getModel(), basicContext);
+    const qd = await complete(queue2.getModel(), basicContext);
+    results.replaceAppend = { a: qa.content, pendingAfterSet, b: qb.content, pendingAfterAppend, c: qc.content, d: qd.content, pendingFinal: queue2.getPendingResponseCount() };
+    const factory = registerFauxProvider({ api: "faux-factory" });
+    factory.setResponses([async (context, _options, state) => fauxAssistantMessage(`${context.messages.length}:${state.callCount}`)]);
+    results.factory = (await complete(factory.getModel(), basicContext)).content;
+    const throwing = registerFauxProvider({ api: "faux-throw" });
+    throwing.setResponses([() => { throw new Error("boom"); }]);
+    results.factoryThrow = serialize(await collect(stream(throwing.getModel(), basicContext)));
+    const pendingP = registerFauxProvider({ api: "faux-pending" });
+    pendingP.setResponses([fauxAssistantMessage("partial", { stopReason: "pending", timestamp: FUTURE })]);
+    results.pendingStop = serialize(await collect(stream(pendingP.getModel(), basicContext)));
+    const usageP = registerFauxProvider({ api: "faux-usage" });
+    usageP.setResponses([msg("done")]);
+    const toolDef = { name: "echo", description: "Echo back text", parameters: { type: "object", properties: { text: { type: "string" } } } };
+    const usageCtx = {
+      systemPrompt: "sys",
+      tools: [toolDef],
+      messages: [
+        { role: "user", content: [{ type: "text", text: "hello" }, { type: "image", mimeType: "image/png", data: "abcd" }], timestamp: 1 },
+        fauxAssistantMessage("prior"),
+        { role: "toolResult", toolCallId: "tool-1", toolName: "echo", content: [{ type: "text", text: "tool out" }], isError: false, timestamp: 2 },
+      ],
+    };
+    const usageResp = await complete(usageP.getModel(), usageCtx);
+    results.usageEstimate = usageResp.usage;
+    const cacheP = registerFauxProvider({ api: "faux-cache" });
+    cacheP.setResponses([msg("first"), msg("second"), msg("third")]);
+    const cacheCtx = { systemPrompt: "Be concise.", messages: [{ role: "user", content: "hello", timestamp: 1 }] };
+    const c1 = await complete(cacheP.getModel(), cacheCtx, { sessionId: "session-1", cacheRetention: "short" });
+    cacheCtx.messages.push(structuredClone(c1));
+    cacheCtx.messages.push({ role: "user", content: "follow up", timestamp: 2 });
+    const c2 = await complete(cacheP.getModel(), cacheCtx, { sessionId: "session-1", cacheRetention: "short" });
+    results.cache = { first: c1.usage, second: c2.usage };
+    const cacheP2 = registerFauxProvider({ api: "faux-cache2" });
+    cacheP2.setResponses([msg("a"), msg("b"), msg("c"), msg("d")]);
+    const User = (content) => ({ role: "user", content, timestamp: 1 });
+    const opt = { sessionId: "session-1", cacheRetention: "short" };
+    const p1 = await complete(cacheP2.getModel(), { messages: [User("hello world")] }, opt);
+    const p2 = await complete(cacheP2.getModel(), { messages: [User("hello world"), User("next")] }, opt);
+    const p3 = await complete(cacheP2.getModel(), { messages: [User("hello wide"), User("next")] }, opt);
+    const none1 = await complete(cacheP2.getModel(), { messages: [User("hello world")] }, { sessionId: "s2", cacheRetention: "none" });
+    results.cachePrefix = { p1: p1.usage, p2: p2.usage, p3: p3.usage, none: none1.usage };
+    const orderP = registerFauxProvider({ api: "faux-order", tokenSize: { min: 1, max: 1 } });
+    orderP.setResponses([fauxAssistantMessage([fauxThinking("go"), fauxText("ok"), fauxToolCall("echo", {}, { id: "tool-1" })], { stopReason: "toolUse", timestamp: FUTURE })]);
+    results.eventOrder = serialize(await collect(stream(orderP.getModel(), basicContext)));
+    const errP = registerFauxProvider({ api: "faux-err", tokenSize: { min: 2, max: 2 } });
+    errP.setResponses([{ ...fauxAssistantMessage("partial"), stopReason: "error", errorMessage: "upstream failed", timestamp: FUTURE }]);
+    results.explicitError = serialize(await collect(stream(errP.getModel(), basicContext)));
+    const abortP = registerFauxProvider({ api: "faux-abortmsg", tokenSize: { min: 2, max: 2 } });
+    abortP.setResponses([{ ...fauxAssistantMessage("partial"), stopReason: "aborted", errorMessage: "Request was aborted", timestamp: FUTURE }]);
+    results.explicitAborted = serialize(await collect(stream(abortP.getModel(), basicContext)));
+    const abortBefore = registerFauxProvider({ api: "faux-abort-before", tokensPerSecond: 50, tokenSize: { min: 3, max: 3 } });
+    abortBefore.setResponses([msg("abcdefghijklmnopqrstuvwxyz")]);
+    const ctsBefore = new AbortController(); ctsBefore.abort();
+    results.abortBefore = serialize(await collect(stream(abortBefore.getModel(), basicContext, { signal: ctsBefore.signal })));
+    const abortMid = registerFauxProvider({ api: "faux-abort-mid", tokensPerSecond: 100, tokenSize: { min: 3, max: 3 } });
+    abortMid.setResponses([msg("abcdefghijklmnopqrstuvwxyz")]);
+    const ctsMid = new AbortController();
+    const midEvents = [];
+    for await (const event of stream(abortMid.getModel(), basicContext, { signal: ctsMid.signal })) {
+      midEvents.push(event);
+      if (event.type === "text_delta") ctsMid.abort();
+    }
+    results.abortMid = serialize(midEvents);
+    const { fauxProvider } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/faux.js")).href);
+    const { createModels } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/models.js")).href);
+    const deferredP = fauxProvider({ api: "faux-deferred", deferred: { pendingFetches: 1, pollAfterMs: 25 } });
+    const models = createModels();
+    models.setProvider(deferredP.provider);
+    deferredP.setResponses([fauxAssistantMessage("ready", { timestamp: FUTURE })]);
+    const dModel = deferredP.getModel();
+    const submissionEvents = await collect(models.streamSimple(dModel, basicContext, { deferred: true }));
+    const submission = submissionEvents.at(-1).message;
+    const handle = submission.deferred;
+    const pendingMsg = await models.fetchDeferred(dModel, handle);
+    const readyMsg = await models.fetchDeferred(dModel, handle);
+    results.deferred = {
+      eventTypes: submissionEvents.map((e) => e.type),
+      submit: submission,
+      pending: pendingMsg,
+      ready: readyMsg,
+      state: { callCount: deferredP.state.callCount, deferredFetchCount: deferredP.state.deferredFetchCount },
+    };
+    const cancelledP = fauxProvider({ api: "faux-deferred2" });
+    const models2 = createModels();
+    models2.setProvider(cancelledP.provider);
+    cancelledP.setResponses([() => Promise.reject(new Error("deferred failed")), fauxAssistantMessage("cancelled", { timestamp: FUTURE })]);
+    const cModel = cancelledP.getModel();
+    const failedSubmissionEvents = await collect(models2.streamSimple(cModel, basicContext, { deferred: true }));
+    const failedHandle = failedSubmissionEvents.at(-1).message.deferred;
+    const failed = await models2.fetchDeferred(cModel, failedHandle);
+    const cancelledSubmissionEvents = await collect(models2.streamSimple(cModel, basicContext, { deferred: true }));
+    const cancelledHandle = cancelledSubmissionEvents.at(-1).message.deferred;
+    await models2.cancelDeferred(cModel, cancelledHandle);
+    const cancelled = await models2.fetchDeferred(cModel, cancelledHandle);
+    results.deferredFailures = {
+      failed,
+      cancelled,
+      cancelledState: cancelledP.state.cancelledDeferred,
+    };
+    result = results;
   } else if (probe === "telemetry") {
     const telemetry = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/telemetry/dist/index.js")).href);
     const { renderTrace } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/telemetry/dist/render.js")).href);

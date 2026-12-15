@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using PiSharp.Core.Config;
 using PiSharp.Core.Json;
 using PiSharp.Core.Paths;
+using PiSharp.Core.Providers;
 using PiSharp.Core.Session;
 using PiSharp.Core.Telemetry;
 
@@ -57,6 +58,31 @@ static JsonObject MeasurementJson(RecordedTelemetryMeasurement m)
     if (m.Boundaries is not null) o["boundaries"] = new JsonArray(m.Boundaries.Select(b => (JsonNode?)JsonValue.Create(b)).ToArray());
     return o;
 }
+static JsonArray SerializeFauxEvents(IEnumerable<ProviderEvent> events, bool includeStartPartial = true, bool includeStartOnly = false)
+{
+    var list = new JsonArray();
+    foreach (var ev in events)
+    {
+        JsonObject o;
+        if (ev.Type == "start")
+            o = new JsonObject { ["type"] = "start", ["partial"] = includeStartPartial ? ev.Partial.DeepClone() : null };
+        else if (ev.Type == "done")
+            o = new JsonObject { ["type"] = "done", ["reason"] = PiJson.Str(ev.EventData, "reason"), ["message"] = ev.Final?.DeepClone() };
+        else if (ev.Type == "error")
+            o = new JsonObject { ["type"] = "error", ["reason"] = PiJson.Str(ev.EventData, "reason"), ["error"] = ev.Final?.DeepClone() };
+        else o = (JsonObject)ev.EventData.DeepClone();
+        list.Add(o);
+    }
+    return list;
+}
+static async Task<List<ProviderEvent>> CollectFauxEvents(IAsyncEnumerable<ProviderEvent> stream)
+{
+    var events = new List<ProviderEvent>();
+    await foreach (var ev in stream) events.Add(ev);
+    return events;
+}
+const long FauxFutureTs = 4102444800000L;
+static JsonObject FauxMsg(string text) => Faux.AssistantMessage(text, timestamp: FauxFutureTs);
 if (args.Length < 3)
 {
     Console.Error.WriteLine("usage: PiSharp.Probe <probe> <input.json> <output.json>");
@@ -297,6 +323,208 @@ try
                 ["noop"] = new JsonObject { ["value"] = noopValue, ["inject"] = noopInject, ["extractIsRoot"] = noopExtractIsRoot },
                 ["render"] = TelemetryHelpers.RenderTrace(synthetic),
             };
+            break;
+        }
+        case "faux":
+        {
+            var results = new JsonObject();
+            // 1. basic registration, usage and helpers
+            var basic = new FauxProvider(new FauxProviderOptions { Api = "faux-basic" });
+            basic.SetResponses([FauxResponseStep.FromMessage(FauxMsg("hello world"))]);
+            var basicModel = basic.GetModel();
+            var basicContext = new FauxContext { Messages = [new JsonObject { ["role"] = "user", ["content"] = "hi there", ["timestamp"] = 1 }] };
+            var basicResp = await basic.CompleteAsync(basicModel, basicContext);
+            results["basic"] = new JsonObject
+            {
+                ["message"] = basicResp.DeepClone(),
+                ["callCount"] = basic.State.CallCount,
+                ["model"] = new JsonObject { ["id"] = basicModel.Id, ["name"] = basicModel.Name, ["reasoning"] = basicModel.Reasoning, ["input"] = new JsonArray(basicModel.Input.Select(x => (JsonNode?)JsonValue.Create(x)).ToArray()), ["contextWindow"] = basicModel.ContextWindow, ["maxTokens"] = basicModel.MaxTokens, ["baseUrl"] = basicModel.BaseUrl },
+            };
+            // helpers blocks
+            var basic2 = new FauxProvider(new FauxProviderOptions { Api = "faux-helpers" });
+            basic2.SetResponses([FauxResponseStep.FromMessage(Faux.AssistantMessage(new JsonArray(Faux.Thinking("think"), Faux.ToolCall("echo", new JsonObject { ["text"] = "hi" }, "tool-1"), Faux.Text("done")), "toolUse", timestamp: FauxFutureTs))]);
+            var helperResp = await basic2.CompleteAsync(basic2.GetModel(), basicContext);
+            results["helpers"] = helperResp.DeepClone();
+            // models
+            var multi = new FauxProvider(new FauxProviderOptions
+            {
+                Api = "faux-multi",
+                Models = [new FauxModelDefinition { Id = "faux-fast", Name = "Faux Fast", Reasoning = false }, new FauxModelDefinition { Id = "faux-thinker", Name = "Faux Thinker", Reasoning = true }],
+            });
+            multi.SetResponses([
+                FauxResponseStep.FromFactory((ctx, options, state, model) => Task.FromResult(Faux.AssistantMessage($"{model.Id}:{model.Reasoning.ToString().ToLowerInvariant()}"))),
+                FauxResponseStep.FromFactory((ctx, options, state, model) => Task.FromResult(Faux.AssistantMessage($"{model.Id}:{model.Reasoning.ToString().ToLowerInvariant()}"))),
+            ]);
+            var fast = await multi.CompleteAsync(multi.GetModel("faux-fast")!, basicContext);
+            var thinker = await multi.CompleteAsync(multi.GetModel("faux-thinker")!, basicContext);
+            results["models"] = new JsonObject
+            {
+                ["ids"] = new JsonArray(multi.Models.Select(m => (JsonNode?)JsonValue.Create(m.Id)).ToArray()),
+                ["first"] = multi.GetModel().Id,
+                ["fastReasoning"] = multi.GetModel("faux-fast")!.Reasoning,
+                ["thinkerReasoning"] = multi.GetModel("faux-thinker")!.Reasoning,
+                ["fast"] = fast["content"]?.DeepClone(),
+                ["thinker"] = thinker["content"]?.DeepClone(),
+                ["unknownNull"] = multi.GetModel("nope") is null,
+            };
+            // rewrite api/provider/model
+            var rewritten = new FauxProvider(new FauxProviderOptions { Api = "custom-api", Provider = "custom-provider", Models = [new FauxModelDefinition { Id = "custom-model" }] });
+            rewritten.SetResponses([FauxResponseStep.FromMessage(FauxMsg("hello"))]);
+            var rewriteResp = await rewritten.CompleteAsync(rewritten.GetModel(), basicContext);
+            results["rewrite"] = new JsonObject { ["api"] = rewriteResp["api"]?.DeepClone(), ["provider"] = rewriteResp["provider"]?.DeepClone(), ["model"] = rewriteResp["model"]?.DeepClone() };
+            // queue order and exhaustion, replace/append
+            var queue = new FauxProvider(new FauxProviderOptions { Api = "faux-queue" });
+            queue.SetResponses([FauxResponseStep.FromMessage(FauxMsg("first")), FauxResponseStep.FromMessage(FauxMsg("second"))]);
+            var q1 = await queue.CompleteAsync(queue.GetModel(), basicContext);
+            var q2 = await queue.CompleteAsync(queue.GetModel(), basicContext);
+            var q3 = await queue.CompleteAsync(queue.GetModel(), basicContext);
+            results["queue"] = new JsonObject
+            {
+                ["first"] = (JsonArray)q1["content"]!.DeepClone(),
+                ["second"] = (JsonArray)q2["content"]!.DeepClone(),
+                ["exhaustedStop"] = q3["stopReason"]?.DeepClone(),
+                ["exhaustedError"] = q3["errorMessage"]?.DeepClone(),
+                ["pending"] = queue.PendingResponseCount,
+                ["calls"] = queue.State.CallCount,
+            };
+            var queue2 = new FauxProvider(new FauxProviderOptions { Api = "faux-queue2" });
+            queue2.SetResponses([FauxResponseStep.FromMessage(FauxMsg("first"))]);
+            var qa = await queue2.CompleteAsync(queue2.GetModel(), basicContext);
+            queue2.SetResponses([FauxResponseStep.FromMessage(FauxMsg("second"))]);
+            var pendingAfterSet = queue2.PendingResponseCount;
+            var qb = await queue2.CompleteAsync(queue2.GetModel(), basicContext);
+            queue2.AppendResponses([FauxResponseStep.FromMessage(FauxMsg("third")), FauxResponseStep.FromMessage(FauxMsg("fourth"))]);
+            var pendingAfterAppend = queue2.PendingResponseCount;
+            var qc = await queue2.CompleteAsync(queue2.GetModel(), basicContext);
+            var qd = await queue2.CompleteAsync(queue2.GetModel(), basicContext);
+            results["replaceAppend"] = new JsonObject
+            {
+                ["a"] = (JsonArray)qa["content"]!.DeepClone(),
+                ["pendingAfterSet"] = pendingAfterSet,
+                ["b"] = (JsonArray)qb["content"]!.DeepClone(),
+                ["pendingAfterAppend"] = pendingAfterAppend,
+                ["c"] = (JsonArray)qc["content"]!.DeepClone(),
+                ["d"] = (JsonArray)qd["content"]!.DeepClone(),
+                ["pendingFinal"] = queue2.PendingResponseCount,
+            };
+            // async factory and throwing factory
+            var factory = new FauxProvider(new FauxProviderOptions { Api = "faux-factory" });
+            factory.SetResponses([FauxResponseStep.FromFactory((ctx, options, state, model) => Task.FromResult(Faux.AssistantMessage($"{ctx.Messages.Count}:{state.CallCount}")))]);
+            var factoryResp = await factory.CompleteAsync(factory.GetModel(), basicContext);
+            results["factory"] = factoryResp["content"]?.DeepClone();
+            var throwing = new FauxProvider(new FauxProviderOptions { Api = "faux-throw" });
+            throwing.SetResponses([FauxResponseStep.FromFactory((ctx, options, state, model) => Task.FromException<JsonObject>(new Exception("boom")))]);
+            var throwEvents = await CollectFauxEvents(throwing.StreamAsync(throwing.GetModel(), basicContext, null));
+            results["factoryThrow"] = SerializeFauxEvents(throwEvents);
+            // pending stop reason
+            var pendingP = new FauxProvider(new FauxProviderOptions { Api = "faux-pending" });
+            pendingP.SetResponses([FauxResponseStep.FromMessage(Faux.AssistantMessage("partial", "pending", timestamp: FauxFutureTs))]);
+            var pendingEvents = await CollectFauxEvents(pendingP.StreamAsync(pendingP.GetModel(), basicContext, null));
+            results["pendingStop"] = SerializeFauxEvents(pendingEvents);
+            // usage estimation (system prompt, tools, image, prior assistant, tool result)
+            var usageP = new FauxProvider(new FauxProviderOptions { Api = "faux-usage" });
+            usageP.SetResponses([FauxResponseStep.FromMessage(FauxMsg("done"))]);
+            var toolDef = new JsonObject { ["name"] = "echo", ["description"] = "Echo back text", ["parameters"] = new JsonObject { ["type"] = "object", ["properties"] = new JsonObject { ["text"] = new JsonObject { ["type"] = "string" } } } };
+            var usageCtx = new FauxContext
+            {
+                SystemPrompt = "sys",
+                Tools = new JsonArray(toolDef.DeepClone()),
+                Messages =
+                [
+                    new JsonObject { ["role"] = "user", ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "hello" }, new JsonObject { ["type"] = "image", ["mimeType"] = "image/png", ["data"] = "abcd" }), ["timestamp"] = 1 },
+                    Faux.AssistantMessage("prior"),
+                    new JsonObject { ["role"] = "toolResult", ["toolCallId"] = "tool-1", ["toolName"] = "echo", ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "tool out" }), ["isError"] = false, ["timestamp"] = 2 },
+                ],
+            };
+            var usageResp = await usageP.CompleteAsync(usageP.GetModel(), usageCtx);
+            results["usageEstimate"] = usageResp["usage"]?.DeepClone();
+            // cache per session
+            var cacheP = new FauxProvider(new FauxProviderOptions { Api = "faux-cache" });
+            cacheP.SetResponses([FauxResponseStep.FromMessage(FauxMsg("first")), FauxResponseStep.FromMessage(FauxMsg("second")), FauxResponseStep.FromMessage(FauxMsg("third"))]);
+            var cacheCtx = new FauxContext { SystemPrompt = "Be concise.", Messages = [new JsonObject { ["role"] = "user", ["content"] = "hello", ["timestamp"] = 1 }] };
+            var c1 = await cacheP.CompleteAsync(cacheP.GetModel(), cacheCtx, new FauxStreamOptions { SessionId = "session-1", CacheRetention = "short" });
+            cacheCtx.Messages.Add((JsonObject)c1.DeepClone());
+            cacheCtx.Messages.Add(new JsonObject { ["role"] = "user", ["content"] = "follow up", ["timestamp"] = 2 });
+            var c2 = await cacheP.CompleteAsync(cacheP.GetModel(), cacheCtx, new FauxStreamOptions { SessionId = "session-1", CacheRetention = "short" });
+            results["cache"] = new JsonObject { ["first"] = c1["usage"]?.DeepClone(), ["second"] = c2["usage"]?.DeepClone() };
+            // cache prefix differences / none
+            var cacheP2 = new FauxProvider(new FauxProviderOptions { Api = "faux-cache2" });
+            cacheP2.SetResponses([FauxResponseStep.FromMessage(FauxMsg("a")), FauxResponseStep.FromMessage(FauxMsg("b")), FauxResponseStep.FromMessage(FauxMsg("c")), FauxResponseStep.FromMessage(FauxMsg("d"))]);
+            JsonObject User(string content) => new() { ["role"] = "user", ["content"] = content, ["timestamp"] = 1 };
+            var opt = new FauxStreamOptions { SessionId = "session-1", CacheRetention = "short" };
+            var p1 = await cacheP2.CompleteAsync(cacheP2.GetModel(), new FauxContext { Messages = [User("hello world")] }, opt);
+            var p2 = await cacheP2.CompleteAsync(cacheP2.GetModel(), new FauxContext { Messages = [User("hello world"), User("next")] }, opt);
+            var p3 = await cacheP2.CompleteAsync(cacheP2.GetModel(), new FauxContext { Messages = [User("hello wide"), User("next")] }, opt);
+            var none1 = await cacheP2.CompleteAsync(cacheP2.GetModel(), new FauxContext { Messages = [User("hello world")] }, new FauxStreamOptions { SessionId = "s2", CacheRetention = "none" });
+            results["cachePrefix"] = new JsonObject { ["p1"] = p1["usage"]?.DeepClone(), ["p2"] = p2["usage"]?.DeepClone(), ["p3"] = p3["usage"]?.DeepClone(), ["none"] = none1["usage"]?.DeepClone() };
+            // fixed-size event order
+            var orderP = new FauxProvider(new FauxProviderOptions { Api = "faux-order", TokenSize = new FauxTokenSize { Min = 1, Max = 1 } });
+            orderP.SetResponses([FauxResponseStep.FromMessage(Faux.AssistantMessage(new JsonArray(Faux.Thinking("go"), Faux.Text("ok"), Faux.ToolCall("echo", new JsonObject(), "tool-1")), "toolUse", timestamp: FauxFutureTs))]);
+            var orderEvents = await CollectFauxEvents(orderP.StreamAsync(orderP.GetModel(), basicContext, null));
+            results["eventOrder"] = SerializeFauxEvents(orderEvents);
+            // explicit error and aborted messages
+            var errP = new FauxProvider(new FauxProviderOptions { Api = "faux-err", TokenSize = new FauxTokenSize { Min = 2, Max = 2 } });
+            errP.SetResponses([FauxResponseStep.FromMessage(Faux.AssistantMessage("partial", "error", errorMessage: "upstream failed", timestamp: FauxFutureTs))]);
+            results["explicitError"] = SerializeFauxEvents(await CollectFauxEvents(errP.StreamAsync(errP.GetModel(), basicContext, null)));
+            var abortP = new FauxProvider(new FauxProviderOptions { Api = "faux-abortmsg", TokenSize = new FauxTokenSize { Min = 2, Max = 2 } });
+            abortP.SetResponses([FauxResponseStep.FromMessage(Faux.AssistantMessage("partial", "aborted", errorMessage: "Request was aborted", timestamp: FauxFutureTs))]);
+            results["explicitAborted"] = SerializeFauxEvents(await CollectFauxEvents(abortP.StreamAsync(abortP.GetModel(), basicContext, null)));
+            // abort before first chunk
+            var abortBefore = new FauxProvider(new FauxProviderOptions { Api = "faux-abort-before", TokensPerSecond = 50, TokenSize = new FauxTokenSize { Min = 3, Max = 3 } });
+            abortBefore.SetResponses([FauxResponseStep.FromMessage(FauxMsg("abcdefghijklmnopqrstuvwxyz"))]);
+            using var ctsBefore = new CancellationTokenSource(); ctsBefore.Cancel();
+            results["abortBefore"] = SerializeFauxEvents(await CollectFauxEvents(abortBefore.StreamAsync(abortBefore.GetModel(), basicContext, new FauxStreamOptions { Signal = ctsBefore.Token })));
+            // abort mid-text
+            var abortMid = new FauxProvider(new FauxProviderOptions { Api = "faux-abort-mid", TokensPerSecond = 100, TokenSize = new FauxTokenSize { Min = 3, Max = 3 } });
+            abortMid.SetResponses([FauxResponseStep.FromMessage(FauxMsg("abcdefghijklmnopqrstuvwxyz"))]);
+            using var ctsMid = new CancellationTokenSource();
+            var midEvents = new List<ProviderEvent>();
+            await foreach (var ev in abortMid.StreamAsync(abortMid.GetModel(), basicContext, new FauxStreamOptions { Signal = ctsMid.Token }))
+            {
+                midEvents.Add(ev);
+                if (ev.Type == "text_delta") ctsMid.Cancel();
+            }
+            results["abortMid"] = SerializeFauxEvents(midEvents);
+            // deferred submit/poll/fetch
+            var deferredP = new FauxProvider(new FauxProviderOptions { Api = "faux-deferred", Deferred = new FauxDeferredOptions { PendingFetches = 1, PollAfterMs = 25 } });
+            deferredP.SetResponses([FauxResponseStep.FromMessage(FauxMsg("ready"))]);
+            var dModel = deferredP.GetModel();
+            var submissionEvents = await CollectFauxEvents(deferredP.StreamAsync(dModel, basicContext, new FauxStreamOptions { Deferred = true }));
+            var dEvents = SerializeFauxEvents(submissionEvents);
+            var submission = submissionEvents.Last().Final!;
+            var handle = FauxDeferredHandle.FromJson(PiJson.Obj(submission, "deferred")!);
+            var pendingList = await CollectFauxEvents(deferredP.FetchDeferredAsync(dModel, handle));
+            var pendingMsg = pendingList.Last().Final!;
+            var readyList = await CollectFauxEvents(deferredP.FetchDeferredAsync(dModel, handle));
+            var readyMsg = readyList.Last().Final!;
+            results["deferred"] = new JsonObject
+            {
+                ["eventTypes"] = new JsonArray(submissionEvents.Select(e => (JsonNode?)JsonValue.Create(e.Type)).ToArray()),
+                ["submit"] = submission.DeepClone(),
+                ["pending"] = pendingMsg.DeepClone(),
+                ["ready"] = readyMsg.DeepClone(),
+                ["state"] = new JsonObject { ["callCount"] = deferredP.State.CallCount, ["deferredFetchCount"] = deferredP.State.DeferredFetchCount },
+            };
+            var cancelledP = new FauxProvider(new FauxProviderOptions { Api = "faux-deferred2" });
+            cancelledP.SetResponses([
+                FauxResponseStep.FromFactory((ctx, options, state, model) => Task.FromException<JsonObject>(new Exception("deferred failed"))),
+                FauxResponseStep.FromMessage(FauxMsg("cancelled")),
+            ]);
+            var cModel = cancelledP.GetModel();
+            var failedSubmissionEvents = await CollectFauxEvents(cancelledP.StreamAsync(cModel, basicContext, new FauxStreamOptions { Deferred = true }));
+            var failedHandle = FauxDeferredHandle.FromJson(PiJson.Obj(failedSubmissionEvents.Last().Final!, "deferred")!);
+            var failedList = await CollectFauxEvents(cancelledP.FetchDeferredAsync(cModel, failedHandle));
+            var cancelledSubmissionEvents = await CollectFauxEvents(cancelledP.StreamAsync(cModel, basicContext, new FauxStreamOptions { Deferred = true }));
+            var cancelledHandle = FauxDeferredHandle.FromJson(PiJson.Obj(cancelledSubmissionEvents.Last().Final!, "deferred")!);
+            await cancelledP.CancelDeferredAsync(cModel, cancelledHandle);
+            var cancelledList = await CollectFauxEvents(cancelledP.FetchDeferredAsync(cModel, cancelledHandle));
+            results["deferredFailures"] = new JsonObject
+            {
+                ["failed"] = failedList.Last().Final?.DeepClone(),
+                ["cancelled"] = cancelledList.Last().Final?.DeepClone(),
+                ["cancelledState"] = new JsonArray(cancelledP.State.CancelledDeferred.Select(h => (JsonNode?)h.DeepClone()).ToArray()),
+            };
+            result = results;
             break;
         }
         default:

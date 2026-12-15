@@ -497,8 +497,9 @@ rows:
     package: ai
     source: packages/ai/src/api/, packages/ai/src/types.ts
     spec: spec/providers.md#deferred
-    tests: conformance/tests/test_provider_deferred.py
-    status: Open
+    tests: conformance/tests/test_providers.py
+    evidence: ['conformance/fixtures/faux_provider_contracts']
+    status: Verified
   - id: AI-023
     title: 'Image models and decision/classifier models APIs and catalogs'
     package: ai
@@ -527,8 +528,9 @@ rows:
     package: ai
     source: packages/ai/src/providers/faux.ts
     spec: spec/providers.md#faux
-    tests: conformance/tests/test_faux.py
-    status: Open
+    tests: conformance/tests/test_providers.py
+    evidence: ['conformance/fixtures/faux_provider_contracts']
+    status: Verified
 
   # --- Tools ---
   - id: TOOL-001

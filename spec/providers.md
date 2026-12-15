@@ -147,9 +147,80 @@ host) adds `HTTP-Referer: https://pi.dev`, `X-OpenRouter-Title: pi`,
 `provider_identity_nvidia`, `provider_identity_opencode`, plus all provider fixtures for
 user-agent. (`AI-024`)
 
-## Deferred, faux, image/classifier and caching
+## Deferred responses {#deferred} (`AI-022`)
+
+A provider stream requested with `deferred: true` (or `{window?}`) can complete with
+`stopReason: "deferred"`, empty content, and a `deferred` handle
+`{provider, modelId, api, id, pollAfterMs?}`. Fetching a handle:
+- validates the handle against a stored submission (`provider`, `modelId`, `api`, `id`); unknown or
+  mismatched handles fail with `Unknown faux deferred response: <id>`;
+- while the configured `pendingFetches` remain, decrements the count and returns a deferred message
+  that repeats the same handle with `stopReason:"deferred"` and empty content;
+- when ready, resolves the original step once (caching the final message for subsequent fetches)
+  with the original submission options minus `deferred`, cancellation and response callbacks,
+  applying usage estimation, and streams that final message;
+- a cancelled handle fails with `Faux deferred response was cancelled: <id>`. Cancellation records a
+  clone of the handle in provider state and marks the stored entry cancelled; cancellation callback
+  runs even when the handle is unknown. Resolution failures are returned in-band as an error
+  assistant message with the failure text. Fetching with options forwards the signal and response
+  callback; real adapters without `fetchDeferred`/`cancelDeferred` report
+  `Provider <provider> does not support deferred responses`.
+
+Fixture `faux_provider_contracts` covers submit/poll/fetch, pollAfterMs in the handle, cached final
+message and usage, deferred fetch/cancel counters, failed resolution in-band, cancellation state
+and cancelled fetch error.
+
+## Faux test provider {#faux} (`AI-026`)
+
+The faux provider is a deterministic test provider (`api` default random `faux:<ms>:<random>`,
+`provider` default `faux`, model `faux-1` named `Faux Model`, base URL `http://localhost:0`,
+text+image input, 128000 context, 16384 max tokens, zero costs). Options customize api, provider,
+models (`id`, optional name/reasoning/input/inputLimits/cost/contextWindow/maxTokens/rank/label),
+deferred settings, `tokensPerSecond`, and `tokenSize` (`min`/`max`, default 3/5, clamped min>=1 and
+max>=min; each chunk is `max(1, tokenSize*4)` characters).
+
+Helpers produce plain assistant messages: `fauxText`, `fauxThinking`, `fauxToolCall(name,
+arguments, {id?})` (id defaults random `tool:<ms>:<random>`), and `fauxAssistantMessage(content,
+{stopReason="stop", deferred?, errorMessage?, responseId?, timestamp?})` with default usage/cost
+zeroes. Returned messages rewrite `api`, `provider`, and `model` to the registration/request and
+default missing timestamp/usage. Queued responses (`setResponses` replaces, `appendResponses`
+adds, `getPendingResponseCount`) are consumed in order; an empty queue yields an error assistant
+message `No more faux responses queued`. Response steps are a prebuilt message or (async) factory
+`(context, options, state, model)`; factory throws become error events/messages `boom` with no
+start event. `state` exposes `callCount` (incremented per stream attempt) and
+`deferredFetchCount`.
+
+Usage estimation: serialized prompt messages are joined with blank lines as
+`<role>:<text>` where content blocks join with `
+` (`image` → `[image:<mimeType>:<data.length>]`,
+assistant tool calls → `<name>:<json arguments>`, tool result starts with its toolName, system
+message includes current text plus `tool-:<json>` / `tool+:<json>` deltas); `input =
+ceil(length/4)`, `output = ceil(assistantContentToText(content).length/4)`. With a `sessionId` and
+cache retention other than `none`, prompt caching is simulated per session: previous prompt text
+is compared message-by-message then character-by-character to the first difference; `cacheRead =
+ceil(commonPrefixChars/4)`, `cacheWrite = promptTokens - cacheRead`, `input = 0`, and the new prompt
+replaces the cached prompt. Without sessionId or with retention `none`, input is the full prompt
+and cache counters are zero.
+
+Streaming emits `start` with pending partial, then per block: thinking (`thinking_start`,
+`thinking_delta` chunks, `thinking_end`), text (`text_start`, deltas, `text_end`), tool call
+(`toolcall_start`, `toolcall_delta` chunks of `JSON.stringify(arguments)` with progressively parsed
+partial arguments, `toolcall_end` with authoritative block). `done` carries the final message;
+terminal `stopReason` `error`/`aborted` emits `error` with the message; `stopReason:"pending"`
+throws and becomes error `Faux response ended without a stop reason`. Cancellation before start
+emits only an `error` reason `aborted`; cancellation mid-stream stops at the next chunk boundary
+with error reason `aborted` and no block end event. Terminal messages carry `durationMs` when their
+timestamp does not predate the stream.
+
+Fixture `faux_provider_contracts` covers helpers, model defaults/options, api/provider/model
+rewriting, queue order/replacement/append/exhaustion, async/throw factories, pending/error/aborted
+stops, usage estimation with system prompt/tools/images/prior assistant/tool result, per-session
+prefix caching and retention none, fixed-size event ordering, abort before/mid stream, and the
+deferred responses above.
+
+## Other pending provider areas
 
 Provider error normalization, retry classification and timeout/abort handling are specified along
 with fixtures in `spec/retries.md`. Cache retention markers, warming policy and usage entries are
-specified in `spec/caching.md`. Deferred responses (`AI-022`), faux provider (`AI-026`), and
-image/classifier models (`AI-023`) remain tracked by their open matrix rows.
+specified in `spec/caching.md`. Image/classifier models (`AI-023`) remain tracked by their open
+matrix row.

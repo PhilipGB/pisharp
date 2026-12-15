@@ -182,6 +182,26 @@ def run_scenario(scenario: dict[str, Any], runner: str, request_delay: float | N
     return run_single_scenario(scenario, runner, request_delay)
 
 
+_FAUX_API_RE = re.compile(r"^faux:[0-9]+:[a-z0-9]+$")
+_FAUX_ID_RE = re.compile(r"(deferred|tool):[0-9]+:[a-z0-9]+")
+def normalize_faux_probe(value: Any) -> Any:
+    if isinstance(value, dict):
+        out = {}
+        for k, v in value.items():
+            if k == "api" and isinstance(v, str) and _FAUX_API_RE.match(v):
+                out[k] = "<FAUX_API>"
+            elif k == "id" and isinstance(v, str) and (v.startswith("deferred:") or v.startswith("tool:")):
+                out[k] = v.split(":", 1)[0] + ":<ID>"
+            else:
+                out[k] = normalize_faux_probe(v)
+        return out
+    if isinstance(value, list):
+        return [normalize_faux_probe(v) for v in value]
+    if isinstance(value, str):
+        if _FAUX_API_RE.match(value): return "<FAUX_API>"
+        return _FAUX_ID_RE.sub(lambda m: f"{m.group(1)}:<ID>", value)
+    return value
+
 _PROBE_UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
 
 def normalize_telemetry_probe(value: Any) -> Any:
@@ -242,6 +262,8 @@ def run_probe_scenario(scenario: dict[str, Any], runner: str) -> dict[str, Any]:
                 out["output"] = replace_paths(normalize_value(parsed, scenario), str(tmp), str(proj), str(agent))
             if scenario["probe"] == "telemetry":
                 out["output"] = normalize_telemetry_probe(out["output"])
+            if scenario["probe"] == "faux":
+                out["output"] = normalize_faux_probe(out["output"])
         return out
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
