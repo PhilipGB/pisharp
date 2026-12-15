@@ -385,8 +385,7 @@ public sealed class RpcServer
                 _session.AutoRetryEnabled = PiJson.Bool(command, "enabled") ?? true;
                 return Success(command, "set_auto_retry");
             case "abort_retry":
-                _session.AbortRetry();
-                await _session.WaitForRetryAbortAsync();
+                await _session.AbortRetryAsync();
                 return Success(command, "abort_retry");
             case "abort_bash":
                 _session.AbortBash();

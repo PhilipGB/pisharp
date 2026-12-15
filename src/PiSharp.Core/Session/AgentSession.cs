@@ -66,6 +66,7 @@ public sealed partial class AgentSession
     private bool _overflowRecoveryAttempted;
     private CancellationTokenSource? _retryDelayCts;
     private TaskCompletionSource? _retryDelayDone;
+    private readonly object _retryLock = new();
 
     public AgentSession(AgentSessionOptions options)
     {
@@ -350,19 +351,25 @@ public sealed partial class AgentSession
                     {
                         _retryAttempt++;
                         var delay = RetryBaseDelayMs * (int)Math.Pow(2, _retryAttempt - 1);
-                        Emit(new JsonObject
+                        TaskCompletionSource retryDone;
+                        CancellationTokenSource retryCts;
+                        lock (_retryLock)
                         {
-                            ["type"] = "auto_retry_start",
-                            ["attempt"] = _retryAttempt,
-                            ["maxAttempts"] = RetryMaxRetries,
-                            ["delayMs"] = delay,
-                            ["errorMessage"] = PiJson.Str(assistantFinal, "errorMessage") ?? "Unknown error",
-                        });
-                        OmitRecoveryAttempt(assistantFinal);
-                        _retryDelayCts = CancellationTokenSource.CreateLinkedTokenSource(_runCts.Token);
-                        var retryDone = new TaskCompletionSource();
-                        _retryDelayDone = retryDone;
-                        try { await Task.Delay(delay, _retryDelayCts.Token); }
+                            Emit(new JsonObject
+                            {
+                                ["type"] = "auto_retry_start",
+                                ["attempt"] = _retryAttempt,
+                                ["maxAttempts"] = RetryMaxRetries,
+                                ["delayMs"] = delay,
+                                ["errorMessage"] = PiJson.Str(assistantFinal, "errorMessage") ?? "Unknown error",
+                            });
+                            OmitRecoveryAttempt(assistantFinal);
+                            retryCts = CancellationTokenSource.CreateLinkedTokenSource(_runCts.Token);
+                            _retryDelayCts = retryCts;
+                            retryDone = new TaskCompletionSource();
+                            _retryDelayDone = retryDone;
+                        }
+                        try { await Task.Delay(delay, retryCts.Token); }
                         catch (OperationCanceledException)
                         {
                             Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = false, ["attempt"] = _retryAttempt, ["finalError"] = "Retry cancelled" });
@@ -831,12 +838,17 @@ public sealed partial class AgentSession
 
     public void AbortRetry()
     {
-        _retryDelayCts?.Cancel();
+        lock (_retryLock) _retryDelayCts?.Cancel();
     }
 
-    public async Task WaitForRetryAbortAsync()
+    public async Task AbortRetryAsync()
     {
-        var done = _retryDelayDone;
+        TaskCompletionSource? done;
+        lock (_retryLock)
+        {
+            _retryDelayCts?.Cancel();
+            done = _retryDelayDone;
+        }
         if (done is not null) await done.Task;
     }
 
