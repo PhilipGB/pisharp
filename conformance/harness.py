@@ -307,18 +307,6 @@ def run_multistep_scenario(scenario: dict[str, Any], runner: str, request_delay:
     try:
         home = tmp / "home"; agent = tmp / "agent"; proj = tmp / "proj"
         home.mkdir(); agent.mkdir(); proj.mkdir()
-        for rel, content in (scenario.get("files") or {}).items():
-            path = proj / rel; path.parent.mkdir(parents=True, exist_ok=True)
-            if isinstance(content, dict) and "base64" in content: path.write_bytes(base64.b64decode(content["base64"]))
-            else: path.write_text(str(content), encoding="utf-8")
-        for rel, content in (scenario.get("agent_files") or {}).items():
-            r = rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
-            path = agent / r; path.parent.mkdir(parents=True, exist_ok=True)
-            c = str(content).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) if isinstance(content, str) else json.dumps(content)
-            path.write_text(c, encoding="utf-8")
-        for rel, content in (scenario.get("project_pi_files") or {}).items():
-            path = proj / ".pi" / rel; path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(str(content), encoding="utf-8")
         all_responses = []
         for step in scenario["steps"]:
             for r in copy.deepcopy(step.get("responses", [])):
@@ -326,13 +314,30 @@ def run_multistep_scenario(scenario: dict[str, Any], runner: str, request_delay:
                 all_responses.append(r)
         server = StubServer(all_responses)
         base_url = f"http://127.0.0.1:{server.port}/v1"
+        base_root = f"http://127.0.0.1:{server.port}"
+        def repl(x: Any) -> Any:
+            if isinstance(x, dict): return {k: repl(v) for k, v in x.items()}
+            if isinstance(x, list): return [repl(v) for v in x]
+            if isinstance(x, str):
+                return x.replace("{BASE_URL_ROOT}", base_root).replace("{BASE_URL}", base_url).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            return x
+        for rel, content in (scenario.get("files") or {}).items():
+            path = proj / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, dict) and "base64" in content: path.write_bytes(base64.b64decode(content["base64"]))
+            else: path.write_text(repl(str(content)), encoding="utf-8")
+        for rel, content in (scenario.get("agent_files") or {}).items():
+            r = rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            path = agent / r; path.parent.mkdir(parents=True, exist_ok=True)
+            c = repl(content if isinstance(content, str) else json.dumps(content))
+            path.write_text(c, encoding="utf-8")
+        for rel, content in (scenario.get("project_pi_files") or {}).items():
+            path = proj / ".pi" / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(repl(str(content)), encoding="utf-8")
         models_cfg = scenario.get("models_json")
         if models_cfg is None:
             models_cfg = {"providers": {"stub": {"baseUrl": "{BASE_URL}", "api": "openai-completions", "apiKey": "sk-test", "models": [{"id": "test-model", "name": "Test Model", "reasoning": False, "input": ["text"], "contextWindow": 32000, "maxTokens": 4096, "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}]}}}
-        (agent / "models.json").write_text(json.dumps(models_cfg).replace("{BASE_URL_ROOT}", f"http://127.0.0.1:{server.port}").replace("{BASE_URL}", base_url), encoding="utf-8")
+        (agent / "models.json").write_text(json.dumps(repl(models_cfg)), encoding="utf-8")
         for step in scenario["steps"]:
-            def repl(x: Any) -> Any:
-                return str(x).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
             args = [repl(a) for a in step.get("args", [])]
             env = {"PATH": str(ROOT / "tools" / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(home), "PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1", "PI_SKIP_VERSION_CHECK": "1", "PI_PACKAGE_DIR": PACKAGE_DIR, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC"}
             for k, v in (step.get("env") or {}).items(): env[k] = repl(v)

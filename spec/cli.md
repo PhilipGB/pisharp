@@ -98,4 +98,9 @@ model is available print `No models available. <login help>`. (`CLI-004`)
 
 ## Agent directory {#agent-dir}
 
-Precedence: `--agent-dir` > `PI_CODING_AGENT_DIR` > `~/.pi/agent`. (`CFG-001`)
+Precedence: `--agent-dir` > `PI_CODING_AGENT_DIR` > `~/.pi/agent`. `--agent-dir` is stripped
+before every subcommand (`auth`, `mcp`, package commands, normal CLI) and may appear anywhere
+before `--`; when repeated, the last value wins. After `--` it is treated as a message. A missing
+flag value prints `Error: --agent-dir requires a directory` and exits 1. Fixtures
+`cli_agent_dir_precedence`, `cli_agent_dir_edges`, `config_agent_dir`, `config_env_agent_dir`.
+(`CLI-002`, `CFG-001`)

@@ -105,8 +105,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/cli/agent-dir-arg.ts, packages/coding-agent/src/config.ts
     spec: spec/cli.md#agent-dir
-    tests: conformance/tests/test_cli_args.py
-    status: Open
+    tests: conformance/tests/test_cli_config.py
+    evidence: ['conformance/fixtures/cli_agent_dir_precedence', 'conformance/fixtures/cli_agent_dir_edges', 'conformance/fixtures/config_agent_dir', 'conformance/fixtures/config_env_agent_dir']
+    status: Verified
   - id: CLI-003
     title: '--help text, exit code and --version output'
     package: coding-agent

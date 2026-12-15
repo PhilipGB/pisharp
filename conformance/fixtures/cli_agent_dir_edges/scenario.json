@@ -1,0 +1,146 @@
+{
+  "category": "cli_config",
+  "agent_files": {
+    "a/models.json": {
+      "providers": {
+        "a": {
+          "baseUrl": "{BASE_URL}",
+          "api": "openai-completions",
+          "apiKey": "sk-test",
+          "models": [
+            {
+              "id": "test-model",
+              "name": "Test Model",
+              "reasoning": false,
+              "input": [
+                "text"
+              ],
+              "contextWindow": 32000,
+              "maxTokens": 4096,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "b/models.json": {
+      "providers": {
+        "b": {
+          "baseUrl": "{BASE_URL}",
+          "api": "openai-completions",
+          "apiKey": "sk-test",
+          "models": [
+            {
+              "id": "test-model",
+              "name": "Test Model",
+              "reasoning": false,
+              "input": [
+                "text"
+              ],
+              "contextWindow": 32000,
+              "maxTokens": 4096,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "b/settings.json": "{\"defaultProvider\": \"b\", \"defaultModel\": \"test-model\", \"defaultThinkingLevel\": \"off\"}",
+    "b/skills/bg/SKILL.md": "---\nname: bg\ndescription: B skill\n---\nB body\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "--agent-dir"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--agent-dir",
+        "{AGENT}/a",
+        "--agent-dir",
+        "{AGENT}/b",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Done"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--agent-dir",
+        "{AGENT}/b",
+        "--mode",
+        "json",
+        "--",
+        "--agent-dir"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Done"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}
