@@ -1,0 +1,557 @@
+{
+  "category": "tools",
+  "files": {
+    "src/a.ts": "const foo = 1;\nconst bar = 2;\nconst FOO = 3;\nxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx foo end\n",
+    "src/b.ts": "nothing here\nbar\n",
+    "src/deep/c.ts": "foo deep\n",
+    ".gitignore": "ignored.txt\nignored_dir/\n",
+    "ignored.txt": "foo ignored\n",
+    "ignored_dir/x.txt": "foo ignored dir\n",
+    "node_modules/n.txt": "foo node\n",
+    "empty_dir/.keep": ""
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--tools",
+    "read,grep,find,ls",
+    "--mode",
+    "json",
+    "Search"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "grep",
+                      "arguments": "{\"pattern\":\"foo\",\"path\":\"src/deep/c.ts\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_2",
+                    "type": "function",
+                    "function": {
+                      "name": "grep",
+                      "arguments": "{\"pattern\":\"foo\",\"path\":\"src/a.ts\",\"limit\":1,\"context\":1}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_3",
+                    "type": "function",
+                    "function": {
+                      "name": "grep",
+                      "arguments": "{\"pattern\":\"const foo = 1;\",\"glob\":\"*.ts\",\"literal\":true,\"path\":\"src/a.ts\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_4",
+                    "type": "function",
+                    "function": {
+                      "name": "grep",
+                      "arguments": "{\"pattern\":\"nomatch\",\"path\":\"src/a.ts\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_5",
+                    "type": "function",
+                    "function": {
+                      "name": "grep",
+                      "arguments": "{\"pattern\":\"foo\",\"path\":\"missing\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_6",
+                    "type": "function",
+                    "function": {
+                      "name": "grep",
+                      "arguments": "{\"pattern\":\"foo\",\"path\":\"src/deep/c.ts\",\"context\":1,\"limit\":2}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_7",
+                    "type": "function",
+                    "function": {
+                      "name": "find",
+                      "arguments": "{\"pattern\":\"*.txt\",\"path\":\".\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_8",
+                    "type": "function",
+                    "function": {
+                      "name": "find",
+                      "arguments": "{\"pattern\":\"**/c.ts\",\"path\":\"src\",\"limit\":1}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_9",
+                    "type": "function",
+                    "function": {
+                      "name": "find",
+                      "arguments": "{\"pattern\":\"*.none\",\"path\":\"src\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_10",
+                    "type": "function",
+                    "function": {
+                      "name": "find",
+                      "arguments": "{\"pattern\":\"*.txt\",\"path\":\"nope\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_11",
+                    "type": "function",
+                    "function": {
+                      "name": "ls",
+                      "arguments": "{\"path\":\".\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_12",
+                    "type": "function",
+                    "function": {
+                      "name": "ls",
+                      "arguments": "{\"path\":\"empty_dir\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_13",
+                    "type": "function",
+                    "function": {
+                      "name": "ls",
+                      "arguments": "{\"path\":\"src\",\"limit\":1}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_14",
+                    "type": "function",
+                    "function": {
+                      "name": "ls",
+                      "arguments": "{\"path\":\"missing_dir\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c2",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "OK"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    }
+  ]
+}

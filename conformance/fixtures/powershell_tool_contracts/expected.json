@@ -1,0 +1,97 @@
+{
+  "exit_code": 0,
+  "output": {
+    "invocation": [
+      {
+        "args": [
+          "-NoProfile",
+          "-NonInteractive",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\nWrite-Output hi\n;\nif ($?) { exit 0 }\nif (($LASTEXITCODE -eq 0) -and (\"$($Error[0].FullyQualifiedErrorId)\" -like \"NativeCommandError*\")) { exit 0 }\nexit 1"
+        ],
+        "file": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "name": "powershell_utf8_suffix",
+        "stdio0": "ignore",
+        "telemetryOptout": "1",
+        "windowsHide": true
+      },
+      {
+        "args": [
+          "-NoProfile",
+          "-NonInteractive",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\nWrite-Output hi"
+        ],
+        "file": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "name": "pwsh_no_suffix",
+        "stdio0": "ignore",
+        "telemetryOptout": "1",
+        "windowsHide": true
+      },
+      {
+        "args": [
+          "-NoProfile",
+          "-NonInteractive",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\nWrite-Output hi `"
+        ],
+        "file": "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe",
+        "name": "powershell_trailing_backtick",
+        "stdio0": "ignore",
+        "telemetryOptout": "1",
+        "windowsHide": true
+      },
+      {
+        "args": [
+          "-NoProfile",
+          "-NonInteractive",
+          "-ExecutionPolicy",
+          "Bypass",
+          "-Command",
+          "try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\nWrite-Output hi"
+        ],
+        "file": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "name": "telemetry_env_preserved",
+        "stdio0": "ignore",
+        "telemetryOptout": "0",
+        "windowsHide": true
+      }
+    ],
+    "toolDef": {
+      "constrainedSampling": {
+        "strict": "prefer",
+        "type": "json_schema"
+      },
+      "description": "Execute a PowerShell command in the current working directory. Returns stdout and stderr. Output is truncated to last 2000 lines or 50KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.",
+      "label": "powershell",
+      "name": "powershell",
+      "parameters": {
+        "properties": {
+          "command": {
+            "description": "Shell command to execute",
+            "type": "string"
+          },
+          "timeout": {
+            "description": "Timeout in seconds (optional, no default timeout)",
+            "type": "number"
+          }
+        },
+        "required": [
+          "command"
+        ],
+        "type": "object"
+      },
+      "promptGuidelines": [
+        "You can inspect PI_* environment variables for current model and session details."
+      ],
+      "promptSnippet": "Execute PowerShell commands"
+    }
+  },
+  "stderr": ""
+}

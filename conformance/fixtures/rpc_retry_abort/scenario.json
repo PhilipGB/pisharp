@@ -1,0 +1,78 @@
+{
+  "category": "rpc",
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": true, \"maxRetries\": 2, \"baseDelayMs\": 5000}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "status": 500,
+      "json": {
+        "error": {
+          "message": "server exploded"
+        }
+      }
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "never"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1,
+            "completion_tokens": 1,
+            "total_tokens": 2
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "Hi"
+      },
+      "until": {
+        "type": "auto_retry_start"
+      }
+    },
+    {
+      "send": {
+        "id": "a1",
+        "type": "abort_retry"
+      },
+      "until": {
+        "type": "response",
+        "id": "a1"
+      }
+    },
+    {
+      "until": {
+        "type": "agent_settled"
+      }
+    }
+  ]
+}

@@ -1,0 +1,53 @@
+{
+  "category": "extensions",
+  "agent_files": {
+    "extensions/flags.ts": "export default function(pi){ pi.registerFlag(\"plan\",{description:\"Enable plan\",type:\"boolean\",default:false}); pi.registerFlag(\"label\",{description:\"Label text\",type:\"string\",default:\"x\"}); }\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--unknown-flag",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--label",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--plan",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": []
+    }
+  ]
+}

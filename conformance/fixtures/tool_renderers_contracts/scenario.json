@@ -1,0 +1,307 @@
+{
+  "category": "tools",
+  "probe": "tool-renderers",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "read_call",
+        "tool": "read",
+        "args": {
+          "path": "src/example.txt",
+          "offset": 2,
+          "limit": 3
+        },
+        "width": 60
+      },
+      {
+        "name": "read_collapsed",
+        "tool": "read",
+        "args": {
+          "path": "src/example.txt"
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "line 1\nline 2\nline 3\nline 4\nline 5\nline 6\nline 7\nline 8\nline 9\nline 10\nline 11\nline 12\nline 13\nline 14\nline 15"
+            }
+          ],
+          "details": {}
+        },
+        "width": 60
+      },
+      {
+        "name": "read_expanded",
+        "tool": "read",
+        "args": {
+          "path": "src/example.txt"
+        },
+        "expanded": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "line one\nline two\nline three"
+            }
+          ],
+          "details": {}
+        },
+        "width": 60
+      },
+      {
+        "name": "read_trunc_lines",
+        "tool": "read",
+        "args": {
+          "path": "src/example.txt"
+        },
+        "expanded": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "line one\nline two\nline three"
+            }
+          ],
+          "details": {
+            "truncation": {
+              "truncated": true,
+              "truncatedBy": "lines",
+              "outputLines": 3,
+              "totalLines": 20,
+              "maxLines": 2000
+            }
+          }
+        },
+        "width": 60
+      },
+      {
+        "name": "bash_call",
+        "tool": "bash",
+        "args": {
+          "command": "echo hello",
+          "timeout": 30
+        },
+        "width": 60
+      },
+      {
+        "name": "bash_collapsed",
+        "tool": "bash",
+        "args": {
+          "command": "ls"
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "out 1\nout 2\nout 3\nout 4\nout 5\nout 6\nout 7\nout 8"
+            }
+          ],
+          "details": {}
+        },
+        "durationMs": 1234,
+        "width": 60
+      },
+      {
+        "name": "bash_expanded",
+        "tool": "bash",
+        "args": {
+          "command": "ls"
+        },
+        "expanded": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "a\nb"
+            }
+          ],
+          "details": {
+            "fullOutputPath": "/tmp/full.txt",
+            "truncation": {
+              "truncated": true,
+              "truncatedBy": "bytes",
+              "outputLines": 2,
+              "totalLines": 10,
+              "maxBytes": 1024
+            }
+          }
+        },
+        "durationMs": 2500,
+        "width": 60
+      },
+      {
+        "name": "bash_error",
+        "tool": "bash",
+        "args": {
+          "command": null
+        },
+        "isPartial": false,
+        "width": 60
+      },
+      {
+        "name": "powershell_call",
+        "tool": "powershell",
+        "args": {
+          "command": "Get-ChildItem"
+        },
+        "width": 60
+      },
+      {
+        "name": "edit_result",
+        "tool": "edit",
+        "args": {
+          "path": "src/example.txt",
+          "oldText": "old line",
+          "newText": "new line"
+        },
+        "argsComplete": false,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Successfully replaced text."
+            }
+          ],
+          "details": {
+            "diff": " 1 line one\n-2 old line\n+2 new line\n 3 line three"
+          }
+        },
+        "width": 60
+      },
+      {
+        "name": "edit_error",
+        "tool": "edit",
+        "args": {
+          "path": "src/example.txt"
+        },
+        "argsComplete": false,
+        "resultIsError": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Failed to edit: not found"
+            }
+          ],
+          "details": {}
+        },
+        "width": 60
+      },
+      {
+        "name": "write_call",
+        "tool": "write",
+        "args": {
+          "path": "notes.txt",
+          "content": "content 1\ncontent 2\ncontent 3\ncontent 4\ncontent 5\ncontent 6\ncontent 7\ncontent 8\ncontent 9\ncontent 10\ncontent 11\ncontent 12"
+        },
+        "width": 60
+      },
+      {
+        "name": "write_call_expanded",
+        "tool": "write",
+        "args": {
+          "path": "notes.txt",
+          "content": "content 1\ncontent 2\ncontent 3\ncontent 4\ncontent 5\ncontent 6\ncontent 7\ncontent 8\ncontent 9\ncontent 10\ncontent 11\ncontent 12"
+        },
+        "expanded": true,
+        "width": 60
+      },
+      {
+        "name": "write_error",
+        "tool": "write",
+        "args": {
+          "path": "notes.txt",
+          "content": "hello"
+        },
+        "argsComplete": false,
+        "resultIsError": true,
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "Permission denied"
+            }
+          ],
+          "details": {}
+        },
+        "width": 60
+      },
+      {
+        "name": "grep_call",
+        "tool": "grep",
+        "args": {
+          "pattern": "foo",
+          "path": "src",
+          "glob": "*.txt",
+          "limit": 5
+        },
+        "width": 60
+      },
+      {
+        "name": "grep_result",
+        "tool": "grep",
+        "args": {
+          "pattern": "foo",
+          "path": "src"
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "match 1\nmatch 2\nmatch 3\nmatch 4\nmatch 5\nmatch 6\nmatch 7\nmatch 8\nmatch 9\nmatch 10\nmatch 11\nmatch 12\nmatch 13\nmatch 14\nmatch 15\nmatch 16\nmatch 17\nmatch 18\nmatch 19\nmatch 20"
+            }
+          ],
+          "details": {
+            "matchLimitReached": 50,
+            "truncation": {
+              "truncated": true,
+              "maxBytes": 2048
+            }
+          }
+        },
+        "width": 60
+      },
+      {
+        "name": "find_call_result",
+        "tool": "find",
+        "args": {
+          "pattern": "*.txt",
+          "path": "src",
+          "limit": 3
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "item1.txt\nitem2.txt\nitem3.txt\nitem4.txt\nitem5.txt\nitem6.txt\nitem7.txt\nitem8.txt\nitem9.txt\nitem10.txt\nitem11.txt\nitem12.txt\nitem13.txt\nitem14.txt\nitem15.txt\nitem16.txt\nitem17.txt\nitem18.txt\nitem19.txt\nitem20.txt\nitem21.txt\nitem22.txt\nitem23.txt\nitem24.txt\nitem25.txt"
+            }
+          ],
+          "details": {
+            "resultLimitReached": 10
+          }
+        },
+        "width": 60
+      },
+      {
+        "name": "ls_call_result",
+        "tool": "ls",
+        "args": {
+          "path": "src",
+          "limit": 5
+        },
+        "result": {
+          "content": [
+            {
+              "type": "text",
+              "text": "item1.txt\nitem2.txt\nitem3.txt\nitem4.txt\nitem5.txt\nitem6.txt\nitem7.txt\nitem8.txt\nitem9.txt\nitem10.txt\nitem11.txt\nitem12.txt\nitem13.txt\nitem14.txt\nitem15.txt\nitem16.txt\nitem17.txt\nitem18.txt\nitem19.txt\nitem20.txt\nitem21.txt\nitem22.txt\nitem23.txt\nitem24.txt\nitem25.txt"
+            }
+          ],
+          "details": {
+            "entryLimitReached": 100
+          }
+        },
+        "width": 60
+      }
+    ]
+  }
+}

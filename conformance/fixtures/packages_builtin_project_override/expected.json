@@ -1,0 +1,43 @@
+{
+  "exit_code": 0,
+  "files": {
+    ".pi/settings.json": "{\"extensions\": [\"+builtin:mcp\"]}"
+  },
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_records": [
+    {
+      "command": "get_commands",
+      "data": {
+        "commands": [
+          {
+            "description": "Manage llama.cpp router models",
+            "name": "llama",
+            "source": "extension",
+            "sourceInfo": {
+              "origin": "top-level",
+              "path": "builtin:llama.cpp",
+              "scope": "temporary",
+              "source": "builtin"
+            }
+          },
+          {
+            "description": "Manage MCP servers: sign in, reconnect, enable or disable, and change exposure",
+            "name": "mcp",
+            "source": "extension",
+            "sourceInfo": {
+              "origin": "top-level",
+              "path": "builtin:mcp",
+              "scope": "temporary",
+              "source": "builtin"
+            }
+          }
+        ]
+      },
+      "id": "1",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

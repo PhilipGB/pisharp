@@ -1,0 +1,10 @@
+{
+  "exit_code": 1,
+  "files": {
+    "file.txt": "File content\n"
+  },
+  "requests": [],
+  "session_files": {},
+  "stderr": "Warning: Invalid thinking level \"bogus\". Valid values: off, minimal, low, medium, high, xhigh, max\nError: Unknown option: --quiet-unknown\n",
+  "stdout_text": ""
+}

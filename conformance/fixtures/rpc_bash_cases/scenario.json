@@ -1,0 +1,142 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Okay"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Again okay"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "b1",
+        "type": "bash",
+        "command": "echo hello; echo err >&2"
+      },
+      "until": {
+        "type": "response",
+        "id": "b1"
+      }
+    },
+    {
+      "send": {
+        "id": "m1",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "m1"
+      }
+    },
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "Use it"
+      },
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "b2",
+        "type": "bash",
+        "command": "echo hidden",
+        "excludeFromContext": true
+      },
+      "until": {
+        "type": "response",
+        "id": "b2"
+      }
+    },
+    {
+      "send": {
+        "id": "p2",
+        "type": "prompt",
+        "message": "Again"
+      },
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "b3",
+        "type": "bash",
+        "command": "exit 4"
+      },
+      "until": {
+        "type": "response",
+        "id": "b3"
+      }
+    },
+    {
+      "send": {
+        "id": "s1",
+        "type": "get_session_stats"
+      },
+      "until": {
+        "type": "response",
+        "id": "s1"
+      }
+    }
+  ]
+}

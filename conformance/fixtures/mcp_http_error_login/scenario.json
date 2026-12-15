@@ -1,0 +1,36 @@
+{
+  "category": "mcp",
+  "files": {},
+  "agent_files": {
+    "mcp.json": "{\n  \"mcpServers\": {\n    \"remote\": {\n      \"url\": \"http://127.0.0.1:{PORT}/mcp\",\n      \"exposure\": \"direct\"\n    }\n  }\n}\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "mcp",
+        "login",
+        "remote"
+      ],
+      "responses": [
+        {
+          "status": 500,
+          "json": {
+            "error": "server exploded"
+          }
+        },
+        {
+          "status": 500,
+          "json": {
+            "error": "server exploded"
+          }
+        },
+        {
+          "status": 500,
+          "json": {
+            "error": "server exploded"
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,51 @@
+{
+  "category": "keybindings",
+  "probe": "keybindings",
+  "probe_input": {
+    "op": "windows-check",
+    "cases": [
+      {
+        "platform": "win32",
+        "env": {}
+      },
+      {
+        "platform": "darwin",
+        "env": {}
+      },
+      {
+        "platform": "linux",
+        "env": {}
+      },
+      {
+        "platform": "linux",
+        "env": {
+          "WSL_DISTRO_NAME": "Ubuntu"
+        }
+      },
+      {
+        "platform": "linux",
+        "env": {
+          "WSL_INTEROP": "/x"
+        }
+      },
+      {
+        "platform": "linux",
+        "env": {
+          "WSLENV": "A"
+        }
+      },
+      {
+        "platform": "linux",
+        "env": {
+          "WT_SESSION": "session"
+        }
+      },
+      {
+        "platform": "darwin",
+        "env": {
+          "WSL_DISTRO_NAME": "Ubuntu"
+        }
+      }
+    ]
+  }
+}

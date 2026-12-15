@@ -1,0 +1,65 @@
+{
+  "category": "auth",
+  "steps": [
+    {
+      "args": [
+        "auth",
+        "bogus"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "auth",
+        "check"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "auth",
+        "check",
+        "--provider",
+        "openai",
+        "--bogus"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "auth",
+        "print-api-key",
+        "--provider",
+        "doesnotexist"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "auth",
+        "logout",
+        "nope"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "auth",
+        "login",
+        "openai"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "auth",
+        "check",
+        "--provider",
+        "openai",
+        "--min-expiry",
+        "30m"
+      ],
+      "responses": []
+    }
+  ]
+}

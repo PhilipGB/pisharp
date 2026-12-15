@@ -1,0 +1,103 @@
+{
+  "category": "providers",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "think-model:high",
+    "--no-session",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "think-model",
+            "name": "Think Model",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 3.0,
+              "output": 15.0,
+              "cacheRead": 0.3,
+              "cacheWrite": 3.75
+            }
+          }
+        ]
+      }
+    }
+  },
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "think-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "reasoning_content": "thinking..."
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "think-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "content": "Answer"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "think-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 100,
+            "completion_tokens": 20,
+            "total_tokens": 120,
+            "prompt_tokens_details": {
+              "cached_tokens": 40,
+              "cache_write_tokens": 10
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 7
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

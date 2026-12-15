@@ -1,0 +1,89 @@
+{
+  "category": "caching",
+  "probe": "cache-warming",
+  "probe_input": {
+    "cases": [
+      {"name": "constants", "kind": "constants"},
+      {"name": "delay_0", "kind": "delay", "ttlMs": 0},
+      {"name": "delay_10000", "kind": "delay", "ttlMs": 10000},
+      {"name": "delay_10001", "kind": "delay", "ttlMs": 10001},
+      {"name": "delay_60000", "kind": "delay", "ttlMs": 60000},
+      {"name": "delay_hour", "kind": "delay", "ttlMs": 3600000},
+      {
+        "name": "ttl_short_default", "kind": "ttl",
+        "model": {"api": "openai-completions", "promptCache": {"short": 60}},
+        "options": null
+      },
+      {
+        "name": "ttl_long_env", "kind": "ttl",
+        "model": {"api": "openai-completions", "promptCache": {"short": 60, "long": 3600}},
+        "options": {"env": {"PI_CACHE_RETENTION": "long"}}
+      },
+      {
+        "name": "ttl_env_none_ignored", "kind": "ttl",
+        "model": {"api": "openai-completions", "promptCache": {"short": 60}},
+        "options": {"env": {"PI_CACHE_RETENTION": "none"}}
+      },
+      {
+        "name": "ttl_explicit_none", "kind": "ttl",
+        "model": {"api": "openai-completions", "promptCache": {"short": 60}},
+        "options": {"cacheRetention": "none"}
+      },
+      {
+        "name": "ttl_missing_tier", "kind": "ttl",
+        "model": {"api": "openai-completions", "promptCache": {"short": 60}},
+        "options": {"cacheRetention": "long"}
+      },
+      {
+        "name": "ttl_no_prompt_cache", "kind": "ttl",
+        "model": {"api": "openai-completions"},
+        "options": null
+      },
+      {
+        "name": "replay_openai_reasoning", "kind": "replayable",
+        "model": {"api": "openai-completions"},
+        "options": {"reasoning": "high"}
+      },
+      {
+        "name": "replay_anthropic_budget", "kind": "replayable",
+        "model": {"api": "anthropic-messages"},
+        "options": {"reasoning": "high"}
+      },
+      {
+        "name": "replay_anthropic_off", "kind": "replayable",
+        "model": {"api": "anthropic-messages"},
+        "options": {"reasoning": "off"}
+      },
+      {
+        "name": "replay_anthropic_adaptive", "kind": "replayable",
+        "model": {"api": "anthropic-messages", "compat": {"forceAdaptiveThinking": true}},
+        "options": {"reasoning": "high"}
+      },
+      {
+        "name": "eval_streaming_profitable", "kind": "evaluate",
+        "model": {"api": "openai-completions", "cost": {"input": 10, "output": 2, "cacheRead": 0.5, "cacheWrite": 0}},
+        "promptTokens": 100000, "phase": "streaming"
+      },
+      {
+        "name": "eval_idle_profitable", "kind": "evaluate",
+        "model": {"api": "openai-completions", "cost": {"input": 10, "output": 2, "cacheRead": 0.5, "cacheWrite": 0}},
+        "promptTokens": 100000, "phase": "idle"
+      },
+      {
+        "name": "eval_cache_write", "kind": "evaluate",
+        "model": {"api": "anthropic-messages", "cost": {"input": 10, "output": 2, "cacheRead": 0.5, "cacheWrite": 12.5}},
+        "promptTokens": 200000, "phase": "streaming"
+      },
+      {
+        "name": "eval_zero_tokens", "kind": "evaluate",
+        "model": {"api": "openai-completions", "cost": {"input": 10, "output": 2, "cacheRead": 0.5, "cacheWrite": 0}},
+        "promptTokens": 0, "phase": "idle"
+      },
+      {
+        "name": "eval_stop_cheap", "kind": "evaluate",
+        "model": {"api": "openai-completions", "cost": {"input": 10, "output": 2, "cacheRead": 0.5, "cacheWrite": 0}},
+        "promptTokens": 50, "phase": "idle"
+      }
+    ]
+  }
+}

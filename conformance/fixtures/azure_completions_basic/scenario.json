@@ -1,0 +1,70 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "azure": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk-azure",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "args": [
+    "--provider",
+    "azure",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "env": {
+    "AZURE_OPENAI_DEPLOYMENT_NAME_MAP": "test-model=mydeploy"
+  },
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "mydeploy",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Azure chat"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "category": "auth",
+  "agent_files": {
+    "auth.json": "{\n  \"kimi-coding\": {\n    \"type\": \"oauth\",\n    \"access\": \"old-access\",\n    \"refresh\": \"old-refresh\",\n    \"expires\": 1\n  }\n}"
+  },
+  "agent_files_snapshot": [
+    "auth.json"
+  ],
+  "args": [
+    "auth",
+    "print-bearer-token",
+    "--provider",
+    "kimi-coding",
+    "--min-expiry",
+    "30m"
+  ],
+  "env": {
+    "KIMI_CODE_OAUTH_HOST": "http://127.0.0.1:{PORT}"
+  },
+  "responses": [
+    {
+      "status": 200,
+      "json": {
+        "access_token": "new-access",
+        "refresh_token": "new-refresh",
+        "expires_in": 3600
+      }
+    }
+  ]
+}

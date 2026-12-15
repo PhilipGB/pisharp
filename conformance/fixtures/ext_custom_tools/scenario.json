@@ -1,0 +1,302 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/tools.ts": "\nimport { Type } from \"typebox\";\nexport default function (pi) {\n  const log = (type, data) => pi.appendEntry(type, data);\n  pi.registerTool({\n    name: \"ext_direct\", label: \"Ext Direct\", description: \"Direct tool\",\n    promptSnippet: \"Direct tool snippet\",\n    promptGuidelines: [\"Use ext_direct for direct tests.\"],\n    parameters: Type.Object({ text: Type.String(), count: Type.Number(), flag: Type.Boolean() }),\n    async execute(id, params, signal, onUpdate, ctx) {\n      onUpdate?.({ content: [{ type: \"text\", text: \"working\" }], details: { partial: true } });\n      log(\"direct-call\", { params, hasSignal: !!signal, mode: ctx.mode, hasCwd: typeof ctx.cwd === \"string\" });\n      return { content: [{ type: \"text\", text: \"direct:\" + params.text + \":\" + params.count + \":\" + params.flag }], details: { ok: true }, structuredContent: { answer: params.count * 2 } };\n    },\n  });\n  pi.registerTool({\n    name: \"ext_prepared\", label: \"Ext Prepared\", description: \"Prepared tool\",\n    parameters: Type.Object({ value: Type.String() }),\n    prepareArguments(args) {\n      log(\"prepare-called\", { raw: args });\n      return { value: String(args?.old ?? args?.value ?? \"\") };\n    },\n    async execute(id, params) {\n      log(\"prepared-call\", { params });\n      return { content: [{ type: \"text\", text: \"prepared:\" + params.value }], details: {} };\n    },\n  });\n  pi.registerTool({\n    name: \"ext_error\", label: \"Ext Error\", description: \"Soft error tool\",\n    outputSchema: Type.Object({ code: Type.String() }),\n    parameters: Type.Object({}),\n    async execute() {\n      return { content: [{ type: \"text\", text: \"soft fail\" }], details: { d: 1 }, structuredContent: { code: \"E\" }, isError: true };\n    },\n  });\n  pi.registerTool({\n    name: \"ext_throw\", label: \"Ext Throw\", description: \"Throwing tool\",\n    parameters: Type.Object({}),\n    async execute() { throw new Error(\"boom\"); },\n  });\n  pi.registerTool({ name: \"ext_inactive\", label: \"Inactive\", description: \"Inactive\", parameters: Type.Object({}), defaultActive: false, async execute() { return { content: [], details: {} }; } });\n  pi.registerTool({ name: \"ext_model_only\", label: \"ModelOnly\", description: \"Model only\", parameters: Type.Object({}), exposure: \"model-only\", async execute() { return { content: [{ type: \"text\", text: \"model\" }], details: {} }; } });\n  pi.registerTool({ name: \"ext_codemode\", label: \"CodeMode\", description: \"Codemode\", parameters: Type.Object({}), exposure: \"codemode\", async execute() { return { content: [], details: {} }; } });\n  pi.registerTool({ name: \"ext_deferred\", label: \"Deferred\", description: \"Deferred\", parameters: Type.Object({}), exposure: \"deferred\", async execute() { return { content: [], details: {} }; } });\n  pi.registerTool({ name: \"ext_hidden\", label: \"Hidden\", description: \"Hidden\", parameters: Type.Object({}), exposure: \"hidden\", async execute() { return { content: [], details: {} }; } });\n  pi.on(\"session_start\", () => {\n    const mine = pi.getAllTools().filter((t) => t.name.startsWith(\"ext_\"));\n    log(\"registry\", {\n      active: pi.getActiveTools().slice().sort(),\n      tools: mine.map((t) => ({ name: t.name, exposure: t.exposure, defaultActive: t.defaultActive, hasOutput: !!t.outputSchema, hasSource: !!t.sourceInfo })).sort((a,b)=>a.name.localeCompare(b.name)),\n    });\n  });\n  pi.on(\"tool_execution_update\", (e) => log(\"update\", { name: e.toolName, text: e.partialResult?.content?.[0]?.text }));\n  pi.on(\"tool_call\", (e) => {\n    log(\"tool-call-hook\", { name: e.toolName, input: e.input });\n    if (e.toolName === \"ext_direct\") return { input: { ...e.input, text: e.input.text + \"-hooked\" } };\n    return undefined;\n  });\n  pi.on(\"tool_result\", (e) => {\n    log(\"tool-result-hook\", { name: e.toolName, isError: e.isError, hasStructured: e.structuredContent !== undefined, text: e.content?.[0]?.text });\n    if (e.toolName === \"ext_direct\") return { content: [{ type: \"text\", text: \"result-modified\" }], details: { modified: true } };\n    return undefined;\n  });\n  pi.on(\"message_end\", (e) => {\n    if (e.message.role === \"toolResult\" && e.message.toolName === \"ext_error\") {\n      log(\"message-end-tool\", { name: e.message.toolName, isError: e.message.isError });\n    }\n  });\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "json",
+    "Run tools"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_ext_direct",
+                    "type": "function",
+                    "function": {
+                      "name": "ext_direct",
+                      "arguments": "{\"text\": 123, \"count\": \"7\", \"flag\": \"true\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_ext_prepared",
+                    "type": "function",
+                    "function": {
+                      "name": "ext_prepared",
+                      "arguments": "{\"old\": \"legacy\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_ext_error",
+                    "type": "function",
+                    "function": {
+                      "name": "ext_error",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_ext_throw",
+                    "type": "function",
+                    "function": {
+                      "name": "ext_throw",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_ext_direct",
+                    "type": "function",
+                    "function": {
+                      "name": "ext_direct",
+                      "arguments": "{\"text\": \"x\", \"flag\": true}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "All done"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

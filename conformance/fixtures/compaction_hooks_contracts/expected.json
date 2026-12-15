@@ -1,0 +1,2066 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "name": "manual_log_default",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": {
+                "modifiedFiles": [],
+                "readFiles": []
+              },
+              "firstKeptEntryIndex": 1,
+              "fromHook": false,
+              "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+              "tokensBefore": 15,
+              "type": "compaction",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 260,
+                "output": 4,
+                "totalTokens": 264
+              }
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "manual",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "reason": "manual",
+              "result": {
+                "details": {
+                  "modifiedFiles": [],
+                  "readFiles": []
+                },
+                "estimatedTokensAfter": 20,
+                "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+                "tokensBefore": 15,
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0,
+                    "output": 0,
+                    "total": 0
+                  },
+                  "input": 260,
+                  "output": 4,
+                  "totalTokens": 264
+                }
+              },
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "manual",
+              "willRetry": false
+            },
+            {
+              "compactionEntry": {
+                "details": {
+                  "modifiedFiles": [],
+                  "readFiles": []
+                },
+                "firstKeptEntryIndex": 1,
+                "fromHook": false,
+                "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+                "tokensBefore": 15,
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0,
+                    "output": 0,
+                    "total": 0
+                  },
+                  "input": 260,
+                  "output": 4,
+                  "totalTokens": 264
+                }
+              },
+              "fromExtension": false,
+              "hook": "session_compact",
+              "reason": "manual",
+              "willRetry": false
+            }
+          ],
+          "result": {
+            "details": {
+              "modifiedFiles": [],
+              "readFiles": []
+            },
+            "estimatedTokensAfter": 20,
+            "firstKeptEntryIndex": 1,
+            "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+            "tokensBefore": 15,
+            "usage": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "input": 0,
+                "output": 0,
+                "total": 0
+              },
+              "input": 260,
+              "output": 4,
+              "totalTokens": 264
+            }
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 270,
+              "output": 9,
+              "total": 279
+            }
+          },
+          "summaryRequests": [
+            "# Conversation\n[User]: hello first\n\n# Instructions\nThe messages above are earlier context from an ongoing conversation. Later messages are stored separately and do not need to be reconstructed.\n\nCreate a concise checkpoint of the user's request and the progress shown above. This checkpoint will be placed before the later messages so the conversation can continue with the necessary context.\n\n## Original Request\n[What did the user ask for?]\n\n## Progress So Far\n- [Key decisions and work completed in these messages]\n\n## Context Needed to Continue\n- [Information from these messages needed to understand the later work]\n\nOnly summarize information explicitly present above. Do not infer or recreate later messages."
+          ]
+        }
+      },
+      {
+        "name": "manual_custom",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": {
+                "tag": "ext"
+              },
+              "firstKeptEntryIndex": 1,
+              "fromHook": true,
+              "summary": "custom summary",
+              "tokensBefore": 999,
+              "type": "compaction",
+              "usage": {
+                "cacheRead": 30,
+                "cacheWrite": 40,
+                "cost": {
+                  "cacheRead": 0.3,
+                  "cacheWrite": 0.4,
+                  "input": 0.1,
+                  "output": 0.2,
+                  "total": 1
+                },
+                "input": 10,
+                "output": 20,
+                "totalTokens": 100
+              }
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "manual",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "reason": "manual",
+              "result": {
+                "details": {
+                  "tag": "ext"
+                },
+                "estimatedTokensAfter": 6,
+                "summary": "custom summary",
+                "tokensBefore": 999,
+                "usage": {
+                  "cacheRead": 30,
+                  "cacheWrite": 40,
+                  "cost": {
+                    "cacheRead": 0.3,
+                    "cacheWrite": 0.4,
+                    "input": 0.1,
+                    "output": 0.2,
+                    "total": 1
+                  },
+                  "input": 10,
+                  "output": 20,
+                  "totalTokens": 100
+                }
+              },
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "manual",
+              "willRetry": false
+            },
+            {
+              "compactionEntry": {
+                "details": {
+                  "tag": "ext"
+                },
+                "firstKeptEntryIndex": 1,
+                "fromHook": true,
+                "summary": "custom summary",
+                "tokensBefore": 999,
+                "usage": {
+                  "cacheRead": 30,
+                  "cacheWrite": 40,
+                  "cost": {
+                    "cacheRead": 0.3,
+                    "cacheWrite": 0.4,
+                    "input": 0.1,
+                    "output": 0.2,
+                    "total": 1
+                  },
+                  "input": 10,
+                  "output": 20,
+                  "totalTokens": 100
+                }
+              },
+              "fromExtension": true,
+              "hook": "session_compact",
+              "reason": "manual",
+              "willRetry": false
+            }
+          ],
+          "result": {
+            "details": {
+              "tag": "ext"
+            },
+            "estimatedTokensAfter": 6,
+            "firstKeptEntryIndex": 1,
+            "summary": "custom summary",
+            "tokensBefore": 999,
+            "usage": {
+              "cacheRead": 30,
+              "cacheWrite": 40,
+              "cost": {
+                "cacheRead": 0.3,
+                "cacheWrite": 0.4,
+                "input": 0.1,
+                "output": 0.2,
+                "total": 1
+              },
+              "input": 10,
+              "output": 20,
+              "totalTokens": 100
+            }
+          },
+          "stats": {
+            "cost": 1,
+            "tokens": {
+              "cacheRead": 30,
+              "cacheWrite": 40,
+              "input": 20,
+              "output": 25,
+              "total": 115
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "manual_cancel",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": "Compaction cancelled",
+          "events": [
+            {
+              "reason": "manual",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": true,
+              "reason": "manual",
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "manual",
+              "willRetry": false
+            },
+            {
+              "aborted": true,
+              "errorMessage": null,
+              "fromExtension": false,
+              "hook": "session_compact_failed",
+              "reason": "manual",
+              "willRetry": false
+            }
+          ],
+          "result": null,
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "manual_hook_throw_ignored",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": {
+                "modifiedFiles": [],
+                "readFiles": []
+              },
+              "firstKeptEntryIndex": 1,
+              "fromHook": false,
+              "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+              "tokensBefore": 15,
+              "type": "compaction",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 260,
+                "output": 4,
+                "totalTokens": 264
+              }
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "manual",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "reason": "manual",
+              "result": {
+                "details": {
+                  "modifiedFiles": [],
+                  "readFiles": []
+                },
+                "estimatedTokensAfter": 20,
+                "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+                "tokensBefore": 15,
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0,
+                    "output": 0,
+                    "total": 0
+                  },
+                  "input": 260,
+                  "output": 4,
+                  "totalTokens": 264
+                }
+              },
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "manual",
+              "willRetry": false
+            },
+            {
+              "compactionEntry": {
+                "details": {
+                  "modifiedFiles": [],
+                  "readFiles": []
+                },
+                "firstKeptEntryIndex": 1,
+                "fromHook": false,
+                "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+                "tokensBefore": 15,
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0,
+                    "output": 0,
+                    "total": 0
+                  },
+                  "input": 260,
+                  "output": 4,
+                  "totalTokens": 264
+                }
+              },
+              "fromExtension": false,
+              "hook": "session_compact",
+              "reason": "manual",
+              "willRetry": false
+            }
+          ],
+          "result": {
+            "details": {
+              "modifiedFiles": [],
+              "readFiles": []
+            },
+            "estimatedTokensAfter": 20,
+            "firstKeptEntryIndex": 1,
+            "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+            "tokensBefore": 15,
+            "usage": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "input": 0,
+                "output": 0,
+                "total": 0
+              },
+              "input": 260,
+              "output": 4,
+              "totalTokens": 264
+            }
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 270,
+              "output": 9,
+              "total": 279
+            }
+          },
+          "summaryRequests": [
+            "# Conversation\n[User]: hello first\n\n# Instructions\nThe messages above are earlier context from an ongoing conversation. Later messages are stored separately and do not need to be reconstructed.\n\nCreate a concise checkpoint of the user's request and the progress shown above. This checkpoint will be placed before the later messages so the conversation can continue with the necessary context.\n\n## Original Request\n[What did the user ask for?]\n\n## Progress So Far\n- [Key decisions and work completed in these messages]\n\n## Context Needed to Continue\n- [Information from these messages needed to understand the later work]\n\nOnly summarize information explicitly present above. Do not infer or recreate later messages."
+          ]
+        }
+      },
+      {
+        "name": "manual_summary_error",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": "Turn prefix summarization failed: summary blew up",
+          "events": [
+            {
+              "reason": "manual",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "errorMessage": "Compaction failed: Turn prefix summarization failed: summary blew up",
+              "reason": "manual",
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "manual",
+              "willRetry": false
+            },
+            {
+              "aborted": false,
+              "errorMessage": "Compaction failed: Turn prefix summarization failed: summary blew up",
+              "fromExtension": false,
+              "hook": "session_compact_failed",
+              "reason": "manual",
+              "willRetry": false
+            }
+          ],
+          "result": null,
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          "summaryRequests": [
+            "# Conversation\n[User]: hello first\n\n# Instructions\nThe messages above are earlier context from an ongoing conversation. Later messages are stored separately and do not need to be reconstructed.\n\nCreate a concise checkpoint of the user's request and the progress shown above. This checkpoint will be placed before the later messages so the conversation can continue with the necessary context.\n\n## Original Request\n[What did the user ask for?]\n\n## Progress So Far\n- [Key decisions and work completed in these messages]\n\n## Context Needed to Continue\n- [Information from these messages needed to understand the later work]\n\nOnly summarize information explicitly present above. Do not infer or recreate later messages."
+          ]
+        }
+      },
+      {
+        "name": "manual_compact_hook_throw_ignored",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": {
+                "modifiedFiles": [],
+                "readFiles": []
+              },
+              "firstKeptEntryIndex": 1,
+              "fromHook": false,
+              "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+              "tokensBefore": 15,
+              "type": "compaction",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 260,
+                "output": 4,
+                "totalTokens": 264
+              }
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "manual",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "reason": "manual",
+              "result": {
+                "details": {
+                  "modifiedFiles": [],
+                  "readFiles": []
+                },
+                "estimatedTokensAfter": 20,
+                "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+                "tokensBefore": 15,
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0,
+                    "output": 0,
+                    "total": 0
+                  },
+                  "input": 260,
+                  "output": 4,
+                  "totalTokens": 264
+                }
+              },
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "manual",
+              "willRetry": false
+            },
+            {
+              "compactionEntry": {
+                "details": {
+                  "modifiedFiles": [],
+                  "readFiles": []
+                },
+                "firstKeptEntryIndex": 1,
+                "fromHook": false,
+                "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+                "tokensBefore": 15,
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0,
+                    "output": 0,
+                    "total": 0
+                  },
+                  "input": 260,
+                  "output": 4,
+                  "totalTokens": 264
+                }
+              },
+              "fromExtension": false,
+              "hook": "session_compact",
+              "reason": "manual",
+              "willRetry": false
+            }
+          ],
+          "result": {
+            "details": {
+              "modifiedFiles": [],
+              "readFiles": []
+            },
+            "estimatedTokensAfter": 20,
+            "firstKeptEntryIndex": 1,
+            "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\ndefault summary",
+            "tokensBefore": 15,
+            "usage": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "input": 0,
+                "output": 0,
+                "total": 0
+              },
+              "input": 260,
+              "output": 4,
+              "totalTokens": 264
+            }
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 270,
+              "output": 9,
+              "total": 279
+            }
+          },
+          "summaryRequests": [
+            "# Conversation\n[User]: hello first\n\n# Instructions\nThe messages above are earlier context from an ongoing conversation. Later messages are stored separately and do not need to be reconstructed.\n\nCreate a concise checkpoint of the user's request and the progress shown above. This checkpoint will be placed before the later messages so the conversation can continue with the necessary context.\n\n## Original Request\n[What did the user ask for?]\n\n## Progress So Far\n- [Key decisions and work completed in these messages]\n\n## Context Needed to Continue\n- [Information from these messages needed to understand the later work]\n\nOnly summarize information explicitly present above. Do not infer or recreate later messages."
+          ]
+        }
+      },
+      {
+        "name": "manual_abort_then_custom",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": "Compaction cancelled",
+          "events": [
+            {
+              "reason": "manual",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": true,
+              "reason": "manual",
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "manual",
+              "willRetry": false
+            },
+            {
+              "aborted": true,
+              "errorMessage": null,
+              "fromExtension": true,
+              "hook": "session_compact_failed",
+              "reason": "manual",
+              "willRetry": false
+            }
+          ],
+          "result": null,
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "auto_threshold_custom",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": null,
+              "firstKeptEntryIndex": 1,
+              "fromHook": true,
+              "summary": "custom summary",
+              "tokensBefore": 15,
+              "type": "compaction",
+              "usage": null
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "threshold",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "reason": "threshold",
+              "result": {
+                "details": null,
+                "estimatedTokensAfter": 6,
+                "summary": "custom summary",
+                "tokensBefore": 15,
+                "usage": null
+              },
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "threshold",
+              "willRetry": false
+            },
+            {
+              "compactionEntry": {
+                "details": null,
+                "firstKeptEntryIndex": 1,
+                "fromHook": true,
+                "summary": "custom summary",
+                "tokensBefore": 15,
+                "usage": null
+              },
+              "fromExtension": true,
+              "hook": "session_compact",
+              "reason": "threshold",
+              "willRetry": false
+            }
+          ],
+          "result": {
+            "returned": false
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "auto_overflow_custom",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": null,
+              "firstKeptEntryIndex": 1,
+              "fromHook": true,
+              "summary": "custom summary",
+              "tokensBefore": 15,
+              "type": "compaction",
+              "usage": null
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "overflow",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "reason": "overflow",
+              "result": {
+                "details": null,
+                "estimatedTokensAfter": 6,
+                "summary": "custom summary",
+                "tokensBefore": 15,
+                "usage": null
+              },
+              "type": "compaction_end",
+              "willRetry": true
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "overflow",
+              "willRetry": true
+            },
+            {
+              "compactionEntry": {
+                "details": null,
+                "firstKeptEntryIndex": 1,
+                "fromHook": true,
+                "summary": "custom summary",
+                "tokensBefore": 15,
+                "usage": null
+              },
+              "fromExtension": true,
+              "hook": "session_compact",
+              "reason": "overflow",
+              "willRetry": true
+            }
+          ],
+          "result": {
+            "returned": true
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "auto_cancel",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "overflow",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": true,
+              "reason": "overflow",
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "overflow",
+              "willRetry": true
+            },
+            {
+              "aborted": true,
+              "errorMessage": null,
+              "fromExtension": false,
+              "hook": "session_compact_failed",
+              "reason": "overflow",
+              "willRetry": false
+            }
+          ],
+          "result": {
+            "returned": false
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "auto_summary_error",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "hello first",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "hi there",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": null,
+          "events": [
+            {
+              "reason": "threshold",
+              "type": "compaction_start"
+            },
+            {
+              "aborted": false,
+              "errorMessage": "Auto-compaction failed: Turn prefix summarization failed: auto blew up",
+              "reason": "threshold",
+              "type": "compaction_end",
+              "willRetry": false
+            }
+          ],
+          "hookLogs": [
+            {
+              "branchEntries": [
+                "message:user",
+                "message:assistant",
+                "thinking_level_change"
+              ],
+              "customInstructions": null,
+              "hasSignal": true,
+              "hook": "session_before_compact",
+              "preparation": {
+                "fileOps": {
+                  "edited": [],
+                  "read": [],
+                  "written": []
+                },
+                "firstKeptEntryIndex": 1,
+                "isSplitTurn": true,
+                "messagesToSummarize": [],
+                "previousSummary": null,
+                "settings": {
+                  "enabled": true,
+                  "keepRecentTokens": 1,
+                  "reserveTokens": 0
+                },
+                "tokensBefore": 15,
+                "turnPrefixMessages": [
+                  {
+                    "role": "user",
+                    "text": "hello first"
+                  }
+                ]
+              },
+              "reason": "threshold",
+              "willRetry": false
+            },
+            {
+              "aborted": false,
+              "errorMessage": "Auto-compaction failed: Turn prefix summarization failed: auto blew up",
+              "fromExtension": false,
+              "hook": "session_compact_failed",
+              "reason": "threshold",
+              "willRetry": false
+            }
+          ],
+          "result": {
+            "returned": false
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 10,
+              "output": 5,
+              "total": 15
+            }
+          },
+          "summaryRequests": [
+            "# Conversation\n[User]: hello first\n\n# Instructions\nThe messages above are earlier context from an ongoing conversation. Later messages are stored separately and do not need to be reconstructed.\n\nCreate a concise checkpoint of the user's request and the progress shown above. This checkpoint will be placed before the later messages so the conversation can continue with the necessary context.\n\n## Original Request\n[What did the user ask for?]\n\n## Progress So Far\n- [Key decisions and work completed in these messages]\n\n## Context Needed to Continue\n- [Information from these messages needed to understand the later work]\n\nOnly summarize information explicitly present above. Do not infer or recreate later messages."
+          ]
+        }
+      },
+      {
+        "name": "tree_cancel",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "first branch",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "first reply",
+              "type": "message"
+            },
+            {
+              "role": "user",
+              "text": "abandoned work",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "abandoned reply",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": null,
+          "events": [],
+          "hookLogs": [
+            {
+              "hasSignal": true,
+              "hook": "session_before_tree",
+              "preparation": {
+                "commonAncestorIndex": -1,
+                "customInstructions": null,
+                "entriesToSummarize": [
+                  {
+                    "role": "user",
+                    "text": "first branch",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "first reply",
+                    "type": "message"
+                  },
+                  {
+                    "role": "user",
+                    "text": "abandoned work",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "abandoned reply",
+                    "type": "message"
+                  },
+                  {
+                    "type": "thinking_level_change"
+                  }
+                ],
+                "label": null,
+                "oldLeafIndex": 4,
+                "replaceInstructions": null,
+                "targetIndex": 0,
+                "userWantsSummary": false
+              }
+            }
+          ],
+          "result": {
+            "aborted": false,
+            "cancelled": true,
+            "editorText": null,
+            "summaryEntry": null
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 20,
+              "output": 10,
+              "total": 30
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "tree_summary_extension",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "first branch",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "first reply",
+              "type": "message"
+            },
+            {
+              "role": "user",
+              "text": "abandoned work",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "abandoned reply",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": {
+                "modifiedFiles": [
+                  "b.ts"
+                ],
+                "readFiles": [
+                  "a.ts"
+                ]
+              },
+              "fromHook": true,
+              "fromIdIndex": 4,
+              "parentIndex": -1,
+              "summary": "extension branch summary",
+              "type": "branch_summary",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.01,
+                  "output": 0.02,
+                  "total": 0.03
+                },
+                "input": 7,
+                "output": 8,
+                "totalTokens": 15
+              }
+            },
+            {
+              "label": "story",
+              "targetIndex": 5,
+              "type": "label"
+            }
+          ],
+          "error": null,
+          "events": [],
+          "hookLogs": [
+            {
+              "hasSignal": true,
+              "hook": "session_before_tree",
+              "preparation": {
+                "commonAncestorIndex": -1,
+                "customInstructions": null,
+                "entriesToSummarize": [
+                  {
+                    "role": "user",
+                    "text": "first branch",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "first reply",
+                    "type": "message"
+                  },
+                  {
+                    "role": "user",
+                    "text": "abandoned work",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "abandoned reply",
+                    "type": "message"
+                  },
+                  {
+                    "type": "thinking_level_change"
+                  }
+                ],
+                "label": "story",
+                "oldLeafIndex": 4,
+                "replaceInstructions": null,
+                "targetIndex": 0,
+                "userWantsSummary": true
+              }
+            },
+            {
+              "fromExtension": true,
+              "hook": "session_tree",
+              "newLeafIndex": 6,
+              "oldLeafIndex": 4,
+              "summaryEntry": {
+                "details": {
+                  "modifiedFiles": [
+                    "b.ts"
+                  ],
+                  "readFiles": [
+                    "a.ts"
+                  ]
+                },
+                "fromHook": true,
+                "fromIdIndex": 4,
+                "parentIndex": -1,
+                "summary": "extension branch summary",
+                "type": "branch_summary",
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0.01,
+                    "output": 0.02,
+                    "total": 0.03
+                  },
+                  "input": 7,
+                  "output": 8,
+                  "totalTokens": 15
+                }
+              }
+            }
+          ],
+          "result": {
+            "aborted": false,
+            "cancelled": false,
+            "editorText": "first branch",
+            "summaryEntry": {
+              "details": {
+                "modifiedFiles": [
+                  "b.ts"
+                ],
+                "readFiles": [
+                  "a.ts"
+                ]
+              },
+              "fromHook": true,
+              "fromIdIndex": 4,
+              "parentIndex": -1,
+              "summary": "extension branch summary",
+              "type": "branch_summary",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.01,
+                  "output": 0.02,
+                  "total": 0.03
+                },
+                "input": 7,
+                "output": 8,
+                "totalTokens": 15
+              }
+            }
+          },
+          "stats": {
+            "cost": 0.03,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 27,
+              "output": 18,
+              "total": 45
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "tree_overrides_default",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "first branch",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "first reply",
+              "type": "message"
+            },
+            {
+              "role": "user",
+              "text": "abandoned work",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "abandoned reply",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            },
+            {
+              "details": {
+                "modifiedFiles": [],
+                "readFiles": []
+              },
+              "fromHook": false,
+              "fromIdIndex": 4,
+              "parentIndex": -1,
+              "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\ndefault branch summary",
+              "type": "branch_summary",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 120,
+                "output": 6,
+                "totalTokens": 126
+              }
+            },
+            {
+              "label": "hook-label",
+              "targetIndex": 5,
+              "type": "label"
+            }
+          ],
+          "error": null,
+          "events": [],
+          "hookLogs": [
+            {
+              "hasSignal": true,
+              "hook": "session_before_tree",
+              "preparation": {
+                "commonAncestorIndex": -1,
+                "customInstructions": "base instructions",
+                "entriesToSummarize": [
+                  {
+                    "role": "user",
+                    "text": "first branch",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "first reply",
+                    "type": "message"
+                  },
+                  {
+                    "role": "user",
+                    "text": "abandoned work",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "abandoned reply",
+                    "type": "message"
+                  },
+                  {
+                    "type": "thinking_level_change"
+                  }
+                ],
+                "label": null,
+                "oldLeafIndex": 4,
+                "replaceInstructions": null,
+                "targetIndex": 0,
+                "userWantsSummary": true
+              }
+            },
+            {
+              "fromExtension": false,
+              "hook": "session_tree",
+              "newLeafIndex": 6,
+              "oldLeafIndex": 4,
+              "summaryEntry": {
+                "details": {
+                  "modifiedFiles": [],
+                  "readFiles": []
+                },
+                "fromHook": false,
+                "fromIdIndex": 4,
+                "parentIndex": -1,
+                "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\ndefault branch summary",
+                "type": "branch_summary",
+                "usage": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "cost": {
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "input": 0,
+                    "output": 0,
+                    "total": 0
+                  },
+                  "input": 120,
+                  "output": 6,
+                  "totalTokens": 126
+                }
+              }
+            }
+          ],
+          "result": {
+            "aborted": false,
+            "cancelled": false,
+            "editorText": "first branch",
+            "summaryEntry": {
+              "details": {
+                "modifiedFiles": [],
+                "readFiles": []
+              },
+              "fromHook": false,
+              "fromIdIndex": 4,
+              "parentIndex": -1,
+              "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\ndefault branch summary",
+              "type": "branch_summary",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 120,
+                "output": 6,
+                "totalTokens": 126
+              }
+            }
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 140,
+              "output": 16,
+              "total": 156
+            }
+          },
+          "summaryRequests": [
+            "<conversation>\n[User]: first branch\n\n[Assistant]: first reply\n\n[User]: abandoned work\n\n[Assistant]: abandoned reply\n</conversation>\n\noverride instructions"
+          ]
+        }
+      },
+      {
+        "name": "tree_hook_throw_ignored",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "first branch",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "first reply",
+              "type": "message"
+            },
+            {
+              "role": "user",
+              "text": "abandoned work",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "abandoned reply",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": null,
+          "events": [],
+          "hookLogs": [
+            {
+              "hasSignal": true,
+              "hook": "session_before_tree",
+              "preparation": {
+                "commonAncestorIndex": -1,
+                "customInstructions": null,
+                "entriesToSummarize": [
+                  {
+                    "role": "user",
+                    "text": "first branch",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "first reply",
+                    "type": "message"
+                  },
+                  {
+                    "role": "user",
+                    "text": "abandoned work",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "abandoned reply",
+                    "type": "message"
+                  },
+                  {
+                    "type": "thinking_level_change"
+                  }
+                ],
+                "label": null,
+                "oldLeafIndex": 4,
+                "replaceInstructions": null,
+                "targetIndex": 0,
+                "userWantsSummary": false
+              }
+            },
+            {
+              "fromExtension": null,
+              "hook": "session_tree",
+              "newLeafIndex": -1,
+              "oldLeafIndex": 4,
+              "summaryEntry": null
+            }
+          ],
+          "result": {
+            "aborted": false,
+            "cancelled": false,
+            "editorText": "first branch",
+            "summaryEntry": null
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 20,
+              "output": 10,
+              "total": 30
+            }
+          },
+          "summaryRequests": []
+        }
+      },
+      {
+        "name": "tree_abort_summary",
+        "output": {
+          "entries": [
+            {
+              "role": "user",
+              "text": "first branch",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "first reply",
+              "type": "message"
+            },
+            {
+              "role": "user",
+              "text": "abandoned work",
+              "type": "message"
+            },
+            {
+              "role": "assistant",
+              "text": "abandoned reply",
+              "type": "message"
+            },
+            {
+              "type": "thinking_level_change"
+            }
+          ],
+          "error": null,
+          "events": [],
+          "hookLogs": [
+            {
+              "hasSignal": true,
+              "hook": "session_before_tree",
+              "preparation": {
+                "commonAncestorIndex": -1,
+                "customInstructions": null,
+                "entriesToSummarize": [
+                  {
+                    "role": "user",
+                    "text": "first branch",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "first reply",
+                    "type": "message"
+                  },
+                  {
+                    "role": "user",
+                    "text": "abandoned work",
+                    "type": "message"
+                  },
+                  {
+                    "role": "assistant",
+                    "text": "abandoned reply",
+                    "type": "message"
+                  },
+                  {
+                    "type": "thinking_level_change"
+                  }
+                ],
+                "label": null,
+                "oldLeafIndex": 4,
+                "replaceInstructions": null,
+                "targetIndex": 0,
+                "userWantsSummary": true
+              }
+            }
+          ],
+          "result": {
+            "aborted": true,
+            "cancelled": true,
+            "editorText": null,
+            "summaryEntry": null
+          },
+          "stats": {
+            "cost": 0,
+            "tokens": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 20,
+              "output": 10,
+              "total": 30
+            }
+          },
+          "summaryRequests": []
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

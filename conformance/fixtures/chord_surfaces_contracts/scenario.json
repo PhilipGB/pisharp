@@ -1,0 +1,577 @@
+{
+  "category": "chord",
+  "probe": "chord",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "codec_basic",
+        "kind": "deltaCodec",
+        "batches": [
+          [
+            [
+              "s",
+              [
+                "a",
+                "b"
+              ],
+              1
+            ],
+            [
+              "s",
+              [
+                "a",
+                "b"
+              ],
+              2
+            ],
+            [
+              "s",
+              [
+                "a",
+                "c"
+              ],
+              3
+            ],
+            [
+              "s",
+              [
+                "a",
+                "b"
+              ],
+              4
+            ],
+            [
+              "a",
+              [
+                "a",
+                "s"
+              ],
+              "x"
+            ],
+            [
+              "a",
+              [
+                "a",
+                "s"
+              ],
+              "y"
+            ],
+            [
+              "d",
+              [
+                "a",
+                "c"
+              ]
+            ]
+          ],
+          [
+            [
+              "s",
+              [
+                "a",
+                "b"
+              ],
+              5
+            ],
+            [
+              "r",
+              {
+                "z": 1
+              }
+            ],
+            [
+              "s",
+              [
+                "z"
+              ],
+              2
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "codec_codec2",
+        "kind": "deltaCodec",
+        "batches": [
+          [
+            [
+              "s",
+              [],
+              1
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "pending_fold",
+        "kind": "pending",
+        "steps": [
+          {
+            "push": [
+              [
+                "a",
+                [
+                  "s"
+                ],
+                "he"
+              ],
+              [
+                "s",
+                [
+                  "n"
+                ],
+                1
+              ]
+            ]
+          },
+          {
+            "push": [
+              [
+                "a",
+                [
+                  "s"
+                ],
+                "llo"
+              ],
+              [
+                "s",
+                [
+                  "n"
+                ],
+                2
+              ]
+            ]
+          },
+          {
+            "push": [
+              [
+                "s",
+                [
+                  "s"
+                ],
+                "hey"
+              ],
+              [
+                "a",
+                [
+                  "s"
+                ],
+                "!"
+              ]
+            ]
+          },
+          {
+            "push": [
+              [
+                "s",
+                [
+                  "o"
+                ],
+                {
+                  "a": 1
+                }
+              ],
+              [
+                "s",
+                [
+                  "o",
+                  "a"
+                ],
+                2
+              ]
+            ]
+          },
+          {
+            "take": true
+          },
+          {
+            "push": [
+              [
+                "s",
+                [
+                  "x"
+                ],
+                1
+              ]
+            ]
+          },
+          {
+            "take": true
+          }
+        ]
+      },
+      {
+        "name": "pending_replace",
+        "kind": "pending",
+        "steps": [
+          {
+            "push": [
+              [
+                "s",
+                [
+                  "a"
+                ],
+                1
+              ]
+            ]
+          },
+          {
+            "push": [
+              [
+                "r",
+                {
+                  "x": 1
+                }
+              ]
+            ]
+          },
+          {
+            "push": [
+              [
+                "s",
+                [
+                  "x"
+                ],
+                2
+              ]
+            ]
+          },
+          {
+            "take": true
+          }
+        ]
+      },
+      {
+        "name": "out_sanitize",
+        "kind": "output",
+        "op": "sanitize",
+        "text": "a\u001b[31mred\u001b[0m\u0000b\ttab\nline"
+      },
+      {
+        "name": "out_bytes",
+        "kind": "output",
+        "op": "bytes",
+        "text": "hé😀"
+      },
+      {
+        "name": "out_bound_head",
+        "kind": "output",
+        "op": "bound",
+        "text": "one\ntwo\nthree\n",
+        "limits": {
+          "maxBytes": 100,
+          "maxLines": 2,
+          "retain": "head"
+        }
+      },
+      {
+        "name": "out_bound_tail",
+        "kind": "output",
+        "op": "bound",
+        "text": "one\ntwo\nthree\n",
+        "limits": {
+          "maxBytes": 100,
+          "maxLines": 2,
+          "retain": "tail"
+        }
+      },
+      {
+        "name": "out_bound_bytes",
+        "kind": "output",
+        "op": "bound",
+        "text": "abcdef\nghi",
+        "limits": {
+          "maxBytes": 4,
+          "maxLines": 5,
+          "retain": "head"
+        }
+      },
+      {
+        "name": "out_bound_longline",
+        "kind": "output",
+        "op": "bound",
+        "text": "abcdéfgh",
+        "limits": {
+          "maxBytes": 5,
+          "maxLines": 1,
+          "retain": "tail"
+        }
+      },
+      {
+        "name": "buf_head",
+        "kind": "output",
+        "op": "buffer",
+        "limits": {
+          "maxBytes": 100,
+          "maxLines": 2,
+          "retain": "head"
+        },
+        "chunks": [
+          {
+            "text": "one\n"
+          },
+          {
+            "text": "two\n"
+          },
+          {
+            "text": "three\n"
+          }
+        ],
+        "end": true
+      },
+      {
+        "name": "buf_tail",
+        "kind": "output",
+        "op": "buffer",
+        "limits": {
+          "maxBytes": 100,
+          "maxLines": 2,
+          "retain": "tail"
+        },
+        "chunks": [
+          {
+            "text": "one\n"
+          },
+          {
+            "text": "two\n"
+          },
+          {
+            "text": "three\n"
+          }
+        ],
+        "end": true
+      },
+      {
+        "name": "buf_bytes_split",
+        "kind": "output",
+        "op": "buffer",
+        "limits": {
+          "maxBytes": 100,
+          "maxLines": 10,
+          "retain": "head"
+        },
+        "chunks": [
+          {
+            "base64": "ww=="
+          },
+          {
+            "base64": "qQ=="
+          }
+        ],
+        "end": true
+      },
+      {
+        "name": "buf_skip",
+        "kind": "output",
+        "op": "buffer",
+        "limits": {
+          "maxBytes": 20,
+          "maxLines": 2,
+          "retain": "tail"
+        },
+        "chunks": [
+          {
+            "text": "old\n"
+          },
+          {
+            "text": "new\n",
+            "skip": {
+              "bytes": 100,
+              "newlines": 3,
+              "endsWithNewline": true
+            }
+          },
+          {
+            "text": "end"
+          }
+        ],
+        "end": true
+      },
+      {
+        "name": "context_basic",
+        "kind": "context",
+        "description": "tenant",
+        "value": "acme"
+      },
+      {
+        "name": "locale_resolve",
+        "kind": "surface",
+        "op": "locale",
+        "tag": "pt-br",
+        "directionTag": "ar",
+        "preferred": [
+          "fr-FR",
+          "de-AT"
+        ],
+        "offered": [
+          "de-DE",
+          "pt-BR",
+          "en"
+        ]
+      },
+      {
+        "name": "locale_pick",
+        "kind": "surface",
+        "op": "locale",
+        "tag": "zh-hant-tw",
+        "directionTag": "he",
+        "pick": "de-AT",
+        "preferred": [
+          "en"
+        ],
+        "offered": [
+          "de-DE",
+          "en"
+        ]
+      },
+      {
+        "name": "locale_invalid",
+        "kind": "surface",
+        "op": "locale",
+        "tag": "x_bad",
+        "directionTag": "en",
+        "preferred": [
+          "xx-YY"
+        ],
+        "offered": [
+          "en",
+          "fr"
+        ]
+      },
+      {
+        "name": "locale_direction",
+        "kind": "surface",
+        "op": "locale",
+        "tag": "en-us",
+        "directionTag": "ur",
+        "preferred": [],
+        "offered": [
+          "he",
+          "ar"
+        ]
+      },
+      {
+        "name": "theme_default",
+        "kind": "surface",
+        "op": "theme",
+        "mode": "dark",
+        "pick": {
+          "dark": null,
+          "light": null
+        },
+        "themes": [],
+        "colors": []
+      },
+      {
+        "name": "theme_custom",
+        "kind": "surface",
+        "op": "theme",
+        "mode": "light",
+        "pick": {
+          "dark": "d1",
+          "light": "l2"
+        },
+        "themes": [
+          {
+            "id": "d1",
+            "name": "D1",
+            "mode": "dark",
+            "colors": {
+              "accent": "#000000",
+              "bg": "#111111",
+              "fg": "#ffffff",
+              "muted": "#888888",
+              "error": "#ff0000",
+              "warning": "#ffaa00",
+              "success": "#00ff00"
+            }
+          },
+          {
+            "id": "l2",
+            "name": "L2",
+            "mode": "light",
+            "colors": {
+              "accent": "#123456",
+              "bg": "#ffffff",
+              "fg": "#000000",
+              "muted": "#777777",
+              "error": "#aa0000",
+              "warning": "#aa6600",
+              "success": "#008800"
+            },
+            "web": {
+              "radius": "8px",
+              "font": "Arial"
+            }
+          }
+        ]
+      },
+      {
+        "name": "theme_terminal",
+        "kind": "surface",
+        "op": "theme",
+        "mode": "dark",
+        "pick": {
+          "dark": null,
+          "light": null
+        },
+        "themes": [],
+        "theme": {
+          "id": "t",
+          "name": "T",
+          "mode": "dark",
+          "colors": {
+            "accent": "#4c9aff",
+            "bg": "#16181d",
+            "fg": "#e6e6e6",
+            "muted": "#8a8f98",
+            "error": "#ff6b6b",
+            "warning": "#f0b429",
+            "success": "#3ecf8e"
+          },
+          "tui": {
+            "accent": "#ff0000"
+          }
+        },
+        "colors": [
+          {
+            "role": "accent",
+            "depth": "truecolor",
+            "layer": "fg"
+          },
+          {
+            "role": "accent",
+            "depth": "256",
+            "layer": "bg"
+          },
+          {
+            "role": "bg",
+            "depth": "truecolor",
+            "layer": "bg"
+          },
+          {
+            "role": "missing",
+            "depth": "truecolor",
+            "layer": "fg"
+          }
+        ]
+      },
+      {
+        "name": "format_en",
+        "kind": "surface",
+        "op": "format",
+        "locale": "en-US",
+        "number": 1234.5,
+        "time": "2024-01-01T14:05:00Z"
+      },
+      {
+        "name": "format_de",
+        "kind": "surface",
+        "op": "format",
+        "locale": "de-DE",
+        "number": 1234.5,
+        "time": "2024-01-01T14:05:00Z"
+      }
+    ]
+  }
+}

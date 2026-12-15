@@ -1,0 +1,139 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "google-interactions",
+        "apiKey": "sk-test",
+        "headers": {
+          "Authorization": "Bearer sk-test"
+        },
+        "models": [
+          {
+            "id": "gemini-4-test",
+            "name": "Gemini 4 Test",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "files": {
+    "hello.txt": "hi\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "gemini-4-test",
+    "--mode",
+    "json",
+    "Read"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "event_type": "interaction.start",
+          "interaction": {
+            "id": "int_t1",
+            "status": "in_progress"
+          }
+        },
+        {
+          "event_type": "step.start",
+          "index": 0,
+          "step": {
+            "type": "function_call",
+            "id": "call_i",
+            "name": "read"
+          }
+        },
+        {
+          "event_type": "step.delta",
+          "index": 0,
+          "delta": {
+            "type": "arguments_delta",
+            "arguments": "{\"path\":"
+          }
+        },
+        {
+          "event_type": "step.delta",
+          "index": 0,
+          "delta": {
+            "type": "arguments_delta",
+            "arguments": "\"hello.txt\"}"
+          }
+        },
+        {
+          "event_type": "step.stop",
+          "index": 0
+        },
+        {
+          "event_type": "interaction.completed",
+          "interaction": {
+            "id": "int_t1",
+            "status": "requires_action",
+            "usage": {
+              "total_input_tokens": 20,
+              "total_output_tokens": 5,
+              "total_tokens": 25
+            }
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "event_type": "step.start",
+          "index": 0,
+          "step": {
+            "type": "model_output"
+          }
+        },
+        {
+          "event_type": "step.delta",
+          "index": 0,
+          "delta": {
+            "type": "text",
+            "text": "File read"
+          }
+        },
+        {
+          "event_type": "step.stop",
+          "index": 0
+        },
+        {
+          "event_type": "interaction.completed",
+          "interaction": {
+            "id": "int_t2",
+            "status": "completed",
+            "usage": {
+              "total_input_tokens": 30,
+              "total_output_tokens": 2,
+              "total_tokens": 32
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

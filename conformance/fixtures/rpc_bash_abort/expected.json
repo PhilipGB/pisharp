@@ -1,0 +1,49 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_records": [
+    {
+      "delta": "started\n",
+      "id": "b1",
+      "type": "bash_execution_update"
+    },
+    {
+      "command": "abort_bash",
+      "id": "a1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "bash",
+      "data": {
+        "cancelled": true,
+        "output": "started\n",
+        "truncated": false
+      },
+      "id": "b1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_messages",
+      "data": {
+        "messages": [
+          {
+            "cancelled": true,
+            "command": "echo started; sleep 5; echo done",
+            "output": "started\n",
+            "role": "bashExecution",
+            "timestamp": "<TS>",
+            "truncated": false
+          }
+        ]
+      },
+      "id": "m1",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

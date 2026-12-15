@@ -1,0 +1,8 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "Error: --name requires a non-empty value\n",
+  "stdout_text": ""
+}

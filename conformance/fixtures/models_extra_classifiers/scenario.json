@@ -1,0 +1,7067 @@
+{
+  "category": "models_extra",
+  "probe": "models-extra",
+  "probe_input": {
+    "ops": [
+      {
+        "name": "ts_basic",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "temperature": 1.5,
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_priced_usage",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.042,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                },
+                "usage": {
+                  "input_tokens": 308,
+                  "output_tokens": 23
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_openrouter_reported_cost",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "typesafe/jev-1.13",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "openrouter",
+          "baseUrl": "https://openrouter.ai/api/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.042,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "model": "typesafe/jev-1.14-20261014",
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                },
+                "id": "gen-dec-1795523851-QIfD0w71U1hnQQndirYC",
+                "provider": "TypeSafe",
+                "usage": {
+                  "input_tokens": 304,
+                  "output_tokens": 20,
+                  "cost": 1.2768e-05,
+                  "is_byok": false,
+                  "cost_details": {
+                    "upstream_inference_cost": 1.2768e-05,
+                    "upstream_inference_prompt_cost": 1.2768e-05,
+                    "upstream_inference_completions_cost": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_openrouter_bare_cost",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "typesafe/jev-1.13",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "openrouter",
+          "baseUrl": "https://openrouter.ai/api/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.042,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "id": "gen-dec-2",
+                "provider": "TypeSafe",
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                },
+                "usage": {
+                  "input_tokens": 308,
+                  "output_tokens": 23,
+                  "cost": 2e-05
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_openrouter_byok",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "typesafe/jev-1.13",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "openrouter",
+          "baseUrl": "https://openrouter.ai/api/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.042,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "id": "gen-dec-3",
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                },
+                "usage": {
+                  "input_tokens": 308,
+                  "output_tokens": 23,
+                  "cost": 1e-06,
+                  "is_byok": true,
+                  "cost_details": {
+                    "upstream_inference_cost": 2e-05,
+                    "upstream_inference_prompt_cost": 2e-05,
+                    "upstream_inference_completions_cost": 0
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_native_cost_ignored",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "id": "gen-dec-2",
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                },
+                "usage": {
+                  "input_tokens": 308,
+                  "output_tokens": 23,
+                  "cost": 2e-05,
+                  "is_byok": false
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_wrong_api",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "cloudflare-workers-ai-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_text_only_images",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_assets_images",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "anBlZw==",
+              "mimeType": "image/jpeg"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_no_images",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_webp_reject",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "d2VicA==",
+              "mimeType": "image/webp"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_openrouter_images_state_urls",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "typesafe/jev-1.14",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "openrouter",
+          "baseUrl": "https://openrouter.ai/api/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.042,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_proxy_openrouter_host",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "typesafe/jev-1.14",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "custom",
+          "baseUrl": "https://us.openrouter.ai/api/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_compat_state_urls",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "typesafe/jev-1.14",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "custom",
+          "baseUrl": "https://proxy.example/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000,
+          "compat": {
+            "imageInput": "state-image-urls",
+            "sendImageOptInHeader": false
+          }
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_compat_header_false",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000,
+          "compat": {
+            "sendImageOptInHeader": false
+          }
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_headers_override",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000,
+          "headers": {
+            "authorization": "Bearer model",
+            "X-Source": "model"
+          }
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "headers": {
+            "Authorization": "Bearer request",
+            "x-source": "request"
+          },
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_headers_suppress",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000,
+          "headers": {
+            "authorization": "Bearer model",
+            "X-Source": "model"
+          }
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "headers": {
+            "Authorization": null
+          },
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_proto_answers",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "__proto__": {
+              "type": "bool",
+              "instructions": "Is this true?",
+              "criteria": {
+                "true": "Yes",
+                "false": "No"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "__proto__": {
+                    "type": "noul",
+                    "noul": 0.75
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_timeout",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "timeoutMs": 5,
+          "maxRetries": 0,
+          "fetch": [
+            {
+              "waitForAbort": true
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_fresh_timeout_retry",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "timeoutMs": 1000,
+          "maxRetries": 1,
+          "fetch": [
+            {
+              "status": 500,
+              "headers": {
+                "retry-after-ms": "0"
+              },
+              "raw": "retry"
+            },
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_malformed_answers_keep_usage",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {},
+                "usage": {
+                  "input_tokens": 10,
+                  "output_tokens": 2
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_malformed_usage_strings",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                },
+                "usage": {
+                  "input_tokens": "many",
+                  "output_tokens": 3
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "ts_usage_cost_only",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "typesafe-system-one",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev",
+          "api": "typesafe-system-one",
+          "provider": "typesafe",
+          "baseUrl": "https://api.typesafe.ai/v1/",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 64000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": "Failed"
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "category": {
+                    "type": "choice",
+                    "choice": "success",
+                    "probabilities": {
+                      "success": 0.9,
+                      "failure": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "satisfaction": {
+                    "type": "score",
+                    "score": 2,
+                    "confidence": 0.7
+                  },
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.95
+                  }
+                },
+                "usage": {
+                  "cost": 0.1
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_basic",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "temperature": 1.5,
+          "fetch": [
+            {
+              "json": {
+                "model": "gpt-6-luna",
+                "answers": [
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.95
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  }
+                ],
+                "usage": {
+                  "input_tokens": 164,
+                  "input_tokens_details": {
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0
+                  },
+                  "output_tokens": 0,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 0
+                  },
+                  "total_tokens": 164
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_long_context_tier",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.95
+                  }
+                ],
+                "usage": {
+                  "input_tokens": 300000,
+                  "output_tokens": 0
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_models_cached_tokens",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "openai",
+        "id": "gpt-6-luna",
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.95
+                  }
+                ],
+                "usage": {
+                  "input_tokens": 2000,
+                  "input_tokens_details": {
+                    "cached_tokens": 1600,
+                    "cache_write_tokens": 100
+                  },
+                  "output_tokens": 0,
+                  "total_tokens": 2000
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_images",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/jpeg"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.95
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_too_many_images",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": []
+        }
+      },
+      {
+        "name": "od_refusal_keeps_usage",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "refusal",
+                    "name": "approved"
+                  }
+                ],
+                "usage": {
+                  "input_tokens": 164,
+                  "input_tokens_details": {
+                    "cached_tokens": 0,
+                    "cache_write_tokens": 0
+                  },
+                  "output_tokens": 0,
+                  "output_tokens_details": {
+                    "reasoning_tokens": 0
+                  },
+                  "total_tokens": 164
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_missing_answer",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_mistyped_answer",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "score",
+                    "name": "approved"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_proto_question",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "__proto__": {
+              "type": "bool",
+              "instructions": "Is this true?",
+              "criteria": {
+                "true": "Yes",
+                "false": "No"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "predicate",
+                    "name": "__proto__",
+                    "probability": 0.75
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_gateway_504",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "status": 504,
+              "headers": {
+                "retry-after-ms": "0"
+              },
+              "raw": "<!DOCTYPE html><html>Gateway time-out</html>"
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_retry_503",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "status": 503,
+              "headers": {
+                "retry-after-ms": "0"
+              },
+              "raw": "busy"
+            },
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.95
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_http_error_body",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "maxRetries": 0,
+          "fetch": [
+            {
+              "status": 400,
+              "json": {
+                "error": {
+                  "message": "Decision input exceeds the token limit.",
+                  "type": "invalid_request_error"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_wrong_api",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "typesafe-system-one",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.95
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "od_no_key",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "openai-decisions",
+        "model": {
+          "type": "classifier",
+          "id": "gpt-6-luna",
+          "name": "GPT-6 Luna",
+          "api": "openai-decisions",
+          "provider": "openai",
+          "baseUrl": "https://api.openai.com/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.1,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "tiers": [
+              {
+                "inputTokensAbove": 272000,
+                "input": 0.2,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            ]
+          },
+          "contextWindow": 922000
+        },
+        "context": {
+          "state": {
+            "text": "The deployment succeeded, thank you."
+          },
+          "questions": {
+            "category": {
+              "type": "choice",
+              "instructions": "Classify the message",
+              "criteria": {
+                "success": "Successful",
+                "failure": ""
+              }
+            },
+            "satisfaction": {
+              "type": "score",
+              "instructions": "Score satisfaction",
+              "criteria": [
+                "low",
+                "neutral",
+                "high"
+              ]
+            },
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "choice",
+                    "name": "category",
+                    "choice": "success",
+                    "probabilities": [
+                      {
+                        "value": "success",
+                        "probability": 0.9
+                      },
+                      {
+                        "value": "failure",
+                        "probability": 0.1
+                      }
+                    ],
+                    "confidence": 0.8
+                  },
+                  {
+                    "type": "score",
+                    "name": "satisfaction",
+                    "score": 1.8,
+                    "probabilities": [
+                      {
+                        "value": 0,
+                        "label": "low",
+                        "probability": 0.05
+                      },
+                      {
+                        "value": 1,
+                        "label": "neutral",
+                        "probability": 0.1
+                      },
+                      {
+                        "value": 2,
+                        "label": "high",
+                        "probability": 0.85
+                      }
+                    ],
+                    "confidence": 0.7
+                  },
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.95
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_jev",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "typesafe/jev",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "result": {
+                  "state": "Completed",
+                  "result": {
+                    "model": "jev-1.13.0",
+                    "answers": {
+                      "is_urgent": {
+                        "type": "noul",
+                        "noul": 0.95
+                      },
+                      "department": {
+                        "type": "choice",
+                        "choice": "billing",
+                        "confidence": 0.8,
+                        "probabilities": {
+                          "billing": 0.87,
+                          "technical": 0.13
+                        }
+                      }
+                    },
+                    "usage": {
+                      "input_tokens": 426,
+                      "output_tokens": 73
+                    }
+                  },
+                  "gatewayMetadata": {
+                    "keySource": "Unified"
+                  }
+                },
+                "success": true,
+                "errors": [],
+                "messages": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_clef",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "@cf/cloudflare/clef",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "result": {
+                  "model": "clef",
+                  "answers": {
+                    "is_urgent": {
+                      "type": "noul",
+                      "noul": 0.9912
+                    },
+                    "department": {
+                      "type": "choice",
+                      "choice": "technical",
+                      "probabilities": {
+                        "billing": 0.1632,
+                        "technical": 0.8368
+                      },
+                      "confidence": 0.4538
+                    }
+                  },
+                  "usage": {
+                    "input_tokens": 222,
+                    "output_tokens": 0
+                  }
+                },
+                "success": true,
+                "errors": [],
+                "messages": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_clef_flash",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "@cf/cloudflare/clef-flash",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "result": {
+                  "model": "clef",
+                  "answers": {
+                    "is_urgent": {
+                      "type": "noul",
+                      "noul": 0.9912
+                    },
+                    "department": {
+                      "type": "choice",
+                      "choice": "technical",
+                      "probabilities": {
+                        "billing": 0.1632,
+                        "technical": 0.8368
+                      },
+                      "confidence": 0.4538
+                    }
+                  },
+                  "usage": {
+                    "input_tokens": 222,
+                    "output_tokens": 0
+                  }
+                },
+                "success": true,
+                "errors": [],
+                "messages": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_clef_images",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "@cf/cloudflare/clef",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "d2VicA==",
+              "mimeType": "image/webp"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "result": {
+                  "model": "clef",
+                  "answers": {
+                    "is_urgent": {
+                      "type": "noul",
+                      "noul": 0.9912
+                    },
+                    "department": {
+                      "type": "choice",
+                      "choice": "technical",
+                      "probabilities": {
+                        "billing": 0.1632,
+                        "technical": 0.8368
+                      },
+                      "confidence": 0.4538
+                    }
+                  },
+                  "usage": {
+                    "input_tokens": 222,
+                    "output_tokens": 0
+                  }
+                },
+                "success": true,
+                "errors": [],
+                "messages": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_clef_too_many_images",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "@cf/cloudflare/clef-flash",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            },
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": []
+        }
+      },
+      {
+        "name": "cf_jev_images_assets",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "typesafe/jev",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "result": {
+                  "state": "Completed",
+                  "result": {
+                    "model": "jev-1.13.0",
+                    "answers": {
+                      "is_urgent": {
+                        "type": "noul",
+                        "noul": 0.95
+                      },
+                      "department": {
+                        "type": "choice",
+                        "choice": "billing",
+                        "confidence": 0.8,
+                        "probabilities": {
+                          "billing": 0.87,
+                          "technical": 0.13
+                        }
+                      }
+                    },
+                    "usage": {
+                      "input_tokens": 426,
+                      "output_tokens": 73
+                    }
+                  },
+                  "gatewayMetadata": {
+                    "keySource": "Unified"
+                  }
+                },
+                "success": true,
+                "errors": [],
+                "messages": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_compat_images",
+        "op": "call",
+        "kind": "models-raw-classify",
+        "model": {
+          "type": "classifier",
+          "id": "@cf/acme/clef-finetune",
+          "name": "Clef Fine",
+          "api": "cloudflare-workers-ai-system-one",
+          "provider": "cloudflare-workers-ai",
+          "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.24,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 65536,
+          "compat": {
+            "imageInput": "images"
+          }
+        },
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "cG5n",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "result": {
+                  "model": "clef",
+                  "answers": {
+                    "is_urgent": {
+                      "type": "noul",
+                      "noul": 0.9912
+                    },
+                    "department": {
+                      "type": "choice",
+                      "choice": "technical",
+                      "probabilities": {
+                        "billing": 0.1632,
+                        "technical": 0.8368
+                      },
+                      "confidence": 0.4538
+                    }
+                  },
+                  "usage": {
+                    "input_tokens": 222,
+                    "output_tokens": 0
+                  }
+                },
+                "success": true,
+                "errors": [],
+                "messages": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_not_completed",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "typesafe/jev",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "result": {
+                  "state": "Queued",
+                  "result": null,
+                  "gatewayMetadata": {
+                    "keySource": "Unified"
+                  }
+                },
+                "success": true,
+                "errors": [],
+                "messages": []
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "cf_envelope_errors",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "cloudflare-workers-ai",
+        "id": "typesafe/jev",
+        "context": {
+          "state": {
+            "message": "Help! My payouts have been failing for 3 days."
+          },
+          "questions": {
+            "is_urgent": {
+              "type": "bool",
+              "instructions": "Does this convey urgency?",
+              "criteria": {
+                "true": "Explicitly time-sensitive",
+                "false": "No urgency expressed"
+              }
+            },
+            "department": {
+              "type": "choice",
+              "instructions": "Which team should handle this?",
+              "criteria": {
+                "billing": "Payments",
+                "technical": "Bugs"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "cf-key",
+          "env": {
+            "CLOUDFLARE_ACCOUNT_ID": "account-id"
+          },
+          "fetch": [
+            {
+              "json": {
+                "success": false,
+                "errors": [
+                  {
+                    "code": 5007,
+                    "message": "No such model"
+                  }
+                ],
+                "result": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_models_basic",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "radius",
+        "id": "jev",
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "sessionId": "sess-1",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "positive",
+                    "probabilities": {
+                      "positive": 0.95,
+                      "negative": 0.05
+                    },
+                    "confidence": 0.9
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                },
+                "usage": {
+                  "input": 120,
+                  "output": 3,
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "totalTokens": 123,
+                  "cost": {
+                    "input": 0.0001,
+                    "output": 1e-05,
+                    "cacheRead": 0,
+                    "cacheWrite": 0,
+                    "total": 0.00011
+                  }
+                },
+                "responseId": "gen-dec-1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_direct_basic",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "sessionId": "sess-1",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "positive",
+                    "probabilities": {
+                      "positive": 0.95,
+                      "negative": 0.05
+                    },
+                    "confidence": 0.9
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                },
+                "responseId": "gen-dec-1"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_error_envelope",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "maxRetries": 0,
+          "fetch": [
+            {
+              "status": 402,
+              "json": {
+                "error": {
+                  "message": "Insufficient credits",
+                  "code": "insufficient_credits"
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_onresponse_body_error",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "maxRetries": 0,
+          "fetch": [
+            {
+              "status": 503,
+              "headers": {
+                "retry-after": "7"
+              },
+              "bodyError": "body stream failed"
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_bad_choice",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "invented",
+                    "probabilities": {
+                      "positive": 0.9,
+                      "negative": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_bad_prob",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 1.5
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "positive",
+                    "probabilities": {
+                      "positive": 0.95,
+                      "negative": 0.05
+                    },
+                    "confidence": 0.9
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_proto_choice",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "toString",
+                    "probabilities": {
+                      "positive": 0.9,
+                      "negative": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_unknown_prob",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "positive",
+                    "probabilities": {
+                      "positive": 0.9,
+                      "bogus": 0.1
+                    },
+                    "confidence": 0.8
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_images_ok",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text",
+            "image"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "AAAA",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "positive",
+                    "probabilities": {
+                      "positive": 0.95,
+                      "negative": 0.05
+                    },
+                    "confidence": 0.9
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_text_only_images_direct",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "AAAA",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "positive",
+                    "probabilities": {
+                      "positive": 0.95,
+                      "negative": 0.05
+                    },
+                    "confidence": 0.9
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "pd_text_only_images_models",
+        "op": "call",
+        "kind": "models-raw-classify",
+        "model": {
+          "type": "classifier",
+          "id": "plain",
+          "name": "Plain",
+          "api": "pi-decision",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "AAAA",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": []
+        }
+      },
+      {
+        "name": "pd_wrong_api",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "pi-decision",
+        "model": {
+          "type": "classifier",
+          "id": "jev-latest",
+          "name": "Jev Latest",
+          "api": "typesafe-system-one",
+          "provider": "radius",
+          "baseUrl": "https://radius.example/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0.5,
+            "output": 1.5,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 262144
+        },
+        "context": {
+          "state": {
+            "message": "Looks good, ship it."
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does the user approve?",
+              "criteria": {
+                "true": "Approved",
+                "false": "Not approved"
+              }
+            },
+            "sentiment": {
+              "type": "choice",
+              "instructions": "What is the sentiment?",
+              "criteria": {
+                "positive": "Positive",
+                "negative": "Negative"
+              }
+            },
+            "urgency": {
+              "type": "score",
+              "instructions": "How urgent?",
+              "criteria": [
+                "low",
+                "medium",
+                "high"
+              ]
+            }
+          }
+        },
+        "options": {
+          "apiKey": "radius-key",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "bool",
+                    "probability": 0.96
+                  },
+                  "sentiment": {
+                    "type": "choice",
+                    "choice": "positive",
+                    "probabilities": {
+                      "positive": 0.95,
+                      "negative": 0.05
+                    },
+                    "confidence": 0.9
+                  },
+                  "urgency": {
+                    "type": "score",
+                    "score": 0.4,
+                    "confidence": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "gh_microsoft_decision",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "github-copilot",
+        "id": "microsoft-decision-1",
+        "credentials": {
+          "github-copilot": {
+            "type": "oauth",
+            "access": "tid=test;exp=9999999999;proxy-ep=proxy.enterprise.githubcopilot.com;",
+            "refresh": "refresh",
+            "expires": 9999999999999,
+            "availableModelIds": [
+              "gpt-6-luna"
+            ],
+            "availableClassifierModelIds": [
+              "microsoft-decision-1"
+            ]
+          }
+        },
+        "context": {
+          "state": {
+            "text": "yes"
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does this express approval?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "gh_luna_decisions",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "github-copilot",
+        "id": "gpt-6-luna-decisions",
+        "credentials": {
+          "github-copilot": {
+            "type": "oauth",
+            "access": "tid=test;exp=9999999999;proxy-ep=proxy.business.githubcopilot.com;",
+            "refresh": "refresh",
+            "expires": 9999999999999,
+            "availableModelIds": [
+              "gpt-6-luna"
+            ],
+            "availableClassifierModelIds": [
+              "gpt-6-luna-decisions"
+            ]
+          }
+        },
+        "context": {
+          "state": {
+            "text": "yes"
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does this express approval?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "aW1hZ2U=",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "answers": [
+                  {
+                    "type": "predicate",
+                    "name": "approved",
+                    "probability": 0.8
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "route_baseten",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "baseten",
+        "id": "decision-models/baseten-elephant-9b-latest",
+        "context": {
+          "state": {
+            "text": "yes"
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does this express approval?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "route_vercel",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "vercel-ai-gateway",
+        "id": "typesafe-ai/jev",
+        "context": {
+          "state": {
+            "text": "yes"
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does this express approval?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "route_opencode",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "opencode",
+        "id": "jev-1.13",
+        "context": {
+          "state": {
+            "text": "yes"
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does this express approval?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "route_opencode_go",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "opencode-go",
+        "id": "jev-1.14",
+        "context": {
+          "state": {
+            "text": "yes"
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does this express approval?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "route_openrouter",
+        "op": "call",
+        "kind": "models-classify",
+        "provider": "openrouter",
+        "id": "typesafe/jev-1.13",
+        "context": {
+          "state": {
+            "text": "yes"
+          },
+          "questions": {
+            "approved": {
+              "type": "bool",
+              "instructions": "Does this express approval?",
+              "criteria": {
+                "true": "Approval",
+                "false": "No approval"
+              }
+            }
+          }
+        },
+        "options": {
+          "apiKey": "secret",
+          "fetch": [
+            {
+              "json": {
+                "answers": {
+                  "approved": {
+                    "type": "noul",
+                    "noul": 0.8
+                  }
+                }
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "llama_utils",
+        "op": "llama-utils",
+        "utils": {
+          "serverRoots": [
+            "http://127.0.0.1:9931/v1/",
+            "https://example.com/prefix/v1",
+            "http://127.0.0.1:9931"
+          ],
+          "questionContext": {
+            "state": {
+              "text": "The deployment succeeded, thank you."
+            },
+            "questions": {
+              "category": {
+                "type": "choice",
+                "instructions": "Classify the message",
+                "criteria": {
+                  "success": "Successful",
+                  "failure": "Failed"
+                }
+              },
+              "satisfaction": {
+                "type": "score",
+                "instructions": "Score satisfaction",
+                "criteria": [
+                  "low",
+                  "neutral",
+                  "high"
+                ]
+              },
+              "approved": {
+                "type": "bool",
+                "instructions": "Does the user approve?",
+                "criteria": {
+                  "true": "Approval",
+                  "false": "No approval"
+                }
+              }
+            }
+          },
+          "question": {
+            "id": "category"
+          },
+          "labelProbabilities": {
+            "logprobs": [
+              0,
+              0
+            ],
+            "temperature": 2
+          },
+          "peakConfidence": [
+            0.89,
+            0.06,
+            0.05
+          ],
+          "answerFromProbabilities": {
+            "keys": [
+              "0",
+              "1",
+              "2"
+            ],
+            "probabilities": [
+              0.2,
+              0.3,
+              0.5
+            ]
+          },
+          "questionObject": {
+            "type": "score",
+            "instructions": "",
+            "criteria": [
+              "a",
+              "b",
+              "c"
+            ]
+          }
+        }
+      },
+      {
+        "name": "llama_choice_success",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-1.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 65
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 66
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "prompt": "PROMPT"
+              }
+            },
+            {
+              "json": {
+                "content": "A",
+                "completion_probabilities": [
+                  {
+                    "id": 65,
+                    "token": "A",
+                    "top_logprobs": [
+                      {
+                        "id": 65,
+                        "token": "A",
+                        "bytes": [],
+                        "logprob": -0.1
+                      },
+                      {
+                        "id": 66,
+                        "token": "B",
+                        "bytes": [],
+                        "logprob": -2.5
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "apiKey": "local"
+        }
+      },
+      {
+        "name": "llama_label_missing_deep",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-2.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 65
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 66
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "prompt": "PROMPT"
+              }
+            },
+            {
+              "json": {
+                "content": "A",
+                "completion_probabilities": [
+                  {
+                    "id": 65,
+                    "token": "A",
+                    "top_logprobs": [
+                      {
+                        "id": 65,
+                        "token": "A",
+                        "bytes": [],
+                        "logprob": -0.1
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "content": "A",
+                "completion_probabilities": [
+                  {
+                    "id": 65,
+                    "token": "A",
+                    "top_logprobs": [
+                      {
+                        "id": 65,
+                        "token": "A",
+                        "bytes": [],
+                        "logprob": -0.1
+                      }
+                    ]
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "content": "A",
+                "completion_probabilities": [
+                  {
+                    "id": 65,
+                    "token": "A",
+                    "top_logprobs": [
+                      {
+                        "id": 65,
+                        "token": "A",
+                        "bytes": [],
+                        "logprob": -0.1
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "llama_open_think",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-3.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 65
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 66
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "prompt": "<|assistant|>\n<think"
+              }
+            },
+            {
+              "json": {
+                "content": "A",
+                "completion_probabilities": [
+                  {
+                    "id": 65,
+                    "token": "A",
+                    "top_logprobs": [
+                      {
+                        "id": 65,
+                        "token": "A",
+                        "bytes": [],
+                        "logprob": -0.1
+                      },
+                      {
+                        "id": 66,
+                        "token": "B",
+                        "bytes": [],
+                        "logprob": -2.5
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "llama_hooks",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-4.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 65
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 66
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "prompt": "PROMPT"
+              }
+            },
+            {
+              "json": {
+                "content": "A",
+                "completion_probabilities": [
+                  {
+                    "id": 65,
+                    "token": "A",
+                    "top_logprobs": [
+                      {
+                        "id": 65,
+                        "token": "A",
+                        "bytes": [],
+                        "logprob": -0.1
+                      },
+                      {
+                        "id": 66,
+                        "token": "B",
+                        "bytes": [],
+                        "logprob": -2.5
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          ],
+          "onPayloadMerge": {
+            "id_slot": 1
+          }
+        }
+      },
+      {
+        "name": "llama_temp_zero",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-5.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [],
+          "temperature": 0
+        }
+      },
+      {
+        "name": "llama_images_reject",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-6.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          },
+          "images": [
+            {
+              "type": "image",
+              "data": "AAAA",
+              "mimeType": "image/png"
+            }
+          ]
+        },
+        "options": {
+          "fetch": []
+        }
+      },
+      {
+        "name": "llama_too_many_options",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-7.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick",
+              "criteria": {
+                "option0": "",
+                "option1": "",
+                "option2": "",
+                "option3": "",
+                "option4": "",
+                "option5": "",
+                "option6": "",
+                "option7": "",
+                "option8": "",
+                "option9": "",
+                "option10": "",
+                "option11": "",
+                "option12": "",
+                "option13": "",
+                "option14": "",
+                "option15": "",
+                "option16": "",
+                "option17": "",
+                "option18": "",
+                "option19": "",
+                "option20": "",
+                "option21": "",
+                "option22": "",
+                "option23": "",
+                "option24": "",
+                "option25": "",
+                "option26": "",
+                "option27": "",
+                "option28": "",
+                "option29": "",
+                "option30": "",
+                "option31": "",
+                "option32": "",
+                "option33": "",
+                "option34": "",
+                "option35": "",
+                "option36": "",
+                "option37": "",
+                "option38": "",
+                "option39": "",
+                "option40": "",
+                "option41": "",
+                "option42": "",
+                "option43": "",
+                "option44": "",
+                "option45": "",
+                "option46": "",
+                "option47": "",
+                "option48": "",
+                "option49": "",
+                "option50": "",
+                "option51": "",
+                "option52": "",
+                "option53": "",
+                "option54": "",
+                "option55": "",
+                "option56": "",
+                "option57": "",
+                "option58": "",
+                "option59": "",
+                "option60": "",
+                "option61": "",
+                "option62": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": []
+        }
+      },
+      {
+        "name": "llama_too_few_levels",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-8.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "rate": {
+              "type": "score",
+              "instructions": "Rate",
+              "criteria": [
+                "only"
+              ]
+            }
+          }
+        },
+        "options": {
+          "fetch": []
+        }
+      },
+      {
+        "name": "llama_wrong_api",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "typesafe-system-one",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-9.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": []
+        }
+      },
+      {
+        "name": "llama_abort",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-10.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "waitForAbort": true
+            }
+          ],
+          "abortAtStart": true
+        }
+      },
+      {
+        "name": "llama_completion_http_error",
+        "op": "call",
+        "kind": "direct-classify",
+        "api": "llama-cpp-classify",
+        "model": {
+          "type": "classifier",
+          "id": "qwen",
+          "name": "qwen",
+          "api": "llama-cpp-classify",
+          "provider": "llama.cpp",
+          "baseUrl": "http://llama-11.test:9931/v1",
+          "input": [
+            "text"
+          ],
+          "cost": {
+            "input": 0,
+            "output": 0,
+            "cacheRead": 0,
+            "cacheWrite": 0
+          },
+          "contextWindow": 32768
+        },
+        "context": {
+          "state": {},
+          "questions": {
+            "pick": {
+              "type": "choice",
+              "instructions": "Pick one",
+              "criteria": {
+                "a": "",
+                "b": ""
+              }
+            }
+          }
+        },
+        "options": {
+          "fetch": [
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 65
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "tokens": [
+                  {
+                    "id": 10
+                  },
+                  {
+                    "id": 66
+                  }
+                ]
+              }
+            },
+            {
+              "json": {
+                "prompt": "PROMPT"
+              }
+            },
+            {
+              "status": 400,
+              "json": {
+                "error": {
+                  "message": "context overflow"
+                }
+              }
+            }
+          ],
+          "maxRetries": 0
+        }
+      }
+    ]
+  }
+}

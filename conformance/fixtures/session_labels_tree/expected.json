@@ -1,0 +1,648 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {
+    "sessions/session-0.jsonl": [
+      {
+        "cwd": "<PROJ>",
+        "id": "label-session",
+        "timestamp": "2026-01-01T00:00:00.000Z",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "2026-01-01T00:00:01.000Z",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "2026-01-01T00:00:02.000Z",
+        "type": "thinking_level_change"
+      },
+      {
+        "id": "<ID3>",
+        "message": {
+          "content": [
+            {
+              "text": "First question",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": 1767225603000
+        },
+        "parentId": "<ID2>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID4>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "First answer",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": 1767225604000,
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 10,
+            "output": 2,
+            "totalTokens": 12
+          }
+        },
+        "parentId": "<ID3>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID5>",
+        "label": "checkpoint",
+        "parentId": "<ID4>",
+        "targetId": "<ID4>",
+        "timestamp": "2026-01-01T00:00:05.000Z",
+        "type": "label"
+      },
+      {
+        "customType": "state",
+        "data": {
+          "counter": 1
+        },
+        "id": "<ID6>",
+        "parentId": "<ID5>",
+        "timestamp": "2026-01-01T00:00:06.000Z",
+        "type": "custom"
+      },
+      {
+        "id": "<ID7>",
+        "parentId": "<ID6>",
+        "replacement": {
+          "content": [
+            {
+              "text": "Edited question",
+              "type": "text"
+            }
+          ]
+        },
+        "targetId": "<ID3>",
+        "timestamp": "2026-01-01T00:00:07.000Z",
+        "type": "context_edit"
+      },
+      {
+        "content": "Custom note",
+        "customType": "note",
+        "display": true,
+        "id": "<ID8>",
+        "parentId": "<ID7>",
+        "timestamp": "2026-01-01T00:00:08.000Z",
+        "type": "custom_message"
+      },
+      {
+        "fromId": "<ID4>",
+        "id": "<ID9>",
+        "parentId": "<ID8>",
+        "summary": "Branch summary",
+        "timestamp": "2026-01-01T00:00:09.000Z",
+        "type": "branch_summary"
+      },
+      {
+        "id": "<ID10>",
+        "kind": "summarization",
+        "model": "test-model",
+        "parentId": "<ID9>",
+        "provider": "stub",
+        "timestamp": "2026-01-01T00:00:10.000Z",
+        "type": "usage",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 5,
+          "output": 1,
+          "totalTokens": 6
+        }
+      },
+      {
+        "id": "<ID11>",
+        "name": "Named session",
+        "parentId": "<ID10>",
+        "timestamp": "2026-01-01T00:00:11.000Z",
+        "type": "session_info"
+      }
+    ]
+  },
+  "stderr": "",
+  "stdout_records": [
+    {
+      "command": "get_entries",
+      "data": {
+        "entries": [
+          {
+            "id": "<ID1>",
+            "modelId": "test-model",
+            "parentId": null,
+            "provider": "stub",
+            "timestamp": "2026-01-01T00:00:01.000Z",
+            "type": "model_change"
+          },
+          {
+            "id": "<ID2>",
+            "parentId": "<ID1>",
+            "thinkingLevel": "off",
+            "timestamp": "2026-01-01T00:00:02.000Z",
+            "type": "thinking_level_change"
+          },
+          {
+            "id": "<ID3>",
+            "message": {
+              "content": [
+                {
+                  "text": "First question",
+                  "type": "text"
+                }
+              ],
+              "role": "user",
+              "timestamp": 1767225603000
+            },
+            "parentId": "<ID2>",
+            "timestamp": "2026-01-01T00:00:03.000Z",
+            "type": "message"
+          },
+          {
+            "id": "<ID4>",
+            "message": {
+              "api": "openai-completions",
+              "content": [
+                {
+                  "text": "First answer",
+                  "type": "text"
+                }
+              ],
+              "model": "test-model",
+              "provider": "stub",
+              "role": "assistant",
+              "stopReason": "stop",
+              "timestamp": 1767225604000,
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 10,
+                "output": 2,
+                "totalTokens": 12
+              }
+            },
+            "parentId": "<ID3>",
+            "timestamp": "2026-01-01T00:00:04.000Z",
+            "type": "message"
+          },
+          {
+            "id": "<ID5>",
+            "label": "checkpoint",
+            "parentId": "<ID4>",
+            "targetId": "<ID4>",
+            "timestamp": "2026-01-01T00:00:05.000Z",
+            "type": "label"
+          },
+          {
+            "customType": "state",
+            "data": {
+              "counter": 1
+            },
+            "id": "<ID6>",
+            "parentId": "<ID5>",
+            "timestamp": "2026-01-01T00:00:06.000Z",
+            "type": "custom"
+          },
+          {
+            "id": "<ID7>",
+            "parentId": "<ID6>",
+            "replacement": {
+              "content": [
+                {
+                  "text": "Edited question",
+                  "type": "text"
+                }
+              ]
+            },
+            "targetId": "<ID3>",
+            "timestamp": "2026-01-01T00:00:07.000Z",
+            "type": "context_edit"
+          },
+          {
+            "content": "Custom note",
+            "customType": "note",
+            "display": true,
+            "id": "<ID8>",
+            "parentId": "<ID7>",
+            "timestamp": "2026-01-01T00:00:08.000Z",
+            "type": "custom_message"
+          },
+          {
+            "fromId": "<ID4>",
+            "id": "<ID9>",
+            "parentId": "<ID8>",
+            "summary": "Branch summary",
+            "timestamp": "2026-01-01T00:00:09.000Z",
+            "type": "branch_summary"
+          },
+          {
+            "id": "<ID10>",
+            "kind": "summarization",
+            "model": "test-model",
+            "parentId": "<ID9>",
+            "provider": "stub",
+            "timestamp": "2026-01-01T00:00:10.000Z",
+            "type": "usage",
+            "usage": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "input": 0,
+                "output": 0,
+                "total": 0
+              },
+              "input": 5,
+              "output": 1,
+              "totalTokens": 6
+            }
+          },
+          {
+            "id": "<ID11>",
+            "name": "Named session",
+            "parentId": "<ID10>",
+            "timestamp": "2026-01-01T00:00:11.000Z",
+            "type": "session_info"
+          }
+        ],
+        "leafId": "<ID11>"
+      },
+      "id": "e1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_tree",
+      "data": {
+        "leafId": "<ID11>",
+        "tree": [
+          {
+            "children": [
+              {
+                "children": [
+                  {
+                    "children": [
+                      {
+                        "children": [
+                          {
+                            "children": [
+                              {
+                                "children": [
+                                  {
+                                    "children": [
+                                      {
+                                        "children": [
+                                          {
+                                            "children": [
+                                              {
+                                                "children": [
+                                                  {
+                                                    "children": [],
+                                                    "entry": {
+                                                      "id": "<ID11>",
+                                                      "name": "Named session",
+                                                      "parentId": "<ID10>",
+                                                      "timestamp": "2026-01-01T00:00:11.000Z",
+                                                      "type": "session_info"
+                                                    }
+                                                  }
+                                                ],
+                                                "entry": {
+                                                  "id": "<ID10>",
+                                                  "kind": "summarization",
+                                                  "model": "test-model",
+                                                  "parentId": "<ID9>",
+                                                  "provider": "stub",
+                                                  "timestamp": "2026-01-01T00:00:10.000Z",
+                                                  "type": "usage",
+                                                  "usage": {
+                                                    "cacheRead": 0,
+                                                    "cacheWrite": 0,
+                                                    "cost": {
+                                                      "cacheRead": 0,
+                                                      "cacheWrite": 0,
+                                                      "input": 0,
+                                                      "output": 0,
+                                                      "total": 0
+                                                    },
+                                                    "input": 5,
+                                                    "output": 1,
+                                                    "totalTokens": 6
+                                                  }
+                                                }
+                                              }
+                                            ],
+                                            "entry": {
+                                              "fromId": "<ID4>",
+                                              "id": "<ID9>",
+                                              "parentId": "<ID8>",
+                                              "summary": "Branch summary",
+                                              "timestamp": "2026-01-01T00:00:09.000Z",
+                                              "type": "branch_summary"
+                                            }
+                                          }
+                                        ],
+                                        "entry": {
+                                          "content": "Custom note",
+                                          "customType": "note",
+                                          "display": true,
+                                          "id": "<ID8>",
+                                          "parentId": "<ID7>",
+                                          "timestamp": "2026-01-01T00:00:08.000Z",
+                                          "type": "custom_message"
+                                        }
+                                      }
+                                    ],
+                                    "entry": {
+                                      "id": "<ID7>",
+                                      "parentId": "<ID6>",
+                                      "replacement": {
+                                        "content": [
+                                          {
+                                            "text": "Edited question",
+                                            "type": "text"
+                                          }
+                                        ]
+                                      },
+                                      "targetId": "<ID3>",
+                                      "timestamp": "2026-01-01T00:00:07.000Z",
+                                      "type": "context_edit"
+                                    }
+                                  }
+                                ],
+                                "entry": {
+                                  "customType": "state",
+                                  "data": {
+                                    "counter": 1
+                                  },
+                                  "id": "<ID6>",
+                                  "parentId": "<ID5>",
+                                  "timestamp": "2026-01-01T00:00:06.000Z",
+                                  "type": "custom"
+                                }
+                              }
+                            ],
+                            "entry": {
+                              "id": "<ID5>",
+                              "label": "checkpoint",
+                              "parentId": "<ID4>",
+                              "targetId": "<ID4>",
+                              "timestamp": "2026-01-01T00:00:05.000Z",
+                              "type": "label"
+                            }
+                          }
+                        ],
+                        "entry": {
+                          "id": "<ID4>",
+                          "message": {
+                            "api": "openai-completions",
+                            "content": [
+                              {
+                                "text": "First answer",
+                                "type": "text"
+                              }
+                            ],
+                            "model": "test-model",
+                            "provider": "stub",
+                            "role": "assistant",
+                            "stopReason": "stop",
+                            "timestamp": 1767225604000,
+                            "usage": {
+                              "cacheRead": 0,
+                              "cacheWrite": 0,
+                              "cost": {
+                                "cacheRead": 0,
+                                "cacheWrite": 0,
+                                "input": 0,
+                                "output": 0,
+                                "total": 0
+                              },
+                              "input": 10,
+                              "output": 2,
+                              "totalTokens": 12
+                            }
+                          },
+                          "parentId": "<ID3>",
+                          "timestamp": "2026-01-01T00:00:04.000Z",
+                          "type": "message"
+                        },
+                        "label": "checkpoint",
+                        "labelTimestamp": "2026-01-01T00:00:05.000Z"
+                      }
+                    ],
+                    "entry": {
+                      "id": "<ID3>",
+                      "message": {
+                        "content": [
+                          {
+                            "text": "First question",
+                            "type": "text"
+                          }
+                        ],
+                        "role": "user",
+                        "timestamp": 1767225603000
+                      },
+                      "parentId": "<ID2>",
+                      "timestamp": "2026-01-01T00:00:03.000Z",
+                      "type": "message"
+                    }
+                  }
+                ],
+                "entry": {
+                  "id": "<ID2>",
+                  "parentId": "<ID1>",
+                  "thinkingLevel": "off",
+                  "timestamp": "2026-01-01T00:00:02.000Z",
+                  "type": "thinking_level_change"
+                }
+              }
+            ],
+            "entry": {
+              "id": "<ID1>",
+              "modelId": "test-model",
+              "parentId": null,
+              "provider": "stub",
+              "timestamp": "2026-01-01T00:00:01.000Z",
+              "type": "model_change"
+            }
+          }
+        ]
+      },
+      "id": "e2",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_messages",
+      "data": {
+        "messages": [
+          {
+            "content": [
+              {
+                "text": "Edited question",
+                "type": "text"
+              }
+            ],
+            "role": "user",
+            "timestamp": 1767225603000
+          },
+          {
+            "api": "openai-completions",
+            "content": [
+              {
+                "text": "First answer",
+                "type": "text"
+              }
+            ],
+            "model": "test-model",
+            "provider": "stub",
+            "role": "assistant",
+            "stopReason": "stop",
+            "timestamp": 1767225604000,
+            "usage": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "input": 0,
+                "output": 0,
+                "total": 0
+              },
+              "input": 10,
+              "output": 2,
+              "totalTokens": 12
+            }
+          },
+          {
+            "content": "Custom note",
+            "customType": "note",
+            "display": true,
+            "role": "custom",
+            "timestamp": 1767225608000
+          },
+          {
+            "fromId": "<ID4>",
+            "role": "branchSummary",
+            "summary": "Branch summary",
+            "timestamp": 1767225609000
+          }
+        ]
+      },
+      "id": "e3",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_state",
+      "data": {
+        "autoCompactionEnabled": true,
+        "followUpMode": "one-at-a-time",
+        "isCompacting": false,
+        "isStreaming": false,
+        "messageCount": 4,
+        "model": {
+          "api": "openai-completions",
+          "baseUrl": "http://127.0.0.1:<PORT>/v1",
+          "contextWindow": 32000,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0
+          },
+          "id": "test-model",
+          "input": [
+            "text"
+          ],
+          "maxTokens": 4096,
+          "name": "Test Model",
+          "provider": "stub",
+          "reasoning": false
+        },
+        "pendingMessageCount": 0,
+        "sessionFile": "<AGENT>/sessions/pre.jsonl",
+        "sessionId": "label-session",
+        "sessionName": "Named session",
+        "steeringMode": "one-at-a-time",
+        "thinkingLevel": "off"
+      },
+      "id": "e4",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_session_stats",
+      "data": {
+        "assistantMessages": 1,
+        "contextUsage": {
+          "contextWindow": 32000,
+          "percent": 0.043750000000000004,
+          "tokens": 14
+        },
+        "cost": 0,
+        "sessionFile": "<AGENT>/sessions/pre.jsonl",
+        "sessionId": "label-session",
+        "tokens": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 15,
+          "output": 3,
+          "total": 18
+        },
+        "toolCalls": 0,
+        "toolResults": 0,
+        "totalMessages": 2,
+        "userMessages": 1
+      },
+      "id": "e5",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

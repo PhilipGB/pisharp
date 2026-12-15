@@ -1,0 +1,127 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "azure": {
+        "baseUrl": "{BASE_URL}",
+        "api": "azure-openai-responses",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "args": [
+    "--provider",
+    "azure",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "env": {
+    "AZURE_OPENAI_DEPLOYMENT_NAME_MAP": "test-model=mydeploy"
+  },
+  "responses": [
+    {
+      "type": "sse",
+      "sse_event_lines": true,
+      "done": false,
+      "chunks": [
+        {
+          "type": "response.created",
+          "response": {
+            "id": "resp_a",
+            "status": "in_progress",
+            "output": []
+          }
+        },
+        {
+          "type": "response.output_item.added",
+          "output_index": 0,
+          "item": {
+            "id": "msg_a",
+            "type": "message",
+            "role": "assistant",
+            "status": "in_progress",
+            "content": []
+          }
+        },
+        {
+          "type": "response.output_text.delta",
+          "output_index": 0,
+          "item_id": "msg_a",
+          "content_index": 0,
+          "delta": "Azure"
+        },
+        {
+          "type": "response.output_item.done",
+          "output_index": 0,
+          "item": {
+            "id": "msg_a",
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Azure",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "response.completed",
+          "response": {
+            "id": "resp_a",
+            "status": "completed",
+            "output": [
+              {
+                "id": "msg_a",
+                "type": "message",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Azure",
+                    "annotations": []
+                  }
+                ]
+              }
+            ],
+            "usage": {
+              "input_tokens": 10,
+              "output_tokens": 2,
+              "total_tokens": 12,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

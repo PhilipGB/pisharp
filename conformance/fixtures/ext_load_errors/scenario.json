@@ -1,0 +1,18 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/a-bad.ts": "export default 42;\n",
+    "extensions/b-throw.ts": "export default function (pi) { throw new Error(\"boom\"); }\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "json",
+    "Hello"
+  ],
+  "responses": []
+}

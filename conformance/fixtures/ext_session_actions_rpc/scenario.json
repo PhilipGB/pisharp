@@ -1,0 +1,159 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/sessions.ts": "\nimport fs from \"node:fs\";\nimport path from \"node:path\";\nexport default function (pi) {\n  pi.on(\"session_start\", (e, ctx) => {\n    pi.appendEntry(\"started\", { reason: e.reason, hasPrevious: \"previousSessionFile\" in e, mode: ctx.mode });\n  });\n  pi.on(\"session_shutdown\", (e, ctx) => {\n    pi.appendEntry(\"shutdown\", { reason: e.reason, hasTarget: typeof e.targetSessionFile === \"string\" });\n  });\n  pi.on(\"session_before_switch\", (e) => {\n    pi.appendEntry(\"before-switch\", { reason: e.reason, hasTarget: typeof e.targetSessionFile === \"string\" });\n  });\n  pi.on(\"session_before_fork\", (e) => {\n    pi.appendEntry(\"before-fork\", { position: e.position, entryIdLength: e.entryId.length });\n  });\n  pi.registerCommand(\"forktest\", { description: \"Fork at user entry\", handler: async (args, ctx) => {\n    const branch = ctx.sessionManager.getBranch();\n    const userEntry = branch.find((e) => e.type === \"message\" && e.message?.role === \"user\");\n    const result = await ctx.fork(userEntry.id, { position: \"at\", withSession: async (nctx) => {\n      nctx.ui.notify(\"forked\", \"info\");\n      await nctx.sendMessage({ customType: \"after-fork\", content: \"fork msg\", display: true, details: { step: \"fork\" } });\n    }});\n  }});\n  pi.registerCommand(\"switchtest\", { description: \"Switch to other session\", handler: async (args, ctx) => {\n    const dir = ctx.sessionManager.getSessionDir();\n    const current = ctx.sessionManager.getSessionFile();\n    const files = fs.readdirSync(dir).filter((f) => f.endsWith(\".jsonl\")).map((f) => path.join(dir, f)).sort();\n    const other = files.find((f) => f !== current);\n    const result = await ctx.switchSession(other, { withSession: async (nctx) => {\n      nctx.ui.notify(\"switched\", \"info\");\n      await nctx.sendMessage({ customType: \"after-switch\", content: \"switch msg\", display: true, details: { step: \"switch\" } });\n    }});\n  }});\n  pi.registerCommand(\"newtest\", { description: \"New session\", handler: async (args, ctx) => {\n    const result = await ctx.newSession({ withSession: async (nctx) => {\n      nctx.ui.notify(\"newed\", \"info\");\n      await nctx.sendMessage({ customType: \"after-new\", content: \"new msg\", display: true, details: { step: \"new\" } });\n    }});\n  }});\n  pi.registerCommand(\"navfail\", { description: \"Navigate missing\", handler: async (args, ctx) => {\n    try { await ctx.navigateTree(\"missing-entry\"); }\n    catch (err) { ctx.ui.notify(\"nav-err:\" + (err instanceof Error ? err.message : String(err)), \"error\"); }\n  }});\n  pi.registerCommand(\"idle\", { description: \"Wait idle\", handler: async (args, ctx) => {\n    await ctx.waitForIdle();\n    ctx.ui.notify(\"idle:\" + ctx.isIdle(), \"info\");\n  }});\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "first reply"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 5,
+            "completion_tokens": 1,
+            "total_tokens": 6
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "p0",
+        "type": "prompt",
+        "message": "alpha"
+      },
+      "until": {
+        "type": "response",
+        "id": "p0"
+      }
+    },
+    {
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "/forktest"
+      },
+      "until": {
+        "type": "response",
+        "id": "p1"
+      }
+    },
+    {
+      "send": {
+        "id": "e1",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "e1"
+      }
+    },
+    {
+      "send": {
+        "id": "p2",
+        "type": "prompt",
+        "message": "/switchtest"
+      },
+      "until": {
+        "type": "response",
+        "id": "p2"
+      }
+    },
+    {
+      "send": {
+        "id": "e2",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "e2"
+      }
+    },
+    {
+      "send": {
+        "id": "p3",
+        "type": "prompt",
+        "message": "/newtest"
+      },
+      "until": {
+        "type": "response",
+        "id": "p3"
+      }
+    },
+    {
+      "send": {
+        "id": "e3",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "e3"
+      }
+    },
+    {
+      "send": {
+        "id": "p4",
+        "type": "prompt",
+        "message": "/navfail"
+      },
+      "until": {
+        "type": "response",
+        "id": "p4"
+      }
+    },
+    {
+      "send": {
+        "id": "p5",
+        "type": "prompt",
+        "message": "/idle"
+      },
+      "until": {
+        "type": "response",
+        "id": "p5"
+      }
+    }
+  ]
+}

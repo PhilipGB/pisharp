@@ -1,0 +1,253 @@
+{
+  "steps": [
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": [\n    \"../proj/pkg\"\n  ]\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Installing ./pkg...\nInstalled ./pkg\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": [\n    \"../proj/pkg\"\n  ]\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "User packages:\n  ../proj/pkg\n    <PROJ>/pkg\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": [\n    \"../proj/pkg\"\n  ]\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Installing ./pkg...\nInstalled ./pkg\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Removing ./pkg...\nRemoved ./pkg\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "No matching package found for ./pkg\n",
+      "stdout_text": "Removing ./pkg...\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "No packages installed.\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Installing ./pkg...\nInstalled ./pkg\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Installing ./pkg...\nInstalled ./pkg\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "No packages installed.\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 1,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Project is not trusted. Use --approve to modify local package config.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 0,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "No packages installed.\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 1,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: Path does not exist: <PROJ>/missing\n",
+      "stdout_text": "Installing ./missing...\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 1,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Missing install source.\nUsage: pi install <source> [-l] [--approve|--no-approve]\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 1,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Missing remove source.\nUsage: pi remove <source> [-l] [--approve|--no-approve]\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\n  \"packages\": []\n}"
+      },
+      "exit_code": 1,
+      "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unknown option --bad for \"install\".\nUse \"pi --help\" or \"pi install <source> [-l] [--approve|--no-approve]\".\n",
+      "stdout_text": ""
+    }
+  ]
+}

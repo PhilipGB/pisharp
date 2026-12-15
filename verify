@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Verification entry point. Default: implemented features + regressions.
+# --final enforces every DONE criterion for full behavioural parity:
+#   matrix all Verified with passing evidence, no TODO/FIXME/stubs, specs,
+#   architecture test, cold-read audit record, zero conformance diffs.
+# --final --approved-partial allows recorded user-approved Blocked/N/A rows and
+#   reports approved partial delivery (explicitly NOT full behavioural parity).
+# Deterministic tests run inside a filesystem/network isolation sandbox
+# (scripts/isolated-run.py) after a live self-test proves isolation works.
+# A machine-readable evidence file for the current run is written to
+# .verify/verification-evidence.json and validated before final delivery.
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+FINAL=0
+APPROVED_PARTIAL=0
+for arg in "$@"; do
+  case "$arg" in
+    --final) FINAL=1 ;;
+    --approved-partial) APPROVED_PARTIAL=1 ;;
+    *) echo "unknown argument: $arg" >&2; exit 2 ;;
+  esac
+done
+if [ "$APPROVED_PARTIAL" = "1" ] && [ "$FINAL" = "0" ]; then
+  echo "--approved-partial requires --final" >&2
+  exit 2
+fi
+
+MODE="default"
+if [ "$FINAL" = "1" ]; then
+  if [ "$APPROVED_PARTIAL" = "1" ]; then MODE="final-approved-partial"; else MODE="final"; fi
+fi
+EVIDENCE="$ROOT/.verify/verification-evidence.json"
+LOGDIR="$ROOT/.verify/verify-logs"
+CONFORMANCE_JSON="$ROOT/.verify/conformance-tests.json"
+mkdir -p "$ROOT/.verify"
+rm -rf "$LOGDIR"
+rm -f "$CONFORMANCE_JSON" "$EVIDENCE"
+mkdir -p "$LOGDIR"
+
+python3 scripts/verify_evidence.py begin --mode "$MODE" --evidence "$EVIDENCE"
+
+fail() {
+  python3 scripts/verify_evidence.py complete --evidence "$EVIDENCE" --status failed --reason "$*" >/dev/null 2>&1 || true
+  echo "VERIFY FAILED: $*" >&2
+  exit 1
+}
+
+run_step() {
+  local name="$1"
+  shift
+  local log="$LOGDIR/$name.log"
+  set +e
+  "$@" >"$log" 2>&1
+  local code=$?
+  set -e
+  local summary='{}'
+  case "$name" in
+    dotnet-tests)
+      summary="$(python3 scripts/verify_evidence.py summarize-dotnet --log "$log" 2>/dev/null || echo '{}')"
+      ;;
+    conformance-tests)
+      summary="$(python3 scripts/verify_evidence.py summarize-conformance --json "$CONFORMANCE_JSON" 2>/dev/null || echo '{}')"
+      ;;
+    final-matrix)
+      summary="$(python3 scripts/verify_evidence.py summarize-matrix --log "$log" 2>/dev/null || echo '{}')"
+      ;;
+    final-audit)
+      summary="$(python3 scripts/verify_evidence.py summarize-audit --log "$log" 2>/dev/null || echo '{}')"
+      ;;
+  esac
+  python3 scripts/verify_evidence.py record --evidence "$EVIDENCE" --step "$name" \
+    --exit-code "$code" --log "$log" --summary-json "$summary" >/dev/null 2>&1 || true
+  if [ "$code" -ne 0 ]; then
+    tail -n 120 "$log" >&2 || true
+    fail "step failed: $name (log $log)"
+  fi
+  echo "[verify] $name: passed"
+}
+
+echo "[verify] pinned oracle build/check"
+[ -f reference/pi/package.json ] || fail "reference/pi missing"
+run_step oracle ./scripts/oracle-build.sh
+
+echo "[verify] build (.NET, warnings as errors)"
+run_step build dotnet build PiSharp.slnx -v q --nologo -warnaserror
+
+echo "[verify] isolation self-test"
+run_step isolation python3 scripts/check-isolation.py
+
+echo "[verify] .NET unit + architecture tests (isolated)"
+run_step dotnet-tests python3 scripts/isolated-run.py -- dotnet test PiSharp.slnx --no-build --nologo -v q
+
+echo "[verify] conformance + verification tests (isolated)"
+run_step conformance-tests python3 scripts/isolated-run.py -- \
+  python3 scripts/run_conformance_tests.py --json-out "$CONFORMANCE_JSON"
+
+echo "[verify] spec links and self-containment"
+run_step specs python3 scripts/isolated-run.py -- python3 scripts/check-specs.py
+
+if [ "$FINAL" = "1" ]; then
+  echo "[verify] final: no TODO/FIXME/stub markers in production/tests/spec"
+  run_step final-markers python3 scripts/check-stub-markers.py
+  echo "[verify] final: matrix statuses"
+  if [ "$APPROVED_PARTIAL" = "1" ]; then
+    run_step final-matrix python3 scripts/check-matrix-final.py --approved-partial
+  else
+    run_step final-matrix python3 scripts/check-matrix-final.py --full
+  fi
+  echo "[verify] final: cold-read audit record"
+  run_step final-audit python3 scripts/check-audit.py
+fi
+
+python3 scripts/verify_evidence.py complete --evidence "$EVIDENCE" --status passed
+echo "[verify] current-run evidence"
+python3 scripts/verify_evidence.py check --evidence "$EVIDENCE" --mode "$MODE"
+
+if [ "$FINAL" = "1" ]; then
+  if [ "$APPROVED_PARTIAL" = "1" ]; then
+    echo "[verify] PASS (final, approved partial delivery — NOT full behavioural parity)"
+  else
+    echo "[verify] PASS (final, full behavioural parity)"
+  fi
+else
+  echo "[verify] PASS"
+fi

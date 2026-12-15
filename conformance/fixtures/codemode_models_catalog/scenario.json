@@ -1,0 +1,110 @@
+{
+  "category": "codemode",
+  "files": {},
+  "steps": [
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--no-session",
+        "--mode",
+        "json",
+        "--tools",
+        "+codemode",
+        "Run"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "index": 0,
+                        "id": "call_1",
+                        "type": "function",
+                        "function": {
+                          "name": "codemode",
+                          "arguments": "{\"code\": \"text((await models.getModelsOfType(\\\"chat\\\", \\\"stub\\\")).map((m) => m.id).join(\\\",\\\"));\\ntext((await models.getModelOfType(\\\"chat\\\", \\\"stub\\\", \\\"test-model\\\")).id);\\ntext(JSON.stringify(await models.getAvailableOfType(\\\"image\\\", \\\"stub\\\")));\\ntext(JSON.stringify(await models.getModelOfType(\\\"chat\\\", \\\"stub\\\", \\\"missing\\\")));\"}"
+                        }
+                      }
+                    ]
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "tool_calls"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Done"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

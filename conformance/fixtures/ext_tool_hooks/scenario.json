@@ -1,0 +1,275 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/hooks.ts": "\nimport { Type } from \"typebox\";\nexport default function (pi) {\n  const log = (t, d) => pi.appendEntry(t, d);\n  pi.registerTool({\n    name: \"ext_ret\", label: \"Ret\", description: \"Returns data\",\n    outputSchema: Type.Object({ a: Type.Number() }),\n    parameters: Type.Object({}),\n    async execute() {\n      log(\"ext_ret_run\", {});\n      return { content: [{ type: \"text\", text: \"orig\" }], details: { n: 1 }, structuredContent: { a: 1 } };\n    },\n  });\n  pi.registerTool({\n    name: \"ext_block\", label: \"Block\", description: \"Should be blocked\",\n    parameters: Type.Object({}),\n    async execute() { log(\"ext_block_run\", { bad: true }); return { content: [{ type: \"text\", text: \"ran\" }], details: {} }; },\n  });\n  pi.registerTool({\n    name: \"ext_hookerr\", label: \"HookErr\", description: \"Triggers hook error\",\n    parameters: Type.Object({}),\n    async execute() { log(\"ext_hookerr_run\", {}); return { content: [{ type: \"text\", text: \"ran\" }], details: {} }; },\n  });\n  pi.on(\"tool_call\", (e) => {\n    log(\"tool_call\", { name: e.toolName, input: e.input });\n    if (e.toolName === \"ext_block\") return { block: true, reason: \"blocked by hook\", terminate: true };\n    if (e.toolName === \"ext_hookerr\") throw new Error(\"hook failed\");\n    return undefined;\n  });\n  pi.on(\"tool_result\", (e) => {\n    log(\"tool_result\", { name: e.toolName, isError: e.isError, structured: e.structuredContent, details: e.details, text: e.content?.[0]?.text });\n    if (e.toolName === \"ext_ret\") {\n      return {\n        content: [{ type: \"text\", text: \"modified\" }],\n        details: { modified: true },\n        structuredContent: { a: 2 },\n        isError: false,\n        usage: { input: 3, output: 4, cacheRead: 0, cacheWrite: 0, totalTokens: 7, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },\n      };\n    }\n    return undefined;\n  });\n}\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "--mode",
+        "json",
+        "Run ret"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "index": 0,
+                        "id": "call_1",
+                        "type": "function",
+                        "function": {
+                          "name": "ext_ret",
+                          "arguments": "{}"
+                        }
+                      }
+                    ]
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "tool_calls"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Done ret"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "--mode",
+        "json",
+        "Run block"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "index": 0,
+                        "id": "call_1",
+                        "type": "function",
+                        "function": {
+                          "name": "ext_block",
+                          "arguments": "{}"
+                        }
+                      }
+                    ]
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "tool_calls"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "--mode",
+        "json",
+        "Run hookerr"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "tool_calls": [
+                      {
+                        "index": 0,
+                        "id": "call_1",
+                        "type": "function",
+                        "function": {
+                          "name": "ext_hookerr",
+                          "arguments": "{}"
+                        }
+                      }
+                    ]
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "tool_calls"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        },
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "After hookerr"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

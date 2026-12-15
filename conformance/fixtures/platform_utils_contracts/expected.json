@@ -1,0 +1,627 @@
+{
+  "exit_code": 0,
+  "output": {
+    "customShell": [
+      {
+        "result": {
+          "args": [
+            "-s"
+          ],
+          "commandTransport": "stdin",
+          "shell": "d:/WINNT/System32/BASH.EXE"
+        },
+        "shell": "d:/WINNT/System32/BASH.EXE",
+        "spawnCalls": 0,
+        "systemRoot": "D:\\WinNT\\"
+      },
+      {
+        "result": {
+          "args": [
+            "-s"
+          ],
+          "commandTransport": "stdin",
+          "shell": "D:\\WinNT\\Sysnative\\bash.exe"
+        },
+        "shell": "D:\\WinNT\\Sysnative\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": "D:\\WinNT"
+      },
+      {
+        "result": {
+          "args": [
+            "-s"
+          ],
+          "commandTransport": "stdin",
+          "shell": "E:\\Windows\\System32\\bash.exe"
+        },
+        "shell": "E:\\Windows\\System32\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": null
+      },
+      {
+        "result": {
+          "args": [
+            "-c",
+            ": \"${PI_BASH_COMMAND?pi: the command was not passed in PI_BASH_COMMAND}\"; eval -- \"unset PI_BASH_COMMAND; $PI_BASH_COMMAND\""
+          ],
+          "commandTransport": "env",
+          "shell": "D:\\Git\\bin\\bash.exe"
+        },
+        "shell": "D:\\Git\\bin\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": "D:\\WinNT"
+      },
+      {
+        "result": {
+          "args": [
+            "-c",
+            ": \"${PI_BASH_COMMAND?pi: the command was not passed in PI_BASH_COMMAND}\"; eval -- \"unset PI_BASH_COMMAND; $PI_BASH_COMMAND\""
+          ],
+          "commandTransport": "env",
+          "shell": "E:\\Windows\\System32\\bash.exe"
+        },
+        "shell": "E:\\Windows\\System32\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": "D:\\WinNT"
+      },
+      {
+        "result": {
+          "args": [
+            "-c",
+            ": \"${PI_BASH_COMMAND?pi: the command was not passed in PI_BASH_COMMAND}\"; eval -- \"unset PI_BASH_COMMAND; $PI_BASH_COMMAND\""
+          ],
+          "commandTransport": "env",
+          "shell": "C:\\Windows\\System32\\bash.exe"
+        },
+        "shell": "C:\\Windows\\System32\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": "WinNT"
+      },
+      {
+        "result": {
+          "args": [
+            "-c",
+            ": \"${PI_BASH_COMMAND?pi: the command was not passed in PI_BASH_COMMAND}\"; eval -- \"unset PI_BASH_COMMAND; $PI_BASH_COMMAND\""
+          ],
+          "commandTransport": "env",
+          "shell": "C:\\Program Files\\Git\\bin\\bash.exe"
+        },
+        "shell": "C:\\Program Files\\Git\\bin\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": null
+      },
+      {
+        "result": {
+          "args": [
+            "-c",
+            ": \"${PI_BASH_COMMAND?pi: the command was not passed in PI_BASH_COMMAND}\"; eval -- \"unset PI_BASH_COMMAND; $PI_BASH_COMMAND\""
+          ],
+          "commandTransport": "env",
+          "shell": "C:\\msys64\\usr\\bin\\bash"
+        },
+        "shell": "C:\\msys64\\usr\\bin\\bash",
+        "spawnCalls": 0,
+        "systemRoot": null
+      },
+      {
+        "result": {
+          "args": [
+            "-c"
+          ],
+          "shell": "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\bash.exe"
+        },
+        "shell": "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": null
+      },
+      {
+        "result": {
+          "args": [
+            "-c"
+          ],
+          "shell": "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\\bash.exe"
+        },
+        "shell": "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\\bash.exe",
+        "spawnCalls": 0,
+        "systemRoot": null
+      },
+      {
+        "result": {
+          "args": [
+            "-c"
+          ],
+          "shell": "C:\\Program Files\\Git\\usr\\bin\\dash.exe"
+        },
+        "shell": "C:\\Program Files\\Git\\usr\\bin\\dash.exe",
+        "spawnCalls": 0,
+        "systemRoot": null
+      },
+      {
+        "result": {
+          "args": [
+            "-c"
+          ],
+          "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe"
+        },
+        "shell": "C:\\Program Files\\PowerShell\\7\\pwsh.exe",
+        "spawnCalls": 0,
+        "systemRoot": null
+      }
+    ],
+    "gitShell": [
+      {
+        "name": "git_on_path",
+        "result": {
+          "args": [
+            "-c",
+            ": \"${PI_BASH_COMMAND?pi: the command was not passed in PI_BASH_COMMAND}\"; eval -- \"unset PI_BASH_COMMAND; $PI_BASH_COMMAND\""
+          ],
+          "commandTransport": "env",
+          "shell": "G:\\Programmi Aggiuntivi\\Git\\bin\\bash.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "git.exe"
+          ],
+          [
+            "G:\\Programmi Aggiuntivi\\Git\\cmd\\git.exe",
+            "var",
+            "GIT_SHELL_PATH"
+          ]
+        ]
+      },
+      {
+        "name": "programfiles_first",
+        "result": {
+          "args": [
+            "-c",
+            ": \"${PI_BASH_COMMAND?pi: the command was not passed in PI_BASH_COMMAND}\"; eval -- \"unset PI_BASH_COMMAND; $PI_BASH_COMMAND\""
+          ],
+          "commandTransport": "env",
+          "shell": "C:\\Program Files\\Git\\bin\\bash.exe"
+        },
+        "spawnCalls": []
+      },
+      {
+        "name": "no_shell_path",
+        "result": {
+          "args": [
+            "-s"
+          ],
+          "commandTransport": "stdin",
+          "shell": "C:\\Windows\\System32\\bash.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "git.exe"
+          ],
+          [
+            "G:\\Programmi Aggiuntivi\\Git\\cmd\\git.exe",
+            "var",
+            "GIT_SHELL_PATH"
+          ],
+          [
+            "where",
+            "bash.exe"
+          ]
+        ]
+      },
+      {
+        "name": "outside_layout",
+        "result": {
+          "args": [
+            "-s"
+          ],
+          "commandTransport": "stdin",
+          "shell": "C:\\Windows\\System32\\bash.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "git.exe"
+          ],
+          [
+            "G:\\Programmi Aggiuntivi\\Git\\cmd\\git.exe",
+            "var",
+            "GIT_SHELL_PATH"
+          ],
+          [
+            "where",
+            "bash.exe"
+          ]
+        ]
+      },
+      {
+        "name": "missing_launcher",
+        "result": {
+          "args": [
+            "-s"
+          ],
+          "commandTransport": "stdin",
+          "shell": "C:\\Windows\\System32\\bash.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "git.exe"
+          ],
+          [
+            "G:\\Programmi Aggiuntivi\\Git\\cmd\\git.exe",
+            "var",
+            "GIT_SHELL_PATH"
+          ],
+          [
+            "where",
+            "bash.exe"
+          ]
+        ]
+      },
+      {
+        "name": "no_bash",
+        "result": {
+          "error": "No bash shell found. Options:\n  1. Install Git for Windows: https://git-scm.com/download/win\n  2. Add your bash to PATH (Cygwin, MSYS2, etc.)\n  3. Set shellPath in settings.json\n\nSearched Git Bash in:\n  C:\\Program Files\\Git\\bin\\bash.exe\n  C:\\Program Files (x86)\\Git\\bin\\bash.exe\n  the Git for Windows installation of git.exe on PATH"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "git.exe"
+          ],
+          [
+            "where",
+            "bash.exe"
+          ]
+        ]
+      }
+    ],
+    "misc": {
+      "sanitize": [
+        {
+          "input": "a\u0000b\bc\td\ne\rf\u001fg￹h￻z",
+          "output": "abc\td\ne\rfghz"
+        },
+        {
+          "input": "plain",
+          "output": "plain"
+        }
+      ]
+    },
+    "paths": {
+      "comparison": {
+        "linuxEqual": false,
+        "linuxWithin": [
+          true,
+          true,
+          true,
+          false,
+          true
+        ],
+        "winDiffer": false,
+        "winEqual": true,
+        "winKeys": [
+          "c:\\users\\me\\.agents\\skills",
+          "c:\\users\\me\\.agents\\skills"
+        ],
+        "winWithin": [
+          true,
+          false,
+          true,
+          true
+        ]
+      },
+      "cwdRelative": [
+        "..config/AGENTS.md",
+        null,
+        "sub/file.txt",
+        "/other/file.txt"
+      ],
+      "linkUrl": [
+        "https://pi.dev/",
+        "mailto:a@b.c",
+        "file://<PROJ>/platform_note.md",
+        null
+      ],
+      "local": [
+        {
+          "input": "my-package",
+          "local": true
+        },
+        {
+          "input": "./foo",
+          "local": true
+        },
+        {
+          "input": "file:///tmp/foo",
+          "local": true
+        },
+        {
+          "input": "npm:package",
+          "local": false
+        },
+        {
+          "input": "git://repo",
+          "local": false
+        },
+        {
+          "input": "https://example.com",
+          "local": false
+        },
+        {
+          "input": "github:a/b",
+          "local": false
+        },
+        {
+          "input": "builtin:x",
+          "local": false
+        }
+      ],
+      "normalize": [
+        "/home/me",
+        "/home/me/file.txt",
+        "~draft.md",
+        "padded"
+      ],
+      "resolve": [
+        "/tmp/pi-paths-cwd/~draft.md",
+        "/tmp/pi-paths-cwd/subdir/file.txt",
+        "/tmp/pi-paths-cwd/subdir/file.txt",
+        "/tmp/pi-paths-cwd/file with spaces.txt"
+      ],
+      "shorten": [
+        "~",
+        "~/project",
+        "/home/me2/project",
+        "/home/Me/project",
+        "~/etc/passwd",
+        "home/me/project",
+        "/home/me/project",
+        "~\\project",
+        "~\\folder"
+      ],
+      "windowsShellPaths": [
+        {
+          "input": "/c/Users/example/project",
+          "output": "C:\\Users\\example\\project"
+        },
+        {
+          "input": "/cygdrive/d/work",
+          "output": "D:\\work"
+        },
+        {
+          "input": "/mnt/e/source",
+          "output": "E:\\source"
+        },
+        {
+          "input": "/c",
+          "output": "C:\\"
+        },
+        {
+          "input": "C:/Users/example",
+          "output": "C:/Users/example"
+        },
+        {
+          "input": "C:\\Users\\example",
+          "output": "C:\\Users\\example"
+        },
+        {
+          "input": "//server/share/file",
+          "output": "//server/share/file"
+        },
+        {
+          "input": "/c/Users\\example",
+          "output": "/c/Users\\example"
+        },
+        {
+          "input": "relative/file",
+          "output": "relative/file"
+        },
+        {
+          "input": "/tmp/file",
+          "output": "/tmp/file"
+        }
+      ]
+    },
+    "powerShell": [
+      {
+        "name": "pwsh_on_path",
+        "result": {
+          "args": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ],
+          "shell": "E:\\Tools\\pwsh.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "pwsh.exe"
+          ]
+        ]
+      },
+      {
+        "name": "programfiles_pwsh7",
+        "result": {
+          "args": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ],
+          "shell": "D:\\Applications\\PowerShell\\7\\pwsh.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "pwsh.exe"
+          ]
+        ]
+      },
+      {
+        "name": "winps_on_path",
+        "result": {
+          "args": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ],
+          "shell": "E:\\Tools\\powershell.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "pwsh.exe"
+          ],
+          [
+            "where",
+            "powershell.exe"
+          ]
+        ]
+      },
+      {
+        "name": "systemroot_fallback",
+        "result": {
+          "args": [
+            "-NoProfile",
+            "-NonInteractive",
+            "-ExecutionPolicy",
+            "Bypass",
+            "-Command"
+          ],
+          "shell": "E:\\WinNT\\System32\\WindowsPowerShell\\v1.0\\powershell.exe"
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "pwsh.exe"
+          ],
+          [
+            "where",
+            "powershell.exe"
+          ]
+        ]
+      },
+      {
+        "name": "missing",
+        "result": {
+          "error": "No PowerShell executable found. Install PowerShell or add powershell.exe/pwsh.exe to PATH."
+        },
+        "spawnCalls": [
+          [
+            "where",
+            "pwsh.exe"
+          ],
+          [
+            "where",
+            "powershell.exe"
+          ]
+        ]
+      },
+      {
+        "name": "non_windows",
+        "result": {
+          "error": "The powershell tool is only available on Windows."
+        },
+        "spawnCalls": []
+      }
+    ],
+    "unixShell": [
+      {
+        "name": "bin_bash",
+        "result": {
+          "args": [
+            "-c"
+          ],
+          "shell": "/bin/bash"
+        },
+        "spawnCalls": []
+      },
+      {
+        "name": "bash_on_path",
+        "result": {
+          "args": [
+            "-c"
+          ],
+          "shell": "/usr/local/bin/bash"
+        },
+        "spawnCalls": [
+          [
+            "which",
+            "bash"
+          ]
+        ]
+      },
+      {
+        "name": "fallback_sh",
+        "result": {
+          "args": [
+            "-c"
+          ],
+          "shell": "sh"
+        },
+        "spawnCalls": [
+          [
+            "which",
+            "bash"
+          ]
+        ]
+      },
+      {
+        "name": "custom_missing",
+        "result": {
+          "error": "Custom shell path not found: /missing/bash"
+        },
+        "spawnCalls": []
+      }
+    ],
+    "wsl": [
+      {
+        "name": "distro",
+        "procReads": 0,
+        "value": true
+      },
+      {
+        "name": "interop",
+        "procReads": 0,
+        "value": true
+      },
+      {
+        "name": "wsl_env",
+        "procReads": 0,
+        "value": true
+      },
+      {
+        "name": "kernel",
+        "procReads": 1,
+        "value": true
+      },
+      {
+        "name": "plain",
+        "procReads": 1,
+        "value": false
+      },
+      {
+        "name": "read_error",
+        "procReads": 1,
+        "value": false
+      },
+      {
+        "name": "win32",
+        "procReads": 0,
+        "value": false
+      },
+      {
+        "name": "darwin",
+        "procReads": 0,
+        "value": false
+      }
+    ]
+  },
+  "stderr": ""
+}

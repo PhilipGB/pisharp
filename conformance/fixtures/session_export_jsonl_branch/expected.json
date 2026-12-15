@@ -1,0 +1,142 @@
+{
+  "exit_code": 0,
+  "output": {
+    "endsWithNewline": true,
+    "path": "nested/out.jsonl",
+    "records": [
+      {
+        "cwd": "<PROJ>",
+        "id": "export-session",
+        "timestamp": "<ISO>",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "2026-01-01T00:00:01.000Z",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "2026-01-01T00:00:02.000Z",
+        "type": "thinking_level_change"
+      },
+      {
+        "id": "<ID3>",
+        "message": {
+          "content": [
+            {
+              "text": "Hi",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": 1767225603000
+        },
+        "parentId": "<ID2>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID4>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Hello",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": 1767225604000,
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 1,
+            "output": 1,
+            "totalTokens": 2
+          }
+        },
+        "parentId": "<ID3>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID5>",
+        "label": "checkpoint",
+        "parentId": "<ID4>",
+        "targetId": "<ID4>",
+        "timestamp": "2026-01-01T00:00:05.000Z",
+        "type": "label"
+      },
+      {
+        "customType": "state",
+        "data": {
+          "x": 1
+        },
+        "id": "<ID6>",
+        "parentId": "<ID5>",
+        "timestamp": "2026-01-01T00:00:06.000Z",
+        "type": "custom"
+      },
+      {
+        "id": "<ID7>",
+        "message": {
+          "content": [
+            {
+              "text": "Branch B",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": 1767225609000
+        },
+        "parentId": "<ID6>",
+        "timestamp": "2026-01-01T00:00:09.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID8>",
+        "message": {
+          "content": [
+            {
+              "text": "On B",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": 1767225610000
+        },
+        "parentId": "<ID7>",
+        "timestamp": "2026-01-01T00:00:10.000Z",
+        "type": "message"
+      },
+      {
+        "customType": "pi.share",
+        "data": {
+          "note": "trailing"
+        },
+        "id": "<ID9>",
+        "parentId": "<ID8>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      }
+    ]
+  },
+  "stderr": ""
+}

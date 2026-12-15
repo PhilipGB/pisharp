@@ -1,0 +1,812 @@
+{
+  "category": "chord",
+  "probe": "chord",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "schema_str_annot",
+        "kind": "schema",
+        "source": {
+          "type": "string",
+          "minLength": 2,
+          "description": "hi"
+        },
+        "path": "x"
+      },
+      {
+        "name": "schema_obj",
+        "kind": "schema",
+        "source": {
+          "type": "object",
+          "properties": {
+            "b": {
+              "type": "integer"
+            },
+            "a": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "b",
+            "a"
+          ],
+          "additionalProperties": false
+        },
+        "path": "o"
+      },
+      {
+        "name": "schema_bytes",
+        "kind": "schema",
+        "source": {
+          "type": "bytes",
+          "minLength": 1,
+          "maxLength": 4,
+          "title": "t"
+        },
+        "path": "b"
+      },
+      {
+        "name": "schema_unknown_kw",
+        "kind": "schema",
+        "source": {
+          "type": "string",
+          "foo": 1
+        },
+        "path": "u"
+      },
+      {
+        "name": "schema_type_bad",
+        "kind": "schema",
+        "source": {
+          "type": "undefined"
+        },
+        "path": "t"
+      },
+      {
+        "name": "schema_arg_open",
+        "kind": "schema",
+        "closed": true,
+        "source": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            }
+          }
+        },
+        "path": "arg"
+      },
+      {
+        "name": "schema_arg_closed",
+        "kind": "schema",
+        "closed": true,
+        "source": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "a"
+          ],
+          "additionalProperties": false
+        },
+        "path": "arg"
+      },
+      {
+        "name": "schema_enum",
+        "kind": "schema",
+        "source": {
+          "type": "string",
+          "enum": [
+            "b",
+            "a",
+            "C"
+          ]
+        },
+        "path": "e"
+      },
+      {
+        "name": "schema_data_sort",
+        "kind": "schema",
+        "source": {
+          "type": "string",
+          "default": {
+            "z": 1,
+            "a": [
+              2,
+              1
+            ]
+          }
+        },
+        "path": "d"
+      },
+      {
+        "name": "schema_bytes_bad_bound",
+        "kind": "schema",
+        "source": {
+          "type": "bytes",
+          "minLength": -1
+        },
+        "path": "bb"
+      },
+      {
+        "name": "schema_bool_true",
+        "kind": "schema",
+        "source": true,
+        "path": "bt"
+      },
+      {
+        "name": "schema_not_obj",
+        "kind": "schema",
+        "source": 3,
+        "path": "no"
+      },
+      {
+        "name": "fp_str",
+        "kind": "schemaFp",
+        "source": {
+          "type": "string"
+        },
+        "path": "x"
+      },
+      {
+        "name": "fp_obj",
+        "kind": "schemaFp",
+        "source": {
+          "type": "object",
+          "properties": {
+            "a": {
+              "type": "integer"
+            },
+            "b": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "a"
+          ],
+          "additionalProperties": false
+        },
+        "path": "x"
+      },
+      {
+        "name": "fp_arr",
+        "kind": "schemaFp",
+        "source": {
+          "type": "array",
+          "items": {
+            "anyOf": [
+              {
+                "type": "string",
+                "const": "a"
+              }
+            ]
+          }
+        },
+        "path": "x"
+      },
+      {
+        "name": "fp_map",
+        "kind": "schemaFp",
+        "source": {
+          "type": "object",
+          "patternProperties": {
+            "^.*$": {
+              "type": "string"
+            }
+          }
+        },
+        "path": "x"
+      },
+      {
+        "name": "counter",
+        "kind": "contract",
+        "contractKind": "local",
+        "declaration": {
+          "version": 1,
+          "params": {
+            "name": {
+              "type": "string"
+            }
+          },
+          "members": {
+            "count": {
+              "type": "integer"
+            },
+            "inc": {
+              "method": {
+                "args": {
+                  "type": "object",
+                  "properties": {
+                    "by": {
+                      "type": "integer"
+                    }
+                  },
+                  "required": [
+                    "by"
+                  ],
+                  "additionalProperties": false
+                },
+                "result": {
+                  "type": "integer"
+                }
+              }
+            },
+            "clear": {
+              "method": {}
+            },
+            "changed": {
+              "event": {
+                "type": "string"
+              }
+            },
+            "items": {
+              "followed": {
+                "type": "object",
+                "properties": {
+                  "rows": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    }
+                  },
+                  "moreAfter": {
+                    "type": "boolean"
+                  }
+                },
+                "required": [
+                  "rows",
+                  "moreAfter"
+                ],
+                "additionalProperties": false
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "notes",
+        "kind": "contract",
+        "contractKind": "remote",
+        "declaration": {
+          "version": 2,
+          "params": {
+            "session": {
+              "type": "string"
+            }
+          },
+          "state": {
+            "title": {
+              "type": "string"
+            },
+            "list": {
+              "followed": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "methods": {
+            "add": {
+              "method": {
+                "args": {
+                  "type": "object",
+                  "properties": {
+                    "text": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "text"
+                  ],
+                  "additionalProperties": false
+                },
+                "result": {
+                  "type": "integer"
+                }
+              }
+            },
+            "clear": {
+              "method": {}
+            }
+          },
+          "events": {
+            "changed": {
+              "type": "string"
+            }
+          },
+          "ticks": {
+            "write": {
+              "label": {
+                "namespace": "app",
+                "key": "tickWrite",
+                "params": []
+              },
+              "gives": [
+                "add",
+                "clear"
+              ]
+            },
+            "export": {}
+          }
+        }
+      },
+      {
+        "name": "Bad",
+        "kind": "contract",
+        "contractKind": "local",
+        "declaration": {
+          "version": 1,
+          "params": {},
+          "members": {}
+        }
+      },
+      {
+        "name": "ok",
+        "kind": "contract",
+        "contractKind": "local",
+        "declaration": {
+          "version": 0,
+          "params": {},
+          "members": {}
+        }
+      },
+      {
+        "name": "ok",
+        "kind": "contract",
+        "contractKind": "local",
+        "declaration": {
+          "version": 1,
+          "params": {},
+          "members": {
+            "release": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      {
+        "name": "ok",
+        "kind": "contract",
+        "contractKind": "remote",
+        "declaration": {
+          "version": 1,
+          "params": {},
+          "state": {},
+          "methods": {},
+          "events": {},
+          "ticks": {
+            "t": {
+              "gives": [
+                "nope"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "ok",
+        "kind": "contract",
+        "contractKind": "remote",
+        "declaration": {
+          "version": 1,
+          "params": {},
+          "state": {},
+          "methods": {},
+          "events": {},
+          "ticks": {
+            "a": {
+              "gives": [
+                "b"
+              ]
+            },
+            "b": {
+              "gives": [
+                "a"
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "ok",
+        "kind": "contract",
+        "contractKind": "local",
+        "declaration": {
+          "version": 1,
+          "params": {},
+          "members": {
+            "changed": {
+              "event": {
+                "type": "bytes"
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "ok",
+        "kind": "contract",
+        "contractKind": "local",
+        "declaration": {
+          "version": 1,
+          "params": {
+            "x": {
+              "type": "number"
+            }
+          },
+          "members": {}
+        }
+      },
+      {
+        "name": "ok",
+        "kind": "contract",
+        "contractKind": "local",
+        "declaration": {
+          "version": 1,
+          "params": {},
+          "members": {
+            "m": {
+              "method": {
+                "args": {
+                  "type": "object",
+                  "properties": {
+                    "a": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "err_invalid",
+        "kind": "error",
+        "op": "invalid",
+        "reason": "args",
+        "message": "bad args",
+        "details": {
+          "path": "/a"
+        }
+      },
+      {
+        "name": "err_forbidden",
+        "kind": "error",
+        "op": "forbidden",
+        "message": "no",
+        "details": {
+          "why": "x"
+        }
+      },
+      {
+        "name": "err_plugin",
+        "kind": "error",
+        "op": "plugin",
+        "code": "mine",
+        "message": "boom",
+        "details": [
+          1,
+          2
+        ]
+      },
+      {
+        "name": "err_open_chord",
+        "kind": "error",
+        "op": "openFailure",
+        "thrownKind": "chord",
+        "reason": "forbidden",
+        "message": "denied",
+        "label": "open"
+      },
+      {
+        "name": "err_open_other",
+        "kind": "error",
+        "op": "openFailure",
+        "thrownKind": "error",
+        "message": "oops",
+        "label": "lab"
+      },
+      {
+        "name": "delta_set",
+        "kind": "deltaApply",
+        "target": {
+          "a": 1,
+          "s": "hi",
+          "xs": [
+            1,
+            2
+          ]
+        },
+        "batches": [
+          [
+            [
+              "s",
+              [
+                "a"
+              ],
+              2
+            ],
+            [
+              "a",
+              [
+                "s"
+              ],
+              "!"
+            ],
+            [
+              "t",
+              [
+                "s"
+              ],
+              1
+            ],
+            [
+              "p",
+              [
+                "xs"
+              ],
+              1,
+              1,
+              [
+                3,
+                4
+              ]
+            ],
+            [
+              "d",
+              [
+                "a"
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_m",
+        "kind": "deltaApply",
+        "target": {
+          "xs": [
+            "a",
+            "b",
+            "c"
+          ]
+        },
+        "batches": [
+          [
+            [
+              "m",
+              [
+                "xs"
+              ],
+              [
+                2,
+                0,
+                1
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_r",
+        "kind": "deltaApply",
+        "target": {
+          "a": 1
+        },
+        "batches": [
+          [
+            [
+              "s",
+              [
+                "a"
+              ],
+              5
+            ]
+          ],
+          [
+            [
+              "r",
+              {
+                "b": 2
+              }
+            ],
+            [
+              "s",
+              [
+                "b"
+              ],
+              3
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_multi",
+        "kind": "deltaApply",
+        "target": {
+          "o": {
+            "n": 1,
+            "xs": [
+              1
+            ]
+          }
+        },
+        "batches": [
+          [
+            [
+              "s",
+              [
+                "o",
+                "n"
+              ],
+              2
+            ],
+            [
+              "p",
+              [
+                "o",
+                "xs"
+              ],
+              1,
+              0,
+              [
+                2
+              ]
+            ]
+          ],
+          [
+            [
+              "s",
+              [
+                "o",
+                "n"
+              ],
+              3
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_unsafe",
+        "kind": "deltaApply",
+        "target": {},
+        "batches": [
+          [
+            [
+              "s",
+              [
+                "__proto__",
+                "x"
+              ],
+              1
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_missing",
+        "kind": "deltaApply",
+        "target": {},
+        "batches": [
+          [
+            [
+              "s",
+              [
+                "a",
+                "b"
+              ],
+              1
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_bad_perm",
+        "kind": "deltaApply",
+        "target": {
+          "xs": [
+            1,
+            2
+          ]
+        },
+        "batches": [
+          [
+            [
+              "m",
+              [
+                "xs"
+              ],
+              [
+                0,
+                0
+              ]
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_unknown_verb",
+        "kind": "deltaApply",
+        "target": {},
+        "batches": [
+          [
+            [
+              "z"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_array_oob",
+        "kind": "deltaApply",
+        "target": {
+          "xs": [
+            1
+          ]
+        },
+        "batches": [
+          [
+            [
+              "s",
+              [
+                "xs",
+                3
+              ],
+              1
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_append_num",
+        "kind": "deltaApply",
+        "target": {
+          "n": 1
+        },
+        "batches": [
+          [
+            [
+              "a",
+              [
+                "n"
+              ],
+              "x"
+            ]
+          ]
+        ]
+      },
+      {
+        "name": "delta_mixed",
+        "kind": "deltaMixed",
+        "target": {
+          "a": 1,
+          "b": {
+            "c": 2
+          }
+        },
+        "ops": [
+          [
+            "s",
+            [
+              "a"
+            ],
+            9
+          ],
+          [
+            "d",
+            [
+              "b",
+              "c"
+            ]
+          ]
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,69 @@
+{
+  "category": "rpc",
+  "agent_files": {
+    "sessions/pre.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"label-session\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"model_change\", \"id\": \"ee000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n{\"type\": \"thinking_level_change\", \"id\": \"ee000002\", \"parentId\": \"ee000001\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"thinkingLevel\": \"off\"}\n{\"type\": \"message\", \"id\": \"ee000003\", \"parentId\": \"ee000002\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"First question\"}], \"timestamp\": 1767225603000}}\n{\"type\": \"message\", \"id\": \"ee000004\", \"parentId\": \"ee000003\", \"timestamp\": \"2026-01-01T00:00:04.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"First answer\"}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 10, \"output\": 2, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 12, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"stop\", \"timestamp\": 1767225604000}}\n{\"type\": \"label\", \"id\": \"ee000005\", \"parentId\": \"ee000004\", \"timestamp\": \"2026-01-01T00:00:05.000Z\", \"targetId\": \"ee000004\", \"label\": \"checkpoint\"}\n{\"type\": \"custom\", \"id\": \"ee000006\", \"parentId\": \"ee000005\", \"timestamp\": \"2026-01-01T00:00:06.000Z\", \"customType\": \"state\", \"data\": {\"counter\": 1}}\n{\"type\": \"context_edit\", \"id\": \"ee000007\", \"parentId\": \"ee000006\", \"timestamp\": \"2026-01-01T00:00:07.000Z\", \"targetId\": \"ee000003\", \"replacement\": {\"content\": [{\"type\": \"text\", \"text\": \"Edited question\"}]}}\n{\"type\": \"custom_message\", \"id\": \"ee000008\", \"parentId\": \"ee000007\", \"timestamp\": \"2026-01-01T00:00:08.000Z\", \"customType\": \"note\", \"content\": \"Custom note\", \"display\": true}\n{\"type\": \"branch_summary\", \"id\": \"ee000009\", \"parentId\": \"ee000008\", \"timestamp\": \"2026-01-01T00:00:09.000Z\", \"fromId\": \"ee000004\", \"summary\": \"Branch summary\"}\n{\"type\": \"usage\", \"id\": \"ee00000a\", \"parentId\": \"ee000009\", \"timestamp\": \"2026-01-01T00:00:10.000Z\", \"kind\": \"summarization\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 5, \"output\": 1, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 6, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}}\n{\"type\": \"session_info\", \"id\": \"ee00000b\", \"parentId\": \"ee00000a\", \"timestamp\": \"2026-01-01T00:00:11.000Z\", \"name\": \"Named session\"}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--session",
+    "{AGENT}/sessions/pre.jsonl",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "e1",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "e1"
+      }
+    },
+    {
+      "send": {
+        "id": "e2",
+        "type": "get_tree"
+      },
+      "until": {
+        "type": "response",
+        "id": "e2"
+      }
+    },
+    {
+      "send": {
+        "id": "e3",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "e3"
+      }
+    },
+    {
+      "send": {
+        "id": "e4",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "e4"
+      }
+    },
+    {
+      "send": {
+        "id": "e5",
+        "type": "get_session_stats"
+      },
+      "until": {
+        "type": "response",
+        "id": "e5"
+      }
+    }
+  ]
+}

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <AssemblyName>PiSharp.Tui</AssemblyName>
+    <RootNamespace>PiSharp.Tui</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../PiSharp.Core/PiSharp.Core.csproj" />
+  </ItemGroup>
+</Project>

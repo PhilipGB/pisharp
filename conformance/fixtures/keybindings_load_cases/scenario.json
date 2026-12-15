@@ -1,0 +1,59 @@
+{
+  "category": "keybindings",
+  "probe": "keybindings",
+  "probe_input": {
+    "op": "load",
+    "cases": [
+      {
+        "name": "missing",
+        "content": null,
+        "getKeys": [
+          "app.exit",
+          "tui.editor.undo"
+        ]
+      },
+      {
+        "name": "merge",
+        "content": "{\"$schema\": \"https://pi.dev/x\", \"cursorUp\": [\"up\", \"ctrl+p\"], \"expandTools\": \"ctrl+x\", \"selectConfirm\": \"enter\", \"interrupt\": \"ctrl+x\", \"unknown.action\": \"alt+z\"}",
+        "getKeys": [
+          "tui.editor.cursorUp",
+          "app.tools.expand",
+          "tui.select.confirm",
+          "app.interrupt",
+          "unknown.action",
+          "tui.editor.undo"
+        ]
+      },
+      {
+        "name": "new-wins",
+        "content": "{\"expandTools\": \"ctrl+x\", \"app.tools.expand\": \"ctrl+y\"}",
+        "getKeys": [
+          "app.tools.expand"
+        ]
+      },
+      {
+        "name": "invalid-json",
+        "content": "{\"app.exit\": [\"ctrl+q\"],}",
+        "getKeys": [
+          "app.exit"
+        ]
+      },
+      {
+        "name": "array-root",
+        "content": "[]",
+        "getKeys": [
+          "app.exit"
+        ]
+      },
+      {
+        "name": "invalid-values",
+        "content": "{\"app.exit\": [\"ctrl+q\", \"ctrl+ctrl+q\", \"bogus\"], \"app.clear\": [\"ctrl+n\"], \"bad\": \"nope\"}",
+        "getKeys": [
+          "app.exit",
+          "app.clear",
+          "bad"
+        ]
+      }
+    ]
+  }
+}

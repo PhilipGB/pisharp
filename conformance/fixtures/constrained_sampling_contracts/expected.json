@@ -1,0 +1,785 @@
+{
+  "exit_code": 0,
+  "output": {
+    "get_params_invalid_strict": {
+      "error": "allOf schemas are unsupported"
+    },
+    "get_params_strict_false": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "get_params_strict_null": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "get_params_strict_true": {
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "text"
+        ],
+        "type": "object"
+      }
+    },
+    "grammar_blank_variants": {
+      "error": "Tool \"blank\" cannot use grammar constrained sampling: no supported grammar variant was provided."
+    },
+    "grammar_input_missing": {
+      "error": "Grammar tool call \"g\" requires argument \"text\" to be a string."
+    },
+    "grammar_input_number": {
+      "error": "Grammar tool call \"g\" requires argument \"text\" to be a string."
+    },
+    "grammar_input_string": {
+      "value": "hello\nworld"
+    },
+    "grammar_lark_blank_regex_ok": {
+      "value": {
+        "definition": "^x$",
+        "format": "regex",
+        "inputProperty": "text"
+      }
+    },
+    "grammar_lark_wins": {
+      "value": {
+        "definition": "start: /hello/",
+        "format": "lark",
+        "inputProperty": "text"
+      }
+    },
+    "grammar_no_variants_key": {
+      "error": "Cannot read properties of undefined (reading 'openai_lark')"
+    },
+    "grammar_none": {
+      "value": null
+    },
+    "grammar_other_type": {
+      "value": null
+    },
+    "grammar_props_empty": {
+      "value": {}
+    },
+    "grammar_props_error": {
+      "error": "Tool \"bad\" cannot use grammar constrained sampling: grammar constrained sampling requires an object parameter schema."
+    },
+    "grammar_props_mixed": {
+      "value": {
+        "a": "text",
+        "b": "code"
+      }
+    },
+    "grammar_props_unsupported": {
+      "value": {}
+    },
+    "grammar_regex_only": {
+      "value": {
+        "definition": "^b+$",
+        "format": "regex",
+        "inputProperty": "text"
+      }
+    },
+    "grammar_schema_missing_prop": {
+      "error": "Tool \"g4\" cannot use grammar constrained sampling: grammar constrained sampling requires a properties entry for text."
+    },
+    "grammar_schema_no_required": {
+      "error": "Tool \"g2\" cannot use grammar constrained sampling: grammar constrained sampling requires exactly one required string property."
+    },
+    "grammar_schema_nonstring_prop": {
+      "error": "Tool \"g5\" cannot use grammar constrained sampling: grammar constrained sampling property text must have type string."
+    },
+    "grammar_schema_not_object": {
+      "error": "Tool \"g1\" cannot use grammar constrained sampling: grammar constrained sampling requires an object parameter schema."
+    },
+    "grammar_schema_required_two": {
+      "error": "Tool \"g3\" cannot use grammar constrained sampling: grammar constrained sampling requires exactly one required string property."
+    },
+    "grammar_stream_basic": {
+      "results": [
+        {
+          "value": "{\"text\":\"hel"
+        },
+        {
+          "value": "lo\\n\\\"\\\\é𝄞"
+        },
+        {
+          "value": "more\"}"
+        },
+        {
+          "value": null
+        }
+      ],
+      "state": {
+        "closed": true,
+        "input": "hello\n\"\\é𝄞more",
+        "started": true
+      }
+    },
+    "grammar_stream_closed_different": {
+      "results": [
+        {
+          "value": "{\"text\":\"ab"
+        },
+        {
+          "value": "c\"}"
+        },
+        {
+          "error": "grammar tool input for property \"text\" changed after it was closed"
+        }
+      ],
+      "state": {
+        "closed": true,
+        "input": "abc",
+        "started": true
+      }
+    },
+    "grammar_stream_empty_append": {
+      "results": [
+        {
+          "value": null
+        },
+        {
+          "value": "{\"text\":\"\"}"
+        },
+        {
+          "value": null
+        },
+        {
+          "error": "grammar tool input for property \"text\" changed after it was closed"
+        }
+      ],
+      "state": {
+        "closed": true,
+        "input": "",
+        "started": true
+      }
+    },
+    "grammar_stream_no_final": {
+      "results": [
+        {
+          "value": "{\"text\":\"\"}"
+        }
+      ],
+      "state": {
+        "closed": true,
+        "input": "",
+        "started": true
+      }
+    },
+    "grammar_stream_nonmonotonic": {
+      "results": [
+        {
+          "value": "{\"text\":\"ab"
+        },
+        {
+          "error": "grammar tool input for property \"text\" changed non-monotonically"
+        },
+        {
+          "value": "\"}"
+        }
+      ],
+      "state": {
+        "closed": true,
+        "input": "ab",
+        "started": true
+      }
+    },
+    "grammar_stream_split_close": {
+      "results": [
+        {
+          "value": null
+        },
+        {
+          "value": "{\"input text\":\"a"
+        },
+        {
+          "value": "\"}"
+        }
+      ],
+      "state": {
+        "closed": true,
+        "input": "a",
+        "started": true
+      }
+    },
+    "grammar_unsupported": {
+      "value": null
+    },
+    "prefers_grammar": {
+      "value": false
+    },
+    "prefers_none": {
+      "value": false
+    },
+    "prefers_other_type": {
+      "value": false
+    },
+    "prefers_prefer": {
+      "value": true
+    },
+    "prefers_require": {
+      "value": false
+    },
+    "resolve_strict_grammar": {
+      "value": null
+    },
+    "resolve_strict_none": {
+      "value": null
+    },
+    "resolve_strict_other_value_invalid": {
+      "value": null
+    },
+    "resolve_strict_other_value_valid": {
+      "value": true
+    },
+    "resolve_strict_prefer_invalid": {
+      "value": null
+    },
+    "resolve_strict_prefer_ok": {
+      "value": true
+    },
+    "resolve_strict_prefer_predicate_fallback": {
+      "value": null
+    },
+    "resolve_strict_prefer_unsupported": {
+      "value": null
+    },
+    "resolve_strict_require_invalid": {
+      "error": "Tool \"broken\" requires JSON-schema constrained sampling, but allOf schemas are unsupported."
+    },
+    "resolve_strict_require_predicate": {
+      "error": "Tool \"minimal\" requires JSON-schema constrained sampling, but minimum: 1 is unsupported."
+    },
+    "resolve_strict_require_unsupported": {
+      "error": "Tool \"t\" requires JSON-schema constrained sampling, but strict tools are unsupported."
+    },
+    "rmessages_function_replay_custom_id_mismatch": {
+      "value": [
+        {
+          "arguments": "{\"path\":\"a.txt\"}",
+          "call_id": "call_1",
+          "name": "read",
+          "status": "completed",
+          "type": "function_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": "done",
+          "type": "function_call_output"
+        }
+      ]
+    },
+    "rmessages_function_replay_same_model": {
+      "value": [
+        {
+          "arguments": "{\"path\":\"a.txt\"}",
+          "call_id": "call_1",
+          "id": "fc_1",
+          "name": "read",
+          "status": "completed",
+          "type": "function_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": "done",
+          "type": "function_call_output"
+        },
+        {
+          "call_id": "call_1",
+          "output": "No result provided",
+          "type": "function_call_output"
+        }
+      ]
+    },
+    "rmessages_grammar_replay_bad_args": {
+      "error": "Grammar tool call \"sample_tool\" requires argument \"payload\" to be a string."
+    },
+    "rmessages_grammar_replay_different_model": {
+      "value": [
+        {
+          "call_id": "call_1",
+          "input": "abc",
+          "name": "sample_tool",
+          "status": "completed",
+          "type": "custom_tool_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": "done",
+          "type": "custom_tool_call_output"
+        }
+      ]
+    },
+    "rmessages_grammar_replay_foreign_provider": {
+      "value": [
+        {
+          "call_id": "call_1",
+          "input": "abc",
+          "name": "sample_tool",
+          "status": "completed",
+          "type": "custom_tool_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": "done",
+          "type": "custom_tool_call_output"
+        }
+      ]
+    },
+    "rmessages_grammar_replay_image_tool_result": {
+      "value": [
+        {
+          "call_id": "call_1",
+          "id": "ctc_1",
+          "input": "abc",
+          "name": "sample_tool",
+          "status": "completed",
+          "type": "custom_tool_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": [
+            {
+              "text": "img",
+              "type": "input_text"
+            },
+            {
+              "detail": "auto",
+              "image_url": "data:image/png;base64,aGk=",
+              "type": "input_image"
+            }
+          ],
+          "type": "custom_tool_call_output"
+        }
+      ]
+    },
+    "rmessages_grammar_replay_no_args": {
+      "error": "Grammar tool call \"sample_tool\" requires argument \"payload\" to be a string."
+    },
+    "rmessages_grammar_replay_no_grammar_map": {
+      "value": [
+        {
+          "arguments": "{\"payload\":\"abc\"}",
+          "call_id": "call_1",
+          "name": "sample_tool",
+          "status": "completed",
+          "type": "function_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": "done",
+          "type": "function_call_output"
+        }
+      ]
+    },
+    "rmessages_grammar_replay_output_not_mapped": {
+      "value": [
+        {
+          "arguments": "{\"payload\":\"abc\"}",
+          "call_id": "call_1",
+          "name": "sample_tool",
+          "status": "completed",
+          "type": "function_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": "done",
+          "type": "function_call_output"
+        }
+      ]
+    },
+    "rmessages_grammar_replay_same_model": {
+      "value": [
+        {
+          "call_id": "call_1",
+          "id": "ctc_1",
+          "input": "abc",
+          "name": "sample_tool",
+          "status": "completed",
+          "type": "custom_tool_call"
+        },
+        {
+          "call_id": "call_1",
+          "output": "done",
+          "type": "custom_tool_call_output"
+        }
+      ]
+    },
+    "rtools_basic": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_grammar_disabled": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_grammar_disabled_default_strict": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": true,
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_grammar_invalid": {
+      "error": "Tool \"grammar_tool\" cannot use grammar constrained sampling: no supported grammar variant was provided."
+    },
+    "rtools_grammar_lark": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "format": {
+            "definition": "start: /[a-z]+/",
+            "syntax": "lark",
+            "type": "grammar"
+          },
+          "name": "sample_tool",
+          "type": "custom"
+        }
+      ]
+    },
+    "rtools_grammar_regex": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "format": {
+            "definition": "^[0-9]+$",
+            "syntax": "regex",
+            "type": "grammar"
+          },
+          "name": "sample_tool",
+          "type": "custom"
+        }
+      ]
+    },
+    "rtools_strict_default_false": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_strict_default_true": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": true,
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_strict_default_true_no_support": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_strict_prefer": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": true,
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_strict_prefer_invalid": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "properties": {
+              "a": {
+                "allOf": [],
+                "type": "string"
+              }
+            },
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_strict_prefer_unsupported": {
+      "value": [
+        {
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "type": "function"
+        }
+      ]
+    },
+    "rtools_strict_require_unsupported": {
+      "error": "Tool \"sample_tool\" requires JSON-schema constrained sampling, but strict tools are unsupported."
+    },
+    "rtools_tool_search_result": {
+      "value": [
+        {
+          "defer_loading": true,
+          "description": "Sample tool",
+          "name": "sample_tool",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "text"
+            ],
+            "type": "object"
+          },
+          "strict": false,
+          "type": "function"
+        },
+        {
+          "defer_loading": true,
+          "description": "Sample tool",
+          "format": {
+            "definition": "start: /[a-z]+/",
+            "syntax": "lark",
+            "type": "grammar"
+          },
+          "name": "grammar_tool",
+          "type": "custom"
+        }
+      ]
+    },
+    "strict_additional_schema": {
+      "error": "schema-valued or true additionalProperties is unsupported"
+    },
+    "strict_additional_true": {
+      "error": "schema-valued or true additionalProperties is unsupported"
+    },
+    "strict_allof": {
+      "error": "allOf schemas are unsupported"
+    },
+    "strict_anyof_array_branch": {
+      "error": "object and array unions are unsupported"
+    },
+    "strict_anyof_bool_branch": {
+      "error": "boolean schemas are unsupported"
+    },
+    "strict_anyof_empty": {
+      "error": "anyOf must contain at least one schema"
+    },
+    "strict_anyof_nested_invalid": {
+      "error": "allOf schemas are unsupported"
+    },
+    "strict_anyof_object_branch": {
+      "error": "object and array unions are unsupported"
+    },
+    "strict_bare_const": {
+      "error": "schemas without a type are unsupported"
+    },
+    "strict_bool_items": {
+      "error": "boolean schemas are unsupported"
+    },
+    "strict_defs": {
+      "error": "$defs schemas are unsupported"
+    },
+    "strict_ifs": {
+      "error": "if schemas are unsupported"
+    },
+    "strict_nested_ok": {
+      "error": "schemas without a type are unsupported"
+    },
+    "strict_no_type": {
+      "error": "schemas without a type are unsupported"
+    },
+    "strict_not": {
+      "error": "not schemas are unsupported"
+    },
+    "strict_nullable_no_wrap": {
+      "error": "schemas without a type are unsupported"
+    },
+    "strict_oneof": {
+      "error": "oneOf schemas are unsupported"
+    },
+    "strict_patternprops": {
+      "error": "patternProperties schemas are unsupported"
+    },
+    "strict_predicate_object": {
+      "error": "format: \"weird\" is unsupported"
+    },
+    "strict_predicate_scalar": {
+      "error": "minimum: 1 is unsupported"
+    },
+    "strict_properties_not_map": {
+      "error": "object properties must be a schema map"
+    },
+    "strict_property_bool": {
+      "error": "boolean schemas are unsupported"
+    },
+    "strict_props_nonobject_type": {
+      "error": "properties require type object"
+    },
+    "strict_ref": {
+      "error": "$ref schemas are unsupported"
+    },
+    "strict_required_nonstring": {
+      "error": "object required must be a string array"
+    },
+    "strict_required_not_array": {
+      "error": "object required must be a string array"
+    },
+    "strict_required_unknown": {
+      "error": "required contains an unknown property"
+    },
+    "strict_root_array": {
+      "error": "root schema must have type object"
+    },
+    "strict_root_bool": {
+      "error": "root schema must have type object"
+    },
+    "strict_tuple_items": {
+      "error": "tuple schemas are unsupported"
+    }
+  },
+  "stderr": ""
+}

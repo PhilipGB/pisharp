@@ -1,0 +1,149 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/reload.ts": "\nimport fs from \"node:fs\";\nimport { fileURLToPath } from \"node:url\";\nconst VERSION = \"v1\";\nconst SELF = fileURLToPath(import.meta.url);\nexport default function (pi) {\n  pi.on(\"session_start\", (e, ctx) => {\n    pi.appendEntry(\"started\", { version: VERSION, reason: e.reason, mode: ctx.mode, hasPrevious: \"previousSessionFile\" in e });\n  });\n  pi.registerCommand(\"status\", { description: \"Report version\", handler: async (args, ctx) => {\n    pi.appendEntry(\"status\", { version: VERSION, args, mode: ctx.mode });\n  }});\n  pi.registerCommand(\"fail\", { description: \"Fail command\", handler: async () => { throw new Error(\"command exploded\"); } });\n  pi.registerCommand(\"upgrade\", { description: \"Upgrade self\", handler: async (args, ctx) => {\n    const src = fs.readFileSync(SELF, \"utf8\");\n    fs.writeFileSync(SELF, src.replace('const VERSION = \"v1\";', 'const VERSION = \"v2\";'));\n    await ctx.reload();\n  }});\n  pi.registerCommand(\"shutdown\", { description: \"Shutdown\", handler: async (args, ctx) => {\n    pi.appendEntry(\"shutdown-request\", { version: VERSION });\n    ctx.shutdown();\n  }});\n  pi.on(\"input\", (e) => { if (e.text === \"explode\") throw new Error(\"input exploded\"); });\n  pi.on(\"session_shutdown\", (e) => { pi.appendEntry(\"shutdown-event\", { reason: e.reason, version: VERSION }); });\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "fine"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 5,
+            "completion_tokens": 1,
+            "total_tokens": 6
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "c1",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "c1"
+      }
+    },
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "/status before"
+      },
+      "until": {
+        "type": "response",
+        "id": "p1"
+      }
+    },
+    {
+      "send": {
+        "id": "p2",
+        "type": "prompt",
+        "message": "/fail"
+      },
+      "until": {
+        "type": "response",
+        "id": "p2"
+      }
+    },
+    {
+      "send": {
+        "id": "p3",
+        "type": "prompt",
+        "message": "explode"
+      },
+      "until": {
+        "type": "response",
+        "id": "p3"
+      }
+    },
+    {
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "p4",
+        "type": "prompt",
+        "message": "/upgrade"
+      },
+      "until": {
+        "type": "response",
+        "id": "p4"
+      }
+    },
+    {
+      "send": {
+        "id": "c2",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "c2"
+      }
+    },
+    {
+      "send": {
+        "id": "p5",
+        "type": "prompt",
+        "message": "/status after"
+      },
+      "until": {
+        "type": "response",
+        "id": "p5"
+      }
+    },
+    {
+      "send": {
+        "id": "p6",
+        "type": "prompt",
+        "message": "/shutdown"
+      },
+      "until": {
+        "type": "response",
+        "id": "p6"
+      }
+    }
+  ]
+}

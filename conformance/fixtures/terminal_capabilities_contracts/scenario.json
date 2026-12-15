@@ -1,0 +1,7 @@
+{
+  "category": "terminal",
+  "probe": "terminal-capabilities",
+  "probe_input": {
+    "op": "suite"
+  }
+}

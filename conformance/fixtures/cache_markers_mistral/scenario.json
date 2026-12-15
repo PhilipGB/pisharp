@@ -1,0 +1,79 @@
+{
+  "category": "caching",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "mistral-conversations",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "mistral-large-latest",
+            "name": "Mistral Large",
+            "reasoning": false,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "mistral-large-latest",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "id": "cmpl_1",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "content": "Hello"
+              }
+            }
+          ]
+        },
+        {
+          "id": "cmpl_1",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "content": " world"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ],
+  "env": {
+    "PI_CACHE_RETENTION": "long"
+  }
+}

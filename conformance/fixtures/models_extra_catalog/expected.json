@@ -1,0 +1,3879 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "builtin": {
+          "imageCounts": {
+            "openrouter": 77,
+            "radius": 11
+          },
+          "imageProviders": [
+            "openrouter",
+            "radius"
+          ],
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "jev-latest",
+              "kind": "chat",
+              "model": null,
+              "provider": "typesafe"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "chat",
+              "model": {
+                "api": "openai-responses",
+                "baseUrl": "https://api.openai.com/v1",
+                "compat": {
+                  "supportsAdditionalTools": true,
+                  "supportsExplicitPromptCacheMode": true,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsOpenAIGrammarTools": true,
+                  "supportsStrictMode": true,
+                  "supportsToolSearch": true
+                },
+                "contextWindow": 272000,
+                "cost": {
+                  "cacheRead": 0.01,
+                  "cacheWrite": 0.125,
+                  "input": 0.1,
+                  "output": 0.5,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.02,
+                      "cacheWrite": 0.25,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0.75
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "maxPerRequest": 1500,
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  },
+                  "maxRequestBytes": 536870912
+                },
+                "maxTokens": 128000,
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "high": "high",
+                  "low": "low",
+                  "max": "max",
+                  "medium": "medium",
+                  "minimal": null,
+                  "off": "none",
+                  "xhigh": "xhigh"
+                },
+                "type": "chat"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "google/gemini-3-pro-image",
+              "kind": "chat",
+              "model": {
+                "api": "openai-completions",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "compat": {
+                  "sendSessionAffinityHeaders": true,
+                  "supportsStrictMode": true,
+                  "thinkingFormat": "openrouter"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0.2,
+                  "cacheWrite": 0.375,
+                  "input": 2,
+                  "output": 12
+                },
+                "id": "google/gemini-3-pro-image",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "maxTokens": 32768,
+                "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
+                "provider": "openrouter",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "off": null
+                },
+                "type": "chat"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "nope",
+              "kind": "chat",
+              "model": null,
+              "provider": "openrouter"
+            },
+            {
+              "id": "black-forest-labs/flux.2-pro",
+              "kind": "image",
+              "model": {
+                "api": "openrouter-images",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "imageOutput": 7.324219,
+                  "input": 0,
+                  "output": 0
+                },
+                "id": "black-forest-labs/flux.2-pro",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "name": "Black Forest Labs: FLUX.2 Pro",
+                "output": [
+                  "image"
+                ],
+                "provider": "openrouter",
+                "type": "image"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "google/gemini-3-pro-image",
+              "kind": "image",
+              "model": {
+                "api": "openrouter-chat-images",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "cost": {
+                  "cacheRead": 0.2,
+                  "cacheWrite": 0.375,
+                  "imageOutput": 120,
+                  "input": 2,
+                  "output": 12
+                },
+                "id": "google/gemini-3-pro-image",
+                "input": [
+                  "image",
+                  "text"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
+                "output": [
+                  "image",
+                  "text"
+                ],
+                "provider": "openrouter",
+                "type": "image"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "flux-3-image",
+              "kind": "image",
+              "model": {
+                "api": "pi-image",
+                "baseUrl": "https://radius.pi.dev/v1",
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "imageOutput": 9.82,
+                  "input": 0,
+                  "output": 0,
+                  "perImage": {
+                    "bySize": {
+                      "1.5k": 0.07,
+                      "1k": 0.048,
+                      "2k": 0.1,
+                      "4k": 0.607,
+                      "768": 0.041
+                    },
+                    "default": 0.048
+                  }
+                },
+                "enabled": true,
+                "id": "flux-3-image",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "lab": "Black Forest Labs",
+                "name": "FLUX 3 Image",
+                "output": [
+                  "image"
+                ],
+                "provider": "radius",
+                "providers": [
+                  {
+                    "credential": "radius",
+                    "id": "openrouter",
+                    "name": "OpenRouter",
+                    "source": "radius"
+                  }
+                ],
+                "type": "image"
+              },
+              "provider": "radius"
+            },
+            {
+              "id": "jev-latest",
+              "kind": "image",
+              "model": null,
+              "provider": "typesafe"
+            },
+            {
+              "id": "jev-latest",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.typesafe.ai/v1/",
+                "compat": {
+                  "imageInput": "assets",
+                  "sendImageOptInHeader": true
+                },
+                "contextWindow": 64000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0
+                },
+                "id": "jev-latest",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "typesafe",
+                "type": "classifier"
+              },
+              "provider": "typesafe"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.openai.com/v1",
+                "contextWindow": 922000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "type": "classifier"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "microsoft-decision-1",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 32768,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "microsoft-decision-1",
+                "input": [
+                  "text"
+                ],
+                "name": "Microsoft-Decision-1",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "gpt-6-luna-decisions",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 872000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "gpt-6-luna-decisions",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna Decisions",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "@cf/cloudflare/clef",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "images"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "id": "@cf/cloudflare/clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Clef",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "assets"
+                },
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev-1.13",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "compat": {
+                  "imageInput": "state-image-urls",
+                  "sendImageOptInHeader": false
+                },
+                "contextWindow": 262144,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev-1.13",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "TypeSafe: Jev 1.13",
+                "provider": "openrouter",
+                "type": "classifier"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "clef",
+              "kind": "classifier",
+              "model": {
+                "api": "pi-decision",
+                "baseUrl": "https://radius.pi.dev/v1",
+                "contextWindow": 65537,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "enabled": true,
+                "id": "clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "lab": "Cloudflare",
+                "name": "Clef",
+                "provider": "radius",
+                "providers": [
+                  {
+                    "credential": "radius",
+                    "id": "openrouter",
+                    "name": "OpenRouter",
+                    "source": "radius"
+                  }
+                ],
+                "type": "classifier"
+              },
+              "provider": "radius"
+            },
+            {
+              "id": "decision-models/baseten-elephant-9b-latest",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://inference.baseten.co/v1",
+                "compat": {
+                  "imageInput": "state-image-urls",
+                  "sendImageOptInHeader": false
+                },
+                "contextWindow": 16384,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.035,
+                  "output": 0
+                },
+                "id": "decision-models/baseten-elephant-9b-latest",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "elephant-1",
+                "provider": "baseten",
+                "type": "classifier"
+              },
+              "provider": "baseten"
+            },
+            {
+              "id": "typesafe-ai/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://ai-gateway.vercel.sh/typesafe/v1",
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe-ai/jev",
+                "input": [
+                  "text"
+                ],
+                "name": "Jev",
+                "provider": "vercel-ai-gateway",
+                "type": "classifier"
+              },
+              "provider": "vercel-ai-gateway"
+            },
+            {
+              "id": "missing",
+              "kind": "classifier",
+              "model": null,
+              "provider": "typesafe"
+            },
+            {
+              "id": "google/gemini-3-pro-image",
+              "kind": "imageLegacy",
+              "model": {
+                "api": "openrouter-chat-images",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "cost": {
+                  "cacheRead": 0.2,
+                  "cacheWrite": 0.375,
+                  "imageOutput": 120,
+                  "input": 2,
+                  "output": 12
+                },
+                "id": "google/gemini-3-pro-image",
+                "input": [
+                  "image",
+                  "text"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
+                "output": [
+                  "image",
+                  "text"
+                ],
+                "provider": "openrouter",
+                "type": "image"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "flux-3-image",
+              "kind": "imageLegacy",
+              "model": {
+                "api": "pi-image",
+                "baseUrl": "https://radius.pi.dev/v1",
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "imageOutput": 9.82,
+                  "input": 0,
+                  "output": 0,
+                  "perImage": {
+                    "bySize": {
+                      "1.5k": 0.07,
+                      "1k": 0.048,
+                      "2k": 0.1,
+                      "4k": 0.607,
+                      "768": 0.041
+                    },
+                    "default": 0.048
+                  }
+                },
+                "enabled": true,
+                "id": "flux-3-image",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "lab": "Black Forest Labs",
+                "name": "FLUX 3 Image",
+                "output": [
+                  "image"
+                ],
+                "provider": "radius",
+                "providers": [
+                  {
+                    "credential": "radius",
+                    "id": "openrouter",
+                    "name": "OpenRouter",
+                    "source": "radius"
+                  }
+                ],
+                "type": "image"
+              },
+              "provider": "radius"
+            },
+            {
+              "id": "missing",
+              "kind": "imageLegacy",
+              "model": null,
+              "provider": "openrouter"
+            }
+          ]
+        },
+        "name": "catalog-basic",
+        "runtime": {
+          "available": [],
+          "counts": {
+            "all": 1888,
+            "chat": 1693,
+            "classifier": 107,
+            "image": 88
+          },
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "jev-latest",
+              "kind": "chat",
+              "model": null,
+              "provider": "typesafe"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "chat",
+              "model": {
+                "api": "openai-responses",
+                "baseUrl": "https://api.openai.com/v1",
+                "compat": {
+                  "supportsAdditionalTools": true,
+                  "supportsExplicitPromptCacheMode": true,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsOpenAIGrammarTools": true,
+                  "supportsStrictMode": true,
+                  "supportsToolSearch": true
+                },
+                "contextWindow": 272000,
+                "cost": {
+                  "cacheRead": 0.01,
+                  "cacheWrite": 0.125,
+                  "input": 0.1,
+                  "output": 0.5,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.02,
+                      "cacheWrite": 0.25,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0.75
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "maxPerRequest": 1500,
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  },
+                  "maxRequestBytes": 536870912
+                },
+                "maxTokens": 128000,
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "high": "high",
+                  "low": "low",
+                  "max": "max",
+                  "medium": "medium",
+                  "minimal": null,
+                  "off": "none",
+                  "xhigh": "xhigh"
+                },
+                "type": "chat"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "google/gemini-3-pro-image",
+              "kind": "chat",
+              "model": {
+                "api": "openai-completions",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "compat": {
+                  "sendSessionAffinityHeaders": true,
+                  "supportsStrictMode": true,
+                  "thinkingFormat": "openrouter"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0.2,
+                  "cacheWrite": 0.375,
+                  "input": 2,
+                  "output": 12
+                },
+                "id": "google/gemini-3-pro-image",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "maxTokens": 32768,
+                "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
+                "provider": "openrouter",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "off": null
+                },
+                "type": "chat"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "nope",
+              "kind": "chat",
+              "model": null,
+              "provider": "openrouter"
+            },
+            {
+              "id": "black-forest-labs/flux.2-pro",
+              "kind": "image",
+              "model": {
+                "api": "openrouter-images",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "imageOutput": 7.324219,
+                  "input": 0,
+                  "output": 0
+                },
+                "id": "black-forest-labs/flux.2-pro",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "name": "Black Forest Labs: FLUX.2 Pro",
+                "output": [
+                  "image"
+                ],
+                "provider": "openrouter",
+                "type": "image"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "google/gemini-3-pro-image",
+              "kind": "image",
+              "model": {
+                "api": "openrouter-chat-images",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "cost": {
+                  "cacheRead": 0.2,
+                  "cacheWrite": 0.375,
+                  "imageOutput": 120,
+                  "input": 2,
+                  "output": 12
+                },
+                "id": "google/gemini-3-pro-image",
+                "input": [
+                  "image",
+                  "text"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
+                "output": [
+                  "image",
+                  "text"
+                ],
+                "provider": "openrouter",
+                "type": "image"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "flux-3-image",
+              "kind": "image",
+              "model": {
+                "api": "pi-image",
+                "baseUrl": "https://radius.pi.dev/v1",
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "imageOutput": 9.82,
+                  "input": 0,
+                  "output": 0,
+                  "perImage": {
+                    "bySize": {
+                      "1.5k": 0.07,
+                      "1k": 0.048,
+                      "2k": 0.1,
+                      "4k": 0.607,
+                      "768": 0.041
+                    },
+                    "default": 0.048
+                  }
+                },
+                "enabled": true,
+                "id": "flux-3-image",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "lab": "Black Forest Labs",
+                "name": "FLUX 3 Image",
+                "output": [
+                  "image"
+                ],
+                "provider": "radius",
+                "providers": [
+                  {
+                    "credential": "radius",
+                    "id": "openrouter",
+                    "name": "OpenRouter",
+                    "source": "radius"
+                  }
+                ],
+                "type": "image"
+              },
+              "provider": "radius"
+            },
+            {
+              "id": "jev-latest",
+              "kind": "image",
+              "model": null,
+              "provider": "typesafe"
+            },
+            {
+              "id": "jev-latest",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.typesafe.ai/v1/",
+                "compat": {
+                  "imageInput": "assets",
+                  "sendImageOptInHeader": true
+                },
+                "contextWindow": 64000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0
+                },
+                "id": "jev-latest",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "typesafe",
+                "type": "classifier"
+              },
+              "provider": "typesafe"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.openai.com/v1",
+                "contextWindow": 922000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "type": "classifier"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "microsoft-decision-1",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 32768,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "microsoft-decision-1",
+                "input": [
+                  "text"
+                ],
+                "name": "Microsoft-Decision-1",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "gpt-6-luna-decisions",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 872000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "gpt-6-luna-decisions",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna Decisions",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "@cf/cloudflare/clef",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "images"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "id": "@cf/cloudflare/clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Clef",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "assets"
+                },
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev-1.13",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "compat": {
+                  "imageInput": "state-image-urls",
+                  "sendImageOptInHeader": false
+                },
+                "contextWindow": 262144,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev-1.13",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "TypeSafe: Jev 1.13",
+                "provider": "openrouter",
+                "type": "classifier"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "clef",
+              "kind": "classifier",
+              "model": {
+                "api": "pi-decision",
+                "baseUrl": "https://radius.pi.dev/v1",
+                "contextWindow": 65537,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "enabled": true,
+                "id": "clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "lab": "Cloudflare",
+                "name": "Clef",
+                "provider": "radius",
+                "providers": [
+                  {
+                    "credential": "radius",
+                    "id": "openrouter",
+                    "name": "OpenRouter",
+                    "source": "radius"
+                  }
+                ],
+                "type": "classifier"
+              },
+              "provider": "radius"
+            },
+            {
+              "id": "decision-models/baseten-elephant-9b-latest",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://inference.baseten.co/v1",
+                "compat": {
+                  "imageInput": "state-image-urls",
+                  "sendImageOptInHeader": false
+                },
+                "contextWindow": 16384,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.035,
+                  "output": 0
+                },
+                "id": "decision-models/baseten-elephant-9b-latest",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "elephant-1",
+                "provider": "baseten",
+                "type": "classifier"
+              },
+              "provider": "baseten"
+            },
+            {
+              "id": "typesafe-ai/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://ai-gateway.vercel.sh/typesafe/v1",
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe-ai/jev",
+                "input": [
+                  "text"
+                ],
+                "name": "Jev",
+                "provider": "vercel-ai-gateway",
+                "type": "classifier"
+              },
+              "provider": "vercel-ai-gateway"
+            },
+            {
+              "id": "missing",
+              "kind": "classifier",
+              "model": null,
+              "provider": "typesafe"
+            },
+            {
+              "id": "google/gemini-3-pro-image",
+              "kind": "imageLegacy",
+              "model": {
+                "api": "openrouter-chat-images",
+                "baseUrl": "https://openrouter.ai/api/v1",
+                "cost": {
+                  "cacheRead": 0.2,
+                  "cacheWrite": 0.375,
+                  "imageOutput": 120,
+                  "input": 2,
+                  "output": 12
+                },
+                "id": "google/gemini-3-pro-image",
+                "input": [
+                  "image",
+                  "text"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "name": "Google: Nano Banana Pro (Gemini 3 Pro Image)",
+                "output": [
+                  "image",
+                  "text"
+                ],
+                "provider": "openrouter",
+                "type": "image"
+              },
+              "provider": "openrouter"
+            },
+            {
+              "id": "flux-3-image",
+              "kind": "imageLegacy",
+              "model": {
+                "api": "pi-image",
+                "baseUrl": "https://radius.pi.dev/v1",
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "imageOutput": 9.82,
+                  "input": 0,
+                  "output": 0,
+                  "perImage": {
+                    "bySize": {
+                      "1.5k": 0.07,
+                      "1k": 0.048,
+                      "2k": 0.1,
+                      "4k": 0.607,
+                      "768": 0.041
+                    },
+                    "default": 0.048
+                  }
+                },
+                "enabled": true,
+                "id": "flux-3-image",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  }
+                },
+                "lab": "Black Forest Labs",
+                "name": "FLUX 3 Image",
+                "output": [
+                  "image"
+                ],
+                "provider": "radius",
+                "providers": [
+                  {
+                    "credential": "radius",
+                    "id": "openrouter",
+                    "name": "OpenRouter",
+                    "source": "radius"
+                  }
+                ],
+                "type": "image"
+              },
+              "provider": "radius"
+            },
+            {
+              "id": "missing",
+              "kind": "imageLegacy",
+              "model": null,
+              "provider": "openrouter"
+            }
+          ]
+        }
+      },
+      {
+        "builtin": {
+          "imageCounts": {
+            "openrouter": 77,
+            "radius": 11
+          },
+          "imageProviders": [
+            "openrouter",
+            "radius"
+          ],
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "gpt-6-luna",
+              "kind": "chat",
+              "model": {
+                "api": "openai-responses",
+                "baseUrl": "https://api.openai.com/v1",
+                "compat": {
+                  "supportsAdditionalTools": true,
+                  "supportsExplicitPromptCacheMode": true,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsOpenAIGrammarTools": true,
+                  "supportsStrictMode": true,
+                  "supportsToolSearch": true
+                },
+                "contextWindow": 272000,
+                "cost": {
+                  "cacheRead": 0.01,
+                  "cacheWrite": 0.125,
+                  "input": 0.1,
+                  "output": 0.5,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.02,
+                      "cacheWrite": 0.25,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0.75
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "maxPerRequest": 1500,
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  },
+                  "maxRequestBytes": 536870912
+                },
+                "maxTokens": 128000,
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "high": "high",
+                  "low": "low",
+                  "max": "max",
+                  "medium": "medium",
+                  "minimal": null,
+                  "off": "none",
+                  "xhigh": "xhigh"
+                },
+                "type": "chat"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.openai.com/v1",
+                "contextWindow": 922000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "type": "classifier"
+              },
+              "provider": "openai"
+            }
+          ]
+        },
+        "name": "catalog-openai-oauth",
+        "runtime": {
+          "available": [
+            {
+              "api": "openai-responses",
+              "id": "chat-latest",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4.1",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4.1-mini",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o-2024-08-06",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o-2024-11-20",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o-mini",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.1",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.2",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.2-pro",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.3-codex",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4-mini",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4-nano",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4-pro",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.5",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.5-pro",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-cyber",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-luna",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-terra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-astra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-astra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-cyber",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-luna",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-luna-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-sol-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-terra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-terra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-astra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-astra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-sol-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.3-astra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.3-astra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-daybreak-blue-latest",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-daybreak-red-latest",
+              "provider": "openai",
+              "type": "chat"
+            }
+          ],
+          "counts": {
+            "all": 1888,
+            "chat": 1693,
+            "classifier": 107,
+            "image": 88
+          },
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "gpt-6-luna",
+              "kind": "chat",
+              "model": {
+                "api": "openai-responses",
+                "baseUrl": "https://api.openai.com/v1",
+                "compat": {
+                  "supportsAdditionalTools": true,
+                  "supportsExplicitPromptCacheMode": true,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsOpenAIGrammarTools": true,
+                  "supportsStrictMode": true,
+                  "supportsToolSearch": true
+                },
+                "contextWindow": 272000,
+                "cost": {
+                  "cacheRead": 0.01,
+                  "cacheWrite": 0.125,
+                  "input": 0.1,
+                  "output": 0.5,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.02,
+                      "cacheWrite": 0.25,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0.75
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "maxPerRequest": 1500,
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  },
+                  "maxRequestBytes": 536870912
+                },
+                "maxTokens": 128000,
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "high": "high",
+                  "low": "low",
+                  "max": "max",
+                  "medium": "medium",
+                  "minimal": null,
+                  "off": "none",
+                  "xhigh": "xhigh"
+                },
+                "type": "chat"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.openai.com/v1",
+                "contextWindow": 922000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "type": "classifier"
+              },
+              "provider": "openai"
+            }
+          ]
+        }
+      },
+      {
+        "builtin": {
+          "imageCounts": {
+            "openrouter": 77,
+            "radius": 11
+          },
+          "imageProviders": [
+            "openrouter",
+            "radius"
+          ],
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "gpt-6-luna",
+              "kind": "chat",
+              "model": {
+                "api": "openai-responses",
+                "baseUrl": "https://api.openai.com/v1",
+                "compat": {
+                  "supportsAdditionalTools": true,
+                  "supportsExplicitPromptCacheMode": true,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsOpenAIGrammarTools": true,
+                  "supportsStrictMode": true,
+                  "supportsToolSearch": true
+                },
+                "contextWindow": 272000,
+                "cost": {
+                  "cacheRead": 0.01,
+                  "cacheWrite": 0.125,
+                  "input": 0.1,
+                  "output": 0.5,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.02,
+                      "cacheWrite": 0.25,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0.75
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "maxPerRequest": 1500,
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  },
+                  "maxRequestBytes": 536870912
+                },
+                "maxTokens": 128000,
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "high": "high",
+                  "low": "low",
+                  "max": "max",
+                  "medium": "medium",
+                  "minimal": null,
+                  "off": "none",
+                  "xhigh": "xhigh"
+                },
+                "type": "chat"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.openai.com/v1",
+                "contextWindow": 922000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "type": "classifier"
+              },
+              "provider": "openai"
+            }
+          ]
+        },
+        "name": "catalog-openai-apikey",
+        "runtime": {
+          "available": [
+            {
+              "api": "openai-responses",
+              "id": "chat-latest",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4.1",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4.1-mini",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o-2024-08-06",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o-2024-11-20",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-4o-mini",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.1",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.2",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.2-pro",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.3-codex",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4-mini",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4-nano",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.4-pro",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.5",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.5-pro",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-cyber",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-luna",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-5.6-terra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-astra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-astra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-cyber",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-luna",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-luna-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-sol-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-terra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.1-terra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-astra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-astra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-sol",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.2-sol-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.3-astra",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-6.3-astra-healthcare",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-daybreak-blue-latest",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-responses",
+              "id": "gpt-daybreak-red-latest",
+              "provider": "openai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-decisions",
+              "id": "gpt-6-luna",
+              "provider": "openai",
+              "type": "classifier"
+            }
+          ],
+          "counts": {
+            "all": 1888,
+            "chat": 1693,
+            "classifier": 107,
+            "image": 88
+          },
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "gpt-6-luna",
+              "kind": "chat",
+              "model": {
+                "api": "openai-responses",
+                "baseUrl": "https://api.openai.com/v1",
+                "compat": {
+                  "supportsAdditionalTools": true,
+                  "supportsExplicitPromptCacheMode": true,
+                  "supportsMidConvoEffort": true,
+                  "supportsMidConvoSystemMessages": true,
+                  "supportsOpenAIGrammarTools": true,
+                  "supportsStrictMode": true,
+                  "supportsToolSearch": true
+                },
+                "contextWindow": 272000,
+                "cost": {
+                  "cacheRead": 0.01,
+                  "cacheWrite": 0.125,
+                  "input": 0.1,
+                  "output": 0.5,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.02,
+                      "cacheWrite": 0.25,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0.75
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "inputLimits": {
+                  "images": {
+                    "maxPerRequest": 1500,
+                    "resize": {
+                      "jpegQuality": 80,
+                      "maxBytes": 4718592,
+                      "maxHeight": 2000,
+                      "maxWidth": 2000
+                    }
+                  },
+                  "maxRequestBytes": 536870912
+                },
+                "maxTokens": 128000,
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "reasoning": true,
+                "thinkingLevelMap": {
+                  "high": "high",
+                  "low": "low",
+                  "max": "max",
+                  "medium": "medium",
+                  "minimal": null,
+                  "off": "none",
+                  "xhigh": "xhigh"
+                },
+                "type": "chat"
+              },
+              "provider": "openai"
+            },
+            {
+              "id": "gpt-6-luna",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.openai.com/v1",
+                "contextWindow": 922000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "id": "gpt-6-luna",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna",
+                "provider": "openai",
+                "type": "classifier"
+              },
+              "provider": "openai"
+            }
+          ]
+        }
+      },
+      {
+        "builtin": {
+          "imageCounts": {
+            "openrouter": 77,
+            "radius": 11
+          },
+          "imageProviders": [
+            "openrouter",
+            "radius"
+          ],
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "microsoft-decision-1",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 32768,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "microsoft-decision-1",
+                "input": [
+                  "text"
+                ],
+                "name": "Microsoft-Decision-1",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "gpt-6-luna-decisions",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 872000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "gpt-6-luna-decisions",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna Decisions",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            }
+          ]
+        },
+        "name": "catalog-github-oauth",
+        "runtime": {
+          "available": [
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-luna",
+              "provider": "github-copilot",
+              "type": "chat"
+            },
+            {
+              "api": "typesafe-system-one",
+              "id": "microsoft-decision-1",
+              "provider": "github-copilot",
+              "type": "classifier"
+            }
+          ],
+          "counts": {
+            "all": 1888,
+            "chat": 1693,
+            "classifier": 107,
+            "image": 88
+          },
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "microsoft-decision-1",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 32768,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "microsoft-decision-1",
+                "input": [
+                  "text"
+                ],
+                "name": "Microsoft-Decision-1",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "gpt-6-luna-decisions",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 872000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "gpt-6-luna-decisions",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna Decisions",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            }
+          ]
+        }
+      },
+      {
+        "builtin": {
+          "imageCounts": {
+            "openrouter": 77,
+            "radius": 11
+          },
+          "imageProviders": [
+            "openrouter",
+            "radius"
+          ],
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "microsoft-decision-1",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 32768,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "microsoft-decision-1",
+                "input": [
+                  "text"
+                ],
+                "name": "Microsoft-Decision-1",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "gpt-6-luna-decisions",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 872000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "gpt-6-luna-decisions",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna Decisions",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            }
+          ]
+        },
+        "name": "catalog-github-no-classifier-list",
+        "runtime": {
+          "available": [
+            {
+              "api": "openai-responses",
+              "id": "gpt-6-luna",
+              "provider": "github-copilot",
+              "type": "chat"
+            },
+            {
+              "api": "openai-decisions",
+              "id": "gpt-6-luna-decisions",
+              "provider": "github-copilot",
+              "type": "classifier"
+            },
+            {
+              "api": "typesafe-system-one",
+              "id": "microsoft-decision-1",
+              "provider": "github-copilot",
+              "type": "classifier"
+            }
+          ],
+          "counts": {
+            "all": 1888,
+            "chat": 1693,
+            "classifier": 107,
+            "image": 88
+          },
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "microsoft-decision-1",
+              "kind": "classifier",
+              "model": {
+                "api": "typesafe-system-one",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 32768,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "microsoft-decision-1",
+                "input": [
+                  "text"
+                ],
+                "name": "Microsoft-Decision-1",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            },
+            {
+              "id": "gpt-6-luna-decisions",
+              "kind": "classifier",
+              "model": {
+                "api": "openai-decisions",
+                "baseUrl": "https://api.individual.githubcopilot.com",
+                "contextWindow": 872000,
+                "cost": {
+                  "cacheRead": 0.1,
+                  "cacheWrite": 0.1,
+                  "input": 0.1,
+                  "output": 0,
+                  "tiers": [
+                    {
+                      "cacheRead": 0.2,
+                      "cacheWrite": 0.2,
+                      "input": 0.2,
+                      "inputTokensAbove": 272000,
+                      "output": 0
+                    }
+                  ]
+                },
+                "headers": {
+                  "Copilot-Integration-Id": "vscode-chat",
+                  "Editor-Plugin-Version": "copilot-chat/0.35.0",
+                  "Editor-Version": "vscode/1.107.0",
+                  "User-Agent": "GitHubCopilotChat/0.35.0"
+                },
+                "id": "gpt-6-luna-decisions",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "GPT-6 Luna Decisions",
+                "provider": "github-copilot",
+                "type": "classifier"
+              },
+              "provider": "github-copilot"
+            }
+          ]
+        }
+      },
+      {
+        "builtin": {
+          "imageCounts": {
+            "openrouter": 77,
+            "radius": 11
+          },
+          "imageProviders": [
+            "openrouter",
+            "radius"
+          ],
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "@cf/cloudflare/clef",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "images"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "id": "@cf/cloudflare/clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Clef",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "assets"
+                },
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            }
+          ]
+        },
+        "name": "catalog-cloudflare-stored",
+        "runtime": {
+          "available": [
+            {
+              "api": "openai-completions",
+              "id": "@cf/daily-co/phonellm-mini-alpha-2",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/deepseek-ai/deepseek-v4.1-flash-1017",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/google/gemma-4-26b-a4b-it",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/ibm-granite/granite-4.0-h-micro",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/meta/llama-3.3-70b-instruct-fp8-fast",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/meta/llama-4-scout-17b-16e-instruct",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/mistralai/mistral-small-3.1-24b-instruct",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/openai/gpt-oss-120b",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/openai/gpt-oss-20b",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/qwen/qwen3.8-27b",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/thinkingmachines/inkling-2-small",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/zai-org/glm-4.7-flash",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "openai-completions",
+              "id": "@cf/zai-org/glm-5.3",
+              "provider": "cloudflare-workers-ai",
+              "type": "chat"
+            },
+            {
+              "api": "cloudflare-workers-ai-system-one",
+              "id": "@cf/cloudflare/clef",
+              "provider": "cloudflare-workers-ai",
+              "type": "classifier"
+            },
+            {
+              "api": "cloudflare-workers-ai-system-one",
+              "id": "@cf/cloudflare/clef-flash",
+              "provider": "cloudflare-workers-ai",
+              "type": "classifier"
+            },
+            {
+              "api": "cloudflare-workers-ai-system-one",
+              "id": "@cf/cloudflare/clef-omni",
+              "provider": "cloudflare-workers-ai",
+              "type": "classifier"
+            },
+            {
+              "api": "cloudflare-workers-ai-system-one",
+              "id": "typesafe/jev",
+              "provider": "cloudflare-workers-ai",
+              "type": "classifier"
+            },
+            {
+              "api": "cloudflare-workers-ai-system-one",
+              "id": "typesafe/jev-1.14.0",
+              "provider": "cloudflare-workers-ai",
+              "type": "classifier"
+            }
+          ],
+          "counts": {
+            "all": 1888,
+            "chat": 1693,
+            "classifier": 107,
+            "image": 88
+          },
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "@cf/cloudflare/clef",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "images"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "id": "@cf/cloudflare/clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Clef",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "assets"
+                },
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            }
+          ]
+        }
+      },
+      {
+        "builtin": {
+          "imageCounts": {
+            "openrouter": 77,
+            "radius": 11
+          },
+          "imageProviders": [
+            "openrouter",
+            "radius"
+          ],
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "@cf/cloudflare/clef",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "images"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "id": "@cf/cloudflare/clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Clef",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "assets"
+                },
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            }
+          ]
+        },
+        "name": "catalog-cloudflare-missing-account",
+        "runtime": {
+          "available": [],
+          "counts": {
+            "all": 1888,
+            "chat": 1693,
+            "classifier": 107,
+            "image": 88
+          },
+          "providerCounts": {
+            "baseten": {
+              "all": 19,
+              "chat": 14,
+              "classifier": 5,
+              "image": 0
+            },
+            "cloudflare-workers-ai": {
+              "all": 18,
+              "chat": 13,
+              "classifier": 5,
+              "image": 0
+            },
+            "github-copilot": {
+              "all": 31,
+              "chat": 29,
+              "classifier": 2,
+              "image": 0
+            },
+            "openai": {
+              "all": 40,
+              "chat": 39,
+              "classifier": 1,
+              "image": 0
+            },
+            "opencode": {
+              "all": 90,
+              "chat": 85,
+              "classifier": 5,
+              "image": 0
+            },
+            "opencode-go": {
+              "all": 34,
+              "chat": 31,
+              "classifier": 3,
+              "image": 0
+            },
+            "openrouter": {
+              "all": 542,
+              "chat": 415,
+              "classifier": 50,
+              "image": 77
+            },
+            "radius": {
+              "all": 56,
+              "chat": 38,
+              "classifier": 7,
+              "image": 11
+            },
+            "typesafe": {
+              "all": 1,
+              "chat": 0,
+              "classifier": 1,
+              "image": 0
+            },
+            "vercel-ai-gateway": {
+              "all": 332,
+              "chat": 304,
+              "classifier": 28,
+              "image": 0
+            }
+          },
+          "samples": [
+            {
+              "id": "@cf/cloudflare/clef",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "images"
+                },
+                "contextWindow": 65536,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.24,
+                  "output": 0
+                },
+                "id": "@cf/cloudflare/clef",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Clef",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            },
+            {
+              "id": "typesafe/jev",
+              "kind": "classifier",
+              "model": {
+                "api": "cloudflare-workers-ai-system-one",
+                "baseUrl": "https://api.cloudflare.com/client/v4/accounts/{CLOUDFLARE_ACCOUNT_ID}/ai",
+                "compat": {
+                  "imageInput": "assets"
+                },
+                "contextWindow": 32000,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0.042,
+                  "output": 0
+                },
+                "id": "typesafe/jev",
+                "input": [
+                  "text",
+                  "image"
+                ],
+                "name": "Jev",
+                "provider": "cloudflare-workers-ai",
+                "type": "classifier"
+              },
+              "provider": "cloudflare-workers-ai"
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

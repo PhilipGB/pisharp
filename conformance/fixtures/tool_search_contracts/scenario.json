@@ -1,0 +1,4190 @@
+{
+  "category": "extensions",
+  "probe": "tool-search",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "metadata",
+        "op": "metadata"
+      },
+      {
+        "name": "tokenize_ascii",
+        "op": "tokenize",
+        "text": "listIssues for the GitHub_repo"
+      },
+      {
+        "name": "tokenize_plurals_camel",
+        "op": "tokenize",
+        "text": "searches queries HTTPServer"
+      },
+      {
+        "name": "tokenize_punctuation",
+        "op": "tokenize",
+        "text": "repo.issues/search:queries"
+      },
+      {
+        "name": "tokenize_chinese",
+        "op": "tokenize",
+        "text": "搜索仓库问题"
+      },
+      {
+        "name": "tokenize_japanese",
+        "op": "tokenize",
+        "text": "文書を検索"
+      },
+      {
+        "name": "tokenize_korean",
+        "op": "tokenize",
+        "text": "문서 검색"
+      },
+      {
+        "name": "tokenize_thai",
+        "op": "tokenize",
+        "text": "ค้นหาเอกสาร"
+      },
+      {
+        "name": "tokenize_russian",
+        "op": "tokenize",
+        "text": "Поиск документов"
+      },
+      {
+        "name": "tokenize_arabic",
+        "op": "tokenize",
+        "text": "البحث عن الملفات"
+      },
+      {
+        "name": "tokenize_hindi",
+        "op": "tokenize",
+        "text": "फ़ाइल खोजें"
+      },
+      {
+        "name": "tokenize_french",
+        "op": "tokenize",
+        "text": "Éléments cafés"
+      },
+      {
+        "name": "tokenize_mixed",
+        "op": "tokenize",
+        "text": "搜索GitHub_repoIssues résumé cafés"
+      },
+      {
+        "name": "tokenize_nfc",
+        "op": "tokenize",
+        "text": "CAFÉ café"
+      },
+      {
+        "name": "tokenize_empty",
+        "op": "tokenize",
+        "text": " \t，。!? 😀 "
+      },
+      {
+        "name": "tokenize_blank",
+        "op": "tokenize",
+        "text": ""
+      },
+      {
+        "name": "rank_basic_issue_8",
+        "op": "rank",
+        "query": "issue",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_basic_pull requests_8",
+        "op": "rank",
+        "query": "pull requests",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_basic_search_1",
+        "op": "rank",
+        "query": "search",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_basic_closed_8",
+        "op": "rank",
+        "query": "closed",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_basic_kubernetes_8",
+        "op": "rank",
+        "query": "kubernetes",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_basic_the_8",
+        "op": "rank",
+        "query": "the",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_basic_未知_8",
+        "op": "rank",
+        "query": "未知",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_basic_empty_8",
+        "op": "rank",
+        "query": "",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_问题",
+        "op": "rank",
+        "query": "问题",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "搜索仓库问题"
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_検索",
+        "op": "rank",
+        "query": "検索",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "文書を検索"
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_검색",
+        "op": "rank",
+        "query": "검색",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "문서 검색"
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_เอกสาร",
+        "op": "rank",
+        "query": "เอกสาร",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "ค้นหาเอกสาร"
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_документов",
+        "op": "rank",
+        "query": "документов",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "Поиск документов"
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_الملفات",
+        "op": "rank",
+        "query": "الملفات",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "البحث عن الملفات"
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_खोजें",
+        "op": "rank",
+        "query": "खोजें",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "फ़ाइल खोजें"
+          }
+        ]
+      },
+      {
+        "name": "rank_unicode_café",
+        "op": "rank",
+        "query": "café",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__github__list_issues",
+            "text": "List issues in a repository. state open or closed"
+          },
+          {
+            "name": "mcp__github__create_pull_request",
+            "text": "Open a pull request."
+          },
+          {
+            "name": "mcp__linear__search_issues",
+            "text": "Search Linear issues by text."
+          },
+          {
+            "name": "mcp__docs__search",
+            "text": "Search the documentation."
+          },
+          {
+            "name": "localized",
+            "text": "Rechercher un café"
+          }
+        ]
+      },
+      {
+        "name": "rank_namespace_text",
+        "op": "rank",
+        "query": "kubernetes",
+        "limit": 8,
+        "documents": [
+          {
+            "name": "mcp__x__run",
+            "text": "Run it.",
+            "namespaceText": "mcp__x Kubernetes cluster tools"
+          }
+        ]
+      },
+      {
+        "name": "rank_exact_thread_read",
+        "op": "rank",
+        "query": "thread_read",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans. Continue with afterPosition until hasMore is false."
+          }
+        ]
+      },
+      {
+        "name": "rank_exact_dev_app__thread_read",
+        "op": "rank",
+        "query": "dev_app__thread_read",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans. Continue with afterPosition until hasMore is false."
+          }
+        ]
+      },
+      {
+        "name": "rank_exact_mcp__dev-app__thread_read",
+        "op": "rank",
+        "query": "mcp__dev-app__thread_read",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans. Continue with afterPosition until hasMore is false."
+          }
+        ]
+      },
+      {
+        "name": "rank_exact_Thread_Read",
+        "op": "rank",
+        "query": "Thread_Read",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans. Continue with afterPosition until hasMore is false."
+          }
+        ]
+      },
+      {
+        "name": "rank_exact_read",
+        "op": "rank",
+        "query": "read",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans. Continue with afterPosition until hasMore is false."
+          }
+        ]
+      },
+      {
+        "name": "rank_name_above_mentions",
+        "op": "rank",
+        "query": "deploy",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__ci__status",
+            "text": "Deploy status: last deploy, deploy log, deploy errors."
+          },
+          {
+            "name": "mcp__ci__deploy_release",
+            "text": "Start a release of the current branch to an environment, run the migrations, switch traffic over, and wait until the new version is live and healthy."
+          }
+        ]
+      },
+      {
+        "name": "rank_peekaboo_peekaboo_app",
+        "op": "rank",
+        "query": "peekaboo app",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__peekaboo__see",
+            "text": "Capture the app window of the peekaboo app and describe the app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__menu",
+            "text": "Click a menu item of an app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__app",
+            "text": "Launch, quit, relaunch, focus, hide, or switch applications. Targets an application by name, bundle identifier, or process ID, and can wait until it is ready.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans."
+          }
+        ]
+      },
+      {
+        "name": "rank_peekaboo_open_the_peekaboo_app_tool",
+        "op": "rank",
+        "query": "open the peekaboo app tool",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__peekaboo__see",
+            "text": "Capture the app window of the peekaboo app and describe the app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__menu",
+            "text": "Click a menu item of an app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__app",
+            "text": "Launch, quit, relaunch, focus, hide, or switch applications. Targets an application by name, bundle identifier, or process ID, and can wait until it is ready.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans."
+          }
+        ]
+      },
+      {
+        "name": "rank_peekaboo_read_thread_read_state",
+        "op": "rank",
+        "query": "read thread_read state",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__peekaboo__see",
+            "text": "Capture the app window of the peekaboo app and describe the app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__menu",
+            "text": "Click a menu item of an app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__app",
+            "text": "Launch, quit, relaunch, focus, hide, or switch applications. Targets an application by name, bundle identifier, or process ID, and can wait until it is ready.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans."
+          }
+        ]
+      },
+      {
+        "name": "rank_peekaboo_describe_window",
+        "op": "rank",
+        "query": "describe window",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__peekaboo__see",
+            "text": "Capture the app window of the peekaboo app and describe the app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__menu",
+            "text": "Click a menu item of an app.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__peekaboo__app",
+            "text": "Launch, quit, relaunch, focus, hide, or switch applications. Targets an application by name, bundle identifier, or process ID, and can wait until it is ready.",
+            "namespaceText": "mcp__peekaboo Peekaboo controls macOS apps by app name."
+          },
+          {
+            "name": "mcp__app__queue_read",
+            "text": "Read a queued message of this thread."
+          },
+          {
+            "name": "mcp__dev-app__thread_read",
+            "text": "Read durable state and a paginated timeline from any thread. The default view returns user messages, assistant messages and plans."
+          }
+        ]
+      },
+      {
+        "name": "rank_cover_screenshot_window",
+        "op": "rank",
+        "query": "screenshot window",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__peekaboo__app",
+            "text": "Launch, quit, focus, or switch applications by name or bundle identifier."
+          },
+          {
+            "name": "mcp__peekaboo__see",
+            "text": "Capture the app window and describe the UI elements of the app."
+          },
+          {
+            "name": "mcp__peekaboo__window",
+            "text": "Move, resize, or close a window of an app."
+          },
+          {
+            "name": "mcp__peekaboo__image",
+            "text": "Take a screenshot of the screen, an app, or a window."
+          }
+        ]
+      },
+      {
+        "name": "rank_cover_describe_app",
+        "op": "rank",
+        "query": "describe app",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__peekaboo__app",
+            "text": "Launch, quit, focus, or switch applications by name or bundle identifier."
+          },
+          {
+            "name": "mcp__peekaboo__see",
+            "text": "Capture the app window and describe the UI elements of the app."
+          },
+          {
+            "name": "mcp__peekaboo__window",
+            "text": "Move, resize, or close a window of an app."
+          },
+          {
+            "name": "mcp__peekaboo__image",
+            "text": "Take a screenshot of the screen, an app, or a window."
+          }
+        ]
+      },
+      {
+        "name": "rank_cover_window",
+        "op": "rank",
+        "query": "window",
+        "limit": 1,
+        "documents": [
+          {
+            "name": "mcp__peekaboo__app",
+            "text": "Launch, quit, focus, or switch applications by name or bundle identifier."
+          },
+          {
+            "name": "mcp__peekaboo__see",
+            "text": "Capture the app window and describe the UI elements of the app."
+          },
+          {
+            "name": "mcp__peekaboo__window",
+            "text": "Move, resize, or close a window of an app."
+          },
+          {
+            "name": "mcp__peekaboo__image",
+            "text": "Take a screenshot of the screen, an app, or a window."
+          }
+        ]
+      },
+      {
+        "name": "search_text_ref_props",
+        "op": "tool_search_text",
+        "description": "Inspect records",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "options": {
+              "$ref": "#/$defs/options"
+            }
+          },
+          "$defs": {
+            "options": {
+              "type": "object",
+              "properties": {
+                "mode": {
+                  "type": "string",
+                  "description": "reconciliation"
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "search_text_ref_escaped",
+        "op": "tool_search_text",
+        "description": "Inspect records",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "range": {
+              "$ref": "#/$defs/date~1range"
+            }
+          },
+          "$defs": {
+            "date/range": {
+              "description": "fiscal period"
+            }
+          }
+        }
+      },
+      {
+        "name": "search_text_ref_recursive",
+        "op": "tool_search_text",
+        "description": "Inspect records",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "root": {
+              "$ref": "#/$defs/node"
+            },
+            "other": {
+              "$ref": "#/$defs/node"
+            },
+            "self": {
+              "$ref": "#"
+            }
+          },
+          "$defs": {
+            "node": {
+              "description": "tree node",
+              "properties": {
+                "children": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/node"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      {
+        "name": "search_text_ref_unresolved",
+        "op": "tool_search_text",
+        "description": "Inspect records",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "remote": {
+              "$ref": "https://example.com/schema.json#/$defs/x"
+            },
+            "missing": {
+              "$ref": "#/$defs/missing"
+            },
+            "malformed": {
+              "$ref": "#/$defs/%E0%A4%A"
+            }
+          },
+          "$defs": {
+            "unused": {
+              "description": "reconciliation"
+            }
+          }
+        }
+      },
+      {
+        "name": "search_text_arrays_variants",
+        "op": "tool_search_text",
+        "description": "Find things",
+        "inputSchema": {
+          "type": "object",
+          "properties": {
+            "items": {
+              "type": "array",
+              "description": "Item list",
+              "items": {
+                "type": "string",
+                "description": "Item name"
+              }
+            },
+            "choice": {
+              "description": "One choice",
+              "anyOf": [
+                {
+                  "description": "First option"
+                },
+                {
+                  "description": "Second option"
+                }
+              ]
+            }
+          }
+        }
+      },
+      {
+        "name": "catalog_within_drafts",
+        "op": "search_catalog",
+        "catalog": {
+          "namespaces": [
+            {
+              "name": "mcp__github",
+              "description": "GitHub",
+              "instructions": "Repositories are owner/name."
+            },
+            {
+              "name": "billing",
+              "description": "Invoices",
+              "aliases": [
+                "money"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "name": "mcp__github__get_release",
+              "namespace": "mcp__github",
+              "description": "Get the latest release of a repository. Drafts are left out.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository, e.g. octo/cat."
+                  }
+                },
+                "required": [
+                  "repo"
+                ]
+              }
+            },
+            {
+              "name": "mcp__github__list_issues",
+              "namespace": "mcp__github",
+              "description": "List issues of a repository.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "list_invoices",
+              "namespace": "billing",
+              "description": "List invoices of an account.\nPages hold 10; pass next_cursor for the next page.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "description": "Account slug"
+                  }
+                },
+                "required": [
+                  "account"
+                ]
+              }
+            },
+            {
+              "name": "read",
+              "description": "Read a file.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "query": "drafts",
+        "limit": 8,
+        "within": [
+          "mcp__github"
+        ]
+      },
+      {
+        "name": "catalog_within_owner_name_excludes_namespace",
+        "op": "search_catalog",
+        "catalog": {
+          "namespaces": [
+            {
+              "name": "mcp__github",
+              "description": "GitHub",
+              "instructions": "Repositories are owner/name."
+            },
+            {
+              "name": "billing",
+              "description": "Invoices",
+              "aliases": [
+                "money"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "name": "mcp__github__get_release",
+              "namespace": "mcp__github",
+              "description": "Get the latest release of a repository. Drafts are left out.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository, e.g. octo/cat."
+                  }
+                },
+                "required": [
+                  "repo"
+                ]
+              }
+            },
+            {
+              "name": "mcp__github__list_issues",
+              "namespace": "mcp__github",
+              "description": "List issues of a repository.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "list_invoices",
+              "namespace": "billing",
+              "description": "List invoices of an account.\nPages hold 10; pass next_cursor for the next page.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "description": "Account slug"
+                  }
+                },
+                "required": [
+                  "account"
+                ]
+              }
+            },
+            {
+              "name": "read",
+              "description": "Read a file.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "query": "owner name",
+        "limit": 8,
+        "within": [
+          "mcp__github"
+        ]
+      },
+      {
+        "name": "catalog_all_repositories",
+        "op": "search_catalog",
+        "catalog": {
+          "namespaces": [
+            {
+              "name": "mcp__github",
+              "description": "GitHub",
+              "instructions": "Repositories are owner/name."
+            },
+            {
+              "name": "billing",
+              "description": "Invoices",
+              "aliases": [
+                "money"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "name": "mcp__github__get_release",
+              "namespace": "mcp__github",
+              "description": "Get the latest release of a repository. Drafts are left out.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository, e.g. octo/cat."
+                  }
+                },
+                "required": [
+                  "repo"
+                ]
+              }
+            },
+            {
+              "name": "mcp__github__list_issues",
+              "namespace": "mcp__github",
+              "description": "List issues of a repository.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "list_invoices",
+              "namespace": "billing",
+              "description": "List invoices of an account.\nPages hold 10; pass next_cursor for the next page.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "description": "Account slug"
+                  }
+                },
+                "required": [
+                  "account"
+                ]
+              }
+            },
+            {
+              "name": "read",
+              "description": "Read a file.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "query": "repositories",
+        "limit": 8
+      },
+      {
+        "name": "catalog_namespace_alias_not_used_for_within",
+        "op": "search_catalog",
+        "catalog": {
+          "namespaces": [
+            {
+              "name": "mcp__github",
+              "description": "GitHub",
+              "instructions": "Repositories are owner/name."
+            },
+            {
+              "name": "billing",
+              "description": "Invoices",
+              "aliases": [
+                "money"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "name": "mcp__github__get_release",
+              "namespace": "mcp__github",
+              "description": "Get the latest release of a repository. Drafts are left out.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository, e.g. octo/cat."
+                  }
+                },
+                "required": [
+                  "repo"
+                ]
+              }
+            },
+            {
+              "name": "mcp__github__list_issues",
+              "namespace": "mcp__github",
+              "description": "List issues of a repository.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "list_invoices",
+              "namespace": "billing",
+              "description": "List invoices of an account.\nPages hold 10; pass next_cursor for the next page.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "description": "Account slug"
+                  }
+                },
+                "required": [
+                  "account"
+                ]
+              }
+            },
+            {
+              "name": "read",
+              "description": "Read a file.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "query": "invoices",
+        "limit": 8,
+        "within": [
+          "billing"
+        ]
+      },
+      {
+        "name": "catalog_limit",
+        "op": "search_catalog",
+        "catalog": {
+          "namespaces": [
+            {
+              "name": "mcp__github",
+              "description": "GitHub",
+              "instructions": "Repositories are owner/name."
+            },
+            {
+              "name": "billing",
+              "description": "Invoices",
+              "aliases": [
+                "money"
+              ]
+            }
+          ],
+          "tools": [
+            {
+              "name": "mcp__github__get_release",
+              "namespace": "mcp__github",
+              "description": "Get the latest release of a repository. Drafts are left out.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string",
+                    "description": "Repository, e.g. octo/cat."
+                  }
+                },
+                "required": [
+                  "repo"
+                ]
+              }
+            },
+            {
+              "name": "mcp__github__list_issues",
+              "namespace": "mcp__github",
+              "description": "List issues of a repository.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "repo": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "enum": [
+                      "open",
+                      "closed"
+                    ]
+                  }
+                }
+              }
+            },
+            {
+              "name": "list_invoices",
+              "namespace": "billing",
+              "description": "List invoices of an account.\nPages hold 10; pass next_cursor for the next page.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "account": {
+                    "type": "string",
+                    "description": "Account slug"
+                  }
+                },
+                "required": [
+                  "account"
+                ]
+              }
+            },
+            {
+              "name": "read",
+              "description": "Read a file.",
+              "inputSchema": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          ]
+        },
+        "query": "repository issues release invoices file",
+        "limit": 2
+      },
+      {
+        "name": "execute_no_environment",
+        "op": "execute",
+        "args": {
+          "query": "anything"
+        },
+        "active": [],
+        "withTools": false,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_no_query_match",
+        "op": "execute",
+        "args": {
+          "query": "nonexistent"
+        },
+        "active": [],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_loads_one_deferred",
+        "op": "execute",
+        "args": {
+          "query": "search the docs",
+          "limit": 1
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_loads_only_deferred_not_active",
+        "op": "execute",
+        "args": {
+          "query": "search the docs",
+          "limit": 1
+        },
+        "active": [
+          "tool_search",
+          "mcp__docs__search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_loads_codemode_and_faq_first_line",
+        "op": "execute",
+        "args": {
+          "query": "FAQ docs",
+          "limit": 1
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_namespace_text_match",
+        "op": "execute",
+        "args": {
+          "query": "personal notebooks",
+          "limit": 5
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_already_active_excluded",
+        "op": "execute",
+        "args": {
+          "query": "notes",
+          "limit": 5
+        },
+        "active": [
+          "tool_search",
+          "mcp__notes__list"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_declarable_filter_bad_properties",
+        "op": "execute",
+        "args": {
+          "query": "bad docs search nested array",
+          "limit": 10
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_limit_default_when_null",
+        "op": "execute",
+        "args": {
+          "query": "docs",
+          "limit": null
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_limit_large",
+        "op": "execute",
+        "args": {
+          "query": "docs",
+          "limit": 100
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_limit_more_than_matches",
+        "op": "execute",
+        "args": {
+          "query": "docs",
+          "limit": 8
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_default_limit_8",
+        "op": "execute",
+        "args": {
+          "query": "notes"
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_errors_0",
+        "op": "execute",
+        "args": {
+          "query": ""
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_errors_1",
+        "op": "execute",
+        "args": {
+          "query": "   "
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_errors_2",
+        "op": "execute",
+        "args": {
+          "query": "docs",
+          "limit": 0
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_errors_3",
+        "op": "execute",
+        "args": {
+          "query": "docs",
+          "limit": -1
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_errors_4",
+        "op": "execute",
+        "args": {
+          "query": "docs",
+          "limit": 1.5
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      },
+      {
+        "name": "execute_errors_5",
+        "op": "execute",
+        "args": {
+          "query": "docs",
+          "limit": "2"
+        },
+        "active": [
+          "tool_search"
+        ],
+        "withTools": true,
+        "tools": [
+          {
+            "name": "read",
+            "description": "Read a file.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "path": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "direct"
+          },
+          {
+            "name": "tool_search",
+            "description": "Search tools",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "query": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "model-only"
+          },
+          {
+            "name": "mcp__docs__search",
+            "description": "Search the docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__faq",
+            "description": "Read the FAQ.\nSecond line hidden.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__docs",
+              "description": "Docs search tools",
+              "instructions": "Use for guides."
+            }
+          },
+          {
+            "name": "mcp__docs__hidden",
+            "description": "Search hidden docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "q": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "hidden"
+          },
+          {
+            "name": "mcp__bad__search",
+            "description": "Search bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "$vectorSearch": {
+                  "type": "string"
+                }
+              }
+            },
+            "exposure": "deferred",
+            "namespace": {
+              "name": "mcp__bad"
+            }
+          },
+          {
+            "name": "mcp__bad__nested",
+            "description": "Search nested bad docs.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "ok": {
+                  "type": "object",
+                  "properties": {
+                    "Bad Name": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__bad__array",
+            "description": "Search array bad docs.",
+            "parameters": {
+              "type": "array",
+              "items": {
+                "properties": {
+                  "Bad<Name": {
+                    "type": "string"
+                  }
+                }
+              }
+            },
+            "exposure": "deferred"
+          },
+          {
+            "name": "mcp__notes__list",
+            "description": "List notes in the workspace.",
+            "parameters": {
+              "type": "object",
+              "properties": {
+                "owner": {
+                  "type": "string",
+                  "description": "Owner name"
+                }
+              }
+            },
+            "exposure": "codemode",
+            "namespace": {
+              "name": "mcp__notes",
+              "description": "Personal notebooks"
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

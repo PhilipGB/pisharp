@@ -1,0 +1,601 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "Project custom system.\n\n\n<addendum>\nProject append.\n\n</addendum>\n\n<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>projskill</name>\n    <description>Project skill</description>\n    <location><PROJ>/.pi/skills/projskill/SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "Hello World from template",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "tools": [
+          {
+            "function": {
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-length": "1620",
+        "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    }
+  ],
+  "session_files": {
+    "sessions/session-0.jsonl": [
+      {
+        "cwd": "<PROJ>",
+        "id": "<SESSION_ID>",
+        "timestamp": "<ISO>",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "<ISO>",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "<ISO>",
+        "type": "thinking_level_change"
+      },
+      {
+        "id": "<ID3>",
+        "message": {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "addendum": "<addendum>\nProject append.\n\n</addendum>",
+            "cwd": "<cwd>\n<PROJ>\n</cwd>",
+            "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+            "preamble": "Project custom system.\n",
+            "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>projskill</name>\n    <description>Project skill</description>\n    <location><PROJ>/.pi/skills/projskill/SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>"
+          },
+          "timestamp": "<TS>",
+          "toolsAdded": [
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            }
+          ]
+        },
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID4>",
+        "message": {
+          "content": [
+            {
+              "text": "Hello World from template",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID3>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID5>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Done",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "stop",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "stop",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 10,
+            "output": 2,
+            "reasoning": 0,
+            "totalTokens": 12
+          }
+        },
+        "parentId": "<ID4>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      }
+    ]
+  },
+  "stderr": "",
+  "stdout_records": [
+    {
+      "cwd": "<PROJ>",
+      "id": "<SESSION_ID>",
+      "timestamp": "<ISO>",
+      "type": "session",
+      "version": 3
+    },
+    {
+      "type": "agent_start"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "addendum": "<addendum>\nProject append.\n\n</addendum>",
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "Project custom system.\n",
+          "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>projskill</name>\n    <description>Project skill</description>\n    <location><PROJ>/.pi/skills/projskill/SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>"
+        },
+        "timestamp": "<TS>",
+        "toolsAdded": [
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "name": "read",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of lines to read",
+                  "type": "number"
+                },
+                "offset": {
+                  "description": "Line number to start reading from (1-indexed)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Path to the file to read (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "addendum": "<addendum>\nProject append.\n\n</addendum>",
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "Project custom system.\n",
+          "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>projskill</name>\n    <description>Project skill</description>\n    <location><PROJ>/.pi/skills/projskill/SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>"
+        },
+        "timestamp": "<TS>",
+        "toolsAdded": [
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "name": "read",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of lines to read",
+                  "type": "number"
+                },
+                "offset": {
+                  "description": "Line number to start reading from (1-indexed)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Path to the file to read (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Hello World from template",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Hello World from template",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [],
+        "model": "test-model",
+        "provider": "stub",
+        "role": "assistant",
+        "stopReason": "pending",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_start"
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "type": "text_start"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 10,
+        "output": 2,
+        "reasoning": 0,
+        "totalTokens": 12
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "Done",
+        "type": "text_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 10,
+        "output": 2,
+        "reasoning": 0,
+        "totalTokens": 12
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "content": "Done",
+        "contentIndex": 0,
+        "type": "text_end"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 10,
+        "output": 2,
+        "reasoning": 0,
+        "totalTokens": 12
+      }
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "Done",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 10,
+          "output": 2,
+          "reasoning": 0,
+          "totalTokens": 12
+        }
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "Done",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 10,
+          "output": 2,
+          "reasoning": 0,
+          "totalTokens": 12
+        }
+      },
+      "toolResults": [],
+      "type": "turn_end"
+    },
+    {
+      "messages": [
+        {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "addendum": "<addendum>\nProject append.\n\n</addendum>",
+            "cwd": "<cwd>\n<PROJ>\n</cwd>",
+            "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+            "preamble": "Project custom system.\n",
+            "skills": "<skills>\nThe following skills provide specialized instructions for specific tasks.\nUse the read tool to load a skill's file when the task matches its description.\nResolve relative paths against the skill's directory (parent of SKILL.md). Use absolute paths in tool calls.\n\n<available_skills>\n  <skill>\n    <name>projskill</name>\n    <description>Project skill</description>\n    <location><PROJ>/.pi/skills/projskill/SKILL.md</location>\n  </skill>\n</available_skills>\n</skills>"
+          },
+          "timestamp": "<TS>",
+          "toolsAdded": [
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            }
+          ]
+        },
+        {
+          "content": [
+            {
+              "text": "Hello World from template",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Done",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "stop",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "stop",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 10,
+            "output": 2,
+            "reasoning": 0,
+            "totalTokens": 12
+          }
+        }
+      ],
+      "type": "agent_end",
+      "willRetry": false
+    },
+    {
+      "aborted": false,
+      "type": "agent_settled"
+    }
+  ]
+}

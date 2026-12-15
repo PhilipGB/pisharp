@@ -1,0 +1,105 @@
+{
+  "category": "sessions",
+  "probe": "session-cwd",
+  "files": {
+    "existing-dir/.keep": "",
+    "sess-missing.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"miss-1\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"missing-dir\"}\n",
+    "sess-existing.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"exist-1\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"existing-dir\"}\n",
+    "sess-empty-cwd.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"empty-1\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"\"}\n",
+    "sess-file-cwd.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"file-1\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"existing-dir/.keep\"}\n"
+  },
+  "probe_input": {
+    "cases": [
+      {
+        "name": "issue_missing",
+        "op": "issue",
+        "sessionFile": "sess-missing.jsonl",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "issue_existing",
+        "op": "issue",
+        "sessionFile": "sess-existing.jsonl",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "issue_empty_cwd",
+        "op": "issue",
+        "sessionFile": "sess-empty-cwd.jsonl",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "issue_file_cwd",
+        "op": "issue",
+        "sessionFile": "sess-file-cwd.jsonl",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "issue_memory_no_file",
+        "op": "issue",
+        "memoryCwd": "existing-dir",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "issue_memory_missing_cwd",
+        "op": "issue",
+        "memoryCwd": "missing-dir",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "assert_missing",
+        "op": "assert",
+        "sessionFile": "sess-missing.jsonl",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "assert_existing",
+        "op": "assert",
+        "sessionFile": "sess-existing.jsonl",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "assert_memory",
+        "op": "assert",
+        "memoryCwd": "existing-dir",
+        "fallbackCwd": "."
+      },
+      {
+        "name": "format_error_with_file",
+        "op": "formatError",
+        "issue": {
+          "sessionFile": "<PROJ>/sessions/s.jsonl",
+          "sessionCwd": "<PROJ>/gone",
+          "fallbackCwd": "<PROJ>"
+        }
+      },
+      {
+        "name": "format_error_without_file",
+        "op": "formatError",
+        "issue": {
+          "sessionFile": null,
+          "sessionCwd": "/missing",
+          "fallbackCwd": "/fallback"
+        }
+      },
+      {
+        "name": "format_prompt",
+        "op": "formatPrompt",
+        "issue": {
+          "sessionFile": "/s",
+          "sessionCwd": "/missing",
+          "fallbackCwd": "/fallback"
+        }
+      },
+      {
+        "name": "options",
+        "op": "options",
+        "issue": {
+          "sessionFile": "/s",
+          "sessionCwd": "/missing",
+          "fallbackCwd": "/fallback"
+        }
+      }
+    ]
+  }
+}

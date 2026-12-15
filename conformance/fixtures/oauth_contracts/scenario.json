@@ -1,0 +1,844 @@
+{
+  "category": "auth",
+  "probe": "oauth",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "meta_anthropic",
+        "kind": "meta",
+        "provider": "anthropic"
+      },
+      {
+        "name": "meta_openai-codex",
+        "kind": "meta",
+        "provider": "openai-codex"
+      },
+      {
+        "name": "meta_openai",
+        "kind": "meta",
+        "provider": "openai"
+      },
+      {
+        "name": "meta_github-copilot",
+        "kind": "meta",
+        "provider": "github-copilot"
+      },
+      {
+        "name": "meta_google-ai-ultra",
+        "kind": "meta",
+        "provider": "google-ai-ultra"
+      },
+      {
+        "name": "meta_kimi-coding",
+        "kind": "meta",
+        "provider": "kimi-coding"
+      },
+      {
+        "name": "meta_meta",
+        "kind": "meta",
+        "provider": "meta"
+      },
+      {
+        "name": "meta_openrouter",
+        "kind": "meta",
+        "provider": "openrouter"
+      },
+      {
+        "name": "meta_xai",
+        "kind": "meta",
+        "provider": "xai"
+      },
+      {
+        "name": "meta_radius",
+        "kind": "meta",
+        "provider": "radius"
+      },
+      {
+        "name": "meta_unknown",
+        "kind": "meta",
+        "provider": "unknown"
+      },
+      {
+        "name": "to_auth_anthropic",
+        "kind": "toAuth",
+        "provider": "anthropic",
+        "credential": {
+          "type": "oauth",
+          "access": "a1",
+          "refresh": "r1",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_openai_codex",
+        "kind": "toAuth",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "a2",
+          "refresh": "r2",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_openai",
+        "kind": "toAuth",
+        "provider": "openai",
+        "credential": {
+          "type": "oauth",
+          "access": "a3",
+          "refresh": "r3",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_github_proxy",
+        "kind": "toAuth",
+        "provider": "github-copilot",
+        "credential": {
+          "type": "oauth",
+          "access": "tid=1;exp=999;proxy-ep=proxy.individual.githubcopilot.com;other=x",
+          "refresh": "r",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_github_enterprise",
+        "kind": "toAuth",
+        "provider": "github-copilot",
+        "credential": {
+          "type": "oauth",
+          "access": "plain",
+          "refresh": "r",
+          "expires": 1700000001000,
+          "enterpriseUrl": "company.ghe.com"
+        }
+      },
+      {
+        "name": "to_auth_kimi",
+        "kind": "toAuth",
+        "provider": "kimi-coding",
+        "credential": {
+          "type": "oauth",
+          "access": "k-access",
+          "refresh": "r",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_google",
+        "kind": "toAuth",
+        "provider": "google-ai-ultra",
+        "credential": {
+          "type": "oauth",
+          "access": "g-access",
+          "refresh": "r",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_radius_nogw",
+        "kind": "toAuth",
+        "provider": "radius",
+        "credential": {
+          "type": "oauth",
+          "access": "rad",
+          "refresh": "r",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_radius_match",
+        "kind": "toAuth",
+        "provider": "radius",
+        "credential": {
+          "type": "oauth",
+          "access": "rad",
+          "refresh": "r",
+          "expires": 1700000001000,
+          "gateway": "https://radius.pi.dev"
+        }
+      },
+      {
+        "name": "to_auth_radius_mismatch",
+        "kind": "toAuth",
+        "provider": "radius",
+        "credential": {
+          "type": "oauth",
+          "access": "rad",
+          "refresh": "r",
+          "expires": 1700000001000,
+          "gateway": "https://other.example"
+        }
+      },
+      {
+        "name": "to_auth_meta",
+        "kind": "toAuth",
+        "provider": "meta",
+        "credential": {
+          "type": "oauth",
+          "access": "meta",
+          "refresh": "r",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_openrouter",
+        "kind": "toAuth",
+        "provider": "openrouter",
+        "credential": {
+          "type": "oauth",
+          "access": "or",
+          "refresh": "",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "to_auth_xai",
+        "kind": "toAuth",
+        "provider": "xai",
+        "credential": {
+          "type": "oauth",
+          "access": "x",
+          "refresh": "r",
+          "expires": 1700000001000
+        }
+      },
+      {
+        "name": "refresh_anthropic_ok",
+        "kind": "refresh",
+        "provider": "anthropic",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-ant",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "a-new",
+              "refresh_token": "r-new",
+              "expires_in": 3600,
+              "scope": "s"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_codex_ok",
+        "kind": "refresh",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-cdx",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2N0X25ldyJ9fQ.sig",
+              "refresh_token": "r-new",
+              "expires_in": 3600
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_codex_bad_jwt",
+        "kind": "refresh",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-cdx",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "not-a-jwt",
+              "refresh_token": "r-new",
+              "expires_in": 3600
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_codex_missing",
+        "kind": "refresh",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-cdx",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "x"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_openai_ok",
+        "kind": "refresh",
+        "provider": "openai",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-oai",
+          "expires": 1699999999000,
+          "clientId": "client-1"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "a-new",
+              "refresh_token": "r-new",
+              "scope": "openid chatgpt.tokens.use.direct offline_access",
+              "expires_in": 3600
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_openai_missing_client",
+        "kind": "refresh",
+        "provider": "openai",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-oai",
+          "expires": 1699999999000
+        },
+        "responses": []
+      },
+      {
+        "name": "refresh_openai_bad_scope",
+        "kind": "refresh",
+        "provider": "openai",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-oai",
+          "expires": 1699999999000,
+          "clientId": "client-1"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "a-new",
+              "refresh_token": "r-new",
+              "scope": "openid",
+              "expires_in": 3600
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_openai_bad_json",
+        "kind": "refresh",
+        "provider": "openai",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "r-oai",
+          "expires": 1699999999000,
+          "clientId": "client-1"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "body": "[]"
+          }
+        ]
+      },
+      {
+        "name": "refresh_github_ok",
+        "kind": "refresh",
+        "provider": "github-copilot",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "gho_refresh",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "token": "gho_access",
+              "expires_at": 1700003600
+            }
+          },
+          {
+            "status": 200,
+            "json": {
+              "data": [
+                {
+                  "id": "gpt-1",
+                  "model_picker_enabled": true,
+                  "policy": {
+                    "state": "enabled"
+                  },
+                  "capabilities": {
+                    "type": "chat",
+                    "supports": {
+                      "tool_calls": true
+                    }
+                  }
+                },
+                {
+                  "id": "claude-x",
+                  "model_picker_enabled": true,
+                  "policy": {
+                    "state": "disabled"
+                  },
+                  "capabilities": {
+                    "type": "chat",
+                    "supports": {
+                      "tool_calls": true
+                    }
+                  }
+                },
+                {
+                  "id": "dec-1",
+                  "model_picker_enabled": false,
+                  "policy": {
+                    "state": "enabled"
+                  },
+                  "capabilities": {
+                    "type": "decisions",
+                    "supports": {
+                      "tool_calls": true
+                    }
+                  }
+                },
+                {
+                  "id": "no-tools",
+                  "model_picker_enabled": true,
+                  "policy": {
+                    "state": "enabled"
+                  },
+                  "capabilities": {
+                    "type": "chat",
+                    "supports": {
+                      "tool_calls": false
+                    }
+                  }
+                },
+                {
+                  "id": "unconf",
+                  "model_picker_enabled": false,
+                  "policy": {
+                    "state": "unconfigured"
+                  },
+                  "capabilities": {
+                    "type": "chat",
+                    "supports": {
+                      "tool_calls": true
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_google_no_key",
+        "kind": "refresh",
+        "provider": "google-ai-ultra",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "g-ref",
+          "expires": 1699999999000
+        },
+        "responses": []
+      },
+      {
+        "name": "refresh_kimi_ok",
+        "kind": "refresh",
+        "provider": "kimi-coding",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "k-ref",
+          "expires": 1699999999000
+        },
+        "env": {
+          "KIMI_CODE_OAUTH_HOST": "https://auth.example/"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "a-k",
+              "refresh_token": "r-k",
+              "expires_in": 7200
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_kimi_unauthorized",
+        "kind": "refresh",
+        "provider": "kimi-coding",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "k-ref",
+          "expires": 1699999999000
+        },
+        "env": {
+          "KIMI_OAUTH_HOST": "https://auth.example"
+        },
+        "responses": [
+          {
+            "status": 401,
+            "json": {
+              "error": "invalid_grant",
+              "error_description": "expired"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_kimi_missing",
+        "kind": "refresh",
+        "provider": "kimi-coding",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "k-ref",
+          "expires": 1699999999000
+        },
+        "env": {
+          "KIMI_OAUTH_HOST": "https://auth.example"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "refresh_token": "r-k"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_meta_ok",
+        "kind": "refresh",
+        "provider": "meta",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "meta-id",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "api_key": "meta-key"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_meta_expired",
+        "kind": "refresh",
+        "provider": "meta",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "meta-id",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 401,
+            "json": {
+              "message": "bad token"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_meta_missing",
+        "kind": "refresh",
+        "provider": "meta",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "meta-id",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "action_url": "https://setup.example/start"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_openrouter_noop",
+        "kind": "refresh",
+        "provider": "openrouter",
+        "credential": {
+          "type": "oauth",
+          "access": "or-key",
+          "refresh": "",
+          "expires": 1700000005000
+        },
+        "responses": []
+      },
+      {
+        "name": "refresh_radius_ok",
+        "kind": "refresh",
+        "provider": "radius",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "rad-ref",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "rad-a",
+              "refresh_token": "rad-r",
+              "expires_in": 1800,
+              "scope": "gateway"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_radius_error",
+        "kind": "refresh",
+        "provider": "radius",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "rad-ref",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 400,
+            "json": {
+              "error": "invalid_grant",
+              "error_description": "bad"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_xai_ok",
+        "kind": "refresh",
+        "provider": "xai",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "xai-ref",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "x-new"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_xai_error",
+        "kind": "refresh",
+        "provider": "xai",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "xai-ref",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 400,
+            "json": {
+              "error": "invalid_request",
+              "error_description": "bad request"
+            }
+          }
+        ]
+      },
+      {
+        "name": "refresh_xai_missing",
+        "kind": "refresh",
+        "provider": "xai",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "xai-ref",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "refresh_token": "r"
+            }
+          }
+        ]
+      },
+      {
+        "name": "resolve_fresh_no_refresh",
+        "kind": "resolve",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJhY2N0In19.sig",
+          "refresh": "r",
+          "expires": 1700003600000
+        },
+        "responses": []
+      },
+      {
+        "name": "resolve_expired_refresh",
+        "kind": "resolve",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJvbGQifX0.sig",
+          "refresh": "r-old",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig",
+              "refresh_token": "r-new",
+              "expires_in": 3600
+            }
+          }
+        ]
+      },
+      {
+        "name": "resolve_twice_single_refresh",
+        "kind": "resolve",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJvbGQifX0.sig",
+          "refresh": "r-old",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig",
+              "refresh_token": "r-new",
+              "expires_in": 3600
+            }
+          }
+        ],
+        "calls": 2
+      },
+      {
+        "name": "resolve_refresh_failure_preserves",
+        "kind": "resolve",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJvbGQifX0.sig",
+          "refresh": "r-old",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 400,
+            "body": "bad"
+          }
+        ]
+      },
+      {
+        "name": "resolve_min_validity",
+        "kind": "resolve",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "oauth",
+          "access": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJvbGQifX0.sig",
+          "refresh": "r-old",
+          "expires": 1699999999000
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "eyJhbGciOiAibm9uZSJ9.eyJodHRwczovL2FwaS5vcGVuYWkuY29tL2F1dGgiOiB7ImNoYXRncHRfYWNjb3VudF9pZCI6ICJuZXcifX0.sig",
+              "refresh_token": "r-new",
+              "expires_in": 3600
+            }
+          }
+        ],
+        "minValidityMs": 7200000
+      },
+      {
+        "name": "resolve_no_credential",
+        "kind": "resolve",
+        "provider": "openai-codex",
+        "responses": []
+      },
+      {
+        "name": "resolve_api_key_stored",
+        "kind": "resolve",
+        "provider": "openai-codex",
+        "credential": {
+          "type": "api_key",
+          "key": "sk"
+        },
+        "responses": []
+      },
+      {
+        "name": "resolve_kimi_headers",
+        "kind": "resolve",
+        "provider": "kimi-coding",
+        "credential": {
+          "type": "oauth",
+          "access": "old",
+          "refresh": "k",
+          "expires": 1699999999000
+        },
+        "env": {
+          "KIMI_OAUTH_HOST": "https://auth.example"
+        },
+        "responses": [
+          {
+            "status": 200,
+            "json": {
+              "access_token": "a-new",
+              "refresh_token": "r-new",
+              "expires_in": 3600
+            }
+          }
+        ]
+      }
+    ]
+  }
+}

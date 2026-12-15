@@ -1,0 +1,204 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "calls": [
+          "wl-paste --no-newline --type text|"
+        ],
+        "name": "read_wayland",
+        "osc52": [],
+        "result": "wayland text"
+      },
+      {
+        "calls": [
+          "wl-paste --no-newline --type text|"
+        ],
+        "name": "read_wayland_empty",
+        "osc52": [],
+        "result": null
+      },
+      {
+        "calls": [
+          "xclip -selection clipboard -out|",
+          "xsel --clipboard --output|"
+        ],
+        "name": "read_x11_fallback",
+        "osc52": [],
+        "result": "X11 text"
+      },
+      {
+        "calls": [],
+        "name": "read_missing",
+        "osc52": [],
+        "result": null
+      },
+      {
+        "calls": [
+          "termux-clipboard-get |"
+        ],
+        "name": "read_termux",
+        "osc52": [],
+        "result": "term"
+      },
+      {
+        "calls": [],
+        "name": "read_termux_missing",
+        "osc52": [],
+        "result": null
+      },
+      {
+        "calls": [
+          "pbcopy |hello"
+        ],
+        "name": "copy_darwin_pbcopy",
+        "osc52": [],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "clip |hello"
+        ],
+        "name": "copy_win_clip",
+        "osc52": [],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "xclip -selection clipboard|hello"
+        ],
+        "name": "copy_linux_xclip",
+        "osc52": [],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "wl-copy -t text/plain|hello",
+          "xclip -selection clipboard|hello",
+          "xsel --clipboard --input|hello"
+        ],
+        "name": "copy_linux_wl_fallback",
+        "osc52": [],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "termux-clipboard-set |hello"
+        ],
+        "name": "copy_termux",
+        "osc52": [],
+        "result": "ok"
+      },
+      {
+        "calls": [],
+        "name": "copy_termux_fail",
+        "osc52": [],
+        "result": {
+          "error": "Clipboard unavailable: install the Termux:API app and `termux-api` package"
+        }
+      },
+      {
+        "calls": [
+          "wl-copy -t text/plain|hello",
+          "xclip -selection clipboard|hello",
+          "xsel --clipboard --input|hello"
+        ],
+        "name": "copy_wayland_fail",
+        "osc52": [],
+        "result": {
+          "error": "Clipboard unavailable: install `wl-clipboard` (`wl-copy`) or check Wayland access"
+        }
+      },
+      {
+        "calls": [
+          "xclip -selection clipboard|hello",
+          "xsel --clipboard --input|hello"
+        ],
+        "name": "copy_x11_fail",
+        "osc52": [],
+        "result": {
+          "error": "Clipboard unavailable: install `xclip` or `xsel`, or check X11 access"
+        }
+      },
+      {
+        "calls": [],
+        "name": "copy_headless_osc52",
+        "osc52": [
+          "\u001b]52;c;aGVsbG8=\u0007"
+        ],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "pbcopy |hello"
+        ],
+        "name": "copy_remote_osc52",
+        "osc52": [
+          "\u001b]52;c;aGVsbG8=\u0007"
+        ],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "xclip -selection clipboard|hello"
+        ],
+        "name": "copy_pi_osc52",
+        "osc52": [
+          "\u001b]52;c;aGVsbG8=\u0007"
+        ],
+        "result": "ok"
+      },
+      {
+        "calls": [],
+        "name": "copy_oversized_remote",
+        "osc52": [],
+        "result": {
+          "error": "Clipboard unavailable: text exceeds the OSC 52 size limit"
+        }
+      },
+      {
+        "calls": [],
+        "name": "copy_wsl_wt_osc52",
+        "osc52": [
+          "\u001b]52;c;aGVsbG8=\u0007"
+        ],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "wslpath|héllo",
+          "powershell.exe|Set-Clipboard -Value ([System.IO.File]::ReadAllText('\\\\wsl.localhost\\Ubuntu\\tmp\\clip.txt', [System.Text.Encoding]::UTF8))"
+        ],
+        "name": "copy_wsl_powershell",
+        "osc52": [],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "wslpath|80000",
+          "powershell.exe|Set-Clipboard -Value ([System.IO.File]::ReadAllText('\\\\wsl.localhost\\Ubuntu\\tmp\\clip.txt', [System.Text.Encoding]::UTF8))"
+        ],
+        "name": "copy_wsl_wt_oversized",
+        "osc52": [],
+        "result": "ok"
+      },
+      {
+        "calls": [],
+        "name": "copy_wsl_interop_fail",
+        "osc52": [
+          "\u001b]52;c;aGVsbG8=\u0007"
+        ],
+        "result": "ok"
+      },
+      {
+        "calls": [
+          "wl-copy -t text/plain|hello"
+        ],
+        "name": "copy_wsl_wayland",
+        "osc52": [],
+        "result": "ok"
+      }
+    ]
+  },
+  "stderr": ""
+}

@@ -1,0 +1,475 @@
+{
+  "exit_code": 0,
+  "output": {
+    "byAttr": {
+      "count": 1
+    },
+    "byName": {
+      "count": 1,
+      "names": [
+        "root"
+      ]
+    },
+    "carrier": {
+      "pi-memory-scope": "<SESSION_ID>",
+      "pi-memory-span": "1",
+      "pi-memory-trace": "<UUID>:1"
+    },
+    "errors": {
+      "count": 2,
+      "names": [
+        "throws",
+        "explicit-error"
+      ]
+    },
+    "findMetrics": {
+      "boundedIn": 2,
+      "boundedOut": 0,
+      "requestACount": 1,
+      "requests": [
+        {
+          "attributes": {
+            "route": "/a"
+          },
+          "count": 1,
+          "kind": "counter",
+          "max": 2,
+          "min": 2,
+          "name": "requests",
+          "sum": 2,
+          "unit": "1"
+        },
+        {
+          "attributes": {
+            "route": "/b"
+          },
+          "count": 1,
+          "kind": "counter",
+          "max": 1,
+          "min": 1,
+          "name": "requests",
+          "sum": 1,
+          "unit": "1"
+        }
+      ]
+    },
+    "inject": {
+      "foreignUnknown": true,
+      "noopCtx": false,
+      "other": true,
+      "own": true
+    },
+    "lateResult": 99,
+    "metrics": [
+      {
+        "attributes": {
+          "route": "/a"
+        },
+        "context": null,
+        "description": "Request count",
+        "kind": "counter",
+        "name": "requests",
+        "unit": "1",
+        "value": 2
+      },
+      {
+        "attributes": {
+          "route": "/b"
+        },
+        "context": null,
+        "description": "Request count",
+        "kind": "counter",
+        "name": "requests",
+        "unit": "1",
+        "value": 1
+      },
+      {
+        "attributes": {},
+        "context": null,
+        "kind": "upDownCounter",
+        "name": "inflight",
+        "value": -1
+      },
+      {
+        "attributes": {
+          "route": "/a"
+        },
+        "boundaries": [
+          1,
+          5,
+          10
+        ],
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "2",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "description": "Latency",
+        "kind": "histogram",
+        "name": "latency",
+        "unit": "ms",
+        "value": 3
+      }
+    ],
+    "noop": {
+      "extractIsRoot": true,
+      "inject": true,
+      "value": 123
+    },
+    "page1": {
+      "hasCursor": true,
+      "names": [
+        "fallback-child"
+      ]
+    },
+    "page2": {
+      "hasCursor": true,
+      "names": [
+        "throws"
+      ]
+    },
+    "render": "root\\u000aname k=\"v\" bad\\u0001key=[1,2] (1.377ms)\n  · ev\\u0009ent ok=true (+0.25ms)\n  → link trace t\\u0000x span s9 l=1\n  child (0.5ms) error Err: bad\\u000amsg\norphan (0.1ms) error",
+    "spans": [
+      {
+        "attributes": {
+          "env": "test",
+          "extra": "merged",
+          "number": 42,
+          "tags": [
+            "a",
+            "b"
+          ]
+        },
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "1",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "endSequence": 2,
+        "events": [
+          {
+            "attributes": {
+              "phase": 1
+            },
+            "name": "start"
+          }
+        ],
+        "id": 1,
+        "links": [
+          {
+            "attributes": {
+              "kind": "external"
+            },
+            "context": {
+              "pi-memory-scope": "<SESSION_ID>",
+              "pi-memory-span": "1",
+              "pi-memory-trace": "<UUID>:1"
+            }
+          }
+        ],
+        "name": "root",
+        "parentContext": null,
+        "parentId": null,
+        "settled": true,
+        "status": {
+          "status": "ok"
+        }
+      },
+      {
+        "attributes": {
+          "n": 2
+        },
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "2",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "endSequence": 1,
+        "events": [
+          {
+            "attributes": {
+              "ok": true
+            },
+            "name": "child_event"
+          }
+        ],
+        "id": 2,
+        "links": [
+          {
+            "attributes": {
+              "from": "child"
+            },
+            "context": {
+              "pi-memory-scope": "<SESSION_ID>",
+              "pi-memory-span": "1",
+              "pi-memory-trace": "<UUID>:1"
+            }
+          }
+        ],
+        "name": "child",
+        "parentContext": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "1",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "parentId": 1,
+        "settled": true,
+        "status": {
+          "status": "ok"
+        }
+      },
+      {
+        "attributes": {},
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "3",
+          "pi-memory-trace": "<UUID>:3"
+        },
+        "endSequence": 3,
+        "events": [],
+        "id": 3,
+        "links": [],
+        "name": "explicit-error",
+        "parentContext": null,
+        "parentId": null,
+        "settled": true,
+        "status": {
+          "error": {
+            "message": "explicit",
+            "name": "Custom"
+          },
+          "status": "error"
+        }
+      },
+      {
+        "attributes": {},
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "4",
+          "pi-memory-trace": "<UUID>:4"
+        },
+        "endSequence": 4,
+        "events": [],
+        "id": 4,
+        "links": [],
+        "name": "throws",
+        "parentContext": null,
+        "parentId": null,
+        "settled": true,
+        "status": {
+          "error": {
+            "message": "boom",
+            "name": "Error"
+          },
+          "status": "error"
+        }
+      },
+      {
+        "attributes": {},
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "5",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "endSequence": 5,
+        "events": [],
+        "id": 5,
+        "links": [],
+        "name": "extracted-child",
+        "parentContext": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "1",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "parentId": 1,
+        "settled": true,
+        "status": {
+          "status": "ok"
+        }
+      },
+      {
+        "attributes": {},
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "6",
+          "pi-memory-trace": "<UUID>:6"
+        },
+        "endSequence": 6,
+        "events": [],
+        "id": 6,
+        "links": [],
+        "name": "fallback-child",
+        "parentContext": null,
+        "parentId": null,
+        "settled": true,
+        "status": {
+          "status": "ok"
+        }
+      }
+    ],
+    "trace": {
+      "spans": [
+        {
+          "attributes": {
+            "env": "test",
+            "extra": "merged",
+            "number": 42,
+            "tags": [
+              "a",
+              "b"
+            ]
+          },
+          "endedMs": "<TIME>",
+          "events": [
+            {
+              "attributes": {
+                "phase": 1
+              },
+              "name": "start",
+              "timeMs": "<TIME>"
+            }
+          ],
+          "id": "<UUID>:1",
+          "links": [
+            {
+              "attributes": {
+                "kind": "external"
+              },
+              "spanId": "<UUID>:1",
+              "traceId": "<UUID>:1"
+            }
+          ],
+          "name": "root",
+          "parentId": null,
+          "startedMs": "<TIME>",
+          "status": {
+            "status": "ok"
+          },
+          "traceId": "<UUID>:1"
+        },
+        {
+          "attributes": {
+            "n": 2
+          },
+          "endedMs": "<TIME>",
+          "events": [
+            {
+              "attributes": {
+                "ok": true
+              },
+              "name": "child_event",
+              "timeMs": "<TIME>"
+            }
+          ],
+          "id": "<UUID>:2",
+          "links": [
+            {
+              "attributes": {
+                "from": "child"
+              },
+              "spanId": "<UUID>:1",
+              "traceId": "<UUID>:1"
+            }
+          ],
+          "name": "child",
+          "parentId": "<UUID>:1",
+          "startedMs": "<TIME>",
+          "status": {
+            "status": "ok"
+          },
+          "traceId": "<UUID>:1"
+        },
+        {
+          "attributes": {},
+          "endedMs": "<TIME>",
+          "events": [],
+          "id": "<UUID>:5",
+          "links": [],
+          "name": "extracted-child",
+          "parentId": "<UUID>:1",
+          "startedMs": "<TIME>",
+          "status": {
+            "status": "ok"
+          },
+          "traceId": "<UUID>:1"
+        }
+      ],
+      "traceId": "<UUID>:1"
+    },
+    "typedMetrics": [
+      {
+        "attributes": {
+          "x": true
+        },
+        "context": null,
+        "description": "Typed",
+        "kind": "counter",
+        "name": "typed_counter",
+        "unit": "ms",
+        "value": 4
+      },
+      {
+        "attributes": {},
+        "boundaries": [
+          1,
+          5
+        ],
+        "context": null,
+        "description": "Hist",
+        "kind": "histogram",
+        "name": "typed_hist",
+        "unit": "ms",
+        "value": 2
+      }
+    ],
+    "typedSpans": [
+      {
+        "attributes": {
+          "a": 1
+        },
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "1",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "endSequence": 2,
+        "events": [],
+        "id": 1,
+        "links": [],
+        "name": "outer",
+        "parentContext": null,
+        "parentId": null,
+        "settled": true,
+        "status": {
+          "status": "ok"
+        }
+      },
+      {
+        "attributes": {
+          "b": 2
+        },
+        "context": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "2",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "endSequence": 1,
+        "events": [],
+        "id": 2,
+        "links": [],
+        "name": "inner",
+        "parentContext": {
+          "pi-memory-scope": "<SESSION_ID>",
+          "pi-memory-span": "1",
+          "pi-memory-trace": "<UUID>:1"
+        },
+        "parentId": 1,
+        "settled": true,
+        "status": {
+          "status": "ok"
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

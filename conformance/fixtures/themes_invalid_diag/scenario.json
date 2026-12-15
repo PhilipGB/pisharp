@@ -1,0 +1,46 @@
+{
+  "category": "cli_config",
+  "agent_files": {
+    "themes/bad.json": "{not json",
+    "themes/invalid.json": "{\"name\": \"invalid\", \"colors\": {\"accent\": \"not-a-color\"}}",
+    "themes/good.json": "{\"name\": \"good\", \"vars\": {\"x\": \"#ff0000\"}, \"colors\": {\"accent\": \"x\"}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    }
+  ]
+}

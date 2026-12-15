@@ -1,0 +1,91 @@
+{
+  "steps": [
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [
+        {
+          "body": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {
+                "roots": {}
+              },
+              "clientInfo": {
+                "name": "pi",
+                "version": "1.10.0"
+              },
+              "protocolVersion": "2025-11-25"
+            }
+          },
+          "headers": {
+            "accept": "application/json, text/event-stream",
+            "content-length": "162",
+            "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "body": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {
+                "roots": {}
+              },
+              "clientInfo": {
+                "name": "pi",
+                "version": "1.10.0"
+              },
+              "protocolVersion": "2025-11-25"
+            }
+          },
+          "headers": {
+            "accept": "application/json, text/event-stream",
+            "content-length": "162",
+            "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/mcp"
+        },
+        {
+          "body": {
+            "id": 1,
+            "jsonrpc": "2.0",
+            "method": "initialize",
+            "params": {
+              "capabilities": {
+                "roots": {}
+              },
+              "clientInfo": {
+                "name": "pi",
+                "version": "1.10.0"
+              },
+              "protocolVersion": "2025-11-25"
+            }
+          },
+          "headers": {
+            "accept": "application/json, text/event-stream",
+            "content-length": "162",
+            "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
+            "user-agent": "undici"
+          },
+          "method": "POST",
+          "path": "/mcp"
+        }
+      ],
+      "session_files": {},
+      "stderr": "MCP server \"remote\" failed to connect: MCP HTTP request failed with status 500: {\"error\": \"server exploded\"}\n",
+      "stdout_text": ""
+    }
+  ]
+}

@@ -1,0 +1,250 @@
+{
+  "exit_code": 0,
+  "files": {
+    ".pi/extensions/ui.ts": "\nexport default function (pi) {\n  pi.registerCommand(\"ask\", {\n    description: \"Ask UI\",\n    handler: async (args, ctx) => {\n      const out = {};\n      out.mode = ctx.mode;\n      out.hasUI = ctx.hasUI;\n      out.cwd = ctx.cwd;\n      out.thinking = ctx.thinkingLevel;\n      out.model = ctx.model ? ctx.model.provider + \"/\" + ctx.model.id : null;\n      out.isIdle = ctx.isIdle();\n      out.trusted = ctx.isProjectTrusted();\n      out.pending = ctx.hasPendingMessages();\n      out.promptLen = ctx.getSystemPrompt().length > 0;\n      out.usagePresent = typeof ctx.getContextUsage();\n      out.select = await ctx.ui.select(\"Pick\", [\"A\", \"B\"]);\n      out.confirm = await ctx.ui.confirm(\"Sure\", \"Proceed\");\n      out.input = await ctx.ui.input(\"Name\", \"ph\");\n      out.editor = await ctx.ui.editor(\"Edit\", \"pre\");\n      ctx.ui.notify(\"hello\", \"info\");\n      ctx.ui.setStatus(\"k\", \"v\");\n      ctx.ui.setTitle(\"Title X\");\n      ctx.ui.setEditorText(\"editor\");\n      ctx.ui.setWidget(\"w\", [\"l1\", \"l2\"], { placement: \"belowEditor\" });\n      ctx.ui.setWidget(\"clear\", undefined);\n      out.editorText = ctx.ui.getEditorText();\n      out.themes = Array.isArray(ctx.ui.getAllThemes());\n      out.expanded = ctx.ui.getToolsExpanded();\n      const sm = ctx.sessionManager;\n      out.sm = {\n        cwd: sm.getCwd(),\n        hasId: typeof sm.getSessionId() === \"string\" && sm.getSessionId().length > 0,\n        hasFile: sm.getSessionFile() !== undefined,\n        name: sm.getSessionName(),\n        entries: sm.getEntries().length,\n        leaf: sm.getLeafId() !== null,\n        branch: sm.getBranch().length,\n        headerType: sm.getHeader().type,\n      };\n      out.registry = { found: ctx.modelRegistry.find(\"stub\", \"test-model\")?.id ?? null };\n      out.cmdCtx = {\n        hasOpts: typeof ctx.getSystemPromptOptions() === \"function\" ? Object.keys(ctx.getSystemPromptOptions()).length > 0 : false,\n        hasWait: typeof ctx.waitForIdle === \"function\",\n        hasNew: typeof ctx.newSession === \"function\",\n        hasFork: typeof ctx.fork === \"function\",\n        hasReload: typeof ctx.reload === \"function\",\n      };\n      out.active = pi.getActiveTools().slice().sort();\n      out.commands = pi.getCommands().some((c) => c.name === \"ask\");\n      pi.appendEntry(\"ui-log\", out);\n    },\n  });\n  pi.on(\"session_start\", (e) => pi.appendEntry(\"started\", { reason: e.reason }));\n}\n"
+  },
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_records": [
+    {
+      "entry": {
+        "customType": "started",
+        "data": {
+          "reason": "startup"
+        },
+        "id": "<ID1>",
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "select",
+      "options": [
+        "A",
+        "B"
+      ],
+      "title": "Pick",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "message": "Proceed",
+      "method": "confirm",
+      "title": "Sure",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "input",
+      "placeholder": "ph",
+      "title": "Name",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "editor",
+      "prefill": "pre",
+      "title": "Edit",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "message": "hello",
+      "method": "notify",
+      "notifyType": "info",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "setStatus",
+      "statusKey": "k",
+      "statusText": "v",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "setTitle",
+      "title": "Title X",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "set_editor_text",
+      "text": "editor",
+      "type": "extension_ui_request"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "setWidget",
+      "type": "extension_ui_request",
+      "widgetKey": "w",
+      "widgetLines": [
+        "l1",
+        "l2"
+      ],
+      "widgetPlacement": "belowEditor"
+    },
+    {
+      "id": "<UI_ID>",
+      "method": "setWidget",
+      "type": "extension_ui_request",
+      "widgetKey": "clear"
+    },
+    {
+      "entry": {
+        "customType": "ui-log",
+        "data": {
+          "active": [
+            "bash",
+            "edit",
+            "read",
+            "write"
+          ],
+          "cmdCtx": {
+            "hasFork": true,
+            "hasNew": true,
+            "hasOpts": false,
+            "hasReload": true,
+            "hasWait": true
+          },
+          "commands": true,
+          "confirm": true,
+          "cwd": "<PROJ>",
+          "editor": "edited",
+          "editorText": "",
+          "expanded": false,
+          "hasUI": true,
+          "input": "typed",
+          "isIdle": true,
+          "mode": "rpc",
+          "model": "stub/test-model",
+          "pending": false,
+          "promptLen": true,
+          "registry": {
+            "found": "test-model"
+          },
+          "select": "B",
+          "sm": {
+            "branch": 3,
+            "cwd": "<PROJ>",
+            "entries": 3,
+            "hasFile": true,
+            "hasId": true,
+            "headerType": "session",
+            "leaf": true
+          },
+          "themes": true,
+          "thinking": "off",
+          "trusted": true,
+          "usagePresent": "object"
+        },
+        "id": "<ID3>",
+        "parentId": "<ID1>",
+        "timestamp": "<ISO>",
+        "type": "custom"
+      },
+      "type": "entry_appended"
+    },
+    {
+      "command": "prompt",
+      "data": {
+        "disposition": "handled"
+      },
+      "id": "p1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_entries",
+      "data": {
+        "entries": [
+          {
+            "id": "<ID4>",
+            "modelId": "test-model",
+            "parentId": null,
+            "provider": "stub",
+            "timestamp": "<ISO>",
+            "type": "model_change"
+          },
+          {
+            "id": "<ID2>",
+            "parentId": "<ID4>",
+            "thinkingLevel": "off",
+            "timestamp": "<ISO>",
+            "type": "thinking_level_change"
+          },
+          {
+            "customType": "started",
+            "data": {
+              "reason": "startup"
+            },
+            "id": "<ID1>",
+            "parentId": "<ID2>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          },
+          {
+            "customType": "ui-log",
+            "data": {
+              "active": [
+                "bash",
+                "edit",
+                "read",
+                "write"
+              ],
+              "cmdCtx": {
+                "hasFork": true,
+                "hasNew": true,
+                "hasOpts": false,
+                "hasReload": true,
+                "hasWait": true
+              },
+              "commands": true,
+              "confirm": true,
+              "cwd": "<PROJ>",
+              "editor": "edited",
+              "editorText": "",
+              "expanded": false,
+              "hasUI": true,
+              "input": "typed",
+              "isIdle": true,
+              "mode": "rpc",
+              "model": "stub/test-model",
+              "pending": false,
+              "promptLen": true,
+              "registry": {
+                "found": "test-model"
+              },
+              "select": "B",
+              "sm": {
+                "branch": 3,
+                "cwd": "<PROJ>",
+                "entries": 3,
+                "hasFile": true,
+                "hasId": true,
+                "headerType": "session",
+                "leaf": true
+              },
+              "themes": true,
+              "thinking": "off",
+              "trusted": true,
+              "usagePresent": "object"
+            },
+            "id": "<ID3>",
+            "parentId": "<ID1>",
+            "timestamp": "<ISO>",
+            "type": "custom"
+          }
+        ],
+        "leafId": "<ID3>"
+      },
+      "id": "2",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

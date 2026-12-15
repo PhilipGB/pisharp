@@ -1,0 +1,167 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/errors.ts": "\nexport default function (pi) {\n  pi.on(\"session_start\", () => { pi.appendEntry(\"started\", { ok: true }); });\n  pi.on(\"resources_discover\", () => { throw new Error(\"discover exploded\"); });\n  pi.on(\"input\", (e) => { if (e.text.includes(\"fail\")) throw new Error(\"input exploded\"); return { action: \"continue\" }; });\n  pi.on(\"message_end\", (e) => {\n    if (e.message.role === \"assistant\") pi.appendEntry(\"assistant-done\", { text: e.message.content?.map((c) => c.text || c.type).join(\"|\") });\n  });\n}\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "--mode",
+        "json",
+        "fail please"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "recovered"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 5,
+                "completion_tokens": 1,
+                "total_tokens": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "-p",
+        "fail print"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "print ok"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 5,
+                "completion_tokens": 1,
+                "total_tokens": 6
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "--no-extensions",
+        "--mode",
+        "json",
+        "quiet"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "no ext"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {},
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 5,
+                "completion_tokens": 1,
+                "total_tokens": 6
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

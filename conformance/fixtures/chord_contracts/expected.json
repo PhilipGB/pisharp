@@ -1,0 +1,517 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "name": "schema_str_annot",
+        "ok": true,
+        "value": {
+          "bytes": false,
+          "normal": {
+            "minLength": 2,
+            "type": "string"
+          },
+          "schema": {
+            "description": "hi",
+            "minLength": 2,
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "schema_obj",
+        "ok": true,
+        "value": {
+          "bytes": false,
+          "normal": {
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ],
+            "type": "object"
+          },
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "type": "string"
+              },
+              "b": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "a",
+              "b"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "name": "schema_bytes",
+        "ok": true,
+        "value": {
+          "bytes": true,
+          "normal": {
+            "maxLength": 4,
+            "minLength": 1,
+            "type": "bytes"
+          },
+          "schema": {
+            "maxLength": 4,
+            "minLength": 1,
+            "title": "t",
+            "type": "bytes"
+          }
+        }
+      },
+      {
+        "error": "u: unsupported keyword \"foo\"",
+        "errorName": "Error",
+        "name": "schema_unknown_kw",
+        "ok": false
+      },
+      {
+        "error": "t.type: unsupported type \"undefined\"",
+        "errorName": "Error",
+        "name": "schema_type_bad",
+        "ok": false
+      },
+      {
+        "error": "arg: argument objects must be closed (additionalProperties: false)",
+        "errorName": "Error",
+        "name": "schema_arg_open",
+        "ok": false
+      },
+      {
+        "name": "schema_arg_closed",
+        "ok": true,
+        "value": {
+          "bytes": false,
+          "normal": {
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "a"
+            ],
+            "type": "object"
+          },
+          "schema": {
+            "additionalProperties": false,
+            "properties": {
+              "a": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "a"
+            ],
+            "type": "object"
+          }
+        }
+      },
+      {
+        "name": "schema_enum",
+        "ok": true,
+        "value": {
+          "bytes": false,
+          "normal": {
+            "enum": [
+              "C",
+              "a",
+              "b"
+            ],
+            "type": "string"
+          },
+          "schema": {
+            "enum": [
+              "C",
+              "a",
+              "b"
+            ],
+            "type": "string"
+          }
+        }
+      },
+      {
+        "name": "schema_data_sort",
+        "ok": true,
+        "value": {
+          "bytes": false,
+          "normal": {
+            "default": {
+              "a": [
+                2,
+                1
+              ],
+              "z": 1
+            },
+            "type": "string"
+          },
+          "schema": {
+            "default": {
+              "a": [
+                2,
+                1
+              ],
+              "z": 1
+            },
+            "type": "string"
+          }
+        }
+      },
+      {
+        "error": "bb: bytes bounds must be non-negative integers",
+        "errorName": "Error",
+        "name": "schema_bytes_bad_bound",
+        "ok": false
+      },
+      {
+        "name": "schema_bool_true",
+        "ok": true,
+        "value": {
+          "bytes": false,
+          "normal": true,
+          "schema": true
+        }
+      },
+      {
+        "error": "no: expected a schema",
+        "errorName": "Error",
+        "name": "schema_not_obj",
+        "ok": false
+      },
+      {
+        "name": "fp_str",
+        "ok": true,
+        "value": "3167185999e0196e"
+      },
+      {
+        "name": "fp_obj",
+        "ok": true,
+        "value": "c36d33e63d3667f7"
+      },
+      {
+        "name": "fp_arr",
+        "ok": true,
+        "value": "0c685c21e3294ff4"
+      },
+      {
+        "name": "fp_map",
+        "ok": true,
+        "value": "b91176a56dc58e1c"
+      },
+      {
+        "name": "counter",
+        "ok": true,
+        "value": {
+          "fingerprint": "8f29d2b33c3dc2c4",
+          "kind": "local",
+          "memberNames": {
+            "events": [
+              "changed"
+            ],
+            "methods": [
+              "inc",
+              "clear"
+            ],
+            "state": [
+              "count",
+              "items"
+            ]
+          },
+          "name": "counter",
+          "ticksOf": [],
+          "version": 1
+        }
+      },
+      {
+        "name": "notes",
+        "ok": true,
+        "value": {
+          "fingerprint": "0e7e15588336b459",
+          "kind": "remote",
+          "memberNames": {
+            "events": [
+              "changed"
+            ],
+            "methods": [
+              "add",
+              "clear"
+            ],
+            "state": [
+              "title",
+              "list"
+            ]
+          },
+          "name": "notes",
+          "ticksOf": [
+            {
+              "closure": [
+                "export"
+              ],
+              "gives": [],
+              "members": [],
+              "name": "export"
+            },
+            {
+              "closure": [
+                "write"
+              ],
+              "gives": [
+                "add",
+                "clear"
+              ],
+              "label": {
+                "key": "tickWrite",
+                "namespace": "app",
+                "params": []
+              },
+              "members": [
+                "add",
+                "clear"
+              ],
+              "name": "write"
+            }
+          ],
+          "version": 2
+        }
+      },
+      {
+        "error": "A contract name \"Bad\": expected lowercase [a-z0-9@/._-]",
+        "errorName": "Error",
+        "name": "Bad",
+        "ok": false
+      },
+      {
+        "error": "ok.version: expected a positive integer",
+        "errorName": "Error",
+        "name": "ok",
+        "ok": false
+      },
+      {
+        "error": "ok.members.release: \"release\" is reserved: a reference has it",
+        "errorName": "Error",
+        "name": "ok",
+        "ok": false
+      },
+      {
+        "error": "ok.ticks.t.gives: \"nope\" is no member or tick",
+        "errorName": "Error",
+        "name": "ok",
+        "ok": false
+      },
+      {
+        "error": "ok.ticks.b.gives: a cycle of ticks (a → b → a)",
+        "errorName": "Error",
+        "name": "ok",
+        "ok": false
+      },
+      {
+        "error": "ok.members.changed: an event's values are JSON only (no bytes())",
+        "errorName": "Error",
+        "name": "ok",
+        "ok": false
+      },
+      {
+        "error": "ok.params.x: a param is a required str(), int(), bool() or oneOf(...) of strings",
+        "errorName": "Error",
+        "name": "ok",
+        "ok": false
+      },
+      {
+        "error": "ok.members.m.args: argument objects must be closed (additionalProperties: false)",
+        "errorName": "Error",
+        "name": "ok",
+        "ok": false
+      },
+      {
+        "name": "err_invalid",
+        "ok": true,
+        "value": {
+          "code": "invalid",
+          "details": {
+            "path": "/a"
+          },
+          "isChordError": true,
+          "json": {
+            "code": "invalid",
+            "details": {
+              "path": "/a"
+            },
+            "message": "bad args",
+            "reason": "args"
+          },
+          "message": "bad args",
+          "name": "ChordError",
+          "reason": "args"
+        }
+      },
+      {
+        "name": "err_forbidden",
+        "ok": true,
+        "value": {
+          "code": "forbidden",
+          "details": {
+            "why": "x"
+          },
+          "isChordError": true,
+          "json": {
+            "code": "forbidden",
+            "details": {
+              "why": "x"
+            },
+            "message": "no"
+          },
+          "message": "no",
+          "name": "ChordError"
+        }
+      },
+      {
+        "name": "err_plugin",
+        "ok": true,
+        "value": {
+          "code": "mine",
+          "details": [
+            1,
+            2
+          ],
+          "isChordError": false,
+          "message": "boom",
+          "name": "PluginError"
+        }
+      },
+      {
+        "name": "err_open_chord",
+        "ok": true,
+        "value": {
+          "error": {
+            "code": "invalid",
+            "message": "denied",
+            "reason": "forbidden"
+          },
+          "kind": "transient"
+        }
+      },
+      {
+        "name": "err_open_other",
+        "ok": true,
+        "value": {
+          "error": {
+            "code": "unavailable",
+            "message": "lab: oops"
+          },
+          "kind": "transient"
+        }
+      },
+      {
+        "name": "delta_set",
+        "ok": true,
+        "value": {
+          "s": "i!",
+          "xs": [
+            1,
+            3,
+            4
+          ]
+        }
+      },
+      {
+        "name": "delta_m",
+        "ok": true,
+        "value": {
+          "xs": [
+            "c",
+            "a",
+            "b"
+          ]
+        }
+      },
+      {
+        "name": "delta_r",
+        "ok": true,
+        "value": {
+          "b": 3
+        }
+      },
+      {
+        "name": "delta_multi",
+        "ok": true,
+        "value": {
+          "o": {
+            "n": 3,
+            "xs": [
+              1,
+              2
+            ]
+          }
+        }
+      },
+      {
+        "error": "unsafe path segment: __proto__",
+        "errorName": "UnsafePathError",
+        "name": "delta_unsafe",
+        "ok": false
+      },
+      {
+        "error": "unresolvable path: [\"a\"]",
+        "errorName": "PathError",
+        "name": "delta_missing",
+        "ok": false
+      },
+      {
+        "error": "m permutation is not a bijection",
+        "errorName": "TypeError",
+        "name": "delta_bad_perm",
+        "ok": false
+      },
+      {
+        "error": "unknown op verb: z",
+        "errorName": "TypeError",
+        "name": "delta_unknown_verb",
+        "ok": false
+      },
+      {
+        "error": "unsafe path segment: 3",
+        "errorName": "UnsafePathError",
+        "name": "delta_array_oob",
+        "ok": false
+      },
+      {
+        "error": "unresolvable path: [\"n\"]",
+        "errorName": "PathError",
+        "name": "delta_append_num",
+        "ok": false
+      },
+      {
+        "name": "delta_mixed",
+        "ok": true,
+        "value": {
+          "result": {
+            "a": 9,
+            "b": {}
+          },
+          "target": {
+            "a": 9,
+            "b": {}
+          }
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

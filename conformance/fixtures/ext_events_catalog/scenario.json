@@ -1,0 +1,128 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/events.ts": "\nimport { Type } from \"typebox\";\nexport default function (pi) {\n  const log = (type, data) => pi.appendEntry(\"ev\", { type, ...data });\n  pi.registerTool({\n    name: \"echo\", label: \"Echo\", description: \"Echo text\",\n    parameters: Type.Object({ text: Type.String() }),\n    async execute(id, params, signal, onUpdate, ctx) {\n      if (onUpdate) onUpdate({ content: [{ type: \"text\", text: \"part\" }] });\n      log(\"tool_execute\", { text: params.text, mode: ctx.mode });\n      return { content: [{ type: \"text\", text: \"echo:\" + params.text }], details: { echo: params.text } };\n    },\n  });\n  pi.on(\"session_start\", (e,ctx) => log(\"session_start\", { reason: e.reason, mode: ctx.mode, hasUI: ctx.hasUI }));\n  pi.on(\"input\", (e,ctx) => { log(\"input\", { text: e.text, source: e.source }); return { action: \"transform\", text: e.text + \"!\" }; });\n  pi.on(\"before_agent_start\", (e,ctx) => { log(\"before_agent_start\", { messageType: e.messageType, prompt: e.prompt, hasSystemPrompt: typeof e.systemPrompt === \"string\" }); return { message: { customType: \"note\", content: \"extra note\", display: true, details: { from: \"hook\" } } }; });\n  pi.on(\"agent_start\", (e,ctx) => log(\"agent_start\", {}));\n  pi.on(\"turn_start\", (e,ctx) => log(\"turn_start\", { turnIndex: e.turnIndex, hasTimestamp: typeof e.timestamp === \"number\" }));\n  pi.on(\"message_start\", (e,ctx) => log(\"message_start\", { role: e.message.role }));\n  pi.on(\"message_end\", (e,ctx) => log(\"message_end\", { role: e.message.role, text: typeof e.message.content === \"string\" ? e.message.content : Array.isArray(e.message.content) ? e.message.content.map(x => x.text || x.type).join(\"|\") : \"\" }));\n  pi.on(\"tool_execution_start\", (e,ctx) => log(\"tool_execution_start\", { toolName: e.toolName }));\n  pi.on(\"tool_execution_update\", (e,ctx) => log(\"tool_execution_update\", { toolName: e.toolName }));\n  pi.on(\"tool_execution_end\", (e,ctx) => log(\"tool_execution_end\", { toolName: e.toolName, isError: e.isError, hasDuration: typeof e.durationMs === \"number\" }));\n  pi.on(\"tool_call\", (e,ctx) => log(\"tool_call\", { toolName: e.toolName, input: e.input }));\n  pi.on(\"tool_result\", (e,ctx) => log(\"tool_result\", { toolName: e.toolName, isError: e.isError }));\n  pi.on(\"turn_end\", (e,ctx) => log(\"turn_end\", { role: e.message.role, toolResults: Array.isArray(e.toolResults) ? e.toolResults.length : 0, keys: Object.keys(e).sort(), turnIndex: e.turnIndex, outcome: e.outcome, messageEntryIdLength: e.messageEntryId?.length ?? 0, toolResultEntryIdCount: e.toolResultEntryIds?.length ?? 0, canContinue: e.context?.canContinue, llmCount: e.context?.llmMessages?.length ?? -1, entryCount: e.context?.contextEntries?.length ?? -1, pendingCount: e.context?.pendingMessages?.length ?? -1 }));\n  pi.on(\"agent_end\", (e,ctx) => log(\"agent_end\", { count: Array.isArray(e.messages) ? e.messages.length : 0 }));\n  pi.on(\"agent_settled\", (e,ctx) => log(\"agent_settled\", { aborted: e.aborted }));\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "json",
+    "Go"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "echo",
+                      "arguments": ""
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "function": {
+                      "arguments": "{\"text\":\"hi\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 20,
+            "completion_tokens": 5,
+            "total_tokens": 25
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done."
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 30,
+            "completion_tokens": 2,
+            "total_tokens": 32
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,18 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_records": [
+    {
+      "command": "get_commands",
+      "data": {
+        "commands": []
+      },
+      "id": "1",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

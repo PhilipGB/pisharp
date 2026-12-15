@@ -1,0 +1,11 @@
+{
+  "category": "cli_config",
+  "args": [
+    "--provider",
+    "stub",
+    "--mode",
+    "json",
+    "Hello"
+  ],
+  "responses": []
+}

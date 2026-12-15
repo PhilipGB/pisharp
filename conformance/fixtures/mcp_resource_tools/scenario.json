@@ -1,0 +1,191 @@
+{
+  "category": "mcp",
+  "files": {
+    "server.mjs": "import { createInterface } from \"node:readline\";\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const m = JSON.parse(line);\n  if (!(\"id\" in m)) continue;\n  let result;\n  if (m.method === \"initialize\") result = { protocolVersion: \"2025-11-25\", capabilities: { tools: {}, resources: {} }, serverInfo: { name: \"docs\", version: \"1.0.0\" }, instructions: \"Docs search.\\nMore.\" };\n  else if (m.method === \"tools/list\") result = { tools: [{ name: \"search\", description: \"Search docs.\", inputSchema: { type: \"object\", properties: { query: { type: \"string\" } } } }] };\n  else if (m.method === \"resources/list\") result = { resources: [{ uri: \"docs://intro\", name: \"intro\", mimeType: \"text/markdown\", _meta: { x: 1 } }, { uri: \"ui://docs/viewer\", name: \"viewer\", mimeType: \"text/html;profile=mcp-app\" }] };\n  else if (m.method === \"resources/templates/list\") result = { resourceTemplates: [{ uriTemplate: \"docs://pages/{slug}\", name: \"page\", icons: [{ src: \"data:image/png;base64,AAAA\" }] }] };\n  else if (m.method === \"resources/read\") result = { contents: [{ uri: m.params.uri, mimeType: \"text/markdown\", text: \"# \" + m.params.uri }] };\n  else if (m.method === \"ping\") result = {};\n  else { process.stdout.write(JSON.stringify({ jsonrpc: \"2.0\", id: m.id, error: { code: -32601, message: \"not found\" } }) + \"\\n\"); continue; }\n  process.stdout.write(JSON.stringify({ jsonrpc: \"2.0\", id: m.id, result }) + \"\\n\");\n}\n"
+  },
+  "agent_files": {
+    "mcp.json": "{\"mcpServers\": {\"docs\": {\"command\": \"node\", \"args\": [\"{PROJ}/server.mjs\"], \"exposure\": \"direct\"}}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "read"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "list_mcp_resources",
+                      "arguments": "{}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c2",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_2",
+                    "type": "function",
+                    "function": {
+                      "name": "list_mcp_resource_templates",
+                      "arguments": "{\"server\":\"docs\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c3",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_3",
+                    "type": "function",
+                    "function": {
+                      "name": "read_mcp_resource",
+                      "arguments": "{\"server\":\"docs\",\"uri\":\"docs://pages/setup\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c4",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_4",
+                    "type": "function",
+                    "function": {
+                      "name": "read_mcp_resource",
+                      "arguments": "{\"server\":\"nope\",\"uri\":\"docs://x\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c9",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    }
+  ]
+}

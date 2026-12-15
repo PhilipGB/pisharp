@@ -1,0 +1,98 @@
+{
+  "category": "tools",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--tools",
+    "edit,write",
+    "--mode",
+    "json",
+    "Mutate"
+  ],
+  "files": {},
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_w1",
+                    "type": "function",
+                    "function": {
+                      "name": "write",
+                      "arguments": "{\"path\":\"queue.txt\",\"content\":\"one\"}"
+                    }
+                  },
+                  {
+                    "index": 1,
+                    "id": "call_w2",
+                    "type": "function",
+                    "function": {
+                      "name": "write",
+                      "arguments": "{\"path\":\"queue.txt\",\"content\":\"two\"}"
+                    }
+                  },
+                  {
+                    "index": 2,
+                    "id": "call_e1",
+                    "type": "function",
+                    "function": {
+                      "name": "edit",
+                      "arguments": "{\"path\":\"queue.txt\",\"edits\":[{\"oldText\":\"two\",\"newText\":\"three\"}]}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "OK"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    }
+  ]
+}

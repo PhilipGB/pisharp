@@ -1,0 +1,721 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n(none)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "Look",
+                "type": "text"
+              },
+              {
+                "text": "(image omitted: model does not support images)",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": "Foreign reply",
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"a.txt\"}",
+                  "name": "read"
+                },
+                "id": "call_abc_fc_item123",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "file data\n(tool image omitted: model does not support images)",
+            "role": "tool",
+            "tool_call_id": "call_abc_fc_item123"
+          },
+          {
+            "content": null,
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"path\":\"b.txt\"}",
+                  "name": "read"
+                },
+                "id": "orphan_call_1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "No result provided",
+            "role": "tool",
+            "tool_call_id": "orphan_call_1"
+          },
+          {
+            "content": [
+              {
+                "text": "Next",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": [
+              {
+                "text": "Go",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-length": "2448",
+        "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    }
+  ],
+  "session_files": {
+    "sessions/session-0.jsonl": [
+      {
+        "cwd": "<PROJ>",
+        "id": "cross-replay",
+        "timestamp": "2026-01-01T00:00:00.000Z",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "2026-01-01T00:00:01.000Z",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "2026-01-01T00:00:02.000Z",
+        "type": "thinking_level_change"
+      },
+      {
+        "id": "<ID3>",
+        "message": {
+          "content": [
+            {
+              "text": "Look",
+              "type": "text"
+            },
+            {
+              "data": "aGVsbG8=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "role": "user",
+          "timestamp": 1767225603000
+        },
+        "parentId": "<ID2>",
+        "timestamp": "2026-01-01T00:00:03.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID4>",
+        "message": {
+          "api": "openai-responses",
+          "content": [
+            {
+              "thinking": "foreign thought",
+              "type": "thinking"
+            },
+            {
+              "thinking": "signed foreign",
+              "thinkingSignature": "sig",
+              "type": "thinking"
+            },
+            {
+              "text": "Foreign reply",
+              "textSignature": "sig",
+              "type": "text"
+            },
+            {
+              "arguments": {
+                "path": "a.txt"
+              },
+              "id": "call_abc|fc_item123",
+              "name": "read",
+              "thoughtSignature": "ts",
+              "type": "toolCall"
+            }
+          ],
+          "model": "other-model",
+          "provider": "other",
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "timestamp": 1767225604000,
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 1,
+            "output": 1,
+            "totalTokens": 2
+          }
+        },
+        "parentId": "<ID3>",
+        "timestamp": "2026-01-01T00:00:04.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID5>",
+        "message": {
+          "content": [
+            {
+              "text": "file data",
+              "type": "text"
+            },
+            {
+              "data": "aGVsbG8=",
+              "mimeType": "image/png",
+              "type": "image"
+            }
+          ],
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": 1767225605000,
+          "toolCallId": "call_abc|fc_item123",
+          "toolName": "read"
+        },
+        "parentId": "<ID4>",
+        "timestamp": "2026-01-01T00:00:05.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID6>",
+        "message": {
+          "api": "openai-responses",
+          "content": [
+            {
+              "text": "partial",
+              "type": "text"
+            }
+          ],
+          "errorMessage": "boom",
+          "model": "other-model",
+          "provider": "other",
+          "role": "assistant",
+          "stopReason": "error",
+          "timestamp": 1767225606000,
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 1,
+            "output": 1,
+            "totalTokens": 2
+          }
+        },
+        "parentId": "<ID5>",
+        "timestamp": "2026-01-01T00:00:06.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID7>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "arguments": {
+                "path": "b.txt"
+              },
+              "id": "orphan_call_1",
+              "name": "read",
+              "type": "toolCall"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "timestamp": 1767225607000,
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 1,
+            "output": 1,
+            "totalTokens": 2
+          }
+        },
+        "parentId": "<ID6>",
+        "timestamp": "2026-01-01T00:00:07.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID8>",
+        "message": {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "extra": "Mid system"
+          },
+          "timestamp": 1767225608000
+        },
+        "parentId": "<ID7>",
+        "timestamp": "2026-01-01T00:00:08.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID9>",
+        "message": {
+          "content": [
+            {
+              "text": "Next",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": 1767225609000
+        },
+        "parentId": "<ID8>",
+        "timestamp": "2026-01-01T00:00:09.000Z",
+        "type": "message"
+      },
+      {
+        "id": "<ID10>",
+        "message": {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "cwd": "<cwd>\n<PROJ>\n</cwd>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "extra": null,
+            "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+            "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+            "rules": "<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+            "tools": "<tools>\n(none)\n\nAdditional tools may be available.\n</tools>"
+          },
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID9>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID11>",
+        "message": {
+          "content": [
+            {
+              "text": "Go",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID10>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID12>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Done",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "stop",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "stop",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 1,
+            "output": 1,
+            "reasoning": 0,
+            "totalTokens": 2
+          }
+        },
+        "parentId": "<ID11>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      }
+    ]
+  },
+  "stderr": "",
+  "stdout_records": [
+    {
+      "cwd": "<PROJ>",
+      "id": "cross-replay",
+      "timestamp": "2026-01-01T00:00:00.000Z",
+      "type": "session",
+      "version": 3
+    },
+    {
+      "type": "agent_start"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "extra": null,
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "rules": "<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "tools": "<tools>\n(none)\n\nAdditional tools may be available.\n</tools>"
+        },
+        "timestamp": "<TS>"
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "extra": null,
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "rules": "<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "tools": "<tools>\n(none)\n\nAdditional tools may be available.\n</tools>"
+        },
+        "timestamp": "<TS>"
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Go",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Go",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [],
+        "model": "test-model",
+        "provider": "stub",
+        "role": "assistant",
+        "stopReason": "pending",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_start"
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "type": "text_start"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 1,
+        "output": 1,
+        "reasoning": 0,
+        "totalTokens": 2
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "Done",
+        "type": "text_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 1,
+        "output": 1,
+        "reasoning": 0,
+        "totalTokens": 2
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "content": "Done",
+        "contentIndex": 0,
+        "type": "text_end"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 1,
+        "output": 1,
+        "reasoning": 0,
+        "totalTokens": 2
+      }
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "Done",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 1,
+          "output": 1,
+          "reasoning": 0,
+          "totalTokens": 2
+        }
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "Done",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 1,
+          "output": 1,
+          "reasoning": 0,
+          "totalTokens": 2
+        }
+      },
+      "toolResults": [],
+      "type": "turn_end"
+    },
+    {
+      "messages": [
+        {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "cwd": "<cwd>\n<PROJ>\n</cwd>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: <PACKAGE>/README.md\n- Additional docs: <PACKAGE>/docs\n- Examples: <PACKAGE>/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "extra": null,
+            "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+            "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+            "rules": "<rules>\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+            "tools": "<tools>\n(none)\n\nAdditional tools may be available.\n</tools>"
+          },
+          "timestamp": "<TS>"
+        },
+        {
+          "content": [
+            {
+              "text": "Go",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Done",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "stop",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "stop",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 1,
+            "output": 1,
+            "reasoning": 0,
+            "totalTokens": 2
+          }
+        }
+      ],
+      "type": "agent_end",
+      "willRetry": false
+    },
+    {
+      "aborted": false,
+      "type": "agent_settled"
+    }
+  ]
+}

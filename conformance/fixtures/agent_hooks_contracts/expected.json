@@ -1,0 +1,2681 @@
+{
+  "exit_code": 0,
+  "output": {
+    "continue_assistant_followup": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "Queued follow-up"
+        },
+        {
+          "content": [
+            {
+              "text": "Processed",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "Processed"
+        }
+      ],
+      "error": null,
+      "hookLogs": [],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Initial"
+            },
+            {
+              "content": [
+                {
+                  "text": "Initial response",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "Initial response"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Queued follow-up"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "continue_assistant_steering_all": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "Steering 1"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "Steering 2"
+        },
+        {
+          "content": [
+            {
+              "text": "Processed",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "Processed"
+        }
+      ],
+      "error": null,
+      "hookLogs": [],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Initial"
+            },
+            {
+              "content": [
+                {
+                  "text": "Initial response",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "Initial response"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Steering 1"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Steering 2"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "continue_assistant_steering_one": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "Steering 1"
+        },
+        {
+          "content": [
+            {
+              "text": "Processed 1",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "Processed 1"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "Steering 2"
+        },
+        {
+          "content": [
+            {
+              "text": "Processed 2",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "Processed 2"
+        }
+      ],
+      "error": null,
+      "hookLogs": [],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Initial"
+            },
+            {
+              "content": [
+                {
+                  "text": "Initial response",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "Initial response"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Steering 1"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Initial"
+            },
+            {
+              "content": [
+                {
+                  "text": "Initial response",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "Initial response"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Steering 1"
+            },
+            {
+              "content": [
+                {
+                  "text": "Processed 1",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "Processed 1"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "Steering 2"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "continue_empty": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [],
+      "error": "No messages to continue from",
+      "hookLogs": [],
+      "queues": {
+        "followUp": [
+          "f"
+        ],
+        "steering": [
+          "s"
+        ]
+      },
+      "requests": [],
+      "timeline": [],
+      "wasStreaming": null
+    },
+    "continue_system_only": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [],
+      "error": "No messages to continue from",
+      "hookLogs": [],
+      "queues": {
+        "followUp": [
+          "f"
+        ],
+        "steering": []
+      },
+      "requests": [],
+      "timeline": [],
+      "wasStreaming": null
+    },
+    "continue_tool_result_tail_followup_deferred": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "content": [
+            {
+              "text": "answer",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "answer"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "follow-up"
+        },
+        {
+          "content": [
+            {
+              "text": "after follow-up",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "after follow-up"
+        }
+      ],
+      "error": null,
+      "hookLogs": [],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "existing"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "call-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "call-1",
+              "toolName": "noop"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "existing"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "call-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "call-1",
+              "toolName": "noop"
+            },
+            {
+              "content": [
+                {
+                  "text": "answer",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "answer"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "follow-up"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "continue_user_tail_followup_deferred": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "follow-up"
+        },
+        {
+          "content": [
+            {
+              "text": "after follow-up",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "after follow-up"
+        }
+      ],
+      "error": null,
+      "hookLogs": [],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "existing user"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "existing user"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "follow-up"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "continue_while_streaming": {
+      "afterStreaming": false,
+      "continueError": "Agent is already processing. Wait for completion before continuing.",
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "First message"
+        },
+        {
+          "content": [],
+          "role": "assistant",
+          "text": ""
+        }
+      ],
+      "error": null,
+      "hookLogs": [],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "First message"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": true
+    },
+    "finish_aborted": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [],
+          "role": "assistant",
+          "text": ""
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [],
+              "role": "assistant",
+              "text": ""
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [],
+              "role": "assistant",
+              "text": ""
+            }
+          ],
+          "stopReason": "aborted",
+          "toolResultIds": []
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_after_tools": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "echo"
+        },
+        {
+          "content": [
+            {
+              "arguments": {
+                "value": "hello"
+              },
+              "id": "tool-1",
+              "name": "echo",
+              "type": "toolCall"
+            }
+          ],
+          "role": "assistant",
+          "text": ""
+        },
+        {
+          "isError": false,
+          "role": "toolResult",
+          "text": "hello",
+          "toolCallId": "tool-1",
+          "toolName": "echo"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "echo"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {
+                    "value": "hello"
+                  },
+                  "id": "tool-1",
+                  "name": "echo",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "hello",
+              "toolCallId": "tool-1",
+              "toolName": "echo"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "echo"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {
+                    "value": "hello"
+                  },
+                  "id": "tool-1",
+                  "name": "echo",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "hello",
+              "toolCallId": "tool-1",
+              "toolName": "echo"
+            }
+          ],
+          "stopReason": "toolUse",
+          "toolResultIds": [
+            "tool-1"
+          ]
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "echo"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "tool_start:echo",
+        "tool_end:echo:false",
+        "message_start:toolResult",
+        "message_end:toolResult",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_continue_context_only": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "text": "response 1",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "response 1"
+        },
+        {
+          "content": [
+            {
+              "text": "response 2",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "response 2"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "response 1",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "response 1"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "response 1",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "response 1"
+            }
+          ],
+          "stopReason": "stop",
+          "toolResultIds": []
+        },
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "response 1",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "response 1"
+            },
+            {
+              "content": [
+                {
+                  "text": "response 2",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "response 2"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "response 1",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "response 1"
+            },
+            {
+              "content": [
+                {
+                  "text": "response 2",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "response 2"
+            }
+          ],
+          "stopReason": "stop",
+          "toolResultIds": []
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "response 1",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "response 1"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "turn_start",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_continue_followup": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "followup"
+        },
+        {
+          "content": [
+            {
+              "text": "after followup",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "after followup"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            }
+          ],
+          "stopReason": "stop",
+          "toolResultIds": []
+        },
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "followup"
+            },
+            {
+              "content": [
+                {
+                  "text": "after followup",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "after followup"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "followup"
+            },
+            {
+              "content": [
+                {
+                  "text": "after followup",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "after followup"
+            }
+          ],
+          "stopReason": "stop",
+          "toolResultIds": []
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "followup"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_continue_steering": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "steering"
+        },
+        {
+          "content": [
+            {
+              "text": "after steer",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "after steer"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            }
+          ],
+          "stopReason": "stop",
+          "toolResultIds": []
+        },
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "steering"
+            },
+            {
+              "content": [
+                {
+                  "text": "after steer",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "after steer"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "steering"
+            },
+            {
+              "content": [
+                {
+                  "text": "after steer",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "after steer"
+            }
+          ],
+          "stopReason": "stop",
+          "toolResultIds": []
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "steering"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_continue_tools": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "arguments": {},
+              "id": "tool-1",
+              "name": "noop",
+              "type": "toolCall"
+            }
+          ],
+          "role": "assistant",
+          "text": ""
+        },
+        {
+          "isError": false,
+          "role": "toolResult",
+          "text": "done",
+          "toolCallId": "tool-1",
+          "toolName": "noop"
+        },
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            }
+          ],
+          "stopReason": "toolUse",
+          "toolResultIds": [
+            "tool-1"
+          ]
+        },
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            },
+            {
+              "content": [
+                {
+                  "text": "done",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "done"
+            }
+          ],
+          "stopReason": "stop",
+          "toolResultIds": []
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "tool_start:noop",
+        "tool_end:noop:false",
+        "message_start:toolResult",
+        "message_end:toolResult",
+        "finishTurn",
+        "turn_end",
+        "turn_start",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_end": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "arguments": {},
+              "id": "tool-1",
+              "name": "noop",
+              "type": "toolCall"
+            }
+          ],
+          "role": "assistant",
+          "text": ""
+        },
+        {
+          "isError": false,
+          "role": "toolResult",
+          "text": "done",
+          "toolCallId": "tool-1",
+          "toolName": "noop"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            }
+          ],
+          "stopReason": "toolUse",
+          "toolResultIds": [
+            "tool-1"
+          ]
+        }
+      ],
+      "queues": {
+        "followUp": [
+          "queued-follow"
+        ],
+        "steering": [
+          "queued-steer"
+        ]
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "tool_start:noop",
+        "tool_end:noop:false",
+        "message_start:toolResult",
+        "message_end:toolResult",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_error": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [],
+          "role": "assistant",
+          "text": ""
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [],
+              "role": "assistant",
+              "text": ""
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [],
+              "role": "assistant",
+              "text": ""
+            }
+          ],
+          "stopReason": "error",
+          "toolResultIds": []
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "finish_error_queues": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "start"
+        },
+        {
+          "content": [],
+          "role": "assistant",
+          "text": ""
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "start"
+            },
+            {
+              "content": [],
+              "role": "assistant",
+              "text": ""
+            }
+          ],
+          "hasSignal": true,
+          "hook": "finishTurn",
+          "newMessages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "start"
+            },
+            {
+              "content": [],
+              "role": "assistant",
+              "text": ""
+            }
+          ],
+          "stopReason": "error",
+          "toolResultIds": []
+        }
+      ],
+      "queues": {
+        "followUp": [
+          "follow-up"
+        ],
+        "steering": [
+          "queued"
+        ]
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "start"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "finishTurn",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "prepare_next_turn_replace": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "echo something"
+        },
+        {
+          "content": [
+            {
+              "arguments": {
+                "value": "hello"
+              },
+              "id": "tool-1",
+              "name": "echo",
+              "type": "toolCall"
+            }
+          ],
+          "role": "assistant",
+          "text": ""
+        },
+        {
+          "isError": false,
+          "role": "toolResult",
+          "text": "hello",
+          "toolCallId": "tool-1",
+          "toolName": "echo"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "updated guidance"
+        },
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "echo something"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {
+                    "value": "hello"
+                  },
+                  "id": "tool-1",
+                  "name": "echo",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "hello",
+              "toolCallId": "tool-1",
+              "toolName": "echo"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "prepareNextTurn",
+          "toolResultIds": [
+            "tool-1"
+          ]
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "echo something"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "echo something"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {
+                    "value": "hello"
+                  },
+                  "id": "tool-1",
+                  "name": "echo",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "hello",
+              "toolCallId": "tool-1",
+              "toolName": "echo"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "updated guidance"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "tool_start:echo",
+        "tool_end:echo:false",
+        "message_start:toolResult",
+        "message_end:toolResult",
+        "turn_end",
+        "prepareNextTurn",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "prepare_next_turn_signal_legacy": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "arguments": {},
+              "id": "tool-1",
+              "name": "noop",
+              "type": "toolCall"
+            }
+          ],
+          "role": "assistant",
+          "text": ""
+        },
+        {
+          "isError": false,
+          "role": "toolResult",
+          "text": "done",
+          "toolCallId": "tool-1",
+          "toolName": "noop"
+        },
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "hasSignal": true,
+          "hook": "prepareNextTurnSignal"
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "tool_start:noop",
+        "tool_end:noop:false",
+        "message_start:toolResult",
+        "message_end:toolResult",
+        "turn_end",
+        "prepareNextTurnSignal",
+        "turn_start",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "prepare_next_turn_steering": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "arguments": {},
+              "id": "tool-1",
+              "name": "noop",
+              "type": "toolCall"
+            }
+          ],
+          "role": "assistant",
+          "text": ""
+        },
+        {
+          "isError": false,
+          "role": "toolResult",
+          "text": "done",
+          "toolCallId": "tool-1",
+          "toolName": "noop"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "late steering"
+        },
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "context": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            }
+          ],
+          "hasSignal": true,
+          "hook": "prepareNextTurn",
+          "toolResultIds": [
+            "tool-1"
+          ]
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "arguments": {},
+                  "id": "tool-1",
+                  "name": "noop",
+                  "type": "toolCall"
+                }
+              ],
+              "role": "assistant",
+              "text": ""
+            },
+            {
+              "isError": false,
+              "role": "toolResult",
+              "text": "done",
+              "toolCallId": "tool-1",
+              "toolName": "noop"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "late steering"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "tool_start:noop",
+        "tool_end:noop:false",
+        "message_start:toolResult",
+        "message_end:toolResult",
+        "turn_end",
+        "prepareNextTurn",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "prepare_request_no_steering_poll": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "run"
+        },
+        {
+          "content": [
+            {
+              "text": "one",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "one"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "late steering"
+        },
+        {
+          "content": [
+            {
+              "text": "two",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "two"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "hasSignal": true,
+          "hook": "prepareRequest",
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": "mock",
+          "thinkingLevel": "off"
+        },
+        {
+          "hasSignal": true,
+          "hook": "prepareRequest",
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "one",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "one"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "late steering"
+            }
+          ],
+          "model": "mock",
+          "thinkingLevel": "off"
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        },
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "run"
+            },
+            {
+              "content": [
+                {
+                  "text": "one",
+                  "type": "text"
+                }
+              ],
+              "role": "assistant",
+              "text": "one"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "late steering"
+            }
+          ],
+          "model": {
+            "id": "mock",
+            "name": "mock"
+          },
+          "reasoning": null
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "prepareRequest",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "prepareRequest",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    },
+    "prepare_request_replace": {
+      "afterStreaming": null,
+      "continueError": null,
+      "delivered": [
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "prompt"
+        },
+        {
+          "blocks": [],
+          "role": "user",
+          "text": "steering"
+        },
+        {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "role": "assistant",
+          "text": "done"
+        }
+      ],
+      "error": null,
+      "hookLogs": [
+        {
+          "hasSignal": true,
+          "hook": "prepareRequest",
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "prompt"
+            },
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "steering"
+            }
+          ],
+          "model": "mock",
+          "thinkingLevel": "off"
+        }
+      ],
+      "queues": {
+        "followUp": [],
+        "steering": []
+      },
+      "requests": [
+        {
+          "messages": [
+            {
+              "blocks": [],
+              "role": "user",
+              "text": "canonical projection"
+            }
+          ],
+          "model": {
+            "id": "replacement",
+            "name": "replacement"
+          },
+          "reasoning": "high"
+        }
+      ],
+      "timeline": [
+        "agent_start",
+        "turn_start",
+        "message_start:user",
+        "message_end:user",
+        "message_start:user",
+        "message_end:user",
+        "prepareRequest",
+        "message_start:assistant",
+        "message_end:assistant",
+        "turn_end",
+        "agent_end"
+      ],
+      "wasStreaming": null
+    }
+  },
+  "stderr": ""
+}

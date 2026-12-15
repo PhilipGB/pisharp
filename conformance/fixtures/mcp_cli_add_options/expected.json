@@ -1,0 +1,169 @@
+{
+  "steps": [
+    {
+      "agent_files": {
+        "mcp.json": null
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "server \"bad\": exposure must be one of \"codemode\", \"deferred\", \"direct\", \"hidden\"\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": null
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "--header only applies to HTTP servers (--url).\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": null
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "--env only applies to stdio servers.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": null
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "server \"http\": oauth.callbackPort must be a port number\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 0,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Added global MCP server \"stdio\" in <AGENT>/mcp.json.\nCheck it with: pi mcp list\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "--header expects KEY=VALUE, got \"BADPAIR\".\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 0,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Added global MCP server \"nopair\" in <AGENT>/mcp.json.\nCheck it with: pi mcp list\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Usage: pi mcp remove <server> [-l]\nUse \"pi mcp --help\" for usage.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Usage: pi mcp remove <server> [-l]\nUse \"pi mcp --help\" for usage.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unknown mcp command \"--bad\".\nUse \"pi mcp --help\" for usage.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Usage: pi mcp list [--json]\nUse \"pi mcp --help\" for usage.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "No MCP server named \"http\". Configured: stdio, nopair.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "No MCP server named \"http\". Configured: stdio, nopair.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "No MCP server named \"http\". Configured: stdio, nopair.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"stdio\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"srv.js\"\n      ],\n      \"env\": {\n        \"A\": \"1\"\n      },\n      \"cwd\": \"./sub\"\n    },\n    \"nopair\": {\n      \"command\": \"node\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unknown option --bad.\nUse \"pi mcp --help\" for usage.\n",
+      "stdout_text": ""
+    }
+  ]
+}

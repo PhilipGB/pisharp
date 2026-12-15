@@ -1,0 +1,11 @@
+{
+  "category": "cli_config",
+  "args": [
+    "--model",
+    "nope",
+    "--mode",
+    "json",
+    "Hello"
+  ],
+  "responses": []
+}

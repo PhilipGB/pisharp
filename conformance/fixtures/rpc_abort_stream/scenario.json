@@ -1,0 +1,92 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "delay": 0.4,
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hello"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "content": " world"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "Hi"
+      },
+      "until": {
+        "type": "message_update",
+        "assistantMessageEvent": {
+          "type": "text_delta",
+          "delta": "Hello"
+        }
+      }
+    },
+    {
+      "send": {
+        "id": "a1",
+        "type": "abort"
+      },
+      "until": {
+        "type": "response",
+        "id": "a1"
+      }
+    },
+    {
+      "send": {
+        "id": "m1",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "m1"
+      }
+    }
+  ]
+}

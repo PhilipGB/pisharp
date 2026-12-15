@@ -1,0 +1,114 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/extra.ts": "\nimport path from \"node:path\";\nexport default function (pi) {\n  const log = (type, data) => pi.appendEntry(type, data);\n  pi.on(\"session_start\", (e, ctx) => log(\"start\", { reason: e.reason }));\n  pi.on(\"resources_discover\", (e, ctx) => {\n    log(\"discover\", { reason: e.reason, cwdMatches: e.cwd === ctx.cwd });\n    return {\n      skillPaths: [path.join(e.cwd, \".pi\", \"exts\", \"skills\")],\n      promptPaths: [path.join(e.cwd, \".pi\", \"exts\", \"prompts\", \"greet.md\")],\n      themePaths: [],\n    };\n  });\n  pi.on(\"model_select\", (e) => log(\"model_select\", { model: e.model.id, provider: e.model.provider, previous: e.previousModel?.id ?? null, source: e.source }));\n  pi.on(\"thinking_level_select\", (e) => log(\"thinking_level_select\", { level: e.level, previous: e.previousLevel }));\n  pi.registerCommand(\"change-model\", { description: \"Change model\", handler: async (args, ctx) => {\n    const m2 = ctx.modelRegistry.find(\"stub\", \"reason-model\");\n    const ok = await pi.setModel(m2);\n    ctx.ui.notify(\"set-model:\" + ok, \"info\");\n    pi.setThinkingLevel(\"high\");\n    ctx.ui.notify(\"thinking:\" + pi.getThinkingLevel(), \"info\");\n  }});\n  pi.registerCommand(\"change-thinking\", { description: \"Change thinking\", handler: async (args, ctx) => {\n    pi.setThinkingLevel(\"low\");\n    ctx.ui.notify(\"thinking-low:\" + pi.getThinkingLevel(), \"info\");\n  }});\n}\n",
+    "exts/skills/foo/SKILL.md": "---\nname: foo\ndescription: Foo skill description\n---\n\nDo foo.\n",
+    "exts/prompts/greet.md": "---\ndescription: Greet prompt\n---\n\nSay hello $ARGUMENTS\n"
+  },
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "reason-model",
+            "name": "Reason Model",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "rpc"
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "c1",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "c1"
+      }
+    },
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "/change-model"
+      },
+      "until": {
+        "type": "response",
+        "id": "p1"
+      }
+    },
+    {
+      "send": {
+        "id": "s1",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "s1"
+      }
+    },
+    {
+      "send": {
+        "id": "p2",
+        "type": "prompt",
+        "message": "/change-thinking"
+      },
+      "until": {
+        "type": "response",
+        "id": "p2"
+      }
+    },
+    {
+      "send": {
+        "id": "e1",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "e1"
+      }
+    }
+  ]
+}

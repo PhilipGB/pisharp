@@ -1,0 +1,66 @@
+{
+  "category": "cli_config",
+  "models_json": {
+    "providers": {
+      "p1": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk1",
+        "models": [
+          {
+            "id": "alpha-one",
+            "name": "Alpha One",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 1024,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"defaultProvider\": \"p1\", \"defaultModel\": \"alpha-one\", \"defaultThinkingLevel\": \"high\"}"
+  },
+  "args": [
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "alpha-one",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hi"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1,
+            "completion_tokens": 1,
+            "total_tokens": 2
+          }
+        }
+      ]
+    }
+  ]
+}

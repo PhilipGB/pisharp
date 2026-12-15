@@ -1,0 +1,210 @@
+{
+  "category": "rpc",
+  "agent_files": {
+    "sessions/pre.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"pre-session-1\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"model_change\", \"id\": \"aa000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n{\"type\": \"thinking_level_change\", \"id\": \"aa000002\", \"parentId\": \"aa000001\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"thinkingLevel\": \"off\"}\n{\"type\": \"message\", \"id\": \"aa000003\", \"parentId\": \"aa000002\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Preloaded\"}], \"timestamp\": 1767225603000}}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--session-dir",
+    "{AGENT}/sessions",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "One"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Two"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Three"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "1"
+      }
+    },
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "First"
+      },
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "2",
+        "type": "clone"
+      },
+      "until": {
+        "type": "response",
+        "id": "2"
+      }
+    },
+    {
+      "send": {
+        "id": "3",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "3"
+      }
+    },
+    {
+      "send": {
+        "id": "p2",
+        "type": "prompt",
+        "message": "Second"
+      },
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "4",
+        "type": "new_session"
+      },
+      "until": {
+        "type": "response",
+        "id": "4"
+      }
+    },
+    {
+      "send": {
+        "id": "5",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "5"
+      }
+    },
+    {
+      "send": {
+        "id": "6",
+        "type": "switch_session",
+        "sessionPath": "{AGENT}/sessions/pre.jsonl"
+      },
+      "until": {
+        "type": "response",
+        "id": "6"
+      }
+    },
+    {
+      "send": {
+        "id": "7",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "7"
+      }
+    },
+    {
+      "send": {
+        "id": "8",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "8"
+      }
+    },
+    {
+      "send": {
+        "id": "9",
+        "type": "fork",
+        "entryId": "bogus"
+      },
+      "until": {
+        "type": "response",
+        "id": "9"
+      }
+    }
+  ]
+}

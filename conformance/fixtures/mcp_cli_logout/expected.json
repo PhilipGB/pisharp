@@ -1,0 +1,37 @@
+{
+  "steps": [
+    {
+      "agent_files": {
+        "mcp-auth.json": "{}\n"
+      },
+      "exit_code": 0,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Signed out of MCP server \"docs\".\n"
+    },
+    {
+      "agent_files": {
+        "mcp-auth.json": "{}\n"
+      },
+      "exit_code": 0,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "No stored credentials for MCP server \"docs\".\n"
+    },
+    {
+      "agent_files": {
+        "mcp-auth.json": "{}\n"
+      },
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "No MCP server named \"nope\". Configured: docs.\n",
+      "stdout_text": ""
+    }
+  ]
+}

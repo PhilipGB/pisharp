@@ -1,0 +1,649 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "cases": [
+          {
+            "name": "plain",
+            "value": 5
+          },
+          {
+            "name": "ansi",
+            "value": 6
+          },
+          {
+            "name": "wide",
+            "value": 4
+          },
+          {
+            "name": "combining",
+            "value": 1
+          },
+          {
+            "name": "emoji",
+            "value": 2
+          },
+          {
+            "name": "tab",
+            "value": 5
+          },
+          {
+            "name": "strip",
+            "value": "abcdef"
+          },
+          {
+            "name": "replaceControl",
+            "value": "a b c d"
+          },
+          {
+            "name": "truncate_fit",
+            "value": "hello"
+          },
+          {
+            "name": "truncate_pad",
+            "value": "hello   "
+          },
+          {
+            "name": "truncate_ellipsis",
+            "value": "hello\u001b[0m...\u001b[0m"
+          },
+          {
+            "name": "truncate_ansi",
+            "value": "\u001b[1mhell\u001b[0m...\u001b[0m"
+          },
+          {
+            "name": "truncate_wide",
+            "value": "你\u001b[0m...\u001b[0m"
+          },
+          {
+            "name": "truncate_ellipsis_clip",
+            "value": "\u001b[0m..\u001b[0m"
+          },
+          {
+            "name": "slice_ascii",
+            "value": "bcd"
+          },
+          {
+            "name": "slice_ansi",
+            "value": "\u001b[31mcd"
+          },
+          {
+            "name": "slice_wide",
+            "value": "好"
+          },
+          {
+            "name": "slice_wide_strict",
+            "value": "好"
+          },
+          {
+            "name": "wrap_words",
+            "value": [
+              "the quick",
+              "brown fox",
+              "jumps"
+            ]
+          },
+          {
+            "name": "wrap_long",
+            "value": [
+              "abcde",
+              "fghij",
+              "klmno",
+              "p"
+            ]
+          },
+          {
+            "name": "wrap_newline",
+            "value": [
+              "first line",
+              "second"
+            ]
+          },
+          {
+            "name": "wrap_ansi",
+            "value": [
+              "\u001b[31mred",
+              "\u001b[31mwords",
+              "\u001b[31mhere\u001b[0m"
+            ]
+          },
+          {
+            "name": "composite_plain",
+            "value": "ab\u001b[0m\u001b]8;;\u0007XY\u001b[0m\u001b]8;;\u0007efgh"
+          },
+          {
+            "name": "composite_ansi",
+            "value": "\u001b[32mab\u001b[0m\u001b]8;;\u0007\u001b[31mXY\u001b[0m\u001b]8;;\u0007\u001b[32mefgh"
+          },
+          {
+            "name": "osc8",
+            "value": "http://a"
+          },
+          {
+            "name": "osc8_gap",
+            "value": null
+          }
+        ],
+        "name": "utils"
+      },
+      {
+        "matches": [
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "name": "keys"
+      },
+      {
+        "finalLines": [
+          "hello there             ",
+          "",
+          "third row               ",
+          "> \u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                     "
+        ],
+        "fullRedraws": 2,
+        "name": "main",
+        "snapshots": [
+          {
+            "focusedIsNull": true,
+            "fullRedraws": 1,
+            "label": "initial",
+            "lines": [
+              "hello world                             "
+            ]
+          },
+          {
+            "focusedIsNull": true,
+            "fullRedraws": 1,
+            "label": "update",
+            "lines": [
+              "hello there                             "
+            ]
+          },
+          {
+            "focusedIsNull": true,
+            "fullRedraws": 1,
+            "label": "spacer",
+            "lines": [
+              "hello there                             ",
+              ""
+            ]
+          },
+          {
+            "focusedIsNull": true,
+            "fullRedraws": 1,
+            "label": "appended",
+            "lines": [
+              "hello there                             ",
+              "",
+              "third row                               "
+            ]
+          },
+          {
+            "focusedIsNull": true,
+            "fullRedraws": 2,
+            "label": "resized",
+            "lines": [
+              "hello there             ",
+              "",
+              "third row               "
+            ]
+          },
+          {
+            "bounds": {
+              "col": 1,
+              "height": 1,
+              "row": 1,
+              "width": 10
+            },
+            "label": "overlay:bounds"
+          },
+          {
+            "focusedIsNull": false,
+            "fullRedraws": 2,
+            "label": "overlay",
+            "lines": [
+              "hello there             ",
+              "",
+              "third row               "
+            ]
+          },
+          {
+            "bounds": {
+              "col": 1,
+              "height": 1,
+              "row": 1,
+              "width": 10
+            },
+            "label": "overlayHide:bounds"
+          },
+          {
+            "focusedIsNull": false,
+            "fullRedraws": 2,
+            "label": "overlayHide",
+            "lines": [
+              "hello there             ",
+              "",
+              "third row               "
+            ]
+          },
+          {
+            "focusedIsNull": false,
+            "fullRedraws": 2,
+            "label": "focus",
+            "lines": [
+              "hello there             ",
+              "",
+              "third row               ",
+              "> \u001b_pi:c\u0007\u001b_pi:fc\u0007 \u001b_pi:/fc\u0007                     "
+            ]
+          }
+        ],
+        "writes": [
+          {
+            "op": "start"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[2J\u001b[H\u001b[3Jhello world                             \u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\r\u001b[2Khello there                             \u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\r\n\u001b[2K\u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\r\n\u001b[2Kthird row                               \u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[2J\u001b[H\u001b[3Jhello there             \u001b[0m\u001b]8;;\u0007\r\n\u001b[0m\u001b]8;;\u0007\r\nthird row               \u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[1A\r\u001b[2K \u001b[0m\u001b]8;;\u0007OV        \u001b[0m\u001b]8;;\u0007             \u001b[0m\u001b]8;;\u0007\r\n\u001b[2Kthird row               \u001b[0m\u001b]8;;\u0007\r\n\u001b[2K\u001b[0m\u001b]8;;\u0007\r\n\u001b[2K\u001b[0m\u001b]8;;\u0007\r\n\u001b[2K\u001b[0m\u001b]8;;\u0007\r\n\u001b[2K\u001b[0m\u001b]8;;\u0007\r\n\u001b[2K\u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[4A\r\u001b[2K> \u001b[7m \u001b[27m                     \u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[3G",
+            "op": "write"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\r\u001b[2K>                       \u001b[0m\u001b]8;;\u0007\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[3G",
+            "op": "write"
+          },
+          {
+            "op": "showCursor"
+          },
+          {
+            "data": " ",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[5B",
+            "op": "write"
+          },
+          {
+            "data": "\r\n",
+            "op": "write"
+          },
+          {
+            "op": "showCursor"
+          },
+          {
+            "op": "stop"
+          }
+        ]
+      },
+      {
+        "document": [
+          "line0                   ",
+          "line1                   ",
+          "line2                   ",
+          "line3                   ",
+          "line4                   ",
+          "line5                   ",
+          "line6                   ",
+          "line7                   ",
+          "x0                      ",
+          "x1                      ",
+          "x2                      ",
+          "x3                      "
+        ],
+        "fullRedraws": 2,
+        "name": "alt",
+        "snapshots": [
+          {
+            "following": true,
+            "label": "initial",
+            "lines": [
+              "line0                         ",
+              "line1                         ",
+              "line2                         ",
+              "line3                         ",
+              "line4                         ",
+              "line5                         ",
+              "line6                         ",
+              "line7                         "
+            ],
+            "screen": [
+              "line2                         \u001b[0m\u001b]8;;\u0007",
+              "line3                         \u001b[0m\u001b]8;;\u0007",
+              "line4                         \u001b[0m\u001b]8;;\u0007",
+              "line5                         \u001b[0m\u001b]8;;\u0007",
+              "line6                         \u001b[0m\u001b]8;;\u0007",
+              "line7                         \u001b[0m\u001b]8;;\u0007"
+            ],
+            "viewportTop": 2
+          },
+          {
+            "following": false,
+            "label": "wheelUp",
+            "lines": [
+              "line0                         ",
+              "line1                         ",
+              "line2                         ",
+              "line3                         ",
+              "line4                         ",
+              "line5                         ",
+              "line6                         ",
+              "line7                         "
+            ],
+            "screen": [
+              "line1                         \u001b[0m\u001b]8;;\u0007",
+              "line2                         \u001b[0m\u001b]8;;\u0007",
+              "line3                         \u001b[0m\u001b]8;;\u0007",
+              "line4                         \u001b[0m\u001b]8;;\u0007",
+              "line5                         \u001b[0m\u001b]8;;\u0007",
+              "line6                         \u001b[0m\u001b]8;;\u0007"
+            ],
+            "viewportTop": 1
+          },
+          {
+            "following": true,
+            "label": "wheelDown",
+            "lines": [
+              "line0                         ",
+              "line1                         ",
+              "line2                         ",
+              "line3                         ",
+              "line4                         ",
+              "line5                         ",
+              "line6                         ",
+              "line7                         "
+            ],
+            "screen": [
+              "line2                         \u001b[0m\u001b]8;;\u0007",
+              "line3                         \u001b[0m\u001b]8;;\u0007",
+              "line4                         \u001b[0m\u001b]8;;\u0007",
+              "line5                         \u001b[0m\u001b]8;;\u0007",
+              "line6                         \u001b[0m\u001b]8;;\u0007",
+              "line7                         \u001b[0m\u001b]8;;\u0007"
+            ],
+            "viewportTop": 2
+          },
+          {
+            "following": true,
+            "label": "grow",
+            "lines": [
+              "line0                         ",
+              "line1                         ",
+              "line2                         ",
+              "line3                         ",
+              "line4                         ",
+              "line5                         ",
+              "line6                         ",
+              "line7                         ",
+              "x0                            ",
+              "x1                            ",
+              "x2                            ",
+              "x3                            "
+            ],
+            "screen": [
+              "line6                         \u001b[0m\u001b]8;;\u0007",
+              "line7                         \u001b[0m\u001b]8;;\u0007",
+              "x0                            \u001b[0m\u001b]8;;\u0007",
+              "x1                            \u001b[0m\u001b]8;;\u0007",
+              "x2                            \u001b[0m\u001b]8;;\u0007",
+              "x3                            \u001b[0m\u001b]8;;\u0007"
+            ],
+            "viewportTop": 6
+          },
+          {
+            "following": false,
+            "label": "pageUp",
+            "lines": [
+              "line0                         ",
+              "line1                         ",
+              "line2                         ",
+              "line3                         ",
+              "line4                         ",
+              "line5                         ",
+              "line6                         ",
+              "line7                         ",
+              "x0                            ",
+              "x1                            ",
+              "x2                            ",
+              "x3                            "
+            ],
+            "screen": [
+              "line4                         \u001b[0m\u001b]8;;\u0007",
+              "line5                         \u001b[0m\u001b]8;;\u0007",
+              "line6                         \u001b[0m\u001b]8;;\u0007",
+              "line7                         \u001b[0m\u001b]8;;\u0007",
+              "x0                            \u001b[0m\u001b]8;;\u0007",
+              "x1                            \u001b[0m\u001b]8;;\u0007"
+            ],
+            "viewportTop": 4
+          },
+          {
+            "following": false,
+            "label": "resized",
+            "lines": [
+              "line0                   ",
+              "line1                   ",
+              "line2                   ",
+              "line3                   ",
+              "line4                   ",
+              "line5                   ",
+              "line6                   ",
+              "line7                   ",
+              "x0                      ",
+              "x1                      ",
+              "x2                      ",
+              "x3                      "
+            ],
+            "screen": [
+              "line4                   \u001b[0m\u001b]8;;\u0007",
+              "line5                   \u001b[0m\u001b]8;;\u0007",
+              "line6                   \u001b[0m\u001b]8;;\u0007",
+              "line7                   \u001b[0m\u001b]8;;\u0007",
+              "x0                      \u001b[0m\u001b]8;;\u0007"
+            ],
+            "viewportTop": 4
+          }
+        ],
+        "writes": [
+          {
+            "data": "\u001b[?1049h\u001b[?7l\u001b[?1000h\u001b[?1002h\u001b[?1003h\u001b[?1004h\u001b[?1006h\u001b[2J\u001b[H\u001b[?25l",
+            "op": "write"
+          },
+          {
+            "op": "start"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[2J\u001b[1;1H\u001b[2Kline2                         \u001b[0m\u001b]8;;\u0007\u001b[2;1H\u001b[2Kline3                         \u001b[0m\u001b]8;;\u0007\u001b[3;1H\u001b[2Kline4                         \u001b[0m\u001b]8;;\u0007\u001b[4;1H\u001b[2Kline5                         \u001b[0m\u001b]8;;\u0007\u001b[5;1H\u001b[2Kline6                         \u001b[0m\u001b]8;;\u0007\u001b[6;1H\u001b[2Kline7                         \u001b[0m\u001b]8;;\u0007\u001b[?25l\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[1;1H\u001b[2Kline1                         \u001b[0m\u001b]8;;\u0007\u001b[2;1H\u001b[2Kline2                         \u001b[0m\u001b]8;;\u0007\u001b[3;1H\u001b[2Kline3                         \u001b[0m\u001b]8;;\u0007\u001b[4;1H\u001b[2Kline4                         \u001b[0m\u001b]8;;\u0007\u001b[5;1H\u001b[2Kline5                         \u001b[0m\u001b]8;;\u0007\u001b[6;1H\u001b[2Kline6                         \u001b[0m\u001b]8;;\u0007\u001b[?25l\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[1;1H\u001b[2Kline2                         \u001b[0m\u001b]8;;\u0007\u001b[2;1H\u001b[2Kline3                         \u001b[0m\u001b]8;;\u0007\u001b[3;1H\u001b[2Kline4                         \u001b[0m\u001b]8;;\u0007\u001b[4;1H\u001b[2Kline5                         \u001b[0m\u001b]8;;\u0007\u001b[5;1H\u001b[2Kline6                         \u001b[0m\u001b]8;;\u0007\u001b[6;1H\u001b[2Kline7                         \u001b[0m\u001b]8;;\u0007\u001b[?25l\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[1;1H\u001b[2Kline6                         \u001b[0m\u001b]8;;\u0007\u001b[2;1H\u001b[2Kline7                         \u001b[0m\u001b]8;;\u0007\u001b[3;1H\u001b[2Kx0                            \u001b[0m\u001b]8;;\u0007\u001b[4;1H\u001b[2Kx1                            \u001b[0m\u001b]8;;\u0007\u001b[5;1H\u001b[2Kx2                            \u001b[0m\u001b]8;;\u0007\u001b[6;1H\u001b[2Kx3                            \u001b[0m\u001b]8;;\u0007\u001b[?25l\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[1;1H\u001b[2Kline4                         \u001b[0m\u001b]8;;\u0007\u001b[2;1H\u001b[2Kline5                         \u001b[0m\u001b]8;;\u0007\u001b[3;1H\u001b[2Kline6                         \u001b[0m\u001b]8;;\u0007\u001b[4;1H\u001b[2Kline7                         \u001b[0m\u001b]8;;\u0007\u001b[5;1H\u001b[2Kx0                            \u001b[0m\u001b]8;;\u0007\u001b[6;1H\u001b[2Kx1                            \u001b[0m\u001b]8;;\u0007\u001b[?25l\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[2J\u001b[1;1H\u001b[2Kline4                   \u001b[0m\u001b]8;;\u0007\u001b[2;1H\u001b[2Kline5                   \u001b[0m\u001b]8;;\u0007\u001b[3;1H\u001b[2Kline6                   \u001b[0m\u001b]8;;\u0007\u001b[4;1H\u001b[2Kline7                   \u001b[0m\u001b]8;;\u0007\u001b[5;1H\u001b[2Kx0                      \u001b[0m\u001b]8;;\u0007\u001b[?25l\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[?1006l\u001b[?1004l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b[?7h\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "showCursor"
+          },
+          {
+            "op": "stop"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[?1049l\u001b[?7l\r\u001b[2Kline0                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kline1                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kline2                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kline3                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kline4                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kline5                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kline6                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kline7                   \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kx0                      \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kx1                      \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kx2                      \u001b[0m\u001b]8;;\u0007\r\n\r\u001b[2Kx3                      \u001b[0m\u001b]8;;\u0007\u001b[0m\u001b[?7h\r\n\u001b[?25h\u001b[?2026l",
+            "op": "write"
+          }
+        ]
+      },
+      {
+        "document": [
+          "doc line                      "
+        ],
+        "fullRedraws": 1,
+        "name": "altPreserve",
+        "snapshots": [
+          {
+            "following": true,
+            "label": "initial",
+            "lines": [
+              "doc line                      "
+            ],
+            "screen": [
+              "doc line                      \u001b[0m\u001b]8;;\u0007",
+              "\u001b[0m\u001b]8;;\u0007",
+              "\u001b[0m\u001b]8;;\u0007",
+              "\u001b[0m\u001b]8;;\u0007",
+              "\u001b[0m\u001b]8;;\u0007"
+            ],
+            "viewportTop": 0
+          }
+        ],
+        "writes": [
+          {
+            "data": "\u001b[?1049h\u001b[?7l\u001b[?1000h\u001b[?1002h\u001b[?1003h\u001b[?1004h\u001b[?1006h\u001b[2J\u001b[H\u001b[?25l",
+            "op": "write"
+          },
+          {
+            "op": "start"
+          },
+          {
+            "op": "hideCursor"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[2J\u001b[1;1H\u001b[2Kdoc line                      \u001b[0m\u001b]8;;\u0007\u001b[2;1H\u001b[2K\u001b[0m\u001b]8;;\u0007\u001b[3;1H\u001b[2K\u001b[0m\u001b]8;;\u0007\u001b[4;1H\u001b[2K\u001b[0m\u001b]8;;\u0007\u001b[5;1H\u001b[2K\u001b[0m\u001b]8;;\u0007\u001b[?25l\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[?1006l\u001b[?1004l\u001b[?1003l\u001b[?1002l\u001b[?1000l\u001b[?7h\u001b[?2026l",
+            "op": "write"
+          },
+          {
+            "op": "showCursor"
+          },
+          {
+            "op": "stop"
+          },
+          {
+            "data": "\u001b[?2026h\u001b[?1049l\u001b[?25h\u001b[?2026l",
+            "op": "write"
+          }
+        ]
+      }
+    ]
+  },
+  "stderr": ""
+}

@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_text": "{\"status\":\"ready\",\"provider\":\"openrouter\",\"authType\":\"api_key\"}\n"
+}

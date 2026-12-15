@@ -1,0 +1,26 @@
+{
+  "category": "errors",
+  "args": [
+    "-p",
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "Hello"
+  ],
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false}}"
+  },
+  "responses": [
+    {
+      "status": 429,
+      "json": {
+        "error": {
+          "message": "Rate limit exceeded",
+          "type": "rate_limit_error"
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,16 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      true,
+      false,
+      false,
+      true,
+      true,
+      true,
+      false,
+      false
+    ]
+  },
+  "stderr": ""
+}

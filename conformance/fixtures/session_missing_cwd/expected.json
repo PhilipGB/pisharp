@@ -1,0 +1,26 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {
+    "sessions/session-0.jsonl": [
+      {
+        "cwd": "<PROJ>/missing-dir",
+        "id": "miss-1",
+        "timestamp": "2026-01-01T00:00:00.000Z",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "2026-01-01T00:00:01.000Z",
+        "type": "model_change"
+      }
+    ]
+  },
+  "stderr": "Stored session working directory does not exist: <PROJ>/missing-dir\nSession file: <AGENT>/sessions/miss.jsonl\nCurrent working directory: <PROJ>\n",
+  "stdout_text": ""
+}

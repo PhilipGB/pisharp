@@ -1,0 +1,95 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "google-generative-ai",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "gemini-2.5-flash",
+            "name": "Gemini 2.5 Flash",
+            "reasoning": true,
+            "input": [
+              "text",
+              "image"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "gemini-2.5-flash",
+    "--thinking",
+    "medium",
+    "--mode",
+    "json",
+    "Think"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "text": "Reasoning",
+                    "thought": true
+                  }
+                ]
+              }
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 10,
+            "candidatesTokenCount": 0,
+            "thoughtsTokenCount": 3,
+            "totalTokenCount": 13
+          },
+          "responseId": "resp_t"
+        },
+        {
+          "candidates": [
+            {
+              "content": {
+                "role": "model",
+                "parts": [
+                  {
+                    "text": "Answer",
+                    "thoughtSignature": "c2ln"
+                  }
+                ]
+              },
+              "finishReason": "STOP"
+            }
+          ],
+          "usageMetadata": {
+            "promptTokenCount": 10,
+            "candidatesTokenCount": 2,
+            "thoughtsTokenCount": 5,
+            "totalTokenCount": 17
+          },
+          "responseId": "resp_t"
+        }
+      ]
+    }
+  ]
+}

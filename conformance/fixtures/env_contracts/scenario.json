@@ -1,0 +1,232 @@
+{
+  "category": "env",
+  "probe": "env",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "paths_linux",
+        "kind": "paths",
+        "platform": "linux",
+        "env": {
+          "XDG_CONFIG_HOME": "/xdg/cfg",
+          "XDG_DATA_HOME": "relative",
+          "XDG_STATE_HOME": "/xdg/state"
+        },
+        "home": "/home/u"
+      },
+      {
+        "name": "paths_darwin",
+        "kind": "paths",
+        "platform": "darwin",
+        "env": {
+          "XDG_DATA_HOME": "/ignored"
+        },
+        "home": "/Users/u"
+      },
+      {
+        "name": "paths_win",
+        "kind": "paths",
+        "platform": "win32",
+        "env": {
+          "APPDATA": "C:\\Users\\u\\Roaming",
+          "LOCALAPPDATA": "relative"
+        },
+        "home": "C:\\Users\\u"
+      },
+      {
+        "name": "paths_win_datahome",
+        "kind": "paths",
+        "platform": "win32",
+        "env": {},
+        "home": "C:\\Users\\u",
+        "dataHome": "D:\\Local"
+      },
+      {
+        "name": "paths_android",
+        "kind": "paths",
+        "platform": "android",
+        "env": {
+          "XDG_DATA_HOME": "/ignored"
+        },
+        "home": "/data/home/u"
+      },
+      {
+        "name": "ssh_full",
+        "kind": "sshArgs",
+        "target": {
+          "host": "example.com",
+          "user": "bob",
+          "port": 2222,
+          "identityFile": "/keys/id file",
+          "identityAgent": "/agent.sock",
+          "knownHostsFile": "/app/known_hosts",
+          "hostKeyAlias": "pi-env-test",
+          "configFile": "/home/u/.ssh/config",
+          "controlPath": "/tmp/master%h",
+          "ssh": "ssh"
+        },
+        "strict": true
+      },
+      {
+        "name": "ssh_minimal",
+        "kind": "sshArgs",
+        "target": {
+          "host": "host",
+          "knownHostsFile": "/kh",
+          "hostKeyAlias": "alias"
+        }
+      },
+      {
+        "name": "ssh_accept_new",
+        "kind": "sshArgs",
+        "target": {
+          "host": "host",
+          "knownHostsFile": "/kh",
+          "hostKeyAlias": "alias"
+        },
+        "strict": false,
+        "knownHostsFile": "/tmp/scan_kh"
+      },
+      {
+        "name": "ssh_bad_host",
+        "kind": "sshArgs",
+        "target": {
+          "host": "-oProxyCommand=x",
+          "knownHostsFile": "/kh",
+          "hostKeyAlias": "alias"
+        }
+      },
+      {
+        "name": "ssh_bad_user",
+        "kind": "sshArgs",
+        "target": {
+          "host": "host",
+          "user": "bad user",
+          "knownHostsFile": "/kh",
+          "hostKeyAlias": "alias"
+        }
+      },
+      {
+        "name": "ssh_bad_port",
+        "kind": "sshArgs",
+        "target": {
+          "host": "host",
+          "port": 70000,
+          "knownHostsFile": "/kh",
+          "hostKeyAlias": "alias"
+        }
+      },
+      {
+        "name": "ssh_bad_path",
+        "kind": "sshArgs",
+        "target": {
+          "host": "host",
+          "knownHostsFile": "/kh",
+          "hostKeyAlias": "alias",
+          "controlPath": "bad\"path"
+        }
+      },
+      {
+        "name": "node_platforms",
+        "kind": "nodePlatform",
+        "os": "macos",
+        "arch": "x86_64"
+      },
+      {
+        "name": "node_windows",
+        "kind": "nodePlatform",
+        "os": "windows",
+        "arch": "aarch64"
+      },
+      {
+        "name": "node_unknown",
+        "kind": "nodePlatform",
+        "os": "freebsd",
+        "arch": "riscv64"
+      },
+      {
+        "name": "remote_error",
+        "kind": "remoteError",
+        "fields": {
+          "code": "ENOENT",
+          "message": "gone",
+          "path": "/x",
+          "lost": true
+        }
+      },
+      {
+        "name": "remote_error_defaults",
+        "kind": "remoteError",
+        "fields": {}
+      },
+      {
+        "name": "hostkey_flow",
+        "kind": "hostkey",
+        "file": "kh_env_test",
+        "steps": [
+          {
+            "op": "accept",
+            "host": "example.com",
+            "alias": "hostalias",
+            "lines": [
+              "hostalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest"
+            ],
+            "read": true
+          },
+          {
+            "op": "accept",
+            "host": "example.com",
+            "alias": "hostalias",
+            "lines": [
+              "hostalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest"
+            ],
+            "read": true
+          },
+          {
+            "op": "accept",
+            "host": "example.com",
+            "alias": "hostalias",
+            "lines": [
+              "hostalias ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQTest"
+            ],
+            "read": true
+          },
+          {
+            "op": "accept",
+            "host": "example.com",
+            "alias": "hostalias",
+            "lines": [
+              "hostalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIOther"
+            ]
+          },
+          {
+            "op": "accept",
+            "host": "example.com",
+            "alias": "hostalias",
+            "lines": [
+              "wrongalias ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAITest"
+            ]
+          },
+          {
+            "op": "accept",
+            "host": "example.com",
+            "alias": "hostalias",
+            "lines": [
+              "hostalias ssh-ed25519 not base64!"
+            ]
+          },
+          {
+            "op": "forget",
+            "host": "example.com",
+            "alias": "hostalias",
+            "read": true
+          }
+        ]
+      },
+      {
+        "name": "connection_flow",
+        "kind": "connection"
+      }
+    ]
+  }
+}

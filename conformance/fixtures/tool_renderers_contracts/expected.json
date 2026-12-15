@@ -1,0 +1,268 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mread\u001b[22m\u001b[39m \u001b[38;2;167;152;215msrc/example.txt\u001b[39m\u001b[38;2;205;154;34m:2-4\u001b[39m                                    "
+        ],
+        "name": "read_call",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mread\u001b[22m\u001b[39m \u001b[38;2;167;152;215msrc/example.txt\u001b[39m                                        "
+        ],
+        "name": "read_collapsed",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mread\u001b[22m\u001b[39m \u001b[38;2;167;152;215msrc/example.txt\u001b[39m                                        "
+        ],
+        "name": "read_expanded",
+        "resultLines": [
+          "                                                            ",
+          "\u001b[38;2;157;165;169mline one\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mline two\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mline three\u001b[39m                                                  "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mread\u001b[22m\u001b[39m \u001b[38;2;167;152;215msrc/example.txt\u001b[39m                                        "
+        ],
+        "name": "read_trunc_lines",
+        "resultLines": [
+          "                                                            ",
+          "\u001b[38;2;157;165;169mline one\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mline two\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mline three\u001b[39m                                                  ",
+          "\u001b[38;2;205;154;34m[Truncated: showing 3 of 20 lines (2000 line limit)]\u001b[39m        "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1m$ echo hello\u001b[22m\u001b[39m\u001b[38;2;157;165;169m (timeout 30s)\u001b[39m                                  "
+        ],
+        "name": "bash_call",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1m$ ls\u001b[22m\u001b[39m                                                        "
+        ],
+        "name": "bash_collapsed",
+        "resultLines": [
+          "",
+          "\u001b[38;2;157;165;169m... (3 earlier lines,\u001b[39m \u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to expand\u001b[39m\u001b[38;2;157;165;169m)\u001b[39m",
+          "\u001b[38;2;157;165;169mout 4\u001b[39m                                                       ",
+          "\u001b[38;2;157;165;169mout 5\u001b[39m                                                       ",
+          "\u001b[38;2;157;165;169mout 6\u001b[39m                                                       ",
+          "\u001b[38;2;157;165;169mout 7\u001b[39m                                                       ",
+          "\u001b[38;2;157;165;169mout 8\u001b[39m                                                       ",
+          "                                                            ",
+          "\u001b[38;2;157;165;169mTook 1.2s\u001b[39m                                                   "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1m$ ls\u001b[22m\u001b[39m                                                        "
+        ],
+        "name": "bash_expanded",
+        "resultLines": [
+          "                                                            ",
+          "\u001b[38;2;157;165;169ma\u001b[39m                                                           ",
+          "\u001b[38;2;157;165;169mb\u001b[39m                                                           ",
+          "                                                            ",
+          "\u001b[38;2;205;154;34m[Full output: /tmp/full.txt. Truncated: 2 lines shown (1.0KB",
+          "\u001b[38;2;205;154;34mlimit)]\u001b[39m                                                     ",
+          "                                                            ",
+          "\u001b[38;2;157;165;169mTook 2.5s\u001b[39m                                                   "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1m$ \u001b[38;2;157;165;169m...\u001b[39m\u001b[22m\u001b[39m                                                       "
+        ],
+        "name": "bash_error",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mPS> Get-ChildItem\u001b[22m\u001b[39m                                           "
+        ],
+        "name": "powershell_call",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[48;2;52;56;58m                                                            \u001b[49m",
+          "\u001b[48;2;52;56;58m\u001b[38;2;222;224;225m\u001b[1medit\u001b[22m\u001b[39m \u001b[38;2;167;152;215msrc/example.txt\u001b[39m                                        \u001b[49m",
+          "\u001b[48;2;52;56;58m                                                            \u001b[49m"
+        ],
+        "name": "edit_result",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[48;2;52;56;58m                                                            \u001b[49m",
+          "\u001b[48;2;52;56;58m\u001b[38;2;222;224;225m\u001b[1medit\u001b[22m\u001b[39m \u001b[38;2;167;152;215msrc/example.txt\u001b[39m                                        \u001b[49m",
+          "\u001b[48;2;52;56;58m                                                            \u001b[49m"
+        ],
+        "name": "edit_error",
+        "resultLines": [
+          "",
+          "\u001b[38;2;234;127;129mFailed to edit: not found\u001b[39m                                   "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mwrite\u001b[22m\u001b[39m \u001b[38;2;167;152;215mnotes.txt\u001b[39m                                             ",
+          "                                                            ",
+          "\u001b[38;2;157;165;169mcontent 1\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 2\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 3\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 4\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 5\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 6\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 7\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 8\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 9\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 10\u001b[39m\u001b[38;2;157;165;169m                                                  ",
+          "\u001b[38;2;157;165;169m... (2 more lines, 12 total,\u001b[39m \u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to expand\u001b[39m\u001b[38;2;157;165;169m)\u001b[39m              "
+        ],
+        "name": "write_call",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mwrite\u001b[22m\u001b[39m \u001b[38;2;167;152;215mnotes.txt\u001b[39m                                             ",
+          "                                                            ",
+          "\u001b[38;2;157;165;169mcontent 1\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 2\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 3\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 4\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 5\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 6\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 7\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 8\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 9\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mcontent 10\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mcontent 11\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mcontent 12\u001b[39m                                                  "
+        ],
+        "name": "write_call_expanded",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mwrite\u001b[22m\u001b[39m \u001b[38;2;167;152;215mnotes.txt\u001b[39m                                             ",
+          "                                                            ",
+          "\u001b[38;2;157;165;169mhello\u001b[39m                                                       "
+        ],
+        "name": "write_error",
+        "resultLines": [
+          "                                                            ",
+          "\u001b[38;2;234;127;129mPermission denied\u001b[39m                                           "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mgrep\u001b[22m\u001b[39m \u001b[38;2;167;152;215m/foo/\u001b[39m\u001b[38;2;157;165;169m in src\u001b[39m\u001b[38;2;157;165;169m (*.txt)\u001b[39m\u001b[38;2;157;165;169m limit 5\u001b[39m                           "
+        ],
+        "name": "grep_call",
+        "resultLines": []
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mgrep\u001b[22m\u001b[39m \u001b[38;2;167;152;215m/foo/\u001b[39m\u001b[38;2;157;165;169m in src\u001b[39m                                           "
+        ],
+        "name": "grep_result",
+        "resultLines": [
+          "                                                            ",
+          "\u001b[38;2;157;165;169mmatch 1\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 2\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 3\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 4\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 5\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 6\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 7\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 8\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 9\u001b[39m                                                     ",
+          "\u001b[38;2;157;165;169mmatch 10\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mmatch 11\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mmatch 12\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mmatch 13\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mmatch 14\u001b[39m                                                    ",
+          "\u001b[38;2;157;165;169mmatch 15\u001b[39m\u001b[38;2;157;165;169m                                                    ",
+          "\u001b[38;2;157;165;169m... (5 more lines,\u001b[39m \u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to expand\u001b[39m\u001b[38;2;157;165;169m)\u001b[39m                        ",
+          "\u001b[38;2;205;154;34m[Truncated: 50 matches limit, 2.0KB limit]\u001b[39m                  "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mfind\u001b[22m\u001b[39m \u001b[38;2;167;152;215m*.txt\u001b[39m\u001b[38;2;157;165;169m in src\u001b[39m\u001b[38;2;157;165;169m (limit 3)\u001b[39m                                 "
+        ],
+        "name": "find_call_result",
+        "resultLines": [
+          "                                                            ",
+          "\u001b[38;2;157;165;169mitem1.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem2.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem3.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem4.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem5.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem6.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem7.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem8.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem9.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem10.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem11.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem12.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem13.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem14.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem15.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem16.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem17.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem18.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem19.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem20.txt\u001b[39m\u001b[38;2;157;165;169m                                                  ",
+          "\u001b[38;2;157;165;169m... (5 more lines,\u001b[39m \u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to expand\u001b[39m\u001b[38;2;157;165;169m)\u001b[39m                        ",
+          "\u001b[38;2;205;154;34m[Truncated: 10 results limit]\u001b[39m                               "
+        ]
+      },
+      {
+        "callLines": [
+          "\u001b[38;2;222;224;225m\u001b[1mls\u001b[22m\u001b[39m \u001b[38;2;167;152;215msrc\u001b[39m\u001b[38;2;157;165;169m (limit 5)\u001b[39m                                            "
+        ],
+        "name": "ls_call_result",
+        "resultLines": [
+          "                                                            ",
+          "\u001b[38;2;157;165;169mitem1.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem2.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem3.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem4.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem5.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem6.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem7.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem8.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem9.txt\u001b[39m                                                   ",
+          "\u001b[38;2;157;165;169mitem10.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem11.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem12.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem13.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem14.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem15.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem16.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem17.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem18.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem19.txt\u001b[39m                                                  ",
+          "\u001b[38;2;157;165;169mitem20.txt\u001b[39m\u001b[38;2;157;165;169m                                                  ",
+          "\u001b[38;2;157;165;169m... (5 more lines,\u001b[39m \u001b[38;2;126;136;142mctrl+o\u001b[39m\u001b[38;2;157;165;169m to expand\u001b[39m\u001b[38;2;157;165;169m)\u001b[39m                        ",
+          "\u001b[38;2;205;154;34m[Truncated: 100 entries limit]\u001b[39m                              "
+        ]
+      }
+    ]
+  },
+  "stderr": ""
+}

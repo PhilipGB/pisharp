@@ -1,0 +1,15 @@
+{
+  "category": "cli_config",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "@missing.txt",
+    "Hello"
+  ],
+  "responses": []
+}

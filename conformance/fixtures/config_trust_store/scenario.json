@@ -1,0 +1,50 @@
+{
+  "category": "cli_config",
+  "project_pi_files": {
+    "SYSTEM.md": "Project custom system.\n",
+    "APPEND_SYSTEM.md": "Project append.\n",
+    "prompts/greet.md": "---\ndescription: Greet\n---\nHello $1 from template\n",
+    "skills/projskill/SKILL.md": "---\nname: projskill\ndescription: Project skill\n---\nProject skill body\n",
+    "settings.json": "{\"defaultTools\": [\"read\"]}"
+  },
+  "agent_files": {
+    "trust.json": "{\"{PROJ}\": true}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "/greet World"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "category": "cli_config",
+  "models_json": {
+    "providers": {
+      "custom": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "$CUSTOM_KEY",
+        "headers": {
+          "X-Test": "v-$CUSTOM_ENV"
+        },
+        "compat": {
+          "supportsStore": false,
+          "maxTokensField": "max_tokens",
+          "supportsDeveloperRole": true,
+          "supportsReasoningEffort": true,
+          "supportsUsageInStreaming": true
+        },
+        "models": [
+          {
+            "id": "reason-model",
+            "name": "Reason",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 100000,
+            "maxTokens": 2048,
+            "cost": {
+              "input": 1,
+              "output": 2,
+              "cacheRead": 0.5,
+              "cacheWrite": 0
+            },
+            "samplingParams": {
+              "top_p": 0.9
+            },
+            "thinkingLevelMap": {
+              "off": null,
+              "low": "low",
+              "high": "high"
+            }
+          }
+        ],
+        "modelOverrides": {
+          "reason-model": {
+            "name": "Reason Override",
+            "cost": {
+              "input": 3
+            }
+          }
+        }
+      }
+    }
+  },
+  "env": {
+    "CUSTOM_KEY": "sk-custom",
+    "CUSTOM_ENV": "envval"
+  },
+  "args": [
+    "--model",
+    "custom/reason-model:high",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "reason-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hi"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1000,
+            "completion_tokens": 500,
+            "total_tokens": 1500,
+            "prompt_tokens_details": {
+              "cached_tokens": 200
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

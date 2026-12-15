@@ -1,0 +1,23 @@
+{
+  "category": "mcp",
+  "agent_files": {
+    "mcp.json": "{\"mcpServers\": {\"bad name\": {\"command\": \"node\"}, \"sse\": {\"url\": \"https://example.com/sse\", \"type\": \"sse\"}, \"badurl\": {\"url\": \"ftp://example.com\"}, \"badargs\": {\"command\": \"node\", \"args\": [1]}, \"badexposure\": {\"command\": \"node\", \"exposure\": \"bogus\"}, \"unknown\": {\"type\": \"websocket\"}}, \"autoEnableCodemode\": \"yes\"}"
+  },
+  "steps": [
+    {
+      "args": [
+        "mcp",
+        "list",
+        "--json"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "list"
+      ],
+      "responses": []
+    }
+  ]
+}

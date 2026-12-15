@@ -1,0 +1,859 @@
+{
+  "exit_code": 0,
+  "output": {
+    "collect_diverge": {
+      "commonAncestorId": "e2",
+      "entries": [
+        "e3",
+        "e4"
+      ]
+    },
+    "collect_from_leaf_to_self": {
+      "commonAncestorId": "e4",
+      "entries": []
+    },
+    "collect_no_old": {
+      "commonAncestorId": null,
+      "entries": []
+    },
+    "collect_same_ancestor": {
+      "commonAncestorId": "e2",
+      "entries": []
+    },
+    "collect_to_ancestor": {
+      "commonAncestorId": "e2",
+      "entries": [
+        "e3",
+        "e4"
+      ]
+    },
+    "collect_to_old_parent": {
+      "commonAncestorId": "e3",
+      "entries": [
+        "e4"
+      ]
+    },
+    "collect_to_root": {
+      "commonAncestorId": null,
+      "entries": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ]
+    },
+    "collect_unknown_new": {
+      "commonAncestorId": null,
+      "entries": [
+        "e1",
+        "e2",
+        "e3",
+        "e4"
+      ]
+    },
+    "collect_unknown_old": {
+      "commonAncestorId": null,
+      "entries": []
+    },
+    "generate_aborted": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "aborted": true
+      },
+      "streamCalls": 1
+    },
+    "generate_basic_success": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nSummary text",
+        "usage": {
+          "cacheRead": 2,
+          "cacheWrite": 3,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0.1,
+            "output": 0.2,
+            "total": 0.3
+          },
+          "input": 10,
+          "output": 5,
+          "totalTokens": 20
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_budget": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: NEW_yyyyyyyyyyyyyyyyyyyy\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_compaction_summary": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: The conversation history before this point was compacted into the following summary:\n\n<summary>\nPrior summary\n</summary>\n\n[User]: after compaction\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_custom_instructions": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages.\n\nAdditional focus: Focus on files"
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_empty": {
+      "request": null,
+      "result": {
+        "summary": "No content to summarize"
+      },
+      "streamCalls": 0
+    },
+    "generate_error": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "error": "Branch summarization failed: lost"
+      },
+      "streamCalls": 1
+    },
+    "generate_error_no_text": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "error": "Branch summarization failed: boom"
+      },
+      "streamCalls": 1
+    },
+    "generate_files": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Do work\n\n[Assistant tool calls]: read(path=\"src/z.ts\"); read(path=\"src/a.ts\"); edit(path=\"src/m.ts\", oldText=\"a\", newText=\"b\"); write(path=\"src/w.ts\", content=\"x\"); read(path=\"src/m.ts\")\n\n[User]: The following is a summary of a branch that this conversation came back from:\n\n<summary>\nold</summary>\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [
+          "old/m.txt",
+          "src/m.ts",
+          "src/w.ts"
+        ],
+        "readFiles": [
+          "old/r.txt",
+          "src/a.ts",
+          "src/z.ts"
+        ],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nDone\n\n<read-files>\nold/r.txt\nsrc/a.ts\nsrc/z.ts\n</read-files>\n\n<modified-files>\nold/m.txt\nsrc/m.ts\nsrc/w.ts\n</modified-files>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_length": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "error": "Branch summarization failed: generation hit the token cap and the summary is incomplete"
+      },
+      "streamCalls": 1
+    },
+    "generate_non_reasoning_high": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_only_tool_result": {
+      "request": null,
+      "result": {
+        "summary": "No content to summarize"
+      },
+      "streamCalls": 0
+    },
+    "generate_propagates_options": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": "sk-test",
+          "cacheRetention": "none",
+          "env": {
+            "E": "v",
+            "F": "w"
+          },
+          "hasSignal": true,
+          "headers": {
+            "x-a": "1",
+            "x-b": "2"
+          },
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_reasoning_off": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_reasoning_xhigh": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": "xhigh",
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_replace_instructions": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nUse bullet points only."
+      },
+      "result": {
+        "modifiedFiles": [],
+        "readFiles": [],
+        "summary": "The user explored a different conversation branch before returning here.\nSummary of that exploration:\n\nS",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "streamCalls": 1
+    },
+    "generate_tool_call": {
+      "request": {
+        "model": {
+          "api": "anthropic-messages",
+          "id": "test-model",
+          "provider": "anthropic"
+        },
+        "options": {
+          "apiKey": null,
+          "cacheRetention": "none",
+          "env": null,
+          "hasSignal": true,
+          "headers": null,
+          "reasoning": null,
+          "sessionIdIsUuid": true
+        },
+        "systemPrompt": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+        "userPrompt": "<conversation>\n[User]: Abandoned request\n</conversation>\n\nCreate a structured summary of this conversation branch for context when returning later.\n\nUse this EXACT format:\n\n## Goal\n[What was the user trying to accomplish in this branch?]\n\n## Constraints & Preferences\n- [Any constraints, preferences, or requirements mentioned]\n- [Or \"(none)\" if none were mentioned]\n\n## Progress\n### Done\n- [x] [Completed tasks/changes]\n\n### In Progress\n- [ ] [Work that was started but not finished]\n\n### Blocked\n- [Issues preventing progress, if any]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale]\n\n## Next Steps\n1. [What should happen next to continue this work]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages."
+      },
+      "result": {
+        "error": "Branch summarization attempted to call a tool"
+      },
+      "streamCalls": 1
+    },
+    "prepare_basic_conversion": {
+      "fileOps": {
+        "edited": [
+          "old/mod.txt",
+          "old/shared.txt",
+          "src/b.ts"
+        ],
+        "read": [
+          "old/read.txt",
+          "old/shared.txt",
+          "src/a.ts"
+        ],
+        "written": [
+          "src/c.ts"
+        ]
+      },
+      "messages": [
+        {
+          "content": "Investigate login",
+          "role": "user",
+          "timestamp": 1000
+        },
+        {
+          "api": "anthropic-messages",
+          "content": [
+            {
+              "text": "Checking files",
+              "type": "text"
+            },
+            {
+              "arguments": {
+                "path": "src/a.ts"
+              },
+              "id": "t1",
+              "name": "read",
+              "type": "toolCall"
+            },
+            {
+              "arguments": {
+                "newText": "b",
+                "oldText": "a",
+                "path": "src/b.ts"
+              },
+              "id": "t2",
+              "name": "edit",
+              "type": "toolCall"
+            },
+            {
+              "arguments": {
+                "content": "x",
+                "path": "src/c.ts"
+              },
+              "id": "t3",
+              "name": "write",
+              "type": "toolCall"
+            },
+            {
+              "arguments": {
+                "command": "ls"
+              },
+              "id": "t4",
+              "name": "bash",
+              "type": "toolCall"
+            }
+          ],
+          "model": "test-model",
+          "provider": "anthropic",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": 2000
+        },
+        {
+          "content": "Custom note",
+          "customType": "note",
+          "details": {
+            "k": 1
+          },
+          "display": true,
+          "role": "custom",
+          "timestamp": 1767225604000
+        },
+        {
+          "fromId": "e2",
+          "role": "branchSummary",
+          "summary": "Earlier branch",
+          "timestamp": 1767225605000
+        },
+        {
+          "fromId": "e2",
+          "role": "branchSummary",
+          "summary": "Hook branch",
+          "timestamp": 1767225606000
+        },
+        {
+          "role": "compactionSummary",
+          "summary": "Compacted summary",
+          "timestamp": 1767225607000,
+          "tokensBefore": 100
+        }
+      ],
+      "totalTokens": 57
+    },
+    "prepare_budget_newest": {
+      "fileOps": {
+        "edited": [],
+        "read": [],
+        "written": []
+      },
+      "messages": [
+        {
+          "api": "anthropic-messages",
+          "content": [
+            {
+              "text": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "anthropic",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": 2000
+        },
+        {
+          "content": "cccccccccccccccccccccccccccccccccccccccc",
+          "role": "user",
+          "timestamp": 3000
+        }
+      ],
+      "totalTokens": 110
+    },
+    "prepare_budget_summary": {
+      "fileOps": {
+        "edited": [],
+        "read": [],
+        "written": []
+      },
+      "messages": [
+        {
+          "fromId": "s1",
+          "role": "branchSummary",
+          "summary": "yyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyyy",
+          "timestamp": 1767225602000
+        },
+        {
+          "content": "zzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzzz",
+          "role": "user",
+          "timestamp": 3000
+        }
+      ],
+      "totalTokens": 50
+    },
+    "prepare_context_edits": {
+      "fileOps": {
+        "edited": [],
+        "read": [],
+        "written": []
+      },
+      "messages": [
+        {
+          "content": "Investigate login",
+          "role": "user",
+          "timestamp": 1000
+        },
+        {
+          "api": "anthropic-messages",
+          "content": [
+            {
+              "text": "REPLACED_TEXT",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "anthropic",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": 4000
+        },
+        {
+          "content": [
+            {
+              "text": "CUSTOM_REPLACED",
+              "type": "text"
+            }
+          ],
+          "customType": "note",
+          "display": true,
+          "role": "custom",
+          "timestamp": 1767225606000
+        },
+        {
+          "content": "USER_REPLACED",
+          "role": "user",
+          "timestamp": 8000
+        }
+      ],
+      "totalTokens": 17
+    },
+    "prepare_edit_missing_target": {
+      "fileOps": {
+        "edited": [],
+        "read": [],
+        "written": []
+      },
+      "messages": [
+        {
+          "content": "hello",
+          "role": "user",
+          "timestamp": 1000
+        }
+      ],
+      "totalTokens": 2
+    },
+    "prepare_empty": {
+      "fileOps": {
+        "edited": [],
+        "read": [],
+        "written": []
+      },
+      "messages": [],
+      "totalTokens": 0
+    },
+    "prepare_tool_result_skipped": {
+      "fileOps": {
+        "edited": [],
+        "read": [],
+        "written": []
+      },
+      "messages": [],
+      "totalTokens": 0
+    },
+    "target_assistant": {
+      "editorText": null,
+      "newLeafId": "a1"
+    },
+    "target_compaction": {
+      "editorText": null,
+      "newLeafId": "k1"
+    },
+    "target_custom_message": {
+      "editorText": "Custom text",
+      "newLeafId": "p2"
+    },
+    "target_user_array": {
+      "editorText": "Line 1Line 2",
+      "newLeafId": null
+    },
+    "target_user_string": {
+      "editorText": "Hello world",
+      "newLeafId": "p1"
+    }
+  },
+  "stderr": ""
+}

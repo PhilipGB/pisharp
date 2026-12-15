@@ -1,0 +1,32 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc",
+    "--approve"
+  ],
+  "responses": [],
+  "agent_files": {
+    "settings.json": "{\"extensions\": [\"-builtin:mcp\"]}"
+  },
+  "project_pi_files": {
+    "settings.json": "{\"extensions\": [\"+builtin:mcp\"]}"
+  },
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "1"
+      }
+    }
+  ]
+}

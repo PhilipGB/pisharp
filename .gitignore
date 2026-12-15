@@ -1,11 +1,14 @@
+.oracle/
 **/bin/
+!tools/bin/
 **/obj/
-.vs/
-.idea/
+**/node_modules/
+.verify/
 *.user
-*.suo
-.pisharp-autonomy/
-**/__pycache__/
 
-# Generated parity captures and local evidence archives
-/artifacts/parity/
+# Local pinned read-only reference checkout (not part of port source)
+/reference/
+
+# Python caches
+__pycache__/
+*.pyc

@@ -1,0 +1,759 @@
+{
+  "category": "themes",
+  "probe": "themes",
+  "probe_input": {
+    "ops": [
+      {
+        "op": "setValidator",
+        "enabled": true
+      },
+      {
+        "name": "lifecycle_load",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "currentThemeUninitialized"
+          },
+          {
+            "cmd": "setValidator",
+            "enabled": true
+          },
+          {
+            "cmd": "setCapabilities",
+            "trueColor": true
+          },
+          {
+            "cmd": "loadThemeFromPath",
+            "path": "custom.json",
+            "mode": "truecolor"
+          },
+          {
+            "cmd": "loadThemeFromPath",
+            "path": "custom.json",
+            "mode": "256color"
+          },
+          {
+            "cmd": "getThemeExportColors",
+            "name": "customTheme"
+          },
+          {
+            "cmd": "setTerminalColors",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": "dark"
+          },
+          {
+            "cmd": "initTheme",
+            "name": "customTheme"
+          },
+          {
+            "cmd": "currentTheme"
+          },
+          {
+            "cmd": "getResolvedThemeColors",
+            "name": "customTheme"
+          },
+          {
+            "cmd": "isLightTheme",
+            "name": "customTheme"
+          },
+          {
+            "cmd": "initTheme",
+            "name": "light"
+          },
+          {
+            "cmd": "currentTheme"
+          },
+          {
+            "cmd": "isLightTheme",
+            "name": "light"
+          },
+          {
+            "cmd": "onThemeChange"
+          },
+          {
+            "cmd": "setTheme",
+            "name": "dark"
+          },
+          {
+            "cmd": "changeCount"
+          },
+          {
+            "cmd": "setTheme",
+            "name": "no-such-theme"
+          },
+          {
+            "cmd": "currentTheme"
+          },
+          {
+            "cmd": "changeCount"
+          },
+          {
+            "cmd": "setThemeInstance",
+            "path": "custom.json"
+          },
+          {
+            "cmd": "currentTheme"
+          },
+          {
+            "cmd": "changeCount"
+          },
+          {
+            "cmd": "availableThemes"
+          },
+          {
+            "cmd": "getThemeByName",
+            "name": "Beta"
+          },
+          {
+            "cmd": "setRegisteredThemes",
+            "paths": [
+              "registered.json"
+            ]
+          },
+          {
+            "cmd": "availableThemes"
+          },
+          {
+            "cmd": "getThemeByName",
+            "name": "registeredTheme"
+          },
+          {
+            "cmd": "setRegisteredThemes",
+            "paths": [
+              "slash.json"
+            ]
+          },
+          {
+            "cmd": "setValidator",
+            "enabled": false
+          },
+          {
+            "cmd": "setRegisteredThemes",
+            "paths": [
+              "slash.json"
+            ]
+          },
+          {
+            "cmd": "setRegisteredThemes",
+            "paths": []
+          },
+          {
+            "cmd": "loadThemeFromPath",
+            "path": "empty.json"
+          },
+          {
+            "cmd": "loadThemeFromPath",
+            "path": "comma.json"
+          },
+          {
+            "cmd": "loadThemeFromPath",
+            "path": "bom.json",
+            "mode": "truecolor"
+          },
+          {
+            "cmd": "setTerminalColors",
+            "colors": {
+              "foreground": "#202020",
+              "background": "#fafafa"
+            }
+          },
+          {
+            "cmd": "getThemeByName",
+            "name": "paletteOnly"
+          },
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": "light"
+          },
+          {
+            "cmd": "getTerminalTheme"
+          },
+          {
+            "cmd": "getThemeByName",
+            "name": "paletteOnly"
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": "dark"
+          },
+          {
+            "cmd": "getThemeByName",
+            "name": "paletteOnly"
+          },
+          {
+            "cmd": "setCapabilities",
+            "trueColor": false
+          },
+          {
+            "cmd": "getThemeByName",
+            "name": "dark"
+          }
+        ]
+      },
+      {
+        "name": "resource_defaults",
+        "op": "resourceLoader"
+      },
+      {
+        "name": "resource_env_true",
+        "op": "resourceLoader",
+        "env": {
+          "PI_TRUE_COLOR": "1"
+        }
+      },
+      {
+        "name": "resource_env_false",
+        "op": "resourceLoader",
+        "env": {
+          "PI_TRUE_COLOR": "0"
+        }
+      },
+      {
+        "name": "resource_additional",
+        "op": "resourceLoader",
+        "additionalThemePaths": [
+          "extra/theme1.json",
+          "dir",
+          "missing.json",
+          "notjson.txt"
+        ]
+      },
+      {
+        "name": "resource_no_themes_empty",
+        "op": "resourceLoader",
+        "noThemes": true
+      },
+      {
+        "name": "resource_no_themes_add",
+        "op": "resourceLoader",
+        "noThemes": true,
+        "additionalThemePaths": [
+          "extra/theme1.json"
+        ]
+      },
+      {
+        "name": "resource_untrusted",
+        "op": "resourceLoader",
+        "projectTrusted": false
+      },
+      {
+        "name": "reset_for_c1",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setValidator",
+            "enabled": true
+          },
+          {
+            "cmd": "setCapabilities",
+            "trueColor": true
+          },
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c1",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "create",
+            "initialThemeSetting": "light"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setThemeName",
+            "name": "dark"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      },
+      {
+        "name": "reset_for_c2",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c2",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "create"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "deferred"
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "resolveQuery",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "waitForTerminalColors"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      },
+      {
+        "name": "reset_for_c3",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c3",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "create"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {}
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "lateReply",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      },
+      {
+        "name": "reset_for_c4",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c4",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "create",
+            "initialThemeSetting": "light/dark"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {
+              "foreground": "#1e1e1e",
+              "background": "#fafafa"
+            }
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "emitScheme",
+            "scheme": "light"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      },
+      {
+        "name": "reset_for_c5",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c5",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "create"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {}
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "emitScheme",
+            "scheme": "light"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      },
+      {
+        "name": "reset_for_c6",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c6",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "create"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {}
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      },
+      {
+        "name": "reset_for_c7",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c7",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "create",
+            "initialThemeSetting": "dark"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "preview",
+            "name": "no-such-theme"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setThemeName",
+            "name": "no-such-theme",
+            "showError": true
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setThemeInstance",
+            "path": "custom.json"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "rebindTui"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      },
+      {
+        "name": "reset_for_c8",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_c8",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "dispose"
+          },
+          {
+            "cmd": "create",
+            "initialThemeSetting": "missing"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {}
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setThemeSetting",
+            "setting": "light/dark"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "reject"
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      }
+    ]
+  },
+  "agent_files": {
+    "settings.json": "{\"themes\": [\"-themes/skip.json\"]}",
+    "themes/user.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"userTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "themes/dup.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"dupTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\", \"accent\": \"#ff0000\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "themes/skip.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"skipTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "themes/invalid.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"invalidTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}, \"unsupported\": true}",
+    "themes/palette.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"paletteOnly\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "themes/Beta.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"Beta\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}"
+  },
+  "project_pi_files": {
+    "themes/proj.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"projTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "themes/dup.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"dupTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\", \"accent\": \"#00ff00\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "settings.json": "{\"themes\": [\"-themes/proj.json\"]}"
+  },
+  "files": {
+    "custom.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"customTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\", \"brand\": \"okhsl(250 60% 55%)\", \"alias\": \"brand\", \"exportBg\": \"#112233\"}, \"colors\": {\"accent\": \"alias\", \"border\": \"okhsl(231 57% 65%)\", \"borderAccent\": \"okhsl(295 53% 64%)\", \"borderMuted\": \"okhsl(229 8% 53%)\", \"success\": \"green\", \"error\": \"okhsl(20 90% 60%)\", \"warning\": \"yellow\", \"muted\": \"muted\", \"dim\": \"okhsl(229 8% 56%)\", \"text\": \"\", \"thinkingText\": \"okhsl(226 7% 65%)\", \"selectedBg\": \"blueBg\", \"scrollbarTrack\": \"okhsl(237 7% 33%)\", \"scrollbarThumb\": \"okhsl(232 7% 65%)\", \"searchMatchBg\": \"okhsl(53 51% 24%)\", \"searchMatchText\": \"muted\", \"userMessageBg\": \"\", \"userMessageText\": \"text\", \"customMessageBg\": \"okhsl(295 42% 24%)\", \"customMessageText\": \"muted\", \"customMessageLabel\": \"violet\", \"toolPendingBg\": \"okhsl(229 5% 24%)\", \"toolSuccessBg\": \"okhsl(158 46% 25%)\", \"toolErrorBg\": \"okhsl(19 54% 25%)\", \"toolTitle\": \"text\", \"toolOutput\": \"muted\", \"mdHeading\": \"yellow\", \"mdLink\": \"blue\", \"mdLinkUrl\": \"muted\", \"mdCode\": \"violet\", \"mdCodeBlock\": \"green\", \"mdCodeBlockBorder\": \"muted\", \"mdQuote\": \"muted\", \"mdQuoteBorder\": \"muted\", \"mdHr\": \"muted\", \"mdListBullet\": \"violet\", \"toolDiffAdded\": \"green\", \"toolDiffRemoved\": \"red\", \"toolDiffContext\": \"muted\", \"syntaxComment\": \"muted\", \"syntaxKeyword\": \"blue\", \"syntaxFunction\": \"yellow\", \"syntaxVariable\": \"okhsl(202 58% 67%)\", \"syntaxString\": \"okhsl(52 67% 67%)\", \"syntaxNumber\": \"green\", \"syntaxType\": \"violet\", \"syntaxOperator\": \"muted\", \"syntaxPunctuation\": \"muted\", \"thinkingOff\": \"okhsl(229 8% 49%)\", \"thinkingMinimal\": \"okhsl(232 20% 52%)\", \"thinkingLow\": \"okhsl(232 45% 54%)\", \"thinkingMedium\": \"okhsl(263 59% 56%)\", \"thinkingHigh\": \"okhsl(295 73% 59%)\", \"thinkingXhigh\": \"okhsl(337 81% 61%)\", \"thinkingMax\": \"okhsl(20 99% 63%)\", \"bashMode\": \"okhsl(159 64% 65%)\"}, \"export\": {\"pageBg\": \"alias\", \"cardBg\": 24, \"infoBg\": \"okhsl(250 20% 15%)\"}}",
+    "registered.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"registeredTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\", \"accent\": \"#00ff00\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "slash.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"bad/name\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "empty.json": "",
+    "comma.json": "{\"name\": \"x\",}",
+    "bom.json": "﻿{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"bomTheme\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "extra/theme1.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"extraOne\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "extra/theme2.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"extraTwo\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "dir/a.json": "{\"$schema\": \"https://pi.dev/schemas/theme.schema.json\", \"name\": \"dirA\", \"appearance\": \"dark\", \"vars\": {\"text\": \"okhsl(234 3% 89%)\", \"muted\": \"okhsl(229 6% 67%)\", \"violet\": \"okhsl(295 50% 67%)\", \"blue\": \"okhsl(232 54% 67%)\", \"green\": \"okhsl(159 59% 67%)\", \"red\": \"okhsl(20 72% 67%)\", \"yellow\": \"okhsl(83 88% 67%)\", \"blueBg\": \"okhsl(233 41% 24%)\"}, \"colors\": {\"accent\": 7, \"border\": 7, \"borderAccent\": 7, \"borderMuted\": 7, \"success\": 7, \"error\": 7, \"warning\": 7, \"muted\": 7, \"dim\": 7, \"text\": 7, \"thinkingText\": 7, \"selectedBg\": 0, \"scrollbarTrack\": 7, \"scrollbarThumb\": 7, \"searchMatchBg\": 0, \"searchMatchText\": 7, \"userMessageBg\": 0, \"userMessageText\": 7, \"customMessageBg\": 0, \"customMessageText\": 7, \"customMessageLabel\": 7, \"toolPendingBg\": 0, \"toolSuccessBg\": 0, \"toolErrorBg\": 0, \"toolTitle\": 7, \"toolOutput\": 7, \"mdHeading\": 7, \"mdLink\": 7, \"mdLinkUrl\": 7, \"mdCode\": 7, \"mdCodeBlock\": 7, \"mdCodeBlockBorder\": 7, \"mdQuote\": 7, \"mdQuoteBorder\": 7, \"mdHr\": 7, \"mdListBullet\": 7, \"toolDiffAdded\": 7, \"toolDiffRemoved\": 7, \"toolDiffContext\": 7, \"syntaxComment\": 7, \"syntaxKeyword\": 7, \"syntaxFunction\": 7, \"syntaxVariable\": 7, \"syntaxString\": 7, \"syntaxNumber\": 7, \"syntaxType\": 7, \"syntaxOperator\": 7, \"syntaxPunctuation\": 7, \"thinkingOff\": 7, \"thinkingMinimal\": 7, \"thinkingLow\": 7, \"thinkingMedium\": 7, \"thinkingHigh\": 7, \"thinkingXhigh\": 7, \"thinkingMax\": 7, \"bashMode\": 7}, \"export\": {\"pageBg\": \"okhsl(262 14% 16%)\", \"cardBg\": \"okhsl(264 13% 19%)\", \"infoBg\": \"okhsl(53 51% 24%)\"}}",
+    "dir/b.txt": "not json",
+    "notjson.txt": "nope"
+  }
+}

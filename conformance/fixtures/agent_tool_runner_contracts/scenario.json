@@ -1,0 +1,5 @@
+{
+  "category": "tools",
+  "probe": "agent-tool-runner",
+  "probe_input": {}
+}

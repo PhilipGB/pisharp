@@ -1,0 +1,286 @@
+{
+  "category": "models_extra",
+  "probe": "models-extra",
+  "probe_input": {
+    "ops": [
+      {
+        "name": "catalog-basic",
+        "op": "catalog",
+        "samples": [
+          {
+            "kind": "chat",
+            "provider": "typesafe",
+            "id": "jev-latest"
+          },
+          {
+            "kind": "chat",
+            "provider": "openai",
+            "id": "gpt-6-luna"
+          },
+          {
+            "kind": "chat",
+            "provider": "openrouter",
+            "id": "google/gemini-3-pro-image"
+          },
+          {
+            "kind": "chat",
+            "provider": "openrouter",
+            "id": "nope"
+          },
+          {
+            "kind": "image",
+            "provider": "openrouter",
+            "id": "black-forest-labs/flux.2-pro"
+          },
+          {
+            "kind": "image",
+            "provider": "openrouter",
+            "id": "google/gemini-3-pro-image"
+          },
+          {
+            "kind": "image",
+            "provider": "radius",
+            "id": "flux-3-image"
+          },
+          {
+            "kind": "image",
+            "provider": "typesafe",
+            "id": "jev-latest"
+          },
+          {
+            "kind": "classifier",
+            "provider": "typesafe",
+            "id": "jev-latest"
+          },
+          {
+            "kind": "classifier",
+            "provider": "openai",
+            "id": "gpt-6-luna"
+          },
+          {
+            "kind": "classifier",
+            "provider": "github-copilot",
+            "id": "microsoft-decision-1"
+          },
+          {
+            "kind": "classifier",
+            "provider": "github-copilot",
+            "id": "gpt-6-luna-decisions"
+          },
+          {
+            "kind": "classifier",
+            "provider": "cloudflare-workers-ai",
+            "id": "@cf/cloudflare/clef"
+          },
+          {
+            "kind": "classifier",
+            "provider": "cloudflare-workers-ai",
+            "id": "typesafe/jev"
+          },
+          {
+            "kind": "classifier",
+            "provider": "openrouter",
+            "id": "typesafe/jev-1.13"
+          },
+          {
+            "kind": "classifier",
+            "provider": "radius",
+            "id": "clef"
+          },
+          {
+            "kind": "classifier",
+            "provider": "baseten",
+            "id": "decision-models/baseten-elephant-9b-latest"
+          },
+          {
+            "kind": "classifier",
+            "provider": "vercel-ai-gateway",
+            "id": "typesafe-ai/jev"
+          },
+          {
+            "kind": "classifier",
+            "provider": "typesafe",
+            "id": "missing"
+          },
+          {
+            "kind": "imageLegacy",
+            "provider": "openrouter",
+            "id": "google/gemini-3-pro-image"
+          },
+          {
+            "kind": "imageLegacy",
+            "provider": "radius",
+            "id": "flux-3-image"
+          },
+          {
+            "kind": "imageLegacy",
+            "provider": "openrouter",
+            "id": "missing"
+          }
+        ],
+        "providers": [
+          "openrouter",
+          "radius",
+          "typesafe",
+          "openai",
+          "github-copilot",
+          "cloudflare-workers-ai",
+          "baseten",
+          "opencode",
+          "opencode-go",
+          "vercel-ai-gateway"
+        ]
+      },
+      {
+        "name": "catalog-openai-oauth",
+        "op": "catalog",
+        "credentials": {
+          "openai": {
+            "type": "oauth",
+            "access": "access-token",
+            "refresh": "refresh-token",
+            "expires": 9999999999999
+          }
+        },
+        "samples": [
+          {
+            "kind": "chat",
+            "provider": "openai",
+            "id": "gpt-6-luna"
+          },
+          {
+            "kind": "classifier",
+            "provider": "openai",
+            "id": "gpt-6-luna"
+          }
+        ]
+      },
+      {
+        "name": "catalog-openai-apikey",
+        "op": "catalog",
+        "credentials": {
+          "openai": {
+            "type": "api_key",
+            "key": "sk-test"
+          }
+        },
+        "samples": [
+          {
+            "kind": "chat",
+            "provider": "openai",
+            "id": "gpt-6-luna"
+          },
+          {
+            "kind": "classifier",
+            "provider": "openai",
+            "id": "gpt-6-luna"
+          }
+        ]
+      },
+      {
+        "name": "catalog-github-oauth",
+        "op": "catalog",
+        "credentials": {
+          "github-copilot": {
+            "type": "oauth",
+            "access": "tid=test;exp=9999999999;proxy-ep=proxy.enterprise.githubcopilot.com;",
+            "refresh": "refresh",
+            "expires": 9999999999999,
+            "availableModelIds": [
+              "gpt-6-luna"
+            ],
+            "availableClassifierModelIds": [
+              "microsoft-decision-1"
+            ]
+          }
+        },
+        "samples": [
+          {
+            "kind": "classifier",
+            "provider": "github-copilot",
+            "id": "microsoft-decision-1"
+          },
+          {
+            "kind": "classifier",
+            "provider": "github-copilot",
+            "id": "gpt-6-luna-decisions"
+          }
+        ]
+      },
+      {
+        "name": "catalog-github-no-classifier-list",
+        "op": "catalog",
+        "credentials": {
+          "github-copilot": {
+            "type": "oauth",
+            "access": "tid=test;exp=9999999999;proxy-ep=proxy.individual.githubcopilot.com;",
+            "refresh": "refresh",
+            "expires": 9999999999999,
+            "availableModelIds": [
+              "gpt-6-luna"
+            ]
+          }
+        },
+        "samples": [
+          {
+            "kind": "classifier",
+            "provider": "github-copilot",
+            "id": "microsoft-decision-1"
+          },
+          {
+            "kind": "classifier",
+            "provider": "github-copilot",
+            "id": "gpt-6-luna-decisions"
+          }
+        ]
+      },
+      {
+        "name": "catalog-cloudflare-stored",
+        "op": "catalog",
+        "credentials": {
+          "cloudflare-workers-ai": {
+            "type": "api_key",
+            "key": "cf-key",
+            "env": {
+              "CLOUDFLARE_ACCOUNT_ID": "account-id"
+            }
+          }
+        },
+        "samples": [
+          {
+            "kind": "classifier",
+            "provider": "cloudflare-workers-ai",
+            "id": "@cf/cloudflare/clef"
+          },
+          {
+            "kind": "classifier",
+            "provider": "cloudflare-workers-ai",
+            "id": "typesafe/jev"
+          }
+        ]
+      },
+      {
+        "name": "catalog-cloudflare-missing-account",
+        "op": "catalog",
+        "credentials": {
+          "cloudflare-workers-ai": {
+            "type": "api_key",
+            "key": "cf-key"
+          }
+        },
+        "samples": [
+          {
+            "kind": "classifier",
+            "provider": "cloudflare-workers-ai",
+            "id": "@cf/cloudflare/clef"
+          },
+          {
+            "kind": "classifier",
+            "provider": "cloudflare-workers-ai",
+            "id": "typesafe/jev"
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -1,9 +1,21 @@
-﻿<Project Sdk="Microsoft.NET.Sdk">
-
+<Project Sdk="Microsoft.NET.Sdk">
   <PropertyGroup>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <AssemblyName>PiSharp.Core</AssemblyName>
+    <RootNamespace>PiSharp.Core</RootNamespace>
   </PropertyGroup>
-
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Agents.AI" />
+    <PackageReference Include="Microsoft.Extensions.AI" />
+  </ItemGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="Resources/models.json" LogicalName="PiSharp.Core.Resources.models.json" />
+    <EmbeddedResource Include="Resources/ExportHtml/template.html" LogicalName="PiSharp.Core.Resources.ExportHtml.template.html" />
+    <EmbeddedResource Include="Resources/ExportHtml/template.css" LogicalName="PiSharp.Core.Resources.ExportHtml.template.css" />
+    <EmbeddedResource Include="Resources/ExportHtml/template.js" LogicalName="PiSharp.Core.Resources.ExportHtml.template.js" />
+    <EmbeddedResource Include="Resources/ExportHtml/vendor/marked.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.marked.min.js" />
+    <EmbeddedResource Include="Resources/ExportHtml/vendor/marked-cjk-friendly.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.marked-cjk-friendly.min.js" />
+    <EmbeddedResource Include="Resources/ExportHtml/vendor/highlight.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.highlight.min.js" />
+    <EmbeddedResource Include="Resources/Themes/dark.json" LogicalName="PiSharp.Core.Resources.Themes.dark.json" />
+    <EmbeddedResource Include="Resources/Themes/light.json" LogicalName="PiSharp.Core.Resources.Themes.light.json" />
+  </ItemGroup>
 </Project>

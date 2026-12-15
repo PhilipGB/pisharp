@@ -1,0 +1,69 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/a.ts": "import { Type } from \"typebox\";\nexport default async function (pi) {\n  await Promise.resolve();\n  pi.registerTool({ name: \"alpha\", label: \"Alpha\", description: \"Alpha tool\", parameters: Type.Object({ x: Type.Number() }), async execute() { return { content: [{ type: \"text\", text: \"alpha\" }] }; } });\n  pi.on(\"session_start\", (e) => pi.appendEntry(\"loaded\", { name: \"a\", reason: e.reason }));\n}\n",
+    "extensions/pkg/package.json": "{\"name\": \"pkg-ext\", \"pi\": {\"extensions\": [\"ext.js\"]}}",
+    "extensions/pkg/ext.js": "export default function (pi) {\n  pi.registerTool({ name: \"pkg\", label: \"Pkg\", description: \"Package tool\", parameters: { type: \"object\", properties: {} }, async execute() { return { content: [{ type: \"text\", text: \"pkg\" }] }; } });\n  pi.on(\"session_start\", (e) => pi.appendEntry(\"loaded\", { name: \"pkg\", reason: e.reason }));\n}\n",
+    "extensions/sub/index.js": "export default function (pi) {\n  pi.registerTool({ name: \"sub\", label: \"Sub\", description: \"Subdir tool\", parameters: { type: \"object\", properties: {} }, async execute() { return { content: [{ type: \"text\", text: \"sub\" }] }; } });\n  pi.on(\"session_start\", (e) => pi.appendEntry(\"loaded\", { name: \"sub\", reason: e.reason }));\n}\n"
+  },
+  "agent_files": {
+    "extensions/global.js": "export default function (pi) {\n  pi.registerTool({ name: \"global\", label: \"Global\", description: \"Global tool\", parameters: { type: \"object\", properties: {} }, async execute() { return { content: [{ type: \"text\", text: \"global\" }] }; } });\n  pi.on(\"session_start\", (e) => pi.appendEntry(\"loaded\", { name: \"global\", reason: e.reason }));\n}\n"
+  },
+  "files": {
+    "extra-helper.ts": "export const label = \"Extra\";\n",
+    "extra.ts": "import { defineTool } from \"@earendil-works/pi-coding-agent\";\nimport { Type } from \"typebox\";\nimport { StringEnum } from \"@earendil-works/pi-ai\";\nimport { label } from \"./extra-helper.js\";\nexport default function (pi) {\n  pi.registerTool(defineTool({\n    name: \"extra\",\n    label,\n    description: \"Extra tool\",\n    parameters: Type.Object({ mode: StringEnum([\"one\", \"two\"]), note: Type.Optional(Type.String()) }),\n    async execute(id, params) { return { content: [{ type: \"text\", text: label + \":\" + params.mode }] }; },\n  }));\n  pi.on(\"session_start\", (e) => pi.appendEntry(\"loaded\", { name: \"extra\", reason: e.reason }));\n}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "-e",
+    "./extra.ts",
+    "--mode",
+    "json",
+    "Hello"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hi"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {},
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    }
+  ]
+}

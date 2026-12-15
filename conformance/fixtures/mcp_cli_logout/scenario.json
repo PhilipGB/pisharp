@@ -1,0 +1,36 @@
+{
+  "category": "mcp",
+  "agent_files": {
+    "mcp.json": "{\"mcpServers\": {\"docs\": {\"url\": \"https://example.com/mcp\"}}}",
+    "mcp-auth.json": "{\"mcp__docs|https://example.com/mcp\": {\"tokens\": {\"access_token\": \"tok\", \"token_type\": \"Bearer\", \"expires_in\": 3600, \"refresh_token\": \"r\"}}}"
+  },
+  "agent_files_snapshot": [
+    "mcp-auth.json"
+  ],
+  "steps": [
+    {
+      "args": [
+        "mcp",
+        "logout",
+        "docs"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "logout",
+        "docs"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "logout",
+        "nope"
+      ],
+      "responses": []
+    }
+  ]
+}

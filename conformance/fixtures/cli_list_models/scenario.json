@@ -1,0 +1,7 @@
+{
+  "category": "cli_config",
+  "args": [
+    "--list-models"
+  ],
+  "responses": []
+}

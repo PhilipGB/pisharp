@@ -1,0 +1,58 @@
+{
+  "category": "cli_config",
+  "agent_files": {
+    "skills/.gitignore": "ignored-dir/\nignored-root.md\n",
+    "skills/alpha/SKILL.md": "---\nname: alpha\ndescription: Alpha skill\n---\nAlpha body\n",
+    "skills/ignored-dir/SKILL.md": "---\nname: ignored-dir\ndescription: Should be ignored\n---\nBody\n",
+    "skills/ignored-root.md": "---\nname: ignored-root\ndescription: Should be ignored root\n---\nBody\n",
+    "skills/Bad_Name/SKILL.md": "---\ndescription: Bad name skill\n---\nBad body\n",
+    "skills/nodesc/SKILL.md": "---\nname: nodesc\n---\nNo desc body\n",
+    "skills/disabled/SKILL.md": "---\nname: disabled\ndescription: Disabled model invocation\ndisable-model-invocation: true\n---\nDisabled body\n",
+    "skills/root.md": "---\nname: root-skill\ndescription: Root file skill\n---\nRoot body\n",
+    "prompts/note.md": "---\ndescription: Note prompt\n---\nPrompt body $1\n"
+  },
+  "files": {
+    ".agents/skills/proj/SKILL.md": "---\nname: proj-skill\ndescription: Project agents skill\n---\nProject body\n",
+    "extra-skill/SKILL.md": "---\nname: extra\ndescription: Extra skill\n---\nExtra body\n"
+  },
+  "args": [
+    "--approve",
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--skill",
+    "{PROJ}/extra-skill",
+    "--mode",
+    "json",
+    "/skill:disabled hello"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

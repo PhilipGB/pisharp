@@ -1,0 +1,8 @@
+{
+  "category": "platform",
+  "probe": "platform-utils",
+  "probe_input": {},
+  "files": {
+    "platform_note.md": ""
+  }
+}

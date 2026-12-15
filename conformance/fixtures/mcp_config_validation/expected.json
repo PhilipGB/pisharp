@@ -1,0 +1,20 @@
+{
+  "steps": [
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "{\n  \"servers\": [],\n  \"errors\": [\n    \"<AGENT>/mcp.json: autoEnableCodemode must be a boolean\",\n    \"<AGENT>/mcp.json: invalid server name \\\"bad name\\\" (use letters, digits, \\\"_\\\" and \\\"-\\\")\",\n    \"<AGENT>/mcp.json: server \\\"sse\\\": legacy SSE transport is not supported; use the streamable HTTP URL\",\n    \"<AGENT>/mcp.json: server \\\"badurl\\\": url must be an http or https URL\",\n    \"<AGENT>/mcp.json: server \\\"badargs\\\": args must be an array of strings\",\n    \"<AGENT>/mcp.json: server \\\"badexposure\\\": exposure must be one of \\\"codemode\\\", \\\"deferred\\\", \\\"direct\\\", \\\"hidden\\\"\",\n    \"<AGENT>/mcp.json: server \\\"unknown\\\" needs either \\\"command\\\" (stdio) or \\\"url\\\" (streamable HTTP)\"\n  ]\n}\n"
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "config error: <AGENT>/mcp.json: autoEnableCodemode must be a boolean\nconfig error: <AGENT>/mcp.json: invalid server name \"bad name\" (use letters, digits, \"_\" and \"-\")\nconfig error: <AGENT>/mcp.json: server \"sse\": legacy SSE transport is not supported; use the streamable HTTP URL\nconfig error: <AGENT>/mcp.json: server \"badurl\": url must be an http or https URL\nconfig error: <AGENT>/mcp.json: server \"badargs\": args must be an array of strings\nconfig error: <AGENT>/mcp.json: server \"badexposure\": exposure must be one of \"codemode\", \"deferred\", \"direct\", \"hidden\"\nconfig error: <AGENT>/mcp.json: server \"unknown\" needs either \"command\" (stdio) or \"url\" (streamable HTTP)\n"
+    }
+  ]
+}

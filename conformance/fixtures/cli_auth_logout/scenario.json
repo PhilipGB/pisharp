@@ -1,0 +1,15 @@
+{
+  "category": "auth",
+  "agent_files": {
+    "auth.json": "{\n  \"openai\": {\n    \"type\": \"api_key\",\n    \"key\": \"sk-stored-key\"\n  },\n  \"github-copilot\": {\n    \"type\": \"oauth\",\n    \"access\": \"access-token-1\",\n    \"refresh\": \"refresh-token-1\",\n    \"expires\": 9999999999999\n  }\n}\n"
+  },
+  "agent_files_snapshot": [
+    "auth.json"
+  ],
+  "args": [
+    "auth",
+    "logout",
+    "openai"
+  ],
+  "responses": []
+}

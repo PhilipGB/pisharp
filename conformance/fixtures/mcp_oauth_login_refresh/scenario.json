@@ -1,0 +1,103 @@
+{
+  "category": "mcp",
+  "files": {},
+  "agent_files": {
+    "mcp.json": "{\n  \"mcpServers\": {\n    \"docs\": {\n      \"url\": \"http://127.0.0.1:{PORT}/mcp\",\n      \"exposure\": \"direct\"\n    }\n  }\n}\n",
+    "mcp-auth.json": "{\n  \"mcp__docs|http://127.0.0.1:{PORT}/mcp\": {\n    \"serverUrl\": \"http://127.0.0.1:{PORT}/mcp\",\n    \"clientInformation\": {\n      \"client_id\": \"client-1\",\n      \"client_secret\": \"secret-1\"\n    },\n    \"tokens\": {\n      \"access_token\": \"old-access\",\n      \"token_type\": \"Bearer\",\n      \"refresh_token\": \"old-refresh\"\n    }\n  }\n}\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "mcp",
+        "login",
+        "docs"
+      ],
+      "responses": [
+        {
+          "status": 401,
+          "json": {
+            "error": "unauthorized"
+          },
+          "headers": {
+            "WWW-Authenticate": "Bearer resource_metadata=\"http://127.0.0.1:{PORT}/.well-known/oauth-protected-resource/mcp\", scope=\"docs.read\""
+          }
+        },
+        {
+          "status": 200,
+          "json": {
+            "access_token": "new-access",
+            "token_type": "Bearer",
+            "scope": "docs.read",
+            "refresh_token": "new-refresh"
+          }
+        },
+        {
+          "status": 200,
+          "json": {
+            "jsonrpc": "2.0",
+            "id": 1,
+            "result": {
+              "protocolVersion": "2025-11-25",
+              "capabilities": {
+                "tools": {}
+              },
+              "serverInfo": {
+                "name": "docs",
+                "version": "1.0.0"
+              }
+            }
+          },
+          "headers": {
+            "Mcp-Session-Id": "sess-1"
+          }
+        },
+        {
+          "status": 202,
+          "json": {}
+        },
+        {
+          "status": 200,
+          "json": {
+            "jsonrpc": "2.0",
+            "id": 2,
+            "result": {
+              "tools": [
+                {
+                  "name": "echo",
+                  "description": "Echo",
+                  "inputSchema": {
+                    "type": "object",
+                    "properties": {
+                      "text": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              ]
+            }
+          },
+          "headers": {}
+        }
+      ]
+    }
+  ],
+  "get_responses": [
+    {
+      "path": "/.well-known/oauth-authorization-server",
+      "status": 200,
+      "json": {
+        "issuer": "http://127.0.0.1:{PORT}",
+        "authorization_endpoint": "http://127.0.0.1:{PORT}/authorize",
+        "token_endpoint": "http://127.0.0.1:{PORT}/token",
+        "response_types_supported": [
+          "code"
+        ],
+        "token_endpoint_auth_methods_supported": [
+          "client_secret_basic",
+          "client_secret_post"
+        ]
+      }
+    }
+  ]
+}

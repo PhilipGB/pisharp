@@ -1,0 +1,403 @@
+{
+  "category": "tui",
+  "probe": "tui",
+  "probe_input": {
+    "ops": [
+      {
+        "name": "utils",
+        "op": "utils",
+        "cases": [
+          {
+            "name": "plain",
+            "op": "visibleWidth",
+            "text": "hello"
+          },
+          {
+            "name": "ansi",
+            "op": "visibleWidth",
+            "text": "\u001b[31mred\u001b[0m xx"
+          },
+          {
+            "name": "wide",
+            "op": "visibleWidth",
+            "text": "你好"
+          },
+          {
+            "name": "combining",
+            "op": "visibleWidth",
+            "text": "é"
+          },
+          {
+            "name": "emoji",
+            "op": "visibleWidth",
+            "text": "😀"
+          },
+          {
+            "name": "tab",
+            "op": "visibleWidth",
+            "text": "a\tb"
+          },
+          {
+            "name": "strip",
+            "op": "strip",
+            "text": "a\u001b[31mb\u001b[0mc\u001b]8;;http://x\u0007d\u001b]8;;\u0007e\u001b_pi:c\u0007f"
+          },
+          {
+            "name": "replaceControl",
+            "op": "replaceControl",
+            "text": "a\u0000b\ncd"
+          },
+          {
+            "name": "truncate_fit",
+            "op": "truncate",
+            "text": "hello",
+            "maxWidth": 8
+          },
+          {
+            "name": "truncate_pad",
+            "op": "truncate",
+            "text": "hello",
+            "maxWidth": 8,
+            "pad": true
+          },
+          {
+            "name": "truncate_ellipsis",
+            "op": "truncate",
+            "text": "hello world",
+            "maxWidth": 8
+          },
+          {
+            "name": "truncate_ansi",
+            "op": "truncate",
+            "text": "\u001b[1mhello\u001b[22m world",
+            "maxWidth": 7
+          },
+          {
+            "name": "truncate_wide",
+            "op": "truncate",
+            "text": "你好世界",
+            "maxWidth": 5
+          },
+          {
+            "name": "truncate_ellipsis_clip",
+            "op": "truncate",
+            "text": "abcdef",
+            "maxWidth": 2
+          },
+          {
+            "name": "slice_ascii",
+            "op": "slice",
+            "line": "abcdef",
+            "startCol": 1,
+            "length": 3
+          },
+          {
+            "name": "slice_ansi",
+            "op": "slice",
+            "line": "\u001b[31mabcdef\u001b[0m",
+            "startCol": 2,
+            "length": 2
+          },
+          {
+            "name": "slice_wide",
+            "op": "slice",
+            "line": "你好ab",
+            "startCol": 1,
+            "length": 3
+          },
+          {
+            "name": "slice_wide_strict",
+            "op": "slice",
+            "line": "你好ab",
+            "startCol": 1,
+            "length": 3,
+            "strict": true
+          },
+          {
+            "name": "wrap_words",
+            "op": "wrap",
+            "text": "the quick brown fox jumps",
+            "width": 10
+          },
+          {
+            "name": "wrap_long",
+            "op": "wrap",
+            "text": "abcdefghijklmnop",
+            "width": 5
+          },
+          {
+            "name": "wrap_newline",
+            "op": "wrap",
+            "text": "first line\nsecond",
+            "width": 20
+          },
+          {
+            "name": "wrap_ansi",
+            "op": "wrap",
+            "text": "\u001b[31mred words here\u001b[0m",
+            "width": 6
+          },
+          {
+            "name": "composite_plain",
+            "op": "composite",
+            "baseLine": "abcdefgh",
+            "overlayLine": "XY",
+            "startCol": 2,
+            "overlayWidth": 2,
+            "totalWidth": 8
+          },
+          {
+            "name": "composite_ansi",
+            "op": "composite",
+            "baseLine": "\u001b[32mabcdefgh\u001b[0m",
+            "overlayLine": "\u001b[31mXY\u001b[0m",
+            "startCol": 2,
+            "overlayWidth": 2,
+            "totalWidth": 8
+          },
+          {
+            "name": "osc8",
+            "op": "getOsc8",
+            "line": "\u001b]8;;http://a\u0007link\u001b]8;;\u0007 tail",
+            "column": 2
+          },
+          {
+            "name": "osc8_gap",
+            "op": "getOsc8",
+            "line": "\u001b]8;;http://a\u0007link\u001b]8;;\u0007 tail",
+            "column": 6
+          }
+        ]
+      },
+      {
+        "name": "keys",
+        "op": "keys",
+        "cases": [
+          {
+            "data": "\u001b",
+            "keyId": "escape"
+          },
+          {
+            "data": "\r",
+            "keyId": "enter"
+          },
+          {
+            "data": "\r",
+            "keyId": "shift+enter"
+          },
+          {
+            "data": "\u001b[13;2u",
+            "keyId": "shift+enter"
+          },
+          {
+            "data": "\t",
+            "keyId": "tab"
+          },
+          {
+            "data": "\u001b[Z",
+            "keyId": "shift+tab"
+          },
+          {
+            "data": "\u001b[A",
+            "keyId": "up"
+          },
+          {
+            "data": "\u001bOA",
+            "keyId": "up"
+          },
+          {
+            "data": "\u001b[1;2A",
+            "keyId": "shift+up"
+          },
+          {
+            "data": "\u001b[D",
+            "keyId": "left"
+          },
+          {
+            "data": "\u001b[1;5D",
+            "keyId": "ctrl+left"
+          },
+          {
+            "data": "\u001b[1;3D",
+            "keyId": "alt+left"
+          },
+          {
+            "data": "",
+            "keyId": "backspace"
+          },
+          {
+            "data": "\b",
+            "keyId": "ctrl+backspace"
+          },
+          {
+            "data": "\u001b[3~",
+            "keyId": "delete"
+          },
+          {
+            "data": "\u001b[H",
+            "keyId": "home"
+          },
+          {
+            "data": "\u001b[F",
+            "keyId": "end"
+          },
+          {
+            "data": "\u001b[5~",
+            "keyId": "pageUp"
+          },
+          {
+            "data": "\u001b[6~",
+            "keyId": "pageDown"
+          },
+          {
+            "data": "\u0003",
+            "keyId": "ctrl+c"
+          },
+          {
+            "data": "\u0002",
+            "keyId": "ctrl+b"
+          },
+          {
+            "data": "\u001bb",
+            "keyId": "alt+b"
+          },
+          {
+            "data": "\u001b[1;3C",
+            "keyId": "alt+right"
+          },
+          {
+            "data": " ",
+            "keyId": "space"
+          },
+          {
+            "data": "\u0000",
+            "keyId": "ctrl+space"
+          },
+          {
+            "data": "a",
+            "keyId": "a"
+          },
+          {
+            "data": "A",
+            "keyId": "shift+a"
+          },
+          {
+            "data": "\u001b[97;5u",
+            "keyId": "ctrl+a"
+          },
+          {
+            "data": "\u001b[27;5;97~",
+            "keyId": "ctrl+a"
+          },
+          {
+            "data": "x",
+            "keyId": "ctrl+a"
+          }
+        ]
+      },
+      {
+        "name": "main",
+        "op": "main-screen",
+        "columns": 40,
+        "rows": 8,
+        "initialText": "hello world",
+        "steps": [
+          {
+            "op": "setText",
+            "text": "hello there",
+            "label": "update"
+          },
+          {
+            "op": "addSpacer",
+            "lines": 1,
+            "label": "spacer"
+          },
+          {
+            "op": "addText",
+            "text": "third row",
+            "label": "appended"
+          },
+          {
+            "op": "resize",
+            "columns": 24,
+            "rows": 8,
+            "label": "resized"
+          },
+          {
+            "op": "overlay",
+            "text": "OV",
+            "label": "overlay",
+            "options": {
+              "anchor": "top-left",
+              "width": 10,
+              "margin": 1
+            }
+          },
+          {
+            "op": "overlay",
+            "text": "OV",
+            "label": "overlayHide",
+            "options": {
+              "anchor": "top-left",
+              "width": 10,
+              "margin": 1
+            },
+            "hide": true
+          },
+          {
+            "op": "focusInput",
+            "prompt": "> ",
+            "hardwareCursor": true,
+            "label": "focus",
+            "label2": "focusHW"
+          }
+        ]
+      },
+      {
+        "name": "alt",
+        "op": "alt-screen",
+        "columns": 30,
+        "rows": 6,
+        "initialText": "line0\nline1\nline2\nline3\nline4\nline5\nline6\nline7",
+        "steps": [
+          {
+            "op": "input",
+            "data": "\u001b[<64;1;1M",
+            "label": "wheelUp"
+          },
+          {
+            "op": "input",
+            "data": "\u001b[<65;1;1M",
+            "label": "wheelDown"
+          },
+          {
+            "op": "addLines",
+            "count": 4,
+            "prefix": "x",
+            "label": "grow"
+          },
+          {
+            "op": "input",
+            "data": "\u001b[5~",
+            "label": "pageUp"
+          },
+          {
+            "op": "resize",
+            "columns": 24,
+            "rows": 5,
+            "label": "resized"
+          }
+        ]
+      },
+      {
+        "name": "altPreserve",
+        "op": "alt-screen",
+        "columns": 30,
+        "rows": 5,
+        "initialText": "doc line",
+        "preserveScreen": true,
+        "steps": []
+      }
+    ]
+  }
+}

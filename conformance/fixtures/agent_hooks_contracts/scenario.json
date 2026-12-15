@@ -1,0 +1,551 @@
+{
+  "category": "tools",
+  "probe": "agent-hooks",
+  "probe_input": {
+    "cases": [
+      {
+        "name": "finish_after_tools",
+        "tools": [
+          "echo"
+        ],
+        "toolTerminate": true,
+        "prompt": "echo",
+        "responses": [
+          {
+            "toolCalls": [
+              {
+                "id": "tool-1",
+                "name": "echo",
+                "arguments": {
+                  "value": "hello"
+                }
+              }
+            ]
+          }
+        ],
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              null
+            ]
+          }
+        }
+      },
+      {
+        "name": "finish_error",
+        "prompt": "run",
+        "responses": [
+          {
+            "kind": "error",
+            "errorMessage": "error"
+          }
+        ],
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "continue"
+            ]
+          }
+        }
+      },
+      {
+        "name": "finish_aborted",
+        "prompt": "run",
+        "responses": [
+          {
+            "kind": "aborted",
+            "errorMessage": "aborted"
+          }
+        ],
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "continue"
+            ]
+          }
+        }
+      },
+      {
+        "name": "finish_end",
+        "tools": [
+          "noop"
+        ],
+        "prompt": "run",
+        "responses": [
+          {
+            "toolCalls": [
+              {
+                "id": "tool-1",
+                "name": "noop",
+                "arguments": {}
+              }
+            ]
+          },
+          {
+            "text": "should not run"
+          }
+        ],
+        "preQueue": {
+          "followUp": [
+            "queued-follow"
+          ]
+        },
+        "queueDuringAssistant": {
+          "steering": [
+            "queued-steer"
+          ]
+        },
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "end"
+            ]
+          }
+        }
+      },
+      {
+        "name": "finish_continue_context_only",
+        "prompt": "run",
+        "responses": [
+          {
+            "text": "response 1"
+          },
+          {
+            "text": "response 2"
+          }
+        ],
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "continue",
+              null
+            ]
+          }
+        }
+      },
+      {
+        "name": "finish_continue_tools",
+        "tools": [
+          "noop"
+        ],
+        "prompt": "run",
+        "responses": [
+          {
+            "toolCalls": [
+              {
+                "id": "tool-1",
+                "name": "noop",
+                "arguments": {}
+              }
+            ]
+          },
+          {
+            "text": "done"
+          }
+        ],
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "continue",
+              null
+            ]
+          }
+        }
+      },
+      {
+        "name": "finish_continue_steering",
+        "prompt": "run",
+        "responses": [
+          {
+            "text": "done"
+          },
+          {
+            "text": "after steer"
+          }
+        ],
+        "queueDuringAssistant": {
+          "steering": [
+            "steering"
+          ]
+        },
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "continue",
+              null
+            ]
+          }
+        }
+      },
+      {
+        "name": "finish_continue_followup",
+        "prompt": "run",
+        "responses": [
+          {
+            "text": "done"
+          },
+          {
+            "text": "after followup"
+          }
+        ],
+        "queueDuringAssistant": {
+          "followUp": [
+            "followup"
+          ]
+        },
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "continue",
+              null
+            ]
+          }
+        }
+      },
+      {
+        "name": "prepare_request_replace",
+        "prompt": "prompt",
+        "preQueue": {
+          "steering": [
+            "steering"
+          ]
+        },
+        "responses": [
+          {
+            "text": "done"
+          }
+        ],
+        "hooks": {
+          "prepareRequest": "replace"
+        }
+      },
+      {
+        "name": "prepare_request_no_steering_poll",
+        "prompt": "run",
+        "responses": [
+          {
+            "text": "one"
+          },
+          {
+            "text": "two"
+          }
+        ],
+        "hooks": {
+          "prepareRequest": "queueLateSteeringOnce"
+        }
+      },
+      {
+        "name": "prepare_next_turn_replace",
+        "tools": [
+          "echo"
+        ],
+        "prompt": "echo something",
+        "responses": [
+          {
+            "toolCalls": [
+              {
+                "id": "tool-1",
+                "name": "echo",
+                "arguments": {
+                  "value": "hello"
+                }
+              }
+            ]
+          },
+          {
+            "text": "done"
+          }
+        ],
+        "hooks": {
+          "prepareNextTurn": {
+            "kind": "context",
+            "actions": [
+              {
+                "action": "replace",
+                "messages": [
+                  {
+                    "role": "user",
+                    "text": "updated guidance"
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "prepare_next_turn_steering",
+        "tools": [
+          "noop"
+        ],
+        "prompt": "run",
+        "responses": [
+          {
+            "toolCalls": [
+              {
+                "id": "tool-1",
+                "name": "noop",
+                "arguments": {}
+              }
+            ]
+          },
+          {
+            "text": "done"
+          }
+        ],
+        "hooks": {
+          "prepareNextTurn": {
+            "kind": "context",
+            "actions": [
+              {
+                "action": "queueSteering",
+                "text": "late steering"
+              }
+            ]
+          }
+        }
+      },
+      {
+        "name": "prepare_next_turn_signal_legacy",
+        "tools": [
+          "noop"
+        ],
+        "prompt": "run",
+        "responses": [
+          {
+            "toolCalls": [
+              {
+                "id": "tool-1",
+                "name": "noop",
+                "arguments": {}
+              }
+            ]
+          },
+          {
+            "text": "done"
+          }
+        ],
+        "hooks": {
+          "prepareNextTurn": {
+            "kind": "signal"
+          }
+        }
+      },
+      {
+        "name": "continue_empty",
+        "action": "continue",
+        "preQueue": {
+          "steering": [
+            "s"
+          ],
+          "followUp": [
+            "f"
+          ]
+        },
+        "responses": []
+      },
+      {
+        "name": "continue_system_only",
+        "initialMessages": [
+          {
+            "role": "system",
+            "text": "system only"
+          }
+        ],
+        "action": "continue",
+        "preQueue": {
+          "followUp": [
+            "f"
+          ]
+        },
+        "responses": []
+      },
+      {
+        "name": "continue_assistant_followup",
+        "initialMessages": [
+          {
+            "role": "user",
+            "text": "Initial"
+          },
+          {
+            "role": "assistant",
+            "text": "Initial response"
+          }
+        ],
+        "action": "continue",
+        "preQueue": {
+          "followUp": [
+            "Queued follow-up"
+          ]
+        },
+        "responses": [
+          {
+            "text": "Processed"
+          }
+        ]
+      },
+      {
+        "name": "continue_assistant_steering_one",
+        "initialMessages": [
+          {
+            "role": "user",
+            "text": "Initial"
+          },
+          {
+            "role": "assistant",
+            "text": "Initial response"
+          }
+        ],
+        "action": "continue",
+        "steeringMode": "one-at-a-time",
+        "preQueue": {
+          "steering": [
+            "Steering 1",
+            "Steering 2"
+          ]
+        },
+        "responses": [
+          {
+            "text": "Processed 1"
+          },
+          {
+            "text": "Processed 2"
+          }
+        ]
+      },
+      {
+        "name": "continue_assistant_steering_all",
+        "initialMessages": [
+          {
+            "role": "user",
+            "text": "Initial"
+          },
+          {
+            "role": "assistant",
+            "text": "Initial response"
+          }
+        ],
+        "action": "continue",
+        "steeringMode": "all",
+        "preQueue": {
+          "steering": [
+            "Steering 1",
+            "Steering 2"
+          ]
+        },
+        "responses": [
+          {
+            "text": "Processed"
+          }
+        ]
+      },
+      {
+        "name": "continue_user_tail_followup_deferred",
+        "initialMessages": [
+          {
+            "role": "user",
+            "text": "existing user"
+          }
+        ],
+        "action": "continue",
+        "preQueue": {
+          "followUp": [
+            "follow-up"
+          ]
+        },
+        "responses": [
+          {
+            "text": "done"
+          },
+          {
+            "text": "after follow-up"
+          }
+        ]
+      },
+      {
+        "name": "continue_tool_result_tail_followup_deferred",
+        "tools": [
+          "noop"
+        ],
+        "initialMessages": [
+          {
+            "role": "user",
+            "text": "existing"
+          },
+          {
+            "role": "assistant",
+            "toolCalls": [
+              {
+                "id": "call-1",
+                "name": "noop",
+                "arguments": {}
+              }
+            ],
+            "stopReason": "toolUse"
+          },
+          {
+            "role": "toolResult",
+            "toolCallId": "call-1",
+            "toolName": "noop",
+            "text": "done",
+            "isError": false
+          }
+        ],
+        "action": "continue",
+        "preQueue": {
+          "followUp": [
+            "follow-up"
+          ]
+        },
+        "responses": [
+          {
+            "text": "answer"
+          },
+          {
+            "text": "after follow-up"
+          }
+        ]
+      },
+      {
+        "name": "continue_while_streaming",
+        "action": "continueWhileStreaming",
+        "prompt": "First message",
+        "responses": [
+          {
+            "kind": "hold"
+          }
+        ]
+      },
+      {
+        "name": "finish_error_queues",
+        "prompt": "start",
+        "responses": [
+          {
+            "kind": "error",
+            "errorMessage": "error"
+          }
+        ],
+        "queueDuringAssistant": {
+          "steering": [
+            "queued"
+          ]
+        },
+        "preQueue": {
+          "followUp": [
+            "follow-up"
+          ]
+        },
+        "hooks": {
+          "finishTurn": {
+            "decisions": [
+              "continue"
+            ]
+          }
+        }
+      }
+    ]
+  },
+  "agent_files": {
+    "models.json": "{\"providers\": {\"scripted\": {\"baseUrl\": \"http://127.0.0.1:1/v1\", \"api\": \"probe-scripted\", \"apiKey\": \"sk-test\", \"models\": [{\"id\": \"mock\", \"name\": \"mock\", \"reasoning\": false, \"input\": [\"text\"], \"contextWindow\": 8192, \"maxTokens\": 2048, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0}}]}}}"
+  }
+}

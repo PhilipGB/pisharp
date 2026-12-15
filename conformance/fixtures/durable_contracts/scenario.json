@@ -1,0 +1,822 @@
+{
+  "category": "durable",
+  "probe": "durable",
+  "probe_input": {
+    "ops": [
+      {
+        "name": "mint1",
+        "op": "mintId"
+      },
+      {
+        "name": "mint2",
+        "op": "mintId"
+      },
+      {
+        "name": "commit1",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "conversation",
+              "value": {
+                "id": 1
+              }
+            },
+            {
+              "type": "entry",
+              "value": {
+                "id": 10,
+                "conversationId": 1,
+                "kind": "pi.user",
+                "data": {
+                  "text": "hi"
+                }
+              }
+            },
+            {
+              "type": "entry",
+              "value": {
+                "id": 11,
+                "conversationId": 1,
+                "kind": "pi.assistant",
+                "head": 10
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "commit2",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "conversation",
+              "value": {
+                "id": 20,
+                "parent": {
+                  "conversationId": 1,
+                  "at": 11
+                }
+              }
+            },
+            {
+              "type": "entry",
+              "value": {
+                "id": 21,
+                "conversationId": 20,
+                "kind": "pi.user"
+              }
+            },
+            {
+              "type": "conversation",
+              "value": {
+                "id": 22,
+                "owner": {
+                  "conversationId": 1,
+                  "taskId": 30
+                }
+              }
+            },
+            {
+              "type": "task",
+              "value": {
+                "id": 30,
+                "conversationId": 1,
+                "kind": "pi.generation",
+                "version": 1,
+                "input": {
+                  "n": 1
+                },
+                "background": false,
+                "abortRequested": false,
+                "state": {
+                  "status": "pending",
+                  "phase": "start"
+                }
+              }
+            },
+            {
+              "type": "task",
+              "value": {
+                "id": 31,
+                "conversationId": 20,
+                "kind": "pi.tool",
+                "version": 2,
+                "input": {
+                  "n": 2
+                },
+                "background": true,
+                "abortRequested": true,
+                "state": {
+                  "status": "pending",
+                  "phase": "init"
+                }
+              }
+            },
+            {
+              "type": "submission",
+              "value": {
+                "id": 40,
+                "conversationId": 1,
+                "type": "input",
+                "status": "queued",
+                "requestId": "req1"
+              }
+            },
+            {
+              "type": "submission",
+              "value": {
+                "id": 41,
+                "conversationId": 1,
+                "type": "write",
+                "status": "queued"
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "update_task",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "task",
+              "value": {
+                "id": 30,
+                "conversationId": 1,
+                "kind": "pi.generation",
+                "version": 1,
+                "input": {
+                  "n": 1
+                },
+                "background": false,
+                "abortRequested": false,
+                "state": {
+                  "status": "sleeping",
+                  "phase": "wait",
+                  "until": 12345
+                }
+              }
+            },
+            {
+              "type": "submission",
+              "value": {
+                "id": 40,
+                "conversationId": 1,
+                "type": "input",
+                "status": "placed",
+                "entry": 10
+              }
+            },
+            {
+              "type": "submission",
+              "value": {
+                "id": 41,
+                "conversationId": 1,
+                "type": "write",
+                "status": "done",
+                "entry": 11
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "commit_docs_create",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "document.create",
+              "record": {
+                "id": 50,
+                "kind": "pi.agent",
+                "scope": {
+                  "kind": "session"
+                }
+              },
+              "content": {
+                "kind": "base",
+                "version": 1,
+                "value": {
+                  "a": 1
+                }
+              }
+            },
+            {
+              "type": "document.create",
+              "record": {
+                "id": 51,
+                "kind": "pi.agent",
+                "scope": {
+                  "kind": "conversation",
+                  "conversationId": 1
+                },
+                "history": "rewindable",
+                "fork": "asOf"
+              },
+              "content": {
+                "kind": "base",
+                "version": 1,
+                "value": {
+                  "count": 0
+                }
+              }
+            },
+            {
+              "type": "document.create",
+              "record": {
+                "id": 52,
+                "kind": "pi.live",
+                "scope": {
+                  "kind": "conversation",
+                  "conversationId": 1
+                },
+                "history": "latest",
+                "fork": "current"
+              },
+              "content": {
+                "kind": "base",
+                "version": 1,
+                "value": {
+                  "x": 1
+                }
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "commit_docs_change",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "document.change",
+              "id": 51,
+              "content": {
+                "kind": "base",
+                "version": 2,
+                "value": {
+                  "count": 2
+                }
+              }
+            },
+            {
+              "type": "document.change",
+              "id": 52,
+              "content": {
+                "kind": "base",
+                "version": 2,
+                "value": {
+                  "x": 2
+                }
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "commit_docs_retire_recreate",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "document.retire",
+              "id": 51
+            },
+            {
+              "type": "document.create",
+              "record": {
+                "id": 53,
+                "kind": "pi.agent",
+                "scope": {
+                  "kind": "conversation",
+                  "conversationId": 1
+                },
+                "history": "rewindable",
+                "fork": "asOf"
+              },
+              "content": {
+                "kind": "base",
+                "version": 1,
+                "value": {
+                  "count": 3
+                }
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "commit_docs_53_change",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "document.change",
+              "id": 53,
+              "content": {
+                "kind": "base",
+                "version": 2,
+                "value": {
+                  "count": 4
+                }
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "conv1",
+        "op": "conversation",
+        "id": 1
+      },
+      {
+        "name": "conv20",
+        "op": "conversation",
+        "id": 20
+      },
+      {
+        "name": "conv_missing",
+        "op": "conversation",
+        "id": 999
+      },
+      {
+        "name": "conv_page1",
+        "op": "scanConversations",
+        "query": {},
+        "limit": 1
+      },
+      {
+        "name": "conv_page2",
+        "op": "scanConversations",
+        "query": {},
+        "limit": 1,
+        "cursor": {
+          "after": 1,
+          "order": "ascending"
+        }
+      },
+      {
+        "name": "conv_desc",
+        "op": "scanConversations",
+        "query": {
+          "order": "descending"
+        },
+        "limit": 5
+      },
+      {
+        "name": "conv_by_owner_conv",
+        "op": "scanConversations",
+        "query": {
+          "ownerConversationId": 1
+        },
+        "limit": 5
+      },
+      {
+        "name": "conv_by_owner_task",
+        "op": "scanConversations",
+        "query": {
+          "ownerTaskId": 30
+        },
+        "limit": 5
+      },
+      {
+        "name": "entry10",
+        "op": "entry",
+        "id": 10
+      },
+      {
+        "name": "entry_conv1_11",
+        "op": "entry",
+        "conversationId": 1,
+        "id": 11
+      },
+      {
+        "name": "entry_fork_inherit",
+        "op": "entry",
+        "conversationId": 20,
+        "id": 10
+      },
+      {
+        "name": "entry_fork_invisible",
+        "op": "entry",
+        "conversationId": 1,
+        "id": 21
+      },
+      {
+        "name": "scan_entries1",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 1
+        },
+        "limit": 5
+      },
+      {
+        "name": "scan_entries1_page1",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 1
+        },
+        "limit": 1
+      },
+      {
+        "name": "scan_entries1_page2",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 1,
+          "order": "descending"
+        },
+        "limit": 1,
+        "cursor": {
+          "after": 11,
+          "order": "descending"
+        }
+      },
+      {
+        "name": "scan_entries_fork_asc",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 20,
+          "order": "ascending"
+        },
+        "limit": 5
+      },
+      {
+        "name": "scan_entries_fork_desc",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 20
+        },
+        "limit": 5
+      },
+      {
+        "name": "scan_entries_bounds",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 20,
+          "minEntryId": 11,
+          "maxEntryId": 21,
+          "order": "ascending"
+        },
+        "limit": 5
+      },
+      {
+        "name": "latest_head",
+        "op": "latestHeadMarker",
+        "conversationId": 1
+      },
+      {
+        "name": "latest_head_fork",
+        "op": "latestHeadMarker",
+        "conversationId": 20
+      },
+      {
+        "name": "latest_head_before",
+        "op": "latestHeadMarker",
+        "conversationId": 1,
+        "atOrBeforeEntryId": 10
+      },
+      {
+        "name": "latest_head_missing_conv",
+        "op": "latestHeadMarker",
+        "conversationId": 999
+      },
+      {
+        "name": "scan_entries_bad_order",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 1,
+          "order": "sideways"
+        },
+        "limit": 5
+      },
+      {
+        "name": "scan_entries_bad_cursor",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 1
+        },
+        "limit": 5,
+        "cursor": {
+          "after": "x"
+        }
+      },
+      {
+        "name": "scan_entries_cursor_order_conflict",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 1,
+          "order": "ascending"
+        },
+        "limit": 5,
+        "cursor": {
+          "after": 11,
+          "order": "descending"
+        }
+      },
+      {
+        "name": "task30",
+        "op": "task",
+        "id": 30
+      },
+      {
+        "name": "task_missing",
+        "op": "task",
+        "id": 777
+      },
+      {
+        "name": "scan_tasks_all",
+        "op": "scanTasks",
+        "query": {},
+        "limit": 5
+      },
+      {
+        "name": "scan_tasks_sleeping",
+        "op": "scanTasks",
+        "query": {
+          "status": "sleeping"
+        },
+        "limit": 5
+      },
+      {
+        "name": "scan_tasks_kind",
+        "op": "scanTasks",
+        "query": {
+          "kind": "pi.tool"
+        },
+        "limit": 5
+      },
+      {
+        "name": "scan_tasks_abort_bg",
+        "op": "scanTasks",
+        "query": {
+          "abortRequested": true,
+          "background": true,
+          "conversationId": 20
+        },
+        "limit": 5
+      },
+      {
+        "name": "submission40",
+        "op": "submission",
+        "id": 40
+      },
+      {
+        "name": "sub_by_req",
+        "op": "submissionByRequest",
+        "conversationId": 1,
+        "requestId": "req1"
+      },
+      {
+        "name": "sub_by_req_missing",
+        "op": "submissionByRequest",
+        "conversationId": 1,
+        "requestId": "nope"
+      },
+      {
+        "name": "scan_sub_all",
+        "op": "scanSubmissions",
+        "query": {},
+        "limit": 5
+      },
+      {
+        "name": "scan_sub_placed",
+        "op": "scanSubmissions",
+        "query": {
+          "status": "placed"
+        },
+        "limit": 5
+      },
+      {
+        "name": "doc51_old",
+        "op": "document",
+        "id": 51,
+        "at": 4
+      },
+      {
+        "name": "doc51_at4",
+        "op": "document",
+        "id": 51,
+        "at": 5
+      },
+      {
+        "name": "doc51_at5",
+        "op": "document",
+        "id": 51,
+        "at": 6
+      },
+      {
+        "name": "doc52_old_retained_err",
+        "op": "document",
+        "id": 52,
+        "at": 4
+      },
+      {
+        "name": "doc52_current",
+        "op": "document",
+        "id": 52,
+        "at": "current"
+      },
+      {
+        "name": "doc53_current",
+        "op": "document",
+        "id": 53,
+        "at": "current"
+      },
+      {
+        "name": "find_doc51_current",
+        "op": "findDocument",
+        "address": {
+          "kind": "pi.agent",
+          "scope": {
+            "kind": "conversation",
+            "conversationId": 1
+          }
+        }
+      },
+      {
+        "name": "find_doc_at4",
+        "op": "findDocument",
+        "address": {
+          "kind": "pi.agent",
+          "scope": {
+            "kind": "conversation",
+            "conversationId": 1
+          }
+        },
+        "at": 4
+      },
+      {
+        "name": "find_doc_at6",
+        "op": "findDocument",
+        "address": {
+          "kind": "pi.agent",
+          "scope": {
+            "kind": "conversation",
+            "conversationId": 1
+          }
+        },
+        "at": 6
+      },
+      {
+        "name": "scan_docs_session",
+        "op": "scanDocuments",
+        "query": {
+          "scope": {
+            "kind": "session"
+          },
+          "at": "current"
+        },
+        "limit": 10
+      },
+      {
+        "name": "scan_docs_conv_current",
+        "op": "scanDocuments",
+        "query": {
+          "scope": {
+            "kind": "conversation",
+            "conversationId": 1
+          },
+          "at": "current"
+        },
+        "limit": 10
+      },
+      {
+        "name": "scan_docs_conv_kind",
+        "op": "scanDocuments",
+        "query": {
+          "scope": {
+            "kind": "conversation",
+            "conversationId": 1
+          },
+          "at": "current",
+          "kind": "pi.live"
+        },
+        "limit": 10
+      },
+      {
+        "name": "scan_docs_conv_at4",
+        "op": "scanDocuments",
+        "query": {
+          "scope": {
+            "kind": "conversation",
+            "conversationId": 1
+          },
+          "at": 4
+        },
+        "limit": 10
+      },
+      {
+        "name": "commit_refused_batches",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "entry",
+              "value": {
+                "id": 60,
+                "conversationId": 1,
+                "kind": "pi.user"
+              }
+            }
+          ],
+          [
+            {
+              "type": "conversation",
+              "value": {
+                "id": 1
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "scan_after_refusal",
+        "op": "scanEntries",
+        "query": {
+          "conversationId": 1,
+          "order": "ascending"
+        },
+        "limit": 10
+      },
+      {
+        "name": "commit_dup_doc_addr",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "document.create",
+              "record": {
+                "id": 54,
+                "kind": "pi.live",
+                "scope": {
+                  "kind": "conversation",
+                  "conversationId": 1
+                },
+                "history": "latest",
+                "fork": "current"
+              },
+              "content": {
+                "kind": "base",
+                "version": 1,
+                "value": {
+                  "x": 9
+                }
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "commit_unknown_doc",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "document.change",
+              "id": 999,
+              "content": {
+                "kind": "base",
+                "version": 1,
+                "value": {}
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "commit_dup_id_in_batch",
+        "op": "commit",
+        "batches": [
+          [
+            {
+              "type": "entry",
+              "value": {
+                "id": 10,
+                "conversationId": 1,
+                "kind": "pi.user"
+              }
+            }
+          ]
+        ]
+      },
+      {
+        "name": "close",
+        "op": "close"
+      },
+      {
+        "name": "after_close",
+        "op": "conversation",
+        "id": 1
+      },
+      {
+        "name": "mint_after_close",
+        "op": "mintId"
+      }
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [],
+  "agent_files": {},
+  "project_pi_files": {},
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "1"
+      }
+    }
+  ]
+}

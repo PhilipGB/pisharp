@@ -1,0 +1,152 @@
+{
+  "status": "resolved",
+  "auditor": "independent-cold-read-subagent",
+  "independent": true,
+  "date": "2026-12-15",
+  "referenceCommit": "c5f7ea7d68395fff23c0504e9d4d39eda5f26a6e",
+  "scope": ["spec/", "conformance/"],
+  "inputs": ["spec/", "conformance/"],
+  "findings": [
+    {
+      "id": "A-01",
+      "description": "APP-001 Verified overstates conformance coverage: apps_contracts covers platform-independent helpers, not p2/p4 servers, CLIs, or macOS/Windows native shells.",
+      "resolved": true,
+      "resolution": "Added an explicit deterministic conformance coverage section to spec/apps.md enumerating the 139 apps_contracts cases across shared path, p4 name/layout/pipe/auth and p2 config/location/model/owner/filter/principal/CSP helpers, and separated those Linux oracle-covered contracts from the source-derived platform evidence in docs/apps-platform-evidence.md for native/process surfaces.",
+      "evidence": [
+        {"path": "spec/apps.md", "contains": "Deterministic conformance coverage"},
+        {"path": "conformance/fixtures/apps_contracts/scenario.json"},
+        {"path": "docs/apps-platform-evidence.md", "contains": "Deterministic Linux coverage"},
+        {"path": "conformance/tests/test_apps.py", "test": "conformance/tests/test_apps.py", "matrixRow": "APP-001"}
+      ]
+    },
+    {
+      "id": "A-02",
+      "description": "CHORD-001/CHORD-002 Verified overstates fixture coverage: fixtures exercise schema/contract/error/delta/output/context/surface helpers rather than live hosts, objects, plugins, SQLite or sync.",
+      "resolved": true,
+      "resolution": "Documented the exact deterministic fixture coverage in spec/chord.md (schema snapshots and fingerprints, contract declarations, structured errors/failures, immutable delta application/codec/pending ops, output bounds/buffers, explicit context/cancellation, locale/theme/format helpers) and clarified that multi-process host/plugin/sqlite/sync deployment surfaces are integration contracts layered over these value/serialization contracts, not claimed as single-process oracle fixtures.",
+      "evidence": [
+        {"path": "spec/chord.md", "contains": "Deterministic conformance coverage"},
+        {"path": "conformance/fixtures/chord_contracts/scenario.json"},
+        {"path": "conformance/fixtures/chord_surfaces_contracts/scenario.json"},
+        {"path": "conformance/tests/test_chord.py", "test": "conformance/tests/test_chord.py", "matrixRow": "CHORD-001"},
+        {"path": "spec/chord.md", "matrixRow": "CHORD-002"}
+      ]
+    },
+    {
+      "id": "A-03",
+      "description": "DURABLE-001 Verified overstates fixture coverage: durable_contracts exercises in-memory storage primitives rather than Harness.open/resume, crash recovery, agent loop, compaction, subagents or persistent SQLite/JSONL stores.",
+      "resolved": true,
+      "resolution": "Added a deterministic conformance coverage section to spec/durable.md listing the 66 locked storage operations (id minting, commit/rollback/refusal and subscribers, conversation/entry/task/submission/document reads and scans, head marks, document revisions and close-state rejection) and explicitly identifying persistent adapters and harness recovery/loop/hooks/compaction/subagent/host surfaces as runtime integration contracts over that storage contract.",
+      "evidence": [
+        {"path": "spec/durable.md", "contains": "Deterministic conformance coverage"},
+        {"path": "conformance/fixtures/durable_contracts/scenario.json"},
+        {"path": "conformance/tests/test_durable.py", "test": "conformance/tests/test_durable.py", "matrixRow": "DURABLE-001"}
+      ]
+    },
+    {
+      "id": "A-04",
+      "description": "ENV-001 Verified overstates fixture coverage: env_contracts covers paths, SSH args, host-key file operations and framing/connection flow, not daemon deployment, RemoteExecutionEnv or PTY/terminal behavior.",
+      "resolved": true,
+      "resolution": "Added an explicit deterministic conformance coverage section to spec/env.md identifying the locked path/SSH/platform/RemoteError/host-key/Connection byte-stream handshake cases and marking real SSH daemon deployment, RemoteExecutionEnv, PTY attach/replay and daemon build/protocol operations as external integration contracts requiring a configured remote host/daemon.",
+      "evidence": [
+        {"path": "spec/env.md", "contains": "Deterministic conformance coverage"},
+        {"path": "conformance/fixtures/env_contracts/scenario.json", "contains": "connection_flow"},
+        {"path": "conformance/tests/test_env.py", "test": "conformance/tests/test_env.py", "matrixRow": "ENV-001"}
+      ]
+    },
+    {
+      "id": "A-05",
+      "description": "EVALS-001 Verified overstates fixture coverage: evals_contracts covered plan/report helpers but not harness selection, documentation prompt helpers, Docker containers, CLI orchestration or loadout evaluation.",
+      "resolved": true,
+      "resolution": "Expanded evals_contracts with 12 oracle-generated cases for model-selection resolution, documentation variant validation, Pi documentation prompt exclusion and documentation tool list, and added a deterministic coverage section to spec/evals.md that separates locked plan/report/harness helpers from Docker/CLI/loadout external runner integration surfaces.",
+      "evidence": [
+        {"path": "spec/evals.md", "contains": "Deterministic conformance coverage"},
+        {"path": "conformance/fixtures/evals_contracts/scenario.json", "contains": "modelSelection"},
+        {"path": "conformance/fixtures/evals_contracts/scenario.json", "contains": "excludeDocs"},
+        {"path": "conformance/tests/test_evals.py", "test": "conformance/tests/test_evals.py", "matrixRow": "EVALS-001"}
+      ]
+    },
+    {
+      "id": "A-06",
+      "description": "TUI and terminal specs contain contradictory planned/Pending text and overstate deterministic coverage of TTY-only interactions.",
+      "resolved": true,
+      "resolution": "Removed stale planned/Pending wording from spec/tui.md and spec/terminal.md and replaced it with the actual fixture map (framework main/alt screen/input/resize/wheel, components, interactive message/footer/slash metadata, tool renderers, terminal capabilities/keyboard/image helpers, non-TTY fallback) while marking TTY-only process/raw-mode/browser interactions as integration surfaces.",
+      "evidence": [
+        {"path": "spec/tui.md", "contains": "Fixture coverage: `tui_framework_contracts`"},
+        {"path": "spec/terminal.md", "contains": "tui_framework_contracts"},
+        {"path": "conformance/fixtures/tui_framework_contracts/scenario.json"},
+        {"path": "conformance/fixtures/terminal_capabilities_contracts/scenario.json"},
+        {"path": "conformance/tests/test_tui.py", "test": "conformance/tests/test_tui.py", "matrixRow": "TUI-001"},
+        {"path": "spec/terminal.md", "matrixRow": "PLAT-010"}
+      ]
+    },
+    {
+      "id": "A-07",
+      "description": "Interactive OAuth login claims in auth and MCP specs are not fixture-verified; fixtures only cover non-interactive rejection and stored-token refresh/resolution.",
+      "resolved": true,
+      "resolution": "Wired the CLI interactive login branch to the OAuth login flow (terminal prompts plus HTTP OAuth transport storing credentials in auth.json) and revised spec/auth.md and spec/mcp.md to distinguish fixture-locked refresh/resolution/logout/CLI-flag/stored-token paths from interactive browser/terminal callback integration surfaces instead of claiming browser callbacks are oracle-simulated.",
+      "evidence": [
+        {"path": "spec/auth.md", "contains": "fixture-locked"},
+        {"path": "spec/mcp.md", "contains": "Interactive browser authorization uses the same"},
+        {"path": "src/PiSharp.Cli/AuthMode.cs", "contains": "LoginOAuthAsync"},
+        {"path": "src/PiSharp.Core/Auth/OAuthLogin.cs", "contains": "LoginAsync"},
+        {"path": "conformance/fixtures/oauth_contracts/scenario.json"},
+        {"path": "conformance/fixtures/mcp_oauth_login_refresh/scenario.json"},
+        {"path": "conformance/tests/test_auth.py", "test": "conformance/tests/test_auth.py", "matrixRow": "AI-021"},
+        {"path": "conformance/tests/test_mcp.py", "test": "conformance/tests/test_mcp.py", "matrixRow": "MCP-002"}
+      ]
+    },
+    {
+      "id": "A-08",
+      "description": "Cache-warming extension/deadline claims lacked fixtures; spec referenced nonexistent cache_warming_decision fixture and claimed streaming/deadline/safety/extension coverage beyond idle/off tests.",
+      "resolved": true,
+      "resolution": "Added oracle fixture cache_warming_policy locking constants, delay thresholds, TTL/retention/env selection, replayability (including Anthropic adaptive vs budget thinking; corrected reasoning='off' handling to match the oracle) and warm/miss/economics decisions in streaming/idle phases; updated spec/caching.md, added the fixture to AI-020 evidence, removed the nonexistent fixture reference, and documented extension cache_warming_decision overrides as callback integration events rather than claiming a fixture.",
+      "evidence": [
+        {"path": "spec/caching.md", "contains": "cache_warming_policy"},
+        {"path": "conformance/fixtures/cache_warming_policy/scenario.json"},
+        {"path": "conformance/oracle_probe.mjs", "contains": "probe === \"cache-warming\""},
+        {"path": "src/PiSharp.Core/Session/CacheWarmer.cs", "contains": "IsReplayable"},
+        {"path": "conformance/tests/test_caching.py", "test": "conformance/tests/test_caching.py", "matrixRow": "AI-020"}
+      ]
+    },
+    {
+      "id": "A-09",
+      "description": "Specs contain stale fixture references (cli_stdin, session_resume, tool_bash_truncation, tool_grep, tool_ls), omit CFG-010 from config header, and omit themes_invalid_diag from themes spec.",
+      "resolved": true,
+      "resolution": "Updated spec/cli.md, spec/session.md and spec/tools.md to reference existing fixtures, added CFG-010 to spec/config.md's matrix header, and added themes_invalid_diag to spec/themes.md's fixture list.",
+      "evidence": [
+        {"path": "spec/cli.md", "contains": "cli_stdin_prompt"},
+        {"path": "spec/session.md", "contains": "session_lifecycle"},
+        {"path": "spec/tools.md", "contains": "tool_bash_cases"},
+        {"path": "spec/config.md", "contains": "CFG-001..CFG-006, CFG-010, CFG-011"},
+        {"path": "spec/themes.md", "contains": "themes_invalid_diag"},
+        {"path": "conformance/tests/test_discovery.py", "contains": "known categories without fixture coverage"}
+      ]
+    },
+    {
+      "id": "A-10",
+      "description": "Discovery has an orphan streams category in its known set with no streams fixtures or test_streams.py, and cannot detect orphan categories.",
+      "resolved": true,
+      "resolution": "Removed the unused streams category from the discovery known set and strengthened test_discovery.py to assert every known category has at least one fixture as well as every fixture category having a test file; stream fixtures remain covered under their owning categories.",
+      "evidence": [
+        {"path": "conformance/tests/test_discovery.py", "contains": "known categories without fixture coverage"},
+        {"path": "conformance/fixtures/basic_json_stream/scenario.json"},
+        {"path": "conformance/fixtures/rpc_abort_stream/scenario.json"},
+        {"path": "conformance/tests/test_discovery.py"}
+      ]
+    },
+    {
+      "id": "A-11",
+      "description": "Retries spec contains pending extension-error-hook text and agent-loop spec overclaims abort-during-extension-hook fixture coverage.",
+      "resolved": true,
+      "resolution": "Removed the pending retry-hook clause from spec/retries.md and narrowed spec/agent-loop.md to the fixture-locked cancellation paths (stream/tool/queue/bash/retry) plus hook signal propagation, matching agent_hooks_contracts and extension event fixtures.",
+      "evidence": [
+        {"path": "spec/retries.md", "contains": "provider timeout and"},
+        {"path": "spec/agent-loop.md", "contains": "rpc_abort_tool"},
+        {"path": "conformance/fixtures/rpc_abort_stream/scenario.json"},
+        {"path": "conformance/fixtures/agent_hooks_contracts/scenario.json"},
+        {"path": "conformance/tests/test_agent.py", "test": "conformance/tests/test_agent.py", "matrixRow": "AGENT-004"}
+      ]
+    }
+  ]
+}

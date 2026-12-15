@@ -1,0 +1,5 @@
+{
+  "category": "telemetry",
+  "probe": "telemetry",
+  "probe_input": {}
+}

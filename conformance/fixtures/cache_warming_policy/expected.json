@@ -1,0 +1,125 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "idleContinuationProbability": 0.15,
+        "maxAgeMs": 3600000,
+        "maxIdleAgeMs": 1800000,
+        "minimumExpectedSavings": 0.05,
+        "name": "constants"
+      },
+      {
+        "delayMs": null,
+        "name": "delay_0"
+      },
+      {
+        "delayMs": null,
+        "name": "delay_10000"
+      },
+      {
+        "delayMs": 1,
+        "name": "delay_10001"
+      },
+      {
+        "delayMs": 50000,
+        "name": "delay_60000"
+      },
+      {
+        "delayMs": 3240000,
+        "name": "delay_hour"
+      },
+      {
+        "name": "ttl_short_default",
+        "ttlMs": 60000
+      },
+      {
+        "name": "ttl_long_env",
+        "ttlMs": 3600000
+      },
+      {
+        "name": "ttl_env_none_ignored",
+        "ttlMs": 60000
+      },
+      {
+        "name": "ttl_explicit_none",
+        "ttlMs": null
+      },
+      {
+        "name": "ttl_missing_tier",
+        "ttlMs": null
+      },
+      {
+        "name": "ttl_no_prompt_cache",
+        "ttlMs": null
+      },
+      {
+        "name": "replay_openai_reasoning",
+        "replayable": true
+      },
+      {
+        "name": "replay_anthropic_budget",
+        "replayable": false
+      },
+      {
+        "name": "replay_anthropic_off",
+        "replayable": false
+      },
+      {
+        "name": "replay_anthropic_adaptive",
+        "replayable": true
+      },
+      {
+        "action": "warm",
+        "continuationProbability": 1,
+        "economicsAvailable": true,
+        "expectedSavings": 0.899998,
+        "missCost": 0.95,
+        "name": "eval_streaming_profitable",
+        "phase": "streaming",
+        "warmCost": 0.050002
+      },
+      {
+        "action": "warm",
+        "continuationProbability": 0.15,
+        "economicsAvailable": true,
+        "expectedSavings": 0.092498,
+        "missCost": 0.95,
+        "name": "eval_idle_profitable",
+        "phase": "idle",
+        "warmCost": 0.050002
+      },
+      {
+        "action": "warm",
+        "continuationProbability": 1,
+        "economicsAvailable": true,
+        "expectedSavings": 2.299998,
+        "missCost": 2.4,
+        "name": "eval_cache_write",
+        "phase": "streaming",
+        "warmCost": 0.100002
+      },
+      {
+        "action": "stop",
+        "continuationProbability": 0.15,
+        "economicsAvailable": false,
+        "expectedSavings": -2e-06,
+        "missCost": 0,
+        "name": "eval_zero_tokens",
+        "phase": "idle",
+        "warmCost": 2e-06
+      },
+      {
+        "action": "stop",
+        "continuationProbability": 0.15,
+        "economicsAvailable": true,
+        "expectedSavings": 4.425e-05,
+        "missCost": 0.000475,
+        "name": "eval_stop_cheap",
+        "phase": "idle",
+        "warmCost": 2.7e-05
+      }
+    ]
+  },
+  "stderr": ""
+}

@@ -1,0 +1,34 @@
+{
+  "category": "extensions",
+  "project_pi_files": {
+    "extensions/headless.ts": "\nexport default function (pi) {\n  pi.registerCommand(\"check\", {\n    description: \"Check headless UI\",\n    handler: async (args, ctx) => {\n      const out = {\n        args,\n        mode: ctx.mode,\n        hasUI: ctx.hasUI,\n        select: await ctx.ui.select(\"Pick\", [\"A\"]),\n        confirm: await ctx.ui.confirm(\"Sure?\", \"Go\"),\n        input: await ctx.ui.input(\"Name\", \"ph\"),\n        editor: await ctx.ui.editor(\"Edit\", \"pre\"),\n        custom: await ctx.ui.custom(() => ({ render: () => [] })),\n        getEditorText: ctx.ui.getEditorText(),\n        themes: ctx.ui.getAllThemes(),\n        theme: ctx.ui.getTheme(\"dark\"),\n        setTheme: ctx.ui.setTheme(\"dark\"),\n        toolsExpanded: ctx.ui.getToolsExpanded(),\n        editorComponent: ctx.ui.getEditorComponent(),\n        isIdle: ctx.isIdle(),\n        trusted: ctx.isProjectTrusted(),\n        pending: ctx.hasPendingMessages(),\n        usage: ctx.getContextUsage(),\n        signal: ctx.signal,\n      };\n      ctx.ui.notify(\"headless note\", \"warning\");\n      ctx.ui.setStatus(\"headless\", \"status\");\n      ctx.ui.setTitle(\"Headless Title\");\n      ctx.ui.setEditorText(\"editor text\");\n      ctx.ui.setWidget(\"headless-widget\", [\"line1\"]);\n      ctx.ui.setToolsExpanded(true);\n      const expandedAfter = ctx.ui.getToolsExpanded();\n      pi.appendEntry(\"headless\", { ...out, expandedAfter });\n    },\n  });\n  pi.on(\"session_start\", (e, ctx) => pi.appendEntry(\"started\", { reason: e.reason, mode: ctx.mode, hasUI: ctx.hasUI }));\n}\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "--mode",
+        "json",
+        "/check hi"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--approve",
+        "--mode",
+        "print",
+        "/check bye"
+      ],
+      "responses": []
+    }
+  ]
+}

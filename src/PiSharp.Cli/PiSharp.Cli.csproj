@@ -1,55 +1,14 @@
 <Project Sdk="Microsoft.NET.Sdk">
-
   <PropertyGroup>
     <OutputType>Exe</OutputType>
-    <TargetFramework>net10.0</TargetFramework>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
+    <AssemblyName>pi</AssemblyName>
+    <RootNamespace>PiSharp.Cli</RootNamespace>
   </PropertyGroup>
-
   <ItemGroup>
-    <PackageReference Include="Markdig" Version="1.3.2" />
-    <PackageReference Include="AWSSDK.BedrockRuntime" Version="4.0.101.7" />
-    <PackageReference Include="AWSSDK.SSO" Version="4.0.100.16" />
-    <PackageReference Include="AWSSDK.SSOOIDC" Version="4.0.100.15" />
-    <PackageReference Include="AWSSDK.Signin" Version="4.0.101.11" />
-    <PackageReference Include="Google.Apis.Auth" Version="1.76.0" />
-    <PackageReference Include="Microsoft.Extensions.AI.OpenAI" Version="10.10.0" />
-    <PackageReference Include="Anthropic" Version="12.50.0" />
-    <PackageReference Include="SkiaSharp.NativeAssets.Linux.NoDependencies" Version="4.151.1" />
+    <ProjectReference Include="../PiSharp.Core/PiSharp.Core.csproj" />
+    <ProjectReference Include="../PiSharp.Tui/PiSharp.Tui.csproj" />
   </ItemGroup>
-
   <ItemGroup>
-    <EmbeddedResource Include="Configuration\Schemas\*.schema.json" LogicalName="PiSharp.Cli.Configuration.Schemas.%(Filename)%(Extension)" />
-    <Content Include="Configuration\Schemas\*.schema.json" Link="schemas\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="Configuration\Schemas\UPSTREAM-LICENSE.txt" Link="schemas\UPSTREAM-LICENSE.txt" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <EmbeddedResource Include="Tui\Themes\*.json" LogicalName="PiSharp.Cli.Tui.Themes.%(Filename)%(Extension)" />
-    <EmbeddedResource Include="Providers\Data\image-models.json" LogicalName="PiSharp.Cli.Providers.Data.image-models.json" />
-    <EmbeddedResource Include="Providers\Data\classifier-models.json" LogicalName="PiSharp.Cli.Providers.Data.classifier-models.json" />
-    <EmbeddedResource Include="Providers\Data\mistral-models.json" LogicalName="PiSharp.Cli.Providers.Data.mistral-models.json" />
-    <EmbeddedResource Include="Providers\Data\azure-openai-responses-models.json" LogicalName="PiSharp.Cli.Providers.Data.azure-openai-responses-models.json" />
-    <EmbeddedResource Include="Providers\Data\azure-foundry-chat-completions-models.json" LogicalName="PiSharp.Cli.Providers.Data.azure-foundry-chat-completions-models.json" />
-    <EmbeddedResource Include="Providers\Data\openai-codex-responses-models.json" LogicalName="PiSharp.Cli.Providers.Data.openai-codex-responses-models.json" />
-    <EmbeddedResource Include="Providers\Data\google-generative-ai-models.json" LogicalName="PiSharp.Cli.Providers.Data.google-generative-ai-models.json" />
-    <EmbeddedResource Include="Providers\Data\google-vertex-models.json" LogicalName="PiSharp.Cli.Providers.Data.google-vertex-models.json" />
-    <EmbeddedResource Include="Providers\Data\amazon-bedrock-models.json" LogicalName="PiSharp.Cli.Providers.Data.amazon-bedrock-models.json" />
-    <EmbeddedResource Include="Providers\Data\radius-models.json" LogicalName="PiSharp.Cli.Providers.Data.radius-models.json" />
-    <EmbeddedResource Include="Providers\Data\huggingface-models.json" LogicalName="PiSharp.Cli.Providers.Data.huggingface-models.json" />
-    <EmbeddedResource Include="Providers\Data\opencode-models.json" LogicalName="PiSharp.Cli.Providers.Data.opencode-models.json" />
-    <EmbeddedResource Include="Providers\Data\opencode-go-models.json" LogicalName="PiSharp.Cli.Providers.Data.opencode-go-models.json" />
+    <Content Include="../PiSharp.ExtensionHost/**/*" Link="extension-host/%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
-
-  <ItemGroup>
-    <Content Include="Tui\Rendering\Mermaid\mermaid-render.mjs" Link="Mermaid\mermaid-render.mjs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="Tui\Rendering\Mermaid\mermaid-worker.mjs" Link="Mermaid\mermaid-worker.mjs" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="Tui\Rendering\Mermaid\dist\*.js" Link="Mermaid\dist\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-    <Content Include="Tui\Rendering\Mermaid\LICENSE.grok-mermaid" Link="Mermaid\LICENSE.grok-mermaid" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <ProjectReference Include="..\PiSharp.Runtime\PiSharp.Runtime.csproj" />
-    <InternalsVisibleTo Include="PiSharp.Tests" />
-    <InternalsVisibleTo Include="PiSharp.CompactionOracle" />
-  </ItemGroup>
-
 </Project>

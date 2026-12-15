@@ -1,0 +1,971 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "name": "mint1",
+        "ok": true,
+        "value": 2
+      },
+      {
+        "name": "mint2",
+        "ok": true,
+        "value": 3
+      },
+      {
+        "name": "commit1",
+        "ok": true,
+        "value": {
+          "kind": "stored",
+          "received": [
+            {
+              "index": 0,
+              "seq": 1
+            }
+          ],
+          "stored": 1
+        }
+      },
+      {
+        "name": "commit2",
+        "ok": true,
+        "value": {
+          "kind": "stored",
+          "received": [
+            {
+              "index": 0,
+              "seq": 2
+            }
+          ],
+          "stored": 1
+        }
+      },
+      {
+        "name": "update_task",
+        "ok": true,
+        "value": {
+          "kind": "stored",
+          "received": [
+            {
+              "index": 0,
+              "seq": 3
+            }
+          ],
+          "stored": 1
+        }
+      },
+      {
+        "name": "commit_docs_create",
+        "ok": true,
+        "value": {
+          "kind": "stored",
+          "received": [
+            {
+              "index": 0,
+              "seq": 4
+            }
+          ],
+          "stored": 1
+        }
+      },
+      {
+        "name": "commit_docs_change",
+        "ok": true,
+        "value": {
+          "kind": "stored",
+          "received": [
+            {
+              "index": 0,
+              "seq": 5
+            }
+          ],
+          "stored": 1
+        }
+      },
+      {
+        "name": "commit_docs_retire_recreate",
+        "ok": true,
+        "value": {
+          "kind": "stored",
+          "received": [
+            {
+              "index": 0,
+              "seq": 6
+            }
+          ],
+          "stored": 1
+        }
+      },
+      {
+        "name": "commit_docs_53_change",
+        "ok": true,
+        "value": {
+          "kind": "stored",
+          "received": [
+            {
+              "index": 0,
+              "seq": 7
+            }
+          ],
+          "stored": 1
+        }
+      },
+      {
+        "name": "conv1",
+        "ok": true,
+        "value": {
+          "id": 1
+        }
+      },
+      {
+        "name": "conv20",
+        "ok": true,
+        "value": {
+          "id": 20,
+          "parent": {
+            "at": 11,
+            "conversationId": 1
+          }
+        }
+      },
+      {
+        "name": "conv_missing",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "conv_page1",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "id": 1
+            }
+          ],
+          "next": {
+            "after": 1,
+            "order": "ascending"
+          }
+        }
+      },
+      {
+        "name": "conv_page2",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "id": 20,
+              "parent": {
+                "at": 11,
+                "conversationId": 1
+              }
+            }
+          ],
+          "next": {
+            "after": 20,
+            "order": "ascending"
+          }
+        }
+      },
+      {
+        "name": "conv_desc",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "id": 22,
+              "owner": {
+                "conversationId": 1,
+                "taskId": 30
+              }
+            },
+            {
+              "id": 20,
+              "parent": {
+                "at": 11,
+                "conversationId": 1
+              }
+            },
+            {
+              "id": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "conv_by_owner_conv",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "id": 22,
+              "owner": {
+                "conversationId": 1,
+                "taskId": 30
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "conv_by_owner_task",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "id": 22,
+              "owner": {
+                "conversationId": 1,
+                "taskId": 30
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "entry10",
+        "ok": true,
+        "value": {
+          "commitSeq": 1,
+          "entry": {
+            "conversationId": 1,
+            "data": {
+              "text": "hi"
+            },
+            "id": 10,
+            "kind": "pi.user"
+          }
+        }
+      },
+      {
+        "name": "entry_conv1_11",
+        "ok": true,
+        "value": {
+          "commitSeq": 1,
+          "entry": {
+            "conversationId": 1,
+            "head": 10,
+            "id": 11,
+            "kind": "pi.assistant"
+          }
+        }
+      },
+      {
+        "name": "entry_fork_inherit",
+        "ok": true,
+        "value": {
+          "commitSeq": 1,
+          "entry": {
+            "conversationId": 1,
+            "data": {
+              "text": "hi"
+            },
+            "id": 10,
+            "kind": "pi.user"
+          }
+        }
+      },
+      {
+        "name": "entry_fork_invisible",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "scan_entries1",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "head": 10,
+              "id": 11,
+              "kind": "pi.assistant"
+            },
+            {
+              "conversationId": 1,
+              "data": {
+                "text": "hi"
+              },
+              "id": 10,
+              "kind": "pi.user"
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_entries1_page1",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "head": 10,
+              "id": 11,
+              "kind": "pi.assistant"
+            }
+          ],
+          "next": {
+            "after": 11,
+            "order": "descending"
+          }
+        }
+      },
+      {
+        "name": "scan_entries1_page2",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "data": {
+                "text": "hi"
+              },
+              "id": 10,
+              "kind": "pi.user"
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_entries_fork_asc",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "data": {
+                "text": "hi"
+              },
+              "id": 10,
+              "kind": "pi.user"
+            },
+            {
+              "conversationId": 1,
+              "head": 10,
+              "id": 11,
+              "kind": "pi.assistant"
+            },
+            {
+              "conversationId": 20,
+              "id": 21,
+              "kind": "pi.user"
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_entries_fork_desc",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 20,
+              "id": 21,
+              "kind": "pi.user"
+            },
+            {
+              "conversationId": 1,
+              "head": 10,
+              "id": 11,
+              "kind": "pi.assistant"
+            },
+            {
+              "conversationId": 1,
+              "data": {
+                "text": "hi"
+              },
+              "id": 10,
+              "kind": "pi.user"
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_entries_bounds",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "head": 10,
+              "id": 11,
+              "kind": "pi.assistant"
+            },
+            {
+              "conversationId": 20,
+              "id": 21,
+              "kind": "pi.user"
+            }
+          ]
+        }
+      },
+      {
+        "name": "latest_head",
+        "ok": true,
+        "value": {
+          "conversationId": 1,
+          "head": 10,
+          "id": 11,
+          "kind": "pi.assistant"
+        }
+      },
+      {
+        "name": "latest_head_fork",
+        "ok": true,
+        "value": {
+          "conversationId": 1,
+          "head": 10,
+          "id": 11,
+          "kind": "pi.assistant"
+        }
+      },
+      {
+        "name": "latest_head_before",
+        "ok": true,
+        "value": null
+      },
+      {
+        "error": "StorageRequestError: Unknown conversation: 999",
+        "name": "latest_head_missing_conv",
+        "ok": false
+      },
+      {
+        "error": "StorageRequestError: Invalid scan order: sideways",
+        "name": "scan_entries_bad_order",
+        "ok": false
+      },
+      {
+        "error": "StorageRequestError: Invalid storage cursor",
+        "name": "scan_entries_bad_cursor",
+        "ok": false
+      },
+      {
+        "error": "StorageRequestError: The cursor continues a descending scan; the query asks for ascending",
+        "name": "scan_entries_cursor_order_conflict",
+        "ok": false
+      },
+      {
+        "name": "task30",
+        "ok": true,
+        "value": {
+          "abortRequested": false,
+          "background": false,
+          "conversationId": 1,
+          "id": 30,
+          "input": {
+            "n": 1
+          },
+          "kind": "pi.generation",
+          "state": {
+            "phase": "wait",
+            "status": "sleeping",
+            "until": 12345
+          },
+          "version": 1
+        }
+      },
+      {
+        "name": "task_missing",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "scan_tasks_all",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "abortRequested": false,
+              "background": false,
+              "conversationId": 1,
+              "id": 30,
+              "input": {
+                "n": 1
+              },
+              "kind": "pi.generation",
+              "state": {
+                "phase": "wait",
+                "status": "sleeping",
+                "until": 12345
+              },
+              "version": 1
+            },
+            {
+              "abortRequested": true,
+              "background": true,
+              "conversationId": 20,
+              "id": 31,
+              "input": {
+                "n": 2
+              },
+              "kind": "pi.tool",
+              "state": {
+                "phase": "init",
+                "status": "pending"
+              },
+              "version": 2
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_tasks_sleeping",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "abortRequested": false,
+              "background": false,
+              "conversationId": 1,
+              "id": 30,
+              "input": {
+                "n": 1
+              },
+              "kind": "pi.generation",
+              "state": {
+                "phase": "wait",
+                "status": "sleeping",
+                "until": 12345
+              },
+              "version": 1
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_tasks_kind",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "abortRequested": true,
+              "background": true,
+              "conversationId": 20,
+              "id": 31,
+              "input": {
+                "n": 2
+              },
+              "kind": "pi.tool",
+              "state": {
+                "phase": "init",
+                "status": "pending"
+              },
+              "version": 2
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_tasks_abort_bg",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "abortRequested": true,
+              "background": true,
+              "conversationId": 20,
+              "id": 31,
+              "input": {
+                "n": 2
+              },
+              "kind": "pi.tool",
+              "state": {
+                "phase": "init",
+                "status": "pending"
+              },
+              "version": 2
+            }
+          ]
+        }
+      },
+      {
+        "name": "submission40",
+        "ok": true,
+        "value": {
+          "conversationId": 1,
+          "entry": 10,
+          "id": 40,
+          "status": "placed",
+          "type": "input"
+        }
+      },
+      {
+        "name": "sub_by_req",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "sub_by_req_missing",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "scan_sub_all",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "entry": 10,
+              "id": 40,
+              "status": "placed",
+              "type": "input"
+            },
+            {
+              "conversationId": 1,
+              "entry": 11,
+              "id": 41,
+              "status": "done",
+              "type": "write"
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_sub_placed",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "entry": 10,
+              "id": 40,
+              "status": "placed",
+              "type": "input"
+            }
+          ]
+        }
+      },
+      {
+        "name": "doc51_old",
+        "ok": true,
+        "value": {
+          "deltasSinceBase": 0,
+          "record": {
+            "createdAt": 4,
+            "fork": "asOf",
+            "history": "rewindable",
+            "id": 51,
+            "kind": "pi.agent",
+            "retiredAt": 6,
+            "scope": {
+              "conversationId": 1,
+              "kind": "conversation"
+            }
+          },
+          "value": {
+            "count": 0
+          },
+          "version": 1
+        }
+      },
+      {
+        "name": "doc51_at4",
+        "ok": true,
+        "value": {
+          "deltasSinceBase": 0,
+          "record": {
+            "createdAt": 4,
+            "fork": "asOf",
+            "history": "rewindable",
+            "id": 51,
+            "kind": "pi.agent",
+            "retiredAt": 6,
+            "scope": {
+              "conversationId": 1,
+              "kind": "conversation"
+            }
+          },
+          "value": {
+            "count": 2
+          },
+          "version": 2
+        }
+      },
+      {
+        "name": "doc51_at5",
+        "ok": true,
+        "value": null
+      },
+      {
+        "error": "StorageRequestError: Document 52 does not retain historical content",
+        "name": "doc52_old_retained_err",
+        "ok": false
+      },
+      {
+        "name": "doc52_current",
+        "ok": true,
+        "value": {
+          "deltasSinceBase": 0,
+          "record": {
+            "createdAt": 4,
+            "fork": "current",
+            "history": "latest",
+            "id": 52,
+            "kind": "pi.live",
+            "scope": {
+              "conversationId": 1,
+              "kind": "conversation"
+            }
+          },
+          "value": {
+            "x": 2
+          },
+          "version": 2
+        }
+      },
+      {
+        "name": "doc53_current",
+        "ok": true,
+        "value": {
+          "deltasSinceBase": 0,
+          "record": {
+            "createdAt": 6,
+            "fork": "asOf",
+            "history": "rewindable",
+            "id": 53,
+            "kind": "pi.agent",
+            "scope": {
+              "conversationId": 1,
+              "kind": "conversation"
+            }
+          },
+          "value": {
+            "count": 4
+          },
+          "version": 2
+        }
+      },
+      {
+        "name": "find_doc51_current",
+        "ok": true,
+        "value": {
+          "createdAt": 6,
+          "fork": "asOf",
+          "history": "rewindable",
+          "id": 53,
+          "kind": "pi.agent",
+          "scope": {
+            "conversationId": 1,
+            "kind": "conversation"
+          }
+        }
+      },
+      {
+        "name": "find_doc_at4",
+        "ok": true,
+        "value": {
+          "createdAt": 4,
+          "fork": "asOf",
+          "history": "rewindable",
+          "id": 51,
+          "kind": "pi.agent",
+          "retiredAt": 6,
+          "scope": {
+            "conversationId": 1,
+            "kind": "conversation"
+          }
+        }
+      },
+      {
+        "name": "find_doc_at6",
+        "ok": true,
+        "value": {
+          "createdAt": 6,
+          "fork": "asOf",
+          "history": "rewindable",
+          "id": 53,
+          "kind": "pi.agent",
+          "scope": {
+            "conversationId": 1,
+            "kind": "conversation"
+          }
+        }
+      },
+      {
+        "name": "scan_docs_session",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "createdAt": 4,
+              "id": 50,
+              "kind": "pi.agent",
+              "scope": {
+                "kind": "session"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_docs_conv_current",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "createdAt": 4,
+              "fork": "current",
+              "history": "latest",
+              "id": 52,
+              "kind": "pi.live",
+              "scope": {
+                "conversationId": 1,
+                "kind": "conversation"
+              }
+            },
+            {
+              "createdAt": 6,
+              "fork": "asOf",
+              "history": "rewindable",
+              "id": 53,
+              "kind": "pi.agent",
+              "scope": {
+                "conversationId": 1,
+                "kind": "conversation"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_docs_conv_kind",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "createdAt": 4,
+              "fork": "current",
+              "history": "latest",
+              "id": 52,
+              "kind": "pi.live",
+              "scope": {
+                "conversationId": 1,
+                "kind": "conversation"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "scan_docs_conv_at4",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "createdAt": 4,
+              "fork": "asOf",
+              "history": "rewindable",
+              "id": 51,
+              "kind": "pi.agent",
+              "retiredAt": 6,
+              "scope": {
+                "conversationId": 1,
+                "kind": "conversation"
+              }
+            },
+            {
+              "createdAt": 4,
+              "fork": "current",
+              "history": "latest",
+              "id": 52,
+              "kind": "pi.live",
+              "scope": {
+                "conversationId": 1,
+                "kind": "conversation"
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "commit_refused_batches",
+        "ok": true,
+        "value": {
+          "kind": "refused",
+          "received": [
+            {
+              "index": 0,
+              "seq": 8
+            }
+          ],
+          "refused": "ID 1 already belongs to conversation",
+          "stored": 1
+        }
+      },
+      {
+        "name": "scan_after_refusal",
+        "ok": true,
+        "value": {
+          "items": [
+            {
+              "conversationId": 1,
+              "data": {
+                "text": "hi"
+              },
+              "id": 10,
+              "kind": "pi.user"
+            },
+            {
+              "conversationId": 1,
+              "head": 10,
+              "id": 11,
+              "kind": "pi.assistant"
+            },
+            {
+              "conversationId": 1,
+              "id": 60,
+              "kind": "pi.user"
+            }
+          ]
+        }
+      },
+      {
+        "name": "commit_dup_doc_addr",
+        "ok": true,
+        "value": {
+          "kind": "refused",
+          "received": [],
+          "refused": "Document address already has a current incarnation",
+          "stored": 0
+        }
+      },
+      {
+        "name": "commit_unknown_doc",
+        "ok": true,
+        "value": {
+          "kind": "refused",
+          "received": [],
+          "refused": "Unknown document: 999",
+          "stored": 0
+        }
+      },
+      {
+        "name": "commit_dup_id_in_batch",
+        "ok": true,
+        "value": {
+          "kind": "refused",
+          "received": [],
+          "refused": "ID 10 already belongs to entry",
+          "stored": 0
+        }
+      },
+      {
+        "name": "close",
+        "ok": true,
+        "value": null
+      },
+      {
+        "error": "Error: MemoryStorage is closed",
+        "name": "after_close",
+        "ok": false
+      },
+      {
+        "error": "Error: MemoryStorage is closed",
+        "name": "mint_after_close",
+        "ok": false
+      }
+    ]
+  },
+  "stderr": ""
+}

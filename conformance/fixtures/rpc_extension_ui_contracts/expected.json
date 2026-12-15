@@ -1,0 +1,596 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "log": [
+          {
+            "method": "select",
+            "result": "Allow"
+          },
+          {
+            "method": "confirm",
+            "result": true
+          },
+          {
+            "method": "input",
+            "result": "typed text"
+          },
+          {
+            "method": "editor",
+            "result": "edited\nlines"
+          },
+          {
+            "method": "select",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "confirm",
+            "result": false
+          },
+          {
+            "method": "input",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "editor",
+            "result": {
+              "__undef": true
+            }
+          }
+        ],
+        "name": "dialogs_values_and_cancel",
+        "requests": [
+          {
+            "id": "req-1",
+            "method": "select",
+            "options": [
+              "Allow",
+              "Block"
+            ],
+            "title": "Allow dangerous command?",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-2",
+            "message": "All messages will be lost.",
+            "method": "confirm",
+            "title": "Clear session?",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-3",
+            "method": "input",
+            "placeholder": "type something...",
+            "title": "Enter a value",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-4",
+            "method": "editor",
+            "prefill": "Line 1\nLine 2\nLine 3",
+            "title": "Edit some text",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-5",
+            "method": "select",
+            "options": [
+              "A",
+              "B"
+            ],
+            "title": "Pick one",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-6",
+            "message": "This cannot be undone.",
+            "method": "confirm",
+            "title": "Proceed?",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-7",
+            "method": "input",
+            "placeholder": "placeholder",
+            "title": "Value",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-8",
+            "method": "editor",
+            "title": "Edit",
+            "type": "extension_ui_request"
+          }
+        ]
+      },
+      {
+        "log": [
+          {
+            "method": "select",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "confirm",
+            "result": false
+          },
+          {
+            "method": "input",
+            "result": "kept"
+          },
+          {
+            "method": "editor",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "confirm",
+            "result": false
+          }
+        ],
+        "name": "dialog_requests_without_responses_fallbacks",
+        "requests": [
+          {
+            "id": "req-1",
+            "method": "select",
+            "options": [
+              "A"
+            ],
+            "title": "Pick",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-2",
+            "message": "Message",
+            "method": "confirm",
+            "title": "Sure",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-3",
+            "method": "input",
+            "placeholder": "",
+            "title": "Value",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-4",
+            "method": "editor",
+            "prefill": "prefill",
+            "title": "Edit",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-5",
+            "message": "Message",
+            "method": "confirm",
+            "title": "No",
+            "type": "extension_ui_request"
+          }
+        ]
+      },
+      {
+        "log": [
+          {
+            "method": "select",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "confirm",
+            "result": false
+          },
+          {
+            "method": "input",
+            "result": {
+              "__undef": true
+            }
+          }
+        ],
+        "name": "dialogs_timeout",
+        "requests": [
+          {
+            "id": "req-1",
+            "method": "select",
+            "options": [
+              "A",
+              "B"
+            ],
+            "timeout": 20,
+            "title": "Timeout select",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-2",
+            "message": "Message",
+            "method": "confirm",
+            "timeout": 20,
+            "title": "Timeout confirm",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-3",
+            "method": "input",
+            "placeholder": "Placeholder",
+            "timeout": 20,
+            "title": "Timeout input",
+            "type": "extension_ui_request"
+          }
+        ]
+      },
+      {
+        "log": [
+          {
+            "method": "select",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "confirm",
+            "result": false
+          },
+          {
+            "method": "input",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "editor",
+            "result": "ok"
+          }
+        ],
+        "name": "dialogs_cancellation",
+        "requests": [
+          {
+            "id": "req-1",
+            "method": "input",
+            "placeholder": "Placeholder",
+            "title": "Abort later",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-2",
+            "method": "editor",
+            "prefill": "P",
+            "title": "Still works",
+            "type": "extension_ui_request"
+          }
+        ]
+      },
+      {
+        "log": [
+          {
+            "method": "notify",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "notify",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setStatus",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setStatus",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setWidget",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setWidget",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setWidget",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setTitle",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setEditorText",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "pasteToEditor",
+            "result": {
+              "__undef": true
+            }
+          }
+        ],
+        "name": "fire_and_forget",
+        "requests": [
+          {
+            "id": "req-1",
+            "message": "Command blocked by user",
+            "method": "notify",
+            "notifyType": "warning",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-2",
+            "message": "Hello",
+            "method": "notify",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-3",
+            "method": "setStatus",
+            "statusKey": "my-ext",
+            "statusText": "Turn 3 running...",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-4",
+            "method": "setStatus",
+            "statusKey": "my-ext",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-5",
+            "method": "setWidget",
+            "type": "extension_ui_request",
+            "widgetKey": "my-ext",
+            "widgetLines": [
+              "--- My Widget ---",
+              "Line 1"
+            ],
+            "widgetPlacement": "belowEditor"
+          },
+          {
+            "id": "req-6",
+            "method": "setWidget",
+            "type": "extension_ui_request",
+            "widgetKey": "my-ext"
+          },
+          {
+            "id": "req-7",
+            "method": "setTitle",
+            "title": "pi - my project",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-8",
+            "method": "set_editor_text",
+            "text": "prefilled text for the user",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-9",
+            "method": "set_editor_text",
+            "text": "pasted text",
+            "type": "extension_ui_request"
+          }
+        ]
+      },
+      {
+        "log": [
+          {
+            "method": "custom",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "onTerminalInput",
+            "result": "function"
+          },
+          {
+            "method": "setWorkingMessage",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setWorkingVisible",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setWorkingIndicator",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setHiddenThinkingLabel",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setFooter",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setHeader",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setFooter",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setHeader",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "getEditorText",
+            "result": ""
+          },
+          {
+            "method": "addAutocompleteProvider",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setEditorComponent",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "getEditorComponent",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "getAllThemes",
+            "result": []
+          },
+          {
+            "method": "getTheme",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setTheme",
+            "result": {
+              "error": "Theme switching not supported in RPC mode",
+              "success": false
+            }
+          },
+          {
+            "method": "getToolsExpanded",
+            "result": false
+          },
+          {
+            "method": "setToolsExpanded",
+            "result": {
+              "__undef": true
+            }
+          }
+        ],
+        "name": "rpc_limitations",
+        "requests": []
+      },
+      {
+        "log": [
+          {
+            "method": "select",
+            "result": ""
+          },
+          {
+            "method": "input",
+            "result": ""
+          },
+          {
+            "method": "editor",
+            "result": ""
+          },
+          {
+            "method": "setWidget",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setWidget",
+            "result": {
+              "__undef": true
+            }
+          },
+          {
+            "method": "setStatus",
+            "result": {
+              "__undef": true
+            }
+          }
+        ],
+        "name": "select_empty_and_clear_widget_placement",
+        "requests": [
+          {
+            "id": "req-1",
+            "method": "select",
+            "options": [
+              ""
+            ],
+            "title": "Empty",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-2",
+            "method": "input",
+            "title": "No placeholder",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-3",
+            "method": "editor",
+            "title": "No prefill",
+            "type": "extension_ui_request"
+          },
+          {
+            "id": "req-4",
+            "method": "setWidget",
+            "type": "extension_ui_request",
+            "widgetKey": "w",
+            "widgetLines": [
+              "a"
+            ],
+            "widgetPlacement": "aboveEditor"
+          },
+          {
+            "id": "req-5",
+            "method": "setWidget",
+            "type": "extension_ui_request",
+            "widgetKey": "w",
+            "widgetLines": []
+          },
+          {
+            "id": "req-6",
+            "method": "setStatus",
+            "statusKey": "k",
+            "statusText": "",
+            "type": "extension_ui_request"
+          }
+        ]
+      }
+    ]
+  },
+  "stderr": ""
+}

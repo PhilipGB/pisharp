@@ -1,0 +1,101 @@
+{
+  "category": "cli_config",
+  "agent_files": {
+    "flag-agent/models.json": {
+      "providers": {
+        "flag": {
+          "baseUrl": "{BASE_URL}",
+          "api": "openai-completions",
+          "apiKey": "sk-test",
+          "models": [
+            {
+              "id": "test-model",
+              "name": "Test Model",
+              "reasoning": false,
+              "input": [
+                "text"
+              ],
+              "contextWindow": 32000,
+              "maxTokens": 4096,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "flag-agent/settings.json": "{\"defaultProvider\": \"flag\", \"defaultModel\": \"test-model\", \"defaultThinkingLevel\": \"off\"}",
+    "flag-agent/skills/flagg/SKILL.md": "---\nname: flagg\ndescription: Flag agent skill\n---\nFlag body\n",
+    "env-agent/models.json": {
+      "providers": {
+        "env": {
+          "baseUrl": "{BASE_URL}",
+          "api": "openai-completions",
+          "apiKey": "sk-test",
+          "models": [
+            {
+              "id": "test-model",
+              "name": "Test Model",
+              "reasoning": false,
+              "input": [
+                "text"
+              ],
+              "contextWindow": 32000,
+              "maxTokens": 4096,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "env-agent/settings.json": "{\"defaultProvider\": \"env\", \"defaultModel\": \"test-model\", \"defaultThinkingLevel\": \"off\"}",
+    "env-agent/skills/envg/SKILL.md": "---\nname: envg\ndescription: Env agent skill\n---\nEnv body\n"
+  },
+  "env": {
+    "PI_CODING_AGENT_DIR": "{AGENT}/env-agent"
+  },
+  "args": [
+    "--mode",
+    "json",
+    "--agent-dir",
+    "{AGENT}/flag-agent",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

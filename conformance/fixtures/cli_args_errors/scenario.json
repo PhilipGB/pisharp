@@ -1,0 +1,14 @@
+{
+  "category": "cli_config",
+  "args": [
+    "--mode",
+    "--tui-mode",
+    "bad",
+    "--tools",
+    "read,+bash",
+    "--use-theme",
+    "--verbose",
+    "--name"
+  ],
+  "responses": []
+}
