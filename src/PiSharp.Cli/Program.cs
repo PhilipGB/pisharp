@@ -143,7 +143,12 @@ public static class Program
         }
         catch (Exception ex)
         {
-            Console.Error.WriteLine($"Error: {ex.Message}");
+            var message = ex.Message;
+            if (message.StartsWith("No session found matching", StringComparison.Ordinal) ||
+                message.StartsWith("Session already exists with id", StringComparison.Ordinal))
+                Console.Error.WriteLine(message);
+            else
+                Console.Error.WriteLine($"Error: {message}");
             return 1;
         }
         if (parsed.Name is not null)

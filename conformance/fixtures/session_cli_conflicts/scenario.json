@@ -1,0 +1,75 @@
+{
+  "category": "sessions",
+  "steps": [
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--fork",
+        "abc",
+        "--session",
+        "x"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--fork",
+        "abc",
+        "--continue"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--session-id",
+        "x",
+        "--resume"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--session-id",
+        "bad id!"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--fork",
+        "missing-session"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--session",
+        "missing-session"
+      ],
+      "responses": []
+    }
+  ]
+}

@@ -49,6 +49,9 @@ public static class LlmClients
         "openai-completions" => new OpenAiCompletionsClient(),
         "anthropic-messages" => new AnthropicMessagesClient(),
         "openai-responses" => new OpenAiResponsesClient(),
+        "pi-messages" => new PiMessagesClient(),
+        "google-generative-ai" => new GoogleGenerativeAiClient(),
+        "mistral-conversations" => new MistralConversationsClient(),
         _ => new UnsupportedApiClient(api),
     };
 }

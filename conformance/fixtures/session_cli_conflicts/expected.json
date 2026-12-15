@@ -1,0 +1,52 @@
+{
+  "steps": [
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: --fork cannot be combined with --session\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: --fork cannot be combined with --continue\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: --session-id cannot be combined with --resume\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: Session id must be non-empty, contain only alphanumeric characters, '-', '_', and '.', and start and end with an alphanumeric character\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "No session found matching 'missing-session'\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "No session found matching 'missing-session'\n",
+      "stdout_text": ""
+    }
+  ]
+}

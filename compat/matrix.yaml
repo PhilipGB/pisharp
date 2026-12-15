@@ -417,15 +417,17 @@ rows:
     package: ai
     source: packages/ai/src/api/mistral-conversations.ts
     spec: spec/providers-other.md#mistral
-    tests: conformance/tests/test_provider_other.py
-    status: Open
+    tests: conformance/fixtures/mistral_basic
+    evidence: ['conformance/fixtures/mistral_basic', 'conformance/fixtures/mistral_tools', 'conformance/fixtures/mistral_error']
+    status: Verified
   - id: AI-016
     title: 'Pi Messages API requests/streaming'
     package: ai
     source: packages/ai/src/api/pi-messages.ts
     spec: spec/providers-other.md#pi-messages
-    tests: conformance/tests/test_provider_other.py
-    status: Open
+    tests: conformance/fixtures/pi_messages_basic
+    evidence: ['conformance/fixtures/pi_messages_basic', 'conformance/fixtures/pi_messages_tools', 'conformance/fixtures/pi_messages_error']
+    status: Verified
   - id: AI-017
     title: 'Message transformation, tool call id normalization, cross-provider replay, reasoning replay'
     package: ai

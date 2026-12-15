@@ -268,9 +268,8 @@ def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float
         except subprocess.TimeoutExpired:
             proc.kill(); proc.wait()
         out = {"exit_code": proc.returncode, "stdout": "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + "\n", "stderr": err_path.read_text(encoding="utf-8", errors="replace"), "requests": server.requests, "session_files": {}, "files": {}}
-        sessions_dir = agent / "sessions"
-        if sessions_dir.exists():
-            for f in sorted(sessions_dir.rglob("*.jsonl")):
+        if agent.exists():
+            for f in sorted(agent.rglob("*.jsonl")):
                 out["session_files"][str(f.relative_to(agent))] = f.read_text(encoding="utf-8")
         for f in sorted(proj.rglob("*")):
             if f.is_file():
@@ -335,9 +334,8 @@ def run_multistep_scenario(scenario: dict[str, Any], runner: str, request_delay:
                 for rel in scenario["agent_files_snapshot"]:
                     ap = agent / rel
                     out["agent_files"][rel] = ap.read_text(encoding="utf-8") if ap.exists() else None
-            sessions_dir = agent / "sessions"
-            if sessions_dir.exists():
-                for f in sorted(sessions_dir.rglob("*.jsonl")):
+            if agent.exists():
+                for f in sorted(agent.rglob("*.jsonl")):
                     out["session_files"][str(f.relative_to(agent))] = f.read_text(encoding="utf-8")
             for f in sorted(proj.rglob("*")):
                 if f.is_file():
@@ -463,9 +461,8 @@ def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: fl
                 for rel in scenario["agent_files_snapshot"]:
                     ap = agent / rel
                     out["agent_files"][rel] = ap.read_text(encoding="utf-8") if ap.exists() else None
-            sessions_dir = agent / "sessions"
-            if sessions_dir.exists():
-                for f in sorted(sessions_dir.rglob("*.jsonl")):
+            if agent.exists():
+                for f in sorted(agent.rglob("*.jsonl")):
                     rel = str(f.relative_to(agent))
                     out["session_files"][rel] = f.read_text(encoding="utf-8")
             # Workspace file snapshot (non-.pi or original files).
@@ -541,6 +538,8 @@ def normalize_request(req: dict[str, Any], proj: str, agent: str, tmp: str) -> d
             continue
         if k == "user-agent":
             v = re.sub(r"^pi/1\.10\.0 \(([^;]+); [^;]+; ([^)]+)\)$", r"pi/1.10.0 (\1; <runtime>; \2)", v)
+        if k == "x-goog-api-client":
+            v = re.sub(r"^(google-genai-sdk/\S+) \S+$", r"\1 <runtime>", v)
         if k == "content-type":
             v = v.split(";")[0].strip()
         if isinstance(v, str):
@@ -592,7 +591,9 @@ def normalize_value(v: Any, scenario: dict[str, Any] | None) -> Any:
     if isinstance(v, dict):
         out = {}
         for k, val in v.items():
-            if k in ("timestamp",) and isinstance(val, int):
+            if k == "stack" and isinstance(val, str):
+                continue
+            if k in ("timestamp", "timestampMs") and isinstance(val, int):
                 out[k] = "<TS>"
                 continue
             if k in ("timestamp",) and isinstance(val, str) and ISO_RE.match(val):

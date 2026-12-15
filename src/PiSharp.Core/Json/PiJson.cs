@@ -173,6 +173,32 @@ public static class PiJson
 
     public static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
 
+    public static string ShortHash(string text)
+    {
+        unchecked
+        {
+            uint h1 = 0xdeadbeef;
+            uint h2 = 0x41c6ce57;
+            foreach (var ch in text)
+            {
+                h1 = (h1 ^ ch) * 2654435761u;
+                h2 = (h2 ^ ch) * 1597334677u;
+            }
+            h1 = ((h1 ^ (h1 >> 16)) * 2246822507u) ^ ((h2 ^ (h2 >> 13)) * 3266489909u);
+            h2 = ((h2 ^ (h2 >> 16)) * 2246822507u) ^ ((h1 ^ (h1 >> 13)) * 3266489909u);
+            static string Base36(uint value)
+            {
+                if (value == 0) return "0";
+                const string digits = "0123456789abcdefghijklmnopqrstuvwxyz";
+                var chars = new List<char>();
+                while (value > 0) { chars.Add(digits[(int)(value % 36)]); value /= 36; }
+                chars.Reverse();
+                return new string(chars.ToArray());
+            }
+            return Base36(h2) + Base36(h1);
+        }
+    }
+
     public static string RandomHex(int bytes) => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(bytes)).ToLowerInvariant();
 
     public static string UuidV7()

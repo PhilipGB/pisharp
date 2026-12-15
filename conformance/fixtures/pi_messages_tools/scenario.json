@@ -1,0 +1,156 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "pi-messages",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "files": {
+    "hello.txt": "hi\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Read"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "type": "start"
+        },
+        {
+          "type": "thinking_start",
+          "contentIndex": 0
+        },
+        {
+          "type": "thinking_delta",
+          "contentIndex": 0,
+          "delta": "Need file"
+        },
+        {
+          "type": "thinking_end",
+          "contentIndex": 0,
+          "content": "Need file"
+        },
+        {
+          "type": "toolcall_start",
+          "contentIndex": 1,
+          "id": "call_pi",
+          "toolName": "read"
+        },
+        {
+          "type": "toolcall_delta",
+          "contentIndex": 1,
+          "delta": "{\"path\""
+        },
+        {
+          "type": "toolcall_delta",
+          "contentIndex": 1,
+          "delta": ":\"hello.txt\"}"
+        },
+        {
+          "type": "toolcall_end",
+          "contentIndex": 1,
+          "toolCall": {
+            "type": "toolCall",
+            "id": "call_pi",
+            "name": "read",
+            "arguments": {
+              "path": "hello.txt"
+            }
+          }
+        },
+        {
+          "type": "done",
+          "reason": "toolUse",
+          "usage": {
+            "input": 10,
+            "output": 2,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "totalTokens": 12,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "responseId": "resp_1"
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "done": false,
+      "chunks": [
+        {
+          "type": "start"
+        },
+        {
+          "type": "text_start",
+          "contentIndex": 0
+        },
+        {
+          "type": "text_delta",
+          "contentIndex": 0,
+          "delta": "Read it"
+        },
+        {
+          "type": "text_end",
+          "contentIndex": 0,
+          "content": "Read it"
+        },
+        {
+          "type": "done",
+          "reason": "stop",
+          "usage": {
+            "input": 10,
+            "output": 2,
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "totalTokens": 12,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "total": 0
+            }
+          },
+          "responseId": "resp_2"
+        }
+      ]
+    }
+  ]
+}
