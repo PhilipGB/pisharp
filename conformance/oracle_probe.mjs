@@ -2796,6 +2796,101 @@ try {
       cases.push({ name: c.name ?? "", requests: outcome.requests, log: outcome.log });
     }
     result = { cases };
+  } else if (probe === "tool-search") {
+    const codemodeDist = resolve(root, ".oracle/pi/packages/codemode/dist");
+    const ranking = await import(pathToFileURL(resolve(codemodeDist, "ranking.js")).href);
+    const discovery = await import(pathToFileURL(resolve(codemodeDist, "discovery.js")).href);
+    const toolMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/extensions/tool-search/tool.js")).href);
+    const extensionMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/extensions/tool-search/index.js")).href);
+    const results = [];
+    for (const c of input.cases ?? []) {
+      const name = c.name ?? "";
+      const op = c.op ?? "";
+      if (op === "tokenize") {
+        results.push({ name, tokens: ranking.tokenize(c.text ?? "") });
+      } else if (op === "rank") {
+        const docs = (c.documents ?? []).map((d) => ({
+          name: d.name,
+          text: d.text,
+          ...(Object.hasOwn(d, "namespaceText") ? { namespaceText: d.namespaceText } : {}),
+        }));
+        results.push({ name, names: ranking.rankDocuments(c.query ?? "", docs, c.limit ?? 8) });
+      } else if (op === "tool_search_text") {
+        const inputSchema = Object.hasOwn(c, "inputSchema") ? structuredClone(c.inputSchema) : undefined;
+        results.push({ name, text: ranking.toolSearchText({ description: c.description, inputSchema }) });
+      } else if (op === "search_catalog") {
+        const rawCatalog = c.catalog ?? {};
+        const catalog = {
+          tools: (rawCatalog.tools ?? []).map((tool) => ({
+            name: tool.name,
+            ...(tool.description !== undefined ? { description: tool.description } : {}),
+            ...(Object.hasOwn(tool, "inputSchema") ? { inputSchema: structuredClone(tool.inputSchema) } : {}),
+            ...(Object.hasOwn(tool, "outputSchema") ? { outputSchema: structuredClone(tool.outputSchema) } : {}),
+            ...(tool.namespace !== undefined ? { namespace: tool.namespace } : {}),
+          })),
+          namespaces: rawCatalog.namespaces ?? [],
+        };
+        let within;
+        if (Array.isArray(c.within)) {
+          within = [];
+          for (const wanted of c.within) {
+            if (typeof wanted !== "string") continue;
+            const match = catalog.namespaces.find((namespace) => namespace.name === wanted);
+            if (match) within.push(match);
+          }
+        }
+        const found = discovery.searchCatalog(catalog, c.query ?? "", c.limit ?? 8, within);
+        results.push({ name, names: found.map((tool) => tool.name) });
+      } else if (op === "execute") {
+        const withTools = c.withTools !== false;
+        const activeInput = (c.active ?? []).filter((entry) => typeof entry === "string");
+        let active = [...activeInput];
+        let definition;
+        if (withTools) {
+          const tools = (c.tools ?? []).map((tool) => ({
+            ...tool,
+            parameters: tool.parameters ?? {},
+          }));
+          const env = {
+            getAllTools: () => tools,
+            getActiveTools: () => active,
+            setActiveTools: (names) => { active = names; },
+          };
+          definition = toolMod.createToolSearchToolDefinition({ tools: env });
+        } else {
+          definition = toolMod.createToolSearchToolDefinition({});
+        }
+        let result = null;
+        let error = null;
+        try {
+          const executed = await definition.execute("call-1", c.args ?? {});
+          result = { content: executed.content, details: executed.details };
+        } catch (err) {
+          error = err instanceof Error ? err.message : String(err);
+        }
+        results.push({ name, result, error, active: withTools ? active : activeInput });
+      } else if (op === "metadata") {
+        const factory = extensionMod.default;
+        let registered = null;
+        factory({ registerTool: (definition) => { registered = definition; } });
+        results.push({
+          name,
+          metadata: {
+            name: registered.name,
+            label: registered.label,
+            description: registered.description,
+            promptSnippet: registered.promptSnippet ?? null,
+            parameters: registered.parameters,
+            exposure: registered.exposure ?? null,
+            defaultActive: registered.defaultActive ?? true,
+            reachesTools: typeof registered.reachesTools === "function" ? registered.reachesTools() : null,
+          },
+        });
+      } else {
+        throw new Error(`unknown tool-search op: ${op}`);
+      }
+    }
+    result = { cases: results };
   } else if (probe === "models-extra") {
     const { AuthStorage } = await load("core/auth-storage.js");
     const allMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/providers/all.js")).href);

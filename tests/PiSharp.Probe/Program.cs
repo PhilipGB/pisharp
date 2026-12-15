@@ -3269,6 +3269,11 @@ try
             result = await ProbeRpcExtensionUi.RunAsync(input);
             break;
         }
+        case "tool-search":
+        {
+            result = ProbeToolSearch.Run(input);
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }

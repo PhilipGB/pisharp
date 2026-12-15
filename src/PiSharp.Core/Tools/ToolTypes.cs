@@ -41,6 +41,10 @@ public interface ITool
     JsonObject Declaration { get; }
     string? PromptSnippet { get; }
     IReadOnlyList<string> PromptGuidelines { get; }
+    string? Label => null;
+    /// <summary>Direct, model-only, codemode, deferred, or hidden.</summary>
+    string Exposure => "direct";
+    bool DefaultActive => true;
     Task<ToolResult> ExecuteAsync(string toolCallId, JsonObject args, ToolContext ctx, Func<JsonObject, Task>? onUpdate, CancellationToken ct);
 }
 

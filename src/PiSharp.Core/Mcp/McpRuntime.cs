@@ -113,23 +113,7 @@ public sealed class McpRuntime : IAsyncDisposable
     }
 
     private readonly Dictionary<string, List<string>> _serverToolNames = new();
-    private static readonly Regex DeclarablePropertyRe = new("^[a-zA-Z0-9_.-]{1,64}$", RegexOptions.Compiled);
-
-    private static bool IsDeclarableSchema(JsonNode? schema)
-    {
-        if (schema is JsonArray arr) return arr.All(IsDeclarableSchema);
-        if (schema is not JsonObject obj) return true;
-        foreach (var (key, value) in obj)
-        {
-            if (key == "properties" && value is JsonObject props)
-            {
-                foreach (var (name, prop) in props)
-                    if (!DeclarablePropertyRe.IsMatch(name) || !IsDeclarableSchema(prop)) return false;
-            }
-            else if (key is not ("const" or "enum" or "default" or "examples") && !IsDeclarableSchema(value)) return false;
-        }
-        return true;
-    }
+    private static bool IsDeclarableSchema(JsonNode? schema) => McpInputSchema.IsDeclarable(schema);
 
     public string ResourceToolsExposure
     {

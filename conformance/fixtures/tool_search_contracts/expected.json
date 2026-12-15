@@ -1,0 +1,670 @@
+{
+  "exit_code": 0,
+  "output": {
+    "cases": [
+      {
+        "metadata": {
+          "defaultActive": false,
+          "description": "# Tool discovery\n\nSearches over deferred tool metadata with BM25 and exposes matching tools for the next model call.\n\nSome of the tools, such as tools of MCP servers, may not have been provided to you upfront, and you should use this tool (`tool_search`) to search for the required tools. For MCP tool discovery, always use `tool_search`.",
+          "exposure": "model-only",
+          "label": "tool_search",
+          "name": "tool_search",
+          "parameters": {
+            "properties": {
+              "limit": {
+                "description": "Maximum number of tools to return. Defaults to 8.",
+                "type": "number"
+              },
+              "query": {
+                "description": "Search query for deferred tools.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "query"
+            ],
+            "type": "object"
+          },
+          "promptSnippet": "Search for tools that are not loaded yet and load the matches",
+          "reachesTools": "all"
+        },
+        "name": "metadata"
+      },
+      {
+        "name": "tokenize_ascii",
+        "tokens": [
+          "list",
+          "issue",
+          "git",
+          "hub",
+          "repo"
+        ]
+      },
+      {
+        "name": "tokenize_plurals_camel",
+        "tokens": [
+          "search",
+          "query",
+          "http",
+          "server"
+        ]
+      },
+      {
+        "name": "tokenize_punctuation",
+        "tokens": [
+          "repo",
+          "issue",
+          "search",
+          "query"
+        ]
+      },
+      {
+        "name": "tokenize_chinese",
+        "tokens": [
+          "搜索",
+          "仓库",
+          "问题"
+        ]
+      },
+      {
+        "name": "tokenize_japanese",
+        "tokens": [
+          "文書",
+          "を",
+          "検索"
+        ]
+      },
+      {
+        "name": "tokenize_korean",
+        "tokens": [
+          "문서",
+          "검색"
+        ]
+      },
+      {
+        "name": "tokenize_thai",
+        "tokens": [
+          "ค้นหา",
+          "เอกสาร"
+        ]
+      },
+      {
+        "name": "tokenize_russian",
+        "tokens": [
+          "поиск",
+          "документов"
+        ]
+      },
+      {
+        "name": "tokenize_arabic",
+        "tokens": [
+          "البحث",
+          "عن",
+          "الملفات"
+        ]
+      },
+      {
+        "name": "tokenize_hindi",
+        "tokens": [
+          "फ़ाइल",
+          "खोजें"
+        ]
+      },
+      {
+        "name": "tokenize_french",
+        "tokens": [
+          "éléments",
+          "cafés"
+        ]
+      },
+      {
+        "name": "tokenize_mixed",
+        "tokens": [
+          "搜索",
+          "git",
+          "hub",
+          "repo",
+          "issue",
+          "résumé",
+          "cafés"
+        ]
+      },
+      {
+        "name": "tokenize_nfc",
+        "tokens": [
+          "café",
+          "café"
+        ]
+      },
+      {
+        "name": "tokenize_empty",
+        "tokens": []
+      },
+      {
+        "name": "tokenize_blank",
+        "tokens": []
+      },
+      {
+        "name": "rank_basic_issue_8",
+        "names": [
+          "mcp__linear__search_issues",
+          "mcp__github__list_issues"
+        ]
+      },
+      {
+        "name": "rank_basic_pull requests_8",
+        "names": [
+          "mcp__github__create_pull_request"
+        ]
+      },
+      {
+        "name": "rank_basic_search_1",
+        "names": [
+          "mcp__docs__search"
+        ]
+      },
+      {
+        "name": "rank_basic_closed_8",
+        "names": [
+          "mcp__github__list_issues"
+        ]
+      },
+      {
+        "name": "rank_basic_kubernetes_8",
+        "names": []
+      },
+      {
+        "name": "rank_basic_the_8",
+        "names": []
+      },
+      {
+        "name": "rank_basic_未知_8",
+        "names": []
+      },
+      {
+        "name": "rank_basic_empty_8",
+        "names": []
+      },
+      {
+        "name": "rank_unicode_问题",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_unicode_検索",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_unicode_검색",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_unicode_เอกสาร",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_unicode_документов",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_unicode_الملفات",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_unicode_खोजें",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_unicode_café",
+        "names": [
+          "localized"
+        ]
+      },
+      {
+        "name": "rank_namespace_text",
+        "names": [
+          "mcp__x__run"
+        ]
+      },
+      {
+        "name": "rank_exact_thread_read",
+        "names": [
+          "mcp__dev-app__thread_read"
+        ]
+      },
+      {
+        "name": "rank_exact_dev_app__thread_read",
+        "names": [
+          "mcp__dev-app__thread_read"
+        ]
+      },
+      {
+        "name": "rank_exact_mcp__dev-app__thread_read",
+        "names": [
+          "mcp__dev-app__thread_read"
+        ]
+      },
+      {
+        "name": "rank_exact_Thread_Read",
+        "names": [
+          "mcp__dev-app__thread_read"
+        ]
+      },
+      {
+        "name": "rank_exact_read",
+        "names": [
+          "mcp__app__queue_read"
+        ]
+      },
+      {
+        "name": "rank_name_above_mentions",
+        "names": [
+          "mcp__ci__deploy_release"
+        ]
+      },
+      {
+        "name": "rank_peekaboo_peekaboo_app",
+        "names": [
+          "mcp__peekaboo__app"
+        ]
+      },
+      {
+        "name": "rank_peekaboo_open_the_peekaboo_app_tool",
+        "names": [
+          "mcp__peekaboo__app"
+        ]
+      },
+      {
+        "name": "rank_peekaboo_read_thread_read_state",
+        "names": [
+          "mcp__dev-app__thread_read"
+        ]
+      },
+      {
+        "name": "rank_peekaboo_describe_window",
+        "names": [
+          "mcp__peekaboo__see"
+        ]
+      },
+      {
+        "name": "rank_cover_screenshot_window",
+        "names": [
+          "mcp__peekaboo__image"
+        ]
+      },
+      {
+        "name": "rank_cover_describe_app",
+        "names": [
+          "mcp__peekaboo__see"
+        ]
+      },
+      {
+        "name": "rank_cover_window",
+        "names": [
+          "mcp__peekaboo__window"
+        ]
+      },
+      {
+        "name": "search_text_ref_props",
+        "text": "Inspect records options mode reconciliation"
+      },
+      {
+        "name": "search_text_ref_escaped",
+        "text": "Inspect records range fiscal period"
+      },
+      {
+        "name": "search_text_ref_recursive",
+        "text": "Inspect records root tree node children other self"
+      },
+      {
+        "name": "search_text_ref_unresolved",
+        "text": "Inspect records remote missing malformed"
+      },
+      {
+        "name": "search_text_arrays_variants",
+        "text": "Find things items Item list Item name choice One choice First option Second option"
+      },
+      {
+        "name": "catalog_within_drafts",
+        "names": [
+          "mcp__github__get_release"
+        ]
+      },
+      {
+        "name": "catalog_within_owner_name_excludes_namespace",
+        "names": []
+      },
+      {
+        "name": "catalog_all_repositories",
+        "names": [
+          "mcp__github__list_issues",
+          "mcp__github__get_release"
+        ]
+      },
+      {
+        "name": "catalog_namespace_alias_not_used_for_within",
+        "names": [
+          "list_invoices"
+        ]
+      },
+      {
+        "name": "catalog_limit",
+        "names": [
+          "mcp__github__list_issues",
+          "mcp__github__get_release"
+        ]
+      },
+      {
+        "active": [],
+        "error": null,
+        "name": "execute_no_environment",
+        "result": {
+          "content": [
+            {
+              "text": "No matching tools found.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": []
+          }
+        }
+      },
+      {
+        "active": [],
+        "error": null,
+        "name": "execute_no_query_match",
+        "result": {
+          "content": [
+            {
+              "text": "No matching tools found.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": []
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__docs__search"
+        ],
+        "error": null,
+        "name": "execute_loads_one_deferred",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 1 tool. They are available from your next call:\n- mcp__docs__search: Search the docs.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__docs__search"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__docs__search",
+          "mcp__docs__faq"
+        ],
+        "error": null,
+        "name": "execute_loads_only_deferred_not_active",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 1 tool. They are available from your next call:\n- mcp__docs__faq: Read the FAQ.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__docs__faq"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__docs__faq"
+        ],
+        "error": null,
+        "name": "execute_loads_codemode_and_faq_first_line",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 1 tool. They are available from your next call:\n- mcp__docs__faq: Read the FAQ.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__docs__faq"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__notes__list"
+        ],
+        "error": null,
+        "name": "execute_namespace_text_match",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 1 tool. They are available from your next call:\n- mcp__notes__list: List notes in the workspace.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__notes__list"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__notes__list"
+        ],
+        "error": null,
+        "name": "execute_already_active_excluded",
+        "result": {
+          "content": [
+            {
+              "text": "No matching tools found.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": []
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__docs__search",
+          "mcp__docs__faq"
+        ],
+        "error": null,
+        "name": "execute_declarable_filter_bad_properties",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 2 tools. They are available from your next call:\n- mcp__docs__search: Search the docs.\n- mcp__docs__faq: Read the FAQ.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__docs__search",
+              "mcp__docs__faq"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__docs__search",
+          "mcp__docs__faq"
+        ],
+        "error": null,
+        "name": "execute_limit_default_when_null",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 2 tools. They are available from your next call:\n- mcp__docs__search: Search the docs.\n- mcp__docs__faq: Read the FAQ.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__docs__search",
+              "mcp__docs__faq"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__docs__search",
+          "mcp__docs__faq"
+        ],
+        "error": null,
+        "name": "execute_limit_large",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 2 tools. They are available from your next call:\n- mcp__docs__search: Search the docs.\n- mcp__docs__faq: Read the FAQ.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__docs__search",
+              "mcp__docs__faq"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__docs__search",
+          "mcp__docs__faq"
+        ],
+        "error": null,
+        "name": "execute_limit_more_than_matches",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 2 tools. They are available from your next call:\n- mcp__docs__search: Search the docs.\n- mcp__docs__faq: Read the FAQ.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__docs__search",
+              "mcp__docs__faq"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search",
+          "mcp__notes__list"
+        ],
+        "error": null,
+        "name": "execute_default_limit_8",
+        "result": {
+          "content": [
+            {
+              "text": "Loaded 1 tool. They are available from your next call:\n- mcp__notes__list: List notes in the workspace.",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "loaded": [
+              "mcp__notes__list"
+            ]
+          }
+        }
+      },
+      {
+        "active": [
+          "tool_search"
+        ],
+        "error": "query must not be empty",
+        "name": "execute_errors_0",
+        "result": null
+      },
+      {
+        "active": [
+          "tool_search"
+        ],
+        "error": "query must not be empty",
+        "name": "execute_errors_1",
+        "result": null
+      },
+      {
+        "active": [
+          "tool_search"
+        ],
+        "error": "limit must be a positive integer",
+        "name": "execute_errors_2",
+        "result": null
+      },
+      {
+        "active": [
+          "tool_search"
+        ],
+        "error": "limit must be a positive integer",
+        "name": "execute_errors_3",
+        "result": null
+      },
+      {
+        "active": [
+          "tool_search"
+        ],
+        "error": "limit must be a positive integer",
+        "name": "execute_errors_4",
+        "result": null
+      },
+      {
+        "active": [
+          "tool_search"
+        ],
+        "error": "limit must be a positive integer",
+        "name": "execute_errors_5",
+        "result": null
+      }
+    ]
+  },
+  "stderr": ""
+}

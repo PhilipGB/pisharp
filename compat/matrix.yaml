@@ -949,7 +949,8 @@ rows:
     source: packages/coding-agent/src/extensions/tool-search.ts
     spec: spec/extensions.md#tool-search
     tests: conformance/tests/test_extensions.py
-    status: Open
+    evidence: ['conformance/fixtures/tool_search_contracts']
+    status: Verified
   - id: PKG-001
     title: 'Pi packages sources (npm/git/local), settings scopes, resource filtering (+/-), installation and updates'
     package: coding-agent
