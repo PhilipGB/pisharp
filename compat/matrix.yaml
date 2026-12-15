@@ -29,7 +29,8 @@ rows:
     source: packages/coding-agent/src/utils/shell.ts, packages/coding-agent/src/utils/wsl.ts, packages/coding-agent/src/utils/paths.ts
     spec: spec/platform.md#windows
     tests: conformance/tests/test_platform.py
-    status: Open
+    evidence: ['conformance/fixtures/platform_utils_contracts']
+    status: Verified
   - id: PLAT-004
     title: 'Android/Termux clipboard and environment detection'
     package: coding-agent

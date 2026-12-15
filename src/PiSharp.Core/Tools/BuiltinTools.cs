@@ -4,6 +4,7 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PiSharp.Core.Json;
 using PiSharp.Core.Paths;
+using PiSharp.Core.Platform;
 using PiSharp.Core.Util;
 
 namespace PiSharp.Core.Tools;
@@ -471,19 +472,31 @@ internal static class ShellTool
                 throw new ToolException($"Invalid timeout: maximum is {(2147483647 / 1000.0).ToString(System.Globalization.CultureInfo.InvariantCulture)} seconds");
         }
         if (ct.IsCancellationRequested) throw new ToolException("aborted");
-        var shell = name == "powershell" ? ResolvePowerShell() : ResolveBash();
+        ShellConfig shell;
+        try
+        {
+            shell = name == "powershell" ? ShellResolver.GetPowerShellConfig() : ShellResolver.GetShellConfig();
+        }
+        catch (InvalidOperationException ex)
+        {
+            throw new ToolException(ex.Message);
+        }
         if (!Directory.Exists(ctx.Cwd))
             throw new ToolException($"Working directory does not exist: {ctx.Cwd}\nCannot execute {shellName} commands.");
         var env = BuildEnv(ctx, name);
+        if (name == "powershell" && !env.ContainsKey("POWERSHELL_TELEMETRY_OPTOUT")) env["POWERSHELL_TELEMETRY_OPTOUT"] = "1";
+        var commandToRun = name == "powershell" ? ShellResolver.BuildPowerShellCommand(command, shell.Shell) : command;
+        var transport = shell.CommandTransport ?? "argv";
+        if (transport == "env") env[ShellResolver.ShellCommandEnvVar] = commandToRun;
 
         using var proc = new Process();
-        proc.StartInfo.FileName = shell.File;
+        proc.StartInfo.FileName = shell.Shell;
         foreach (var a in shell.Args) proc.StartInfo.ArgumentList.Add(a);
-        proc.StartInfo.ArgumentList.Add(command);
+        if (transport == "argv") proc.StartInfo.ArgumentList.Add(commandToRun);
         proc.StartInfo.WorkingDirectory = ctx.Cwd;
         proc.StartInfo.RedirectStandardOutput = true;
         proc.StartInfo.RedirectStandardError = true;
-        proc.StartInfo.RedirectStandardInput = false;
+        proc.StartInfo.RedirectStandardInput = transport == "stdin";
         proc.StartInfo.UseShellExecute = false;
         proc.StartInfo.CreateNoWindow = true;
         foreach (var kv in env)
@@ -547,6 +560,10 @@ internal static class ShellTool
             }
         }
         proc.Start();
+        if (transport == "stdin")
+        {
+            try { proc.StandardInput.Write(commandToRun); proc.StandardInput.Close(); } catch { }
+        }
         var outTask = Handle(proc.StandardOutput.BaseStream);
         var errTask = Handle(proc.StandardError.BaseStream);
         try { await proc.WaitForExitAsync(timeoutCts.Token); }
@@ -651,33 +668,6 @@ internal static class ShellTool
     }
 
     private static string AppendStatus(string text, string status) => text.Length > 0 ? $"{text}\n\n{status}" : status;
-
-    private static (string File, string[] Args) ResolveBash()
-    {
-        if (File.Exists("/bin/bash")) return ("/bin/bash", ["-c"]);
-        var path = FindOnPath("bash");
-        if (path is not null) return (path, ["-c"]);
-        return ("sh", ["-c"]);
-    }
-
-    private static (string File, string[] Args) ResolvePowerShell()
-    {
-        if (!OperatingSystem.IsWindows()) throw new ToolException("The powershell tool is only available on Windows.");
-        var pwsh = FindOnPath("pwsh.exe") ?? FindOnPath("powershell.exe");
-        if (pwsh is null) throw new ToolException("No PowerShell executable found. Install PowerShell or add powershell.exe/pwsh.exe to PATH.");
-        return (pwsh, ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-Command"]);
-    }
-
-    private static string? FindOnPath(string exe)
-    {
-        var paths = Environment.GetEnvironmentVariable("PATH")?.Split(Path.PathSeparator) ?? [];
-        foreach (var dir in paths)
-        {
-            var p = Path.Combine(dir, exe);
-            if (File.Exists(p)) return p;
-        }
-        return null;
-    }
 
     internal static Dictionary<string, string> BuildEnv(ToolContext ctx, string toolName)
     {

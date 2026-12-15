@@ -5,6 +5,7 @@ using PiSharp.Core.Json;
 using PiSharp.Core.Messages;
 using PiSharp.Core.Models;
 using PiSharp.Core.Paths;
+using PiSharp.Core.Platform;
 using PiSharp.Core.Providers;
 using PiSharp.Core.Session;
 using PiSharp.Core.Telemetry;
@@ -528,6 +529,274 @@ try
                 ["cancelledState"] = new JsonArray(cancelledP.State.CancelledDeferred.Select(h => (JsonNode?)h.DeepClone()).ToArray()),
             };
             result = results;
+            break;
+        }
+        case "platform-utils":
+        {
+            static JsonObject Attempt(Func<JsonObject> fn)
+            {
+                try { return fn(); }
+                catch (Exception ex) { return new JsonObject { ["error"] = ex.Message }; }
+            }
+            static JsonObject CfgJson(ShellConfig c)
+            {
+                var o = new JsonObject
+                {
+                    ["shell"] = c.Shell,
+                    ["args"] = new JsonArray(c.Args.Select(x => (JsonNode?)x).ToArray()),
+                };
+                if (c.CommandTransport is not null) o["commandTransport"] = c.CommandTransport;
+                return o;
+            }
+            var outObj = new JsonObject();
+            // custom shell cases
+            var customCases = new (string? SystemRoot, string Shell, bool Legacy)[]
+            {
+                ("D:\\WinNT\\", "d:/WINNT/System32/BASH.EXE", true),
+                ("D:\\WinNT", "D:\\WinNT\\Sysnative\\bash.exe", true),
+                (null, "E:\\Windows\\System32\\bash.exe", true),
+                ("D:\\WinNT", "D:\\Git\\bin\\bash.exe", false),
+                ("D:\\WinNT", "E:\\Windows\\System32\\bash.exe", false),
+                ("WinNT", "C:\\Windows\\System32\\bash.exe", false),
+                ("C:\\Program Files\\Git\\bin\\bash.exe", "C:\\Program Files\\Git\\bin\\bash.exe", false),
+                ("C:\\msys64\\usr\\bin\\bash", "C:\\msys64\\usr\\bin\\bash", false),
+                ("C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\bash.exe", "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\bash.exe", false),
+                ("C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\\bash.exe", "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\\bash.exe", false),
+                ("C:\\Program Files\\Git\\usr\\bin\\dash.exe", "C:\\Program Files\\Git\\usr\\bin\\dash.exe", false),
+                ("C:\\Program Files\\PowerShell\\7\\pwsh.exe", "C:\\Program Files\\PowerShell\\7\\pwsh.exe", false),
+            };
+            // The custom case list above uses (systemRoot, shell) pairs matching the oracle probe.
+            customCases = new (string? SystemRoot, string Shell, bool Legacy)[]
+            {
+                ("D:\\WinNT\\", "d:/WINNT/System32/BASH.EXE", true),
+                ("D:\\WinNT", "D:\\WinNT\\Sysnative\\bash.exe", true),
+                (null, "E:\\Windows\\System32\\bash.exe", true),
+                ("D:\\WinNT", "D:\\Git\\bin\\bash.exe", false),
+                ("D:\\WinNT", "E:\\Windows\\System32\\bash.exe", false),
+                ("WinNT", "C:\\Windows\\System32\\bash.exe", false),
+                (null, "C:\\Program Files\\Git\\bin\\bash.exe", false),
+                (null, "C:\\msys64\\usr\\bin\\bash", false),
+                (null, "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\bash.exe", false),
+                (null, "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\\bash.exe", false),
+                (null, "C:\\Program Files\\Git\\usr\\bin\\dash.exe", false),
+                (null, "C:\\Program Files\\PowerShell\\7\\pwsh.exe", false),
+            };
+            var customArr = new JsonArray();
+            foreach (var (systemRoot, shellPath, legacy) in customCases)
+            {
+                var env = new Dictionary<string, string?>();
+                if (systemRoot is not null) env["SystemRoot"] = systemRoot;
+                var installed = new HashSet<string> { shellPath };
+                var calls = new List<string[]>();
+                Func<string, bool> pathExists = p => installed.Contains(p);
+                Func<string, string[], SpawnSyncResult> spawn = (cmd, args) => { calls.Add([cmd, .. args]); return new SpawnSyncResult(1, ""); };
+                var res = Attempt(() => CfgJson(ShellResolver.GetShellConfig(shellPath, "win32", env, pathExists, spawn)));
+                customArr.Add(new JsonObject
+                {
+                    ["systemRoot"] = systemRoot,
+                    ["shell"] = shellPath,
+                    ["result"] = res,
+                    ["spawnCalls"] = calls.Count,
+                });
+            }
+            outObj["customShell"] = customArr;
+            const string git = "G:\\Programmi Aggiuntivi\\Git\\cmd\\git.exe";
+            const string gitBash = "G:\\Programmi Aggiuntivi\\Git\\bin\\bash.exe";
+            const string wslBash = "C:\\Windows\\System32\\bash.exe";
+            const string programFilesBash = "C:\\Program Files\\Git\\bin\\bash.exe";
+            var winEnv = new Dictionary<string, string?>
+            {
+                ["ProgramFiles"] = "C:\\Program Files",
+                ["ProgramFiles(x86)"] = "C:\\Program Files (x86)",
+                ["SystemRoot"] = "C:\\Windows",
+            };
+            JsonObject GitCase(string name, string[] installedList, string? gitShellPath, Dictionary<string, string>? where)
+            {
+                where ??= new Dictionary<string, string> { ["git.exe"] = git, ["bash.exe"] = wslBash };
+                var installed = installedList.ToHashSet();
+                var calls = new List<string[]>();
+                Func<string, bool> pathExists = p => installed.Contains(p);
+                SpawnSyncResult Spawn(string cmd, string[] args)
+                {
+                    calls.Add([cmd, .. args]);
+                    if (cmd == "where")
+                    {
+                        if (where.TryGetValue(args[0], out var found)) return new SpawnSyncResult(0, found + "\r\n");
+                        return new SpawnSyncResult(1, "");
+                    }
+                    if (cmd == git && string.Join(" ", args) == "var GIT_SHELL_PATH")
+                        return gitShellPath is null ? new SpawnSyncResult(1, "") : new SpawnSyncResult(0, gitShellPath + "\n");
+                    throw new InvalidOperationException($"unexpected spawn: {cmd} {string.Join(" ", args)}");
+                }
+                var res = Attempt(() => CfgJson(ShellResolver.GetShellConfig(null, "win32", winEnv, pathExists, Spawn)));
+                return new JsonObject
+                {
+                    ["name"] = name,
+                    ["result"] = res,
+                    ["spawnCalls"] = new JsonArray(calls.Select(c => (JsonNode?)new JsonArray(c.Select(x => (JsonNode?)x).ToArray())).ToArray()),
+                };
+            }
+            outObj["gitShell"] = new JsonArray(
+                GitCase("git_on_path", [git, gitBash, wslBash], "G:/Programmi Aggiuntivi/Git/usr/bin/sh.exe", null),
+                GitCase("programfiles_first", [programFilesBash, git, gitBash], "G:/Programmi Aggiuntivi/Git/usr/bin/sh.exe", null),
+                GitCase("no_shell_path", [git, gitBash, wslBash], null, null),
+                GitCase("outside_layout", [git, gitBash, wslBash], "G:/Tools/sh.exe", null),
+                GitCase("missing_launcher", [git, "G:\\Programmi Aggiuntivi\\Other\\usr\\bin\\sh.exe", wslBash], "G:/Programmi Aggiuntivi/Other/usr/bin/sh.exe", null),
+                GitCase("no_bash", [], null, new Dictionary<string, string>())
+            );
+            var psEnv = new Dictionary<string, string?> { ["ProgramFiles"] = "D:\\Applications", ["SystemRoot"] = "E:\\WinNT" };
+            const string pwsh7 = "D:\\Applications\\PowerShell\\7\\pwsh.exe";
+            const string windowsPowerShell = "E:\\WinNT\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+            JsonObject PsCase(string name, string platform, string[] installedList, Dictionary<string, string> where, bool spawnError = false)
+            {
+                var installed = installedList.ToHashSet();
+                var calls = new List<string[]>();
+                Func<string, bool> pathExists = p => installed.Contains(p);
+                SpawnSyncResult Spawn(string cmd, string[] args)
+                {
+                    calls.Add([cmd, .. args]);
+                    if (spawnError) return new SpawnSyncResult(null, null, new Exception("spawn where ENOENT"));
+                    if (cmd == "where")
+                    {
+                        if (where.TryGetValue(args[0], out var found)) return new SpawnSyncResult(0, found + "\r\n");
+                        return new SpawnSyncResult(1, "");
+                    }
+                    throw new InvalidOperationException($"unexpected spawn: {cmd} {string.Join(" ", args)}");
+                }
+                var res = Attempt(() => CfgJson(ShellResolver.GetPowerShellConfig(platform, psEnv, pathExists, Spawn)));
+                return new JsonObject
+                {
+                    ["name"] = name,
+                    ["result"] = res,
+                    ["spawnCalls"] = new JsonArray(calls.Select(c => (JsonNode?)new JsonArray(c.Select(x => (JsonNode?)x).ToArray())).ToArray()),
+                };
+            }
+            outObj["powerShell"] = new JsonArray(
+                PsCase("pwsh_on_path", "win32", ["E:\\Tools\\pwsh.exe"], new() { ["pwsh.exe"] = "E:\\Tools\\pwsh.exe" }),
+                PsCase("programfiles_pwsh7", "win32", [pwsh7, windowsPowerShell], new() { ["powershell.exe"] = windowsPowerShell }),
+                PsCase("winps_on_path", "win32", ["E:\\Tools\\powershell.exe", windowsPowerShell], new() { ["powershell.exe"] = "E:\\Tools\\powershell.exe" }),
+                PsCase("systemroot_fallback", "win32", [windowsPowerShell], new(), true),
+                PsCase("missing", "win32", [], new(), false),
+                PsCase("non_windows", "linux", [], new(), false)
+            );
+            JsonObject UnixCase(string name, string[] installedList, Dictionary<string, string> which, string? custom = null)
+            {
+                var installed = installedList.ToHashSet();
+                var calls = new List<string[]>();
+                Func<string, bool> pathExists = p => installed.Contains(p);
+                SpawnSyncResult Spawn(string cmd, string[] args)
+                {
+                    calls.Add([cmd, .. args]);
+                    if (cmd == "which")
+                    {
+                        if (which.TryGetValue(args[0], out var found)) return new SpawnSyncResult(0, found + "\n");
+                        return new SpawnSyncResult(1, "");
+                    }
+                    throw new InvalidOperationException($"unexpected spawn: {cmd} {string.Join(" ", args)}");
+                }
+                var res = Attempt(() => CfgJson(ShellResolver.GetShellConfig(custom, "linux", new Dictionary<string, string?>(), pathExists, Spawn)));
+                return new JsonObject
+                {
+                    ["name"] = name,
+                    ["result"] = res,
+                    ["spawnCalls"] = new JsonArray(calls.Select(c => (JsonNode?)new JsonArray(c.Select(x => (JsonNode?)x).ToArray())).ToArray()),
+                };
+            }
+            outObj["unixShell"] = new JsonArray(
+                UnixCase("bin_bash", ["/bin/bash"], new()),
+                UnixCase("bash_on_path", [], new() { ["bash"] = "/usr/local/bin/bash" }),
+                UnixCase("fallback_sh", [], new()),
+                UnixCase("custom_missing", [], new(), "/missing/bash")
+            );
+            var wslArr = new JsonArray();
+            JsonObject WslCase(string name, string platform, Dictionary<string, string?> env, string? version, bool error = false)
+            {
+                var reads = 0;
+                string? Reader()
+                {
+                    reads++;
+                    if (error) throw new IOException("ENOENT");
+                    return version;
+                }
+                var res = Attempt(() => new JsonObject { ["value"] = PlatformWsl.IsWSL(platform, env, Reader) });
+                var item = new JsonObject { ["name"] = name };
+                foreach (var (k, v) in res) item[k] = v?.DeepClone();
+                item["procReads"] = reads;
+                return item;
+            }
+            wslArr.Add(WslCase("distro", "linux", new() { ["WSL_DISTRO_NAME"] = "Ubuntu" }, "plain"));
+            wslArr.Add(WslCase("interop", "linux", new() { ["WSL_INTEROP"] = "/run/WSL/1_interop" }, "plain"));
+            wslArr.Add(WslCase("wsl_env", "linux", new() { ["WSLENV"] = "WT_SESSION/u" }, "plain"));
+            wslArr.Add(WslCase("kernel", "linux", new(), "Linux version 6.6.87.2-microsoft-standard-WSL2 (root@...)"));
+            wslArr.Add(WslCase("plain", "linux", new(), "Linux version 6.8.0-45-generic"));
+            wslArr.Add(WslCase("read_error", "linux", new(), null, true));
+            wslArr.Add(WslCase("win32", "win32", new() { ["WSLENV"] = "WT_SESSION/u" }, "microsoft"));
+            wslArr.Add(WslCase("darwin", "darwin", new() { ["WSL_DISTRO_NAME"] = "Ubuntu" }, "microsoft"));
+            outObj["wsl"] = wslArr;
+            var pathsObj = new JsonObject
+            {
+                ["comparison"] = new JsonObject
+                {
+                    ["winKeys"] = new JsonArray(
+                        PlatformPaths.GetPathComparisonKey("c:\\Users\\me\\.agents\\skills", "win32"),
+                        PlatformPaths.GetPathComparisonKey("C:\\Users\\Me\\.agents\\skills", "win32")),
+                    ["winEqual"] = PlatformPaths.PathsEqual("c:\\Users\\me", "C:/Users/Me/", "win32"),
+                    ["winDiffer"] = PlatformPaths.PathsEqual("C:\\Users\\me", "D:\\Users\\me", "win32"),
+                    ["winWithin"] = new JsonArray(
+                        PlatformPaths.IsPathWithin("C:\\Users\\Me", "c:\\users\\me\\project", "win32"),
+                        PlatformPaths.IsPathWithin("C:\\Users\\Me", "C:\\Users\\Me2", "win32"),
+                        PlatformPaths.IsPathWithin("C:\\", "c:\\Users", "win32"),
+                        PlatformPaths.IsPathWithin("\\\\server\\share", "\\\\SERVER\\Share\\folder", "win32")),
+                    ["linuxEqual"] = PlatformPaths.PathsEqual("/home/me", "/home/Me", "linux"),
+                    ["linuxWithin"] = new JsonArray(
+                        PlatformPaths.IsPathWithin("/home/me", "/home/me", "linux"),
+                        PlatformPaths.IsPathWithin("/home/me", "/home/me/project", "linux"),
+                        PlatformPaths.IsPathWithin("/home/me/", "/home/me/project", "linux"),
+                        PlatformPaths.IsPathWithin("/home/me", "/home/me2", "linux"),
+                        PlatformPaths.IsPathWithin("/", "/home", "linux")),
+                },
+                ["shorten"] = new JsonArray(
+                    PlatformPaths.ShortenHomePath("/home/me", "/home/me", "linux"),
+                    PlatformPaths.ShortenHomePath("/home/me/project", "/home/me", "linux"),
+                    PlatformPaths.ShortenHomePath("/home/me2/project", "/home/me", "linux"),
+                    PlatformPaths.ShortenHomePath("/home/Me/project", "/home/me", "linux"),
+                    PlatformPaths.ShortenHomePath("/etc/passwd", "/", "linux"),
+                    PlatformPaths.ShortenHomePath("home/me/project", "/home/me", "linux"),
+                    PlatformPaths.ShortenHomePath("/home/me/project", "", "linux"),
+                    PlatformPaths.ShortenHomePath("c:\\users\\me\\project", "C:\\Users\\Me", "win32"),
+                    PlatformPaths.ShortenHomePath("\\\\server\\share\\folder", "\\\\server\\share", "win32")),
+                ["windowsShellPaths"] = new JsonArray(new[] { "/c/Users/example/project", "/cygdrive/d/work", "/mnt/e/source", "/c", "C:/Users/example", "C:\\Users\\example", "//server/share/file", "/c/Users\\example", "relative/file", "/tmp/file" }
+                    .Select(p => (JsonNode?)new JsonObject { ["input"] = p, ["output"] = PlatformPaths.NormalizeWindowsShellPath(p) }).ToArray()),
+                ["normalize"] = new JsonArray(
+                    PlatformPaths.NormalizePath("~", new PathInputOptions(HomeDir: "/home/me"), "linux"),
+                    PlatformPaths.NormalizePath("~/file.txt", new PathInputOptions(HomeDir: "/home/me"), "linux"),
+                    PlatformPaths.NormalizePath("~draft.md", new PathInputOptions(HomeDir: "/home/me"), "linux"),
+                    PlatformPaths.NormalizePath("  padded  ", new PathInputOptions(Trim: true, HomeDir: "/home/me"), "linux")),
+                ["resolve"] = new JsonArray(
+                    PlatformPaths.ResolvePath("~draft.md", "/tmp/pi-paths-cwd", null, "linux"),
+                    PlatformPaths.ResolvePath("subdir/file.txt", "/tmp/pi-paths-cwd", null, "linux"),
+                    PlatformPaths.ResolvePath("subdir/file.txt", "file:///tmp/pi-paths-cwd", null, "linux"),
+                    PlatformPaths.ResolvePath("file:///tmp/pi-paths-cwd/file%20with%20spaces.txt", "/tmp/pi-paths-cwd/base", null, "linux")),
+                ["cwdRelative"] = new JsonArray(
+                    PlatformPaths.GetCwdRelativePath("/tmp/pi-paths-cwd/..config/AGENTS.md", "/tmp/pi-paths-cwd", "linux"),
+                    PlatformPaths.GetCwdRelativePath("/tmp/pi-paths-cwd/../AGENTS.md", "/tmp/pi-paths-cwd", "linux"),
+                    PlatformPaths.FormatPathRelativeToCwdOrAbsolute("/tmp/pi-paths-cwd/sub/file.txt", "/tmp/pi-paths-cwd", "linux"),
+                    PlatformPaths.FormatPathRelativeToCwdOrAbsolute("/other/file.txt", "/tmp/pi-paths-cwd", "linux")),
+                ["local"] = new JsonArray(new[] { "my-package", "./foo", "file:///tmp/foo", "npm:package", "git://repo", "https://example.com", "github:a/b", "builtin:x" }
+                    .Select(p => (JsonNode?)new JsonObject { ["input"] = p, ["local"] = PlatformPaths.IsLocalPath(p) }).ToArray()),
+                ["linkUrl"] = new JsonArray(
+                    PlatformPaths.ResolveLinkUrl("https://pi.dev/", "/repo"),
+                    PlatformPaths.ResolveLinkUrl("mailto:a@b.c", "/repo"),
+                    PlatformPaths.ResolveLinkUrl("platform_note.md", Directory.GetCurrentDirectory()),
+                    PlatformPaths.ResolveLinkUrl("missing.md", Directory.GetCurrentDirectory())),
+            };
+            outObj["paths"] = pathsObj;
+            outObj["misc"] = new JsonObject
+            {
+                ["sanitize"] = new JsonArray(new[] { "a\u0000b\u0008c\td\ne\rf\u001fg\uFFF9h\uFFFBz", "plain" }
+                    .Select(s => (JsonNode?)new JsonObject { ["input"] = s, ["output"] = ShellResolver.SanitizeBinaryOutput(s) }).ToArray()),
+            };
+            result = outObj;
             break;
         }
         case "terminal-capabilities":

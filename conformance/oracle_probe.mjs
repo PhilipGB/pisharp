@@ -58,6 +58,223 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "platform-utils") {
+    const { createRequire, syncBuiltinESMExports } = await import("node:module");
+    const require = createRequire(import.meta.url);
+    const fsMod = require("node:fs");
+    const cpMod = require("node:child_process");
+    const { shell } = { shell: await load("utils/shell.js") };
+    const wslMod = await load("utils/wsl.js");
+    const pathsMod = await load("utils/paths.js");
+    const origAccess = fsMod.accessSync, origSpawn = cpMod.spawnSync, origRead = fsMod.readFileSync;
+    const origPlatform = Object.getOwnPropertyDescriptor(process, "platform");
+    let currentInstalled = new Set();
+    let currentWhere = {};
+    let currentWhich = {};
+    let currentGit = null;
+    let currentGitShellPath = undefined;
+    let currentSpawnError = false;
+    let spawnCalls = [];
+    let procVersion = null;
+    let procVersionError = false;
+    let procReads = 0;
+    fsMod.accessSync = (p) => {
+      if (!currentInstalled.has(p)) throw Object.assign(new Error("not found"), { code: "ENOENT" });
+    };
+    fsMod.readFileSync = (p, ...rest) => {
+      if (p === "/proc/version") {
+        procReads++;
+        if (procVersionError) throw Object.assign(new Error("ENOENT"), { code: "ENOENT" });
+        return procVersion;
+      }
+      return origRead(p, ...rest);
+    };
+    cpMod.spawnSync = (command, args = []) => {
+      spawnCalls.push([command, ...args]);
+      if (currentSpawnError) return { status: null, stdout: null, error: new Error("spawn where ENOENT") };
+      if (command === "where") {
+        const found = currentWhere[args[0]];
+        return found ? { status: 0, stdout: `${found}\r\n` } : { status: 1, stdout: "" };
+      }
+      if (command === "which") {
+        const found = currentWhich[args[0]];
+        return found ? { status: 0, stdout: `${found}\n` } : { status: 1, stdout: "" };
+      }
+      if (command === currentGit && args.join(" ") === "var GIT_SHELL_PATH") {
+        return currentGitShellPath === null ? { status: 1, stdout: "" } : { status: 0, stdout: `${currentGitShellPath}\n` };
+      }
+      throw new Error(`unexpected spawn: ${command} ${args.join(" ")}`);
+    };
+    syncBuiltinESMExports();
+    const attempt = (fn) => {
+      try { return fn(); }
+      catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
+    };
+    const withPlatform = (platform, fn) => {
+      Object.defineProperty(process, "platform", { configurable: true, value: platform });
+      try { return fn(); } finally { Object.defineProperty(process, "platform", origPlatform); }
+    };
+    const envKeys = ["ProgramFiles", "ProgramFiles(x86)", "SystemRoot", "WSL_DISTRO_NAME", "WSL_INTEROP", "WSLENV"];
+    const withEnv = (overrides, fn) => {
+      const saved = {};
+      for (const key of envKeys) { saved[key] = process.env[key]; delete process.env[key]; }
+      try {
+        for (const [k, v] of Object.entries(overrides ?? {})) {
+          if (v === undefined || v === null) delete process.env[k]; else process.env[k] = v;
+        }
+        return fn();
+      } finally {
+        for (const key of envKeys) { if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key]; }
+      }
+    };
+    const cfgJson = (c) => ({ shell: c.shell, args: c.args, ...(c.commandTransport !== undefined ? { commandTransport: c.commandTransport } : {}) });
+    const out = {};
+    const customCases = [
+      ["D:\\WinNT\\", "d:/WINNT/System32/BASH.EXE", true],
+      ["D:\\WinNT", "D:\\WinNT\\Sysnative\\bash.exe", true],
+      [null, "E:\\Windows\\System32\\bash.exe", true],
+      ["D:\\WinNT", "D:\\Git\\bin\\bash.exe", false],
+      ["D:\\WinNT", "E:\\Windows\\System32\\bash.exe", false],
+      ["WinNT", "C:\\Windows\\System32\\bash.exe", false],
+      [null, "C:\\Program Files\\Git\\bin\\bash.exe", false],
+      [null, "C:\\msys64\\usr\\bin\\bash", false],
+      [null, "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\bash.exe", false],
+      [null, "C:\\Users\\me\\AppData\\Local\\Microsoft\\WindowsApps\\CanonicalGroupLimited.Ubuntu_79rhkp1fndgsc\\bash.exe", false],
+      [null, "C:\\Program Files\\Git\\usr\\bin\\dash.exe", false],
+      [null, "C:\\Program Files\\PowerShell\\7\\pwsh.exe", false],
+    ];
+    out.customShell = customCases.map(([systemRoot, shellPath, legacy]) => withPlatform("win32", () => withEnv({ SystemRoot: systemRoot }, () => {
+      currentInstalled = new Set([shellPath]);
+      spawnCalls = [];
+      const res = attempt(() => cfgJson(shell.getShellConfig(shellPath)));
+      return { systemRoot: systemRoot ?? null, shell: shellPath, result: res, spawnCalls: spawnCalls.length };
+    })));
+    const git = "G:\\Programmi Aggiuntivi\\Git\\cmd\\git.exe";
+    const gitBash = "G:\\Programmi Aggiuntivi\\Git\\bin\\bash.exe";
+    const wslBash = "C:\\Windows\\System32\\bash.exe";
+    const programFilesBash = "C:\\Program Files\\Git\\bin\\bash.exe";
+    const winEnv = { ProgramFiles: "C:\\Program Files", "ProgramFiles(x86)": "C:\\Program Files (x86)", SystemRoot: "C:\\Windows" };
+    const gitCase = (name, installed, gitShellPath, where) => withPlatform("win32", () => withEnv(winEnv, () => {
+      currentInstalled = new Set(installed);
+      currentWhere = where ?? { "git.exe": git, "bash.exe": wslBash };
+      currentGit = git;
+      currentGitShellPath = gitShellPath;
+      spawnCalls = [];
+      const res = attempt(() => cfgJson(shell.getShellConfig()));
+      return { name, result: res, spawnCalls };
+    }));
+    out.gitShell = [
+      gitCase("git_on_path", [git, gitBash, wslBash], "G:/Programmi Aggiuntivi/Git/usr/bin/sh.exe"),
+      gitCase("programfiles_first", [programFilesBash, git, gitBash], "G:/Programmi Aggiuntivi/Git/usr/bin/sh.exe"),
+      gitCase("no_shell_path", [git, gitBash, wslBash], null),
+      gitCase("outside_layout", [git, gitBash, wslBash], "G:/Tools/sh.exe"),
+      gitCase("missing_launcher", [git, "G:\\Programmi Aggiuntivi\\Other\\usr\\bin\\sh.exe", wslBash], "G:/Programmi Aggiuntivi/Other/usr/bin/sh.exe"),
+      gitCase("no_bash", [], null, {}),
+    ];
+    const psEnv = { ProgramFiles: "D:\\Applications", SystemRoot: "E:\\WinNT" };
+    const pwsh7 = "D:\\Applications\\PowerShell\\7\\pwsh.exe";
+    const windowsPowerShell = "E:\\WinNT\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+    const psCase = (name, platform, installed, where, spawnError=false) => withPlatform(platform, () => withEnv(psEnv, () => {
+      currentInstalled = new Set(installed);
+      currentWhere = where ?? {};
+      currentSpawnError = spawnError;
+      spawnCalls = [];
+      const res = attempt(() => cfgJson(shell.getPowerShellConfig()));
+      return { name, result: res, spawnCalls };
+    }));
+    out.powerShell = [
+      psCase("pwsh_on_path", "win32", ["E:\\Tools\\pwsh.exe"], { "pwsh.exe": "E:\\Tools\\pwsh.exe" }),
+      psCase("programfiles_pwsh7", "win32", [pwsh7, windowsPowerShell], { "powershell.exe": windowsPowerShell }),
+      psCase("winps_on_path", "win32", ["E:\\Tools\\powershell.exe", windowsPowerShell], { "powershell.exe": "E:\\Tools\\powershell.exe" }),
+      psCase("systemroot_fallback", "win32", [windowsPowerShell], {}, true),
+      psCase("missing", "win32", [], {}, false),
+      psCase("non_windows", "linux", [], {}, false),
+    ];
+    const unixCase = (name, installed, which, custom) => withPlatform("linux", () => withEnv({}, () => {
+      currentInstalled = new Set(installed);
+      currentWhich = which ?? {};
+      spawnCalls = [];
+      const res = attempt(() => cfgJson(shell.getShellConfig(custom)));
+      return { name, result: res, spawnCalls };
+    }));
+    out.unixShell = [
+      unixCase("bin_bash", ["/bin/bash"], {}),
+      unixCase("bash_on_path", [], { bash: "/usr/local/bin/bash" }),
+      unixCase("fallback_sh", [], {}),
+      unixCase("custom_missing", [], {}, "/missing/bash"),
+    ];
+    cpMod.spawnSync = origSpawn;
+    syncBuiltinESMExports();
+    const wslCase = (name, platform, env, version, error=false) => withEnv(env, () => {
+      procVersion = version; procVersionError = error; procReads = 0;
+      const res = attempt(() => ({ value: wslMod.isWSL(platform, { ...env }) }));
+      return { name, ...res, procReads };
+    });
+    out.wsl = [
+      wslCase("distro", "linux", { WSL_DISTRO_NAME: "Ubuntu" }, "plain"),
+      wslCase("interop", "linux", { WSL_INTEROP: "/run/WSL/1_interop" }, "plain"),
+      wslCase("wsl_env", "linux", { WSLENV: "WT_SESSION/u" }, "plain"),
+      wslCase("kernel", "linux", {}, "Linux version 6.6.87.2-microsoft-standard-WSL2 (root@...)"),
+      wslCase("plain", "linux", {}, "Linux version 6.8.0-45-generic"),
+      wslCase("read_error", "linux", {}, null, true),
+      wslCase("win32", "win32", { WSLENV: "WT_SESSION/u" }, "microsoft"),
+      wslCase("darwin", "darwin", { WSL_DISTRO_NAME: "Ubuntu" }, "microsoft"),
+    ];
+    fsMod.accessSync = origAccess;
+    fsMod.readFileSync = origRead;
+    syncBuiltinESMExports();
+    out.paths = {
+      comparison: {
+        winKeys: withPlatform("win32", () => [pathsMod.getPathComparisonKey("c:\\Users\\me\\.agents\\skills"), pathsMod.getPathComparisonKey("C:\\Users\\Me\\.agents\\skills")]),
+        winEqual: withPlatform("win32", () => pathsMod.pathsEqual("c:\\Users\\me", "C:/Users/Me/")),
+        winDiffer: withPlatform("win32", () => pathsMod.pathsEqual("C:\\Users\\me", "D:\\Users\\me")),
+        winWithin: withPlatform("win32", () => [pathsMod.isPathWithin("C:\\Users\\Me", "c:\\users\\me\\project"), pathsMod.isPathWithin("C:\\Users\\Me", "C:\\Users\\Me2"), pathsMod.isPathWithin("C:\\", "c:\\Users"), pathsMod.isPathWithin("\\\\server\\share", "\\\\SERVER\\Share\\folder")]),
+        linuxEqual: withPlatform("linux", () => pathsMod.pathsEqual("/home/me", "/home/Me")),
+        linuxWithin: withPlatform("linux", () => [pathsMod.isPathWithin("/home/me", "/home/me"), pathsMod.isPathWithin("/home/me", "/home/me/project"), pathsMod.isPathWithin("/home/me/", "/home/me/project"), pathsMod.isPathWithin("/home/me", "/home/me2"), pathsMod.isPathWithin("/", "/home")]),
+      },
+      shorten: withPlatform("linux", () => [
+        pathsMod.shortenHomePath("/home/me", "/home/me"),
+        pathsMod.shortenHomePath("/home/me/project", "/home/me"),
+        pathsMod.shortenHomePath("/home/me2/project", "/home/me"),
+        pathsMod.shortenHomePath("/home/Me/project", "/home/me"),
+        pathsMod.shortenHomePath("/etc/passwd", "/"),
+        pathsMod.shortenHomePath("home/me/project", "/home/me"),
+        pathsMod.shortenHomePath("/home/me/project", ""),
+      ]).concat(withPlatform("win32", () => [
+        pathsMod.shortenHomePath("c:\\users\\me\\project", "C:\\Users\\Me"),
+        pathsMod.shortenHomePath("\\\\server\\share\\folder", "\\\\server\\share"),
+      ])),
+      windowsShellPaths: ["/c/Users/example/project", "/cygdrive/d/work", "/mnt/e/source", "/c", "C:/Users/example", "C:\\Users\\example", "//server/share/file", "/c/Users\\example", "relative/file", "/tmp/file"].map((p) => ({ input: p, output: pathsMod.normalizeWindowsShellPath(p) })),
+      normalize: withPlatform("linux", () => [
+        pathsMod.normalizePath("~", { homeDir: "/home/me" }),
+        pathsMod.normalizePath("~/file.txt", { homeDir: "/home/me" }),
+        pathsMod.normalizePath("~draft.md", { homeDir: "/home/me" }),
+        pathsMod.normalizePath("  padded  ", { trim: true, homeDir: "/home/me" }),
+      ]),
+      resolve: withPlatform("linux", () => [
+        pathsMod.resolvePath("~draft.md", "/tmp/pi-paths-cwd"),
+        pathsMod.resolvePath("subdir/file.txt", "/tmp/pi-paths-cwd"),
+        pathsMod.resolvePath("subdir/file.txt", "file:///tmp/pi-paths-cwd"),
+        pathsMod.resolvePath("file:///tmp/pi-paths-cwd/file%20with%20spaces.txt", "/tmp/pi-paths-cwd/base"),
+      ]),
+      cwdRelative: withPlatform("linux", () => [
+        pathsMod.getCwdRelativePath("/tmp/pi-paths-cwd/..config/AGENTS.md", "/tmp/pi-paths-cwd") ?? null,
+        pathsMod.getCwdRelativePath("/tmp/pi-paths-cwd/../AGENTS.md", "/tmp/pi-paths-cwd") ?? null,
+        pathsMod.formatPathRelativeToCwdOrAbsolute("/tmp/pi-paths-cwd/sub/file.txt", "/tmp/pi-paths-cwd"),
+        pathsMod.formatPathRelativeToCwdOrAbsolute("/other/file.txt", "/tmp/pi-paths-cwd"),
+      ]),
+      local: ["my-package", "./foo", "file:///tmp/foo", "npm:package", "git://repo", "https://example.com", "github:a/b", "builtin:x"].map((p) => ({ input: p, local: pathsMod.isLocalPath(p) })),
+      linkUrl: [
+        pathsMod.resolveLinkUrl("https://pi.dev/", "/repo") ?? null,
+        pathsMod.resolveLinkUrl("mailto:a@b.c", "/repo") ?? null,
+        pathsMod.resolveLinkUrl("platform_note.md", process.cwd()) ?? null,
+        pathsMod.resolveLinkUrl("missing.md", process.cwd()) ?? null,
+      ],
+    };
+    out.misc = {
+      sanitize: ["a\x00b\x08c\td\ne\rf\x1fg\uFFF9h\uFFFBz", "plain"].map((s) => ({ input: s, output: shell.sanitizeBinaryOutput(s) })),
+    };
+    result = out;
   } else if (probe === "terminal-capabilities") {
     const img = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/terminal-image.js")).href);
     const term = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/terminal.js")).href);
