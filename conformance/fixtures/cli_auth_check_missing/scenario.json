@@ -1,0 +1,11 @@
+{
+  "category": "auth",
+  "args": [
+    "auth",
+    "check",
+    "--provider",
+    "openrouter",
+    "--json"
+  ],
+  "responses": []
+}

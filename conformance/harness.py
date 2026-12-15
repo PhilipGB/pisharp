@@ -330,6 +330,11 @@ def run_multistep_scenario(scenario: dict[str, Any], runner: str, request_delay:
             with open(out_path, "wb") as fo, open(err_path, "wb") as fe:
                 p = subprocess.run(cmd, cwd=str(proj), env=env, stdout=fo, stderr=fe, timeout=scenario.get("timeout", 30), **kw)
             out = {"exit_code": p.returncode, "stdout": out_path.read_text(encoding="utf-8", errors="replace"), "stderr": err_path.read_text(encoding="utf-8", errors="replace"), "requests": server.requests[req_start:], "session_files": {}, "files": {}}
+            if scenario.get("agent_files_snapshot"):
+                out["agent_files"] = {}
+                for rel in scenario["agent_files_snapshot"]:
+                    ap = agent / rel
+                    out["agent_files"][rel] = ap.read_text(encoding="utf-8") if ap.exists() else None
             sessions_dir = agent / "sessions"
             if sessions_dir.exists():
                 for f in sorted(sessions_dir.rglob("*.jsonl")):
@@ -453,6 +458,11 @@ def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: fl
                 "session_files": {},
                 "files": {},
             }
+            if scenario.get("agent_files_snapshot"):
+                out["agent_files"] = {}
+                for rel in scenario["agent_files_snapshot"]:
+                    ap = agent / rel
+                    out["agent_files"][rel] = ap.read_text(encoding="utf-8") if ap.exists() else None
             sessions_dir = agent / "sessions"
             if sessions_dir.exists():
                 for f in sorted(sessions_dir.rglob("*.jsonl")):
@@ -518,6 +528,8 @@ def normalize_run(data: dict[str, Any], scenario: dict[str, Any], tmp: str, proj
         sessions["sessions/" + name] = replace_paths(normalize_records(lines, scenario), tmp, proj, agent)
     norm["session_files"] = sessions
     norm["files"] = {k: v for k, v in data["files"].items()}
+    if "agent_files" in data:
+        norm["agent_files"] = {k: replace_paths(normalize_value(v, scenario), tmp, proj, agent) for k, v in data["agent_files"].items()}
     return norm
 
 

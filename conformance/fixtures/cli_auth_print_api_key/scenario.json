@@ -1,0 +1,13 @@
+{
+  "category": "auth",
+  "args": [
+    "auth",
+    "print-api-key",
+    "--provider",
+    "openai"
+  ],
+  "env": {
+    "OPENAI_API_KEY": "sk-env-key"
+  },
+  "responses": []
+}

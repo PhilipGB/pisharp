@@ -1,0 +1,14 @@
+{
+  "category": "auth",
+  "args": [
+    "auth",
+    "check",
+    "--provider",
+    "openai",
+    "--credentials"
+  ],
+  "env": {
+    "OPENAI_API_KEY": "sk-env-key"
+  },
+  "responses": []
+}

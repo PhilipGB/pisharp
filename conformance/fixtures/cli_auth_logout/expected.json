@@ -1,0 +1,11 @@
+{
+  "agent_files": {
+    "auth.json": "{\n  \"github-copilot\": {\n    \"type\": \"oauth\",\n    \"access\": \"access-token-1\",\n    \"refresh\": \"refresh-token-1\",\n    \"expires\": 9999999999999\n  }\n}"
+  },
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_text": "Removed stored API key for OpenAI. Environment variables and models.json config are unchanged.\n"
+}

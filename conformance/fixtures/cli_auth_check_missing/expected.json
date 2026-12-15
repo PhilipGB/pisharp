@@ -1,0 +1,8 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_text": "{\"status\":\"not_ready\",\"provider\":\"openrouter\",\"reason\":\"credentials_not_configured\"}\n"
+}

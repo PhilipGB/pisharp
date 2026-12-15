@@ -1,0 +1,14 @@
+{
+  "category": "auth",
+  "args": [
+    "auth",
+    "check",
+    "--provider",
+    "openrouter",
+    "--json"
+  ],
+  "env": {
+    "OPENROUTER_API_KEY": "sk-synthetic"
+  },
+  "responses": []
+}

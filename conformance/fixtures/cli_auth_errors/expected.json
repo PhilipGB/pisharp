@@ -1,0 +1,60 @@
+{
+  "steps": [
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: Unknown auth command \"bogus\". Use \"pi auth login\", \"pi auth logout\", \"pi auth print-api-key\", \"pi auth print-bearer-token\", or \"pi auth check\".\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 2,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: Auth checks require --provider <provider> or --model <model>\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unknown option --bogus for \"auth check\".\nUse \"pi --help\" or \"pi auth check --provider <provider> [--json] [--credentials] [--no-refresh]\".\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: Unknown provider \"doesnotexist\". Use --list-models to see available providers.\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unknown provider \"nope\".\nStored credentials: none\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "\"pi auth login <provider> [--api-key] [--no-browser]\" requires an interactive terminal\n",
+      "stdout_text": ""
+    },
+    {
+      "exit_code": 1,
+      "files": {},
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: --min-expiry is only supported by print-bearer-token\n",
+      "stdout_text": ""
+    }
+  ]
+}

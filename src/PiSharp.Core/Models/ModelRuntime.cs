@@ -13,6 +13,7 @@ public sealed class AuthResult
     public string? BaseUrl { get; init; }
     public IReadOnlyDictionary<string, string>? Env { get; init; }
     public string? Source { get; init; }
+    public string? Type { get; init; }
 }
 
 /// <summary>Provider/model catalog with models.json overlays and credential resolution.</summary>
@@ -69,6 +70,9 @@ public sealed class ModelRuntime
     public string AgentDir { get; }
     public string? ModelsError => Config.Error;
 
+    private readonly Dictionary<string, string> _providerNames = new(StringComparer.OrdinalIgnoreCase);
+    public string? AuthJsonError { get; private set; }
+
     private ModelRuntime(string agentDir, ModelConfig config)
     {
         AgentDir = agentDir;
@@ -76,6 +80,21 @@ public sealed class ModelRuntime
         LoadBuiltinCatalog();
         if (config.Error is null) ApplyModelsConfig(config);
     }
+
+    public string? GetProviderName(string provider) =>
+        _providerNames.TryGetValue(provider, out var name) ? name : Config.Providers.TryGetValue(provider, out var pc) && !string.IsNullOrEmpty(pc.Name) ? pc.Name : provider;
+
+    public bool HasProvider(string provider) => _models.Any(m => m.Provider == provider) || Config.Providers.ContainsKey(provider);
+
+    public IReadOnlyList<(string Id, string Name)> ProviderInfos()
+    {
+        var ids = _models.Select(m => m.Provider).Concat(Config.Providers.Keys).Distinct().OrderBy(x => x, StringComparer.Ordinal);
+        return ids.Select(id => (id, GetProviderName(id) ?? id)).ToList();
+    }
+
+    public IReadOnlyList<(string ProviderId, string Type)> ListCredentials() => _configured
+        .Select(kv => (kv.Key, kv.Value.Type ?? "api_key"))
+        .ToList();
 
     public static ModelRuntime Create(string agentDir, string? modelsPath = null, string? authPath = null)
     {
@@ -97,6 +116,7 @@ public sealed class ModelRuntime
         foreach (var (providerId, pnode) in providers)
         {
             if (pnode is not JsonObject po) continue;
+            if (PiJson.Str(po, "name") is { Length: > 0 } pname) _providerNames[providerId] = pname;
             var baseUrl = PiJson.Str(po, "baseUrl");
             var headers = new Dictionary<string, string>();
             if (PiJson.Obj(po, "headers") is { } h)
@@ -249,27 +269,28 @@ public sealed class ModelRuntime
                     {
                         var resolved = ConfigValue.Resolve(keyRaw);
                         if (!string.IsNullOrEmpty(resolved))
-                            _configured[providerId] = new AuthResult { ApiKey = resolved, Env = env, Source = "stored" };
+                            _configured[providerId] = new AuthResult { ApiKey = resolved, Env = env, Source = "stored", Type = "api_key" };
                     }
                     else if (!string.IsNullOrEmpty(keyRaw))
                     {
-                        _configured[providerId] = new AuthResult { ApiKey = keyRaw, Env = env, Source = "stored" };
+                        _configured[providerId] = new AuthResult { ApiKey = keyRaw, Env = env, Source = "stored", Type = "api_key" };
                     }
                 }
                 else if (type == "oauth" && PiJson.Str(cred, "access") is { Length: > 0 } access)
                 {
-                    _configured[providerId] = new AuthResult { ApiKey = access, Env = env, Source = "stored" };
+                    _configured[providerId] = new AuthResult { ApiKey = access, Env = env, Source = "stored", Type = "oauth" };
                 }
             }
         }
-        catch
+        catch (Exception ex)
         {
+            AuthJsonError = $"Failed to read auth.json: {ex.Message}";
             // Invalid auth.json surfaces later through explicit auth commands; lookup treats it as absent.
         }
     }
 
     public void SetRuntimeApiKey(string provider, string apiKey) =>
-        _runtimeKeys[provider] = new AuthResult { ApiKey = apiKey, Source = "runtime" };
+        _runtimeKeys[provider] = new AuthResult { ApiKey = apiKey, Source = "runtime", Type = "api_key" };
 
     public void RemoveRuntimeApiKey(string provider) => _runtimeKeys.Remove(provider);
 
@@ -300,7 +321,7 @@ public sealed class ModelRuntime
             var resolvedKey = stored.ApiKey;
             if (resolvedKey is not null && resolvedKey.StartsWith('!')) resolvedKey = ConfigValue.Resolve(resolvedKey);
             if (!string.IsNullOrEmpty(resolvedKey) || (stored.Headers?.Count ?? 0) > 0)
-                return new AuthResult { ApiKey = resolvedKey, Headers = stored.Headers, Env = stored.Env, Source = "stored" };
+                return new AuthResult { ApiKey = resolvedKey, Headers = stored.Headers, Env = stored.Env, Source = "stored", Type = stored.Type ?? "api_key" };
         }
         if (Config.Providers.TryGetValue(provider, out var pc))
         {
@@ -317,6 +338,7 @@ public sealed class ModelRuntime
                         ApiKey = resolved,
                         Headers = headers,
                         Source = isCommand ? "models_json_command" : "models_json_key",
+                        Type = "api_key",
                     };
                 }
                 if (isCommand)
@@ -326,18 +348,18 @@ public sealed class ModelRuntime
                 }
             }
             if (headers is { Count: > 0 } && !string.IsNullOrEmpty(pc.ApiKey))
-                return new AuthResult { Headers = headers, Source = "models_json_key" };
+                return new AuthResult { Headers = headers, Source = "models_json_key", Type = "api_key" };
         }
         if (_providerEnvVars.TryGetValue(provider, out var envVar))
         {
             var env = Environment.GetEnvironmentVariable(envVar);
-            if (!string.IsNullOrEmpty(env)) return new AuthResult { ApiKey = env, Source = "environment" };
+            if (!string.IsNullOrEmpty(env)) return new AuthResult { ApiKey = env, Source = "environment", Type = "api_key" };
             if (provider == "anthropic")
             {
                 foreach (var alt in new[] { "ANTHROPIC_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN" })
                 {
                     var v = Environment.GetEnvironmentVariable(alt);
-                    if (!string.IsNullOrEmpty(v)) return new AuthResult { ApiKey = v, Source = "environment" };
+                    if (!string.IsNullOrEmpty(v)) return new AuthResult { ApiKey = v, Source = "environment", Type = "api_key" };
                 }
             }
         }
@@ -345,15 +367,15 @@ public sealed class ModelRuntime
         if (provider == "amazon-bedrock" && (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_BEARER_TOKEN_BEDROCK")) ||
             !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID")) ||
             !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_PROFILE"))))
-            return new AuthResult { ApiKey = "ambient", Source = "environment" };
+            return new AuthResult { ApiKey = "ambient", Source = "environment", Type = "api_key" };
         if (provider == "google-vertex" && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS")))
-            return new AuthResult { ApiKey = "ambient", Source = "environment" };
+            return new AuthResult { ApiKey = "ambient", Source = "environment", Type = "api_key" };
         return null;
     }
 
     public AuthResult? GetAuth(ModelInfo model) => GetAuthForProvider(model.Provider);
 
-    public bool IsUsingOAuth(string provider) => false;
+    public bool IsUsingOAuth(string provider) => GetAuthForProvider(provider)?.Type == "oauth";
 }
 
 public static partial class ConfigValueBridge

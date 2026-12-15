@@ -50,6 +50,9 @@ public static class Program
             Environment.SetEnvironmentVariable("PI_SKIP_VERSION_CHECK", "1");
         }
 
+        if (args.Length > 0 && args[0] == "auth")
+            return await AuthMode.RunAsync(args);
+
         var parsed = ArgsParser.Parse(args);
         foreach (var (type, message) in parsed.Diagnostics)
             Console.Error.WriteLine($"{(type == "error" ? "Error" : "Warning")}: {message}");
