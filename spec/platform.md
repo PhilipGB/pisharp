@@ -71,9 +71,33 @@ link URLs/local-path detection, Windows custom shell transports, Git Bash discov
 fallbacks, PowerShell discovery order and errors, Unix shell lookup, and WSL environment/kernel/
 platform cases.
 
-## macOS and Termux {#macos}
+## macOS {#macos} (`PLAT-002`)
 
-macOS Terminal.app/clipboard fallbacks (`PLAT-002`) and Android/Termux clipboard/environment
-detection (`PLAT-004`) remain tracked by their open matrix rows. Terminal capability and image
-protocol handling is specified in `spec/terminal.md#capabilities` (`PLAT-009`); rendering modes
-(`PLAT-010`) remain pending.
+Clipboard reads on macOS use the native clipboard when available, otherwise return null; copy
+uses native `setText` when available, otherwise `pbcopy` (5s timeout, 50 MiB output cap), detaches
+clipboard processes, runs them from `/`, and falls back to OSC 52 (`\x1b]52;c;<base64>\x07`,
+rejected over 100,000 encoded characters) for remote sessions (`SSH_CONNECTION`, `SSH_CLIENT`,
+`MOSH_CONNECTION`, or `PI_CLIPBOARD_OSC52=1`) or when native/command copy fails. A rejected native
+write falls back to the command path. Apple Terminal Shift+Enter normalization (`\r`/`\x1b\r` ->
+`\x1b[13;2u` only in an Apple Terminal session with Shift pressed) is covered by
+`terminal_capabilities_contracts`; Terminal.app behavior otherwise follows the shared terminal
+capability/keyboard helpers.
+
+Probe fixture `clipboard_contracts` covers macOS pbcopy copy with input, failed/remote command
+fallback to OSC 52, oversized OSC 52 rejection, and `PI_CLIPBOARD_OSC52=1` notification alongside
+successful copies; `terminal_capabilities_contracts` covers Terminal input normalization.
+
+## Android/Termux {#termux} (`PLAT-004`)
+
+Termux reports platform `android` (not `linux`) and sets `TERMUX_VERSION`. On Android/read:
+`termux-clipboard-get` is tried first (empty output is a successful null result and stops
+fallback); on Linux `wl-paste` runs when `WAYLAND_DISPLAY` is set and `xclip`/`xsel` run when
+`DISPLAY` is set; native clipboard text is consulted only after command failures. On
+Android/copy: `termux-clipboard-set` receives the text (5s timeout); if it fails with no remote
+session or display, copy fails with
+`Clipboard unavailable: install the Termux:API app and `termux-api` package`. Terminal capability
+detection and keyboard protocol helpers are shared with other platforms (see
+`spec/terminal.md#capabilities`).
+
+Probe fixture `clipboard_contracts` covers Termux clipboard read (present/missing) and write
+(success/failure) branches.

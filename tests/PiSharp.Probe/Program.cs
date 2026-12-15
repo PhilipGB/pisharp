@@ -531,6 +531,136 @@ try
             result = results;
             break;
         }
+        case "clipboard":
+        {
+            var clipBin = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "clipbin"));
+            Directory.CreateDirectory(clipBin);
+            var clipLog = Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), "clip.log"));
+            var oldPath = Environment.GetEnvironmentVariable("PATH") ?? "";
+            Environment.SetEnvironmentVariable("PATH", clipBin + Path.PathSeparator + oldPath);
+            Environment.SetEnvironmentVariable("CLIP_LOG", clipLog);
+            static void MakeExecutable(string path)
+            {
+                if (!OperatingSystem.IsWindows())
+                {
+                    try { File.SetUnixFileMode(path, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute); } catch { }
+                }
+            }
+            List<string> ReadCalls() => File.Exists(clipLog)
+                ? File.ReadAllLines(clipLog).Where(l => l.Length > 0).ToList()
+                : new List<string>();
+            void SetupCommands(Dictionary<string, (string? Output, int Exit, string? Script)> commands)
+            {
+                foreach (var existing in Directory.GetFiles(clipBin)) File.Delete(existing);
+                if (File.Exists(clipLog)) File.Delete(clipLog);
+                foreach (var (name, spec) in commands)
+                {
+                    string script;
+                    if (spec.Script is not null) script = spec.Script;
+                    else
+                    {
+                        var outputLine = string.IsNullOrEmpty(spec.Output)
+                            ? ""
+                            : $"printf '%s' '{spec.Output.Replace("'", "'\\''")}'\n";
+                        script = "#!/bin/sh\n" +
+                                 "in=$(cat)\n" +
+                                 "printf '%s %s|%s\\n' '" + name + "' \"$*\" \"$in\" >> \"$CLIP_LOG\"\n" +
+                                 outputLine +
+                                 "exit " + spec.Exit + "\n";
+                    }
+                    var file = Path.Combine(clipBin, name);
+                    File.WriteAllText(file, script, new UTF8Encoding(false));
+                    MakeExecutable(file);
+                }
+            }
+            var casesOut = new JsonArray();
+            async Task RunClipCase(
+                string name, string platform, Dictionary<string, string?> env,
+                Dictionary<string, (string? Output, int Exit, string? Script)> commands,
+                bool copy, string? text = null)
+            {
+                SetupCommands(commands);
+                var osc = new List<string>();
+                JsonNode? resultVal;
+                try
+                {
+                    if (!copy)
+                    {
+                        var value = await Clipboard.ReadClipboardTextAsync(platform, env);
+                        resultVal = value;
+                    }
+                    else
+                    {
+                        await Clipboard.CopyToClipboardAsync(text ?? "", platform, env, null, s => osc.Add(s));
+                        resultVal = "ok";
+                    }
+                }
+                catch (Exception ex)
+                {
+                    resultVal = new JsonObject { ["error"] = ex.Message };
+                }
+                casesOut.Add(new JsonObject
+                {
+                    ["name"] = name,
+                    ["result"] = resultVal?.DeepClone(),
+                    ["osc52"] = new JsonArray(osc.Select(x => (JsonNode?)x).ToArray()),
+                    ["calls"] = new JsonArray(ReadCalls().Select(x => (JsonNode?)x).ToArray()),
+                });
+            }
+            await RunClipCase("read_wayland", "linux", new() { ["WAYLAND_DISPLAY"] = "wayland-0", ["DISPLAY"] = ":0" },
+                new() { ["wl-paste"] = ("wayland text", 0, null) }, false);
+            await RunClipCase("read_wayland_empty", "linux", new() { ["WAYLAND_DISPLAY"] = "wayland-0", ["DISPLAY"] = ":0" },
+                new() { ["wl-paste"] = ("", 0, null), ["xclip"] = ("stale", 0, null) }, false);
+            await RunClipCase("read_x11_fallback", "linux", new() { ["DISPLAY"] = ":0" },
+                new() { ["xclip"] = (null, 1, null), ["xsel"] = ("X11 text", 0, null) }, false);
+            await RunClipCase("read_missing", "linux", new(), new(), false);
+            await RunClipCase("read_termux", "android", new() { ["TERMUX_VERSION"] = "0.119" },
+                new() { ["termux-clipboard-get"] = ("term", 0, null) }, false);
+            await RunClipCase("read_termux_missing", "android", new() { ["TERMUX_VERSION"] = "0.119" }, new(), false);
+            await RunClipCase("copy_darwin_pbcopy", "darwin", new(), new() { ["pbcopy"] = (null, 0, null) }, true, "hello");
+            await RunClipCase("copy_win_clip", "win32", new(), new() { ["clip"] = (null, 0, null) }, true, "hello");
+            await RunClipCase("copy_linux_xclip", "linux", new() { ["DISPLAY"] = ":0" }, new() { ["xclip"] = (null, 0, null) }, true, "hello");
+            await RunClipCase("copy_linux_wl_fallback", "linux", new() { ["WAYLAND_DISPLAY"] = "wayland-0", ["DISPLAY"] = ":0" },
+                new() { ["wl-copy"] = (null, 1, null), ["xclip"] = (null, 1, null), ["xsel"] = (null, 0, null) }, true, "hello");
+            await RunClipCase("copy_termux", "android", new() { ["TERMUX_VERSION"] = "0.119" }, new() { ["termux-clipboard-set"] = (null, 0, null) }, true, "hello");
+            await RunClipCase("copy_termux_fail", "android", new() { ["TERMUX_VERSION"] = "0.119" }, new(), true, "hello");
+            await RunClipCase("copy_wayland_fail", "linux", new() { ["WAYLAND_DISPLAY"] = "wayland-0", ["DISPLAY"] = ":0" },
+                new() { ["wl-copy"] = (null, 1, null), ["xclip"] = (null, 1, null), ["xsel"] = (null, 1, null) }, true, "hello");
+            await RunClipCase("copy_x11_fail", "linux", new() { ["DISPLAY"] = ":0" },
+                new() { ["xclip"] = (null, 1, null), ["xsel"] = (null, 1, null) }, true, "hello");
+            await RunClipCase("copy_headless_osc52", "linux", new(), new(), true, "hello");
+            await RunClipCase("copy_remote_osc52", "darwin", new() { ["SSH_CONNECTION"] = "client server" }, new() { ["pbcopy"] = (null, 0, null) }, true, "hello");
+            await RunClipCase("copy_pi_osc52", "linux", new() { ["DISPLAY"] = ":0", ["PI_CLIPBOARD_OSC52"] = "1" }, new() { ["xclip"] = (null, 0, null) }, true, "hello");
+            await RunClipCase("copy_oversized_remote", "darwin", new() { ["SSH_CONNECTION"] = "client server" }, new(), true, new string('x', 80000));
+            await RunClipCase("copy_wsl_wt_osc52", "linux", new() { ["WSL_DISTRO_NAME"] = "Ubuntu", ["WT_SESSION"] = "session" }, new(), true, "hello");
+            const string wslWslpathNormal =
+                "#!/bin/sh\n" +
+                "content=$(cat \"$2\")\n" +
+                "printf 'wslpath|%s\\n' \"$content\" >> \"$CLIP_LOG\"\n" +
+                "printf '%s\\n' '\\\\wsl.localhost\\Ubuntu\\tmp\\clip.txt'\n";
+            const string wslPowershellNormal =
+                "#!/bin/sh\n" +
+                "printf 'powershell.exe|%s\\n' \"$3\" >> \"$CLIP_LOG\"\n";
+            await RunClipCase("copy_wsl_powershell", "linux", new() { ["WSL_DISTRO_NAME"] = "Ubuntu" },
+                new() { ["wslpath"] = (null, 0, wslWslpathNormal), ["powershell.exe"] = (null, 0, wslPowershellNormal) }, true, "héllo");
+            const string wslWslpathSize =
+                "#!/bin/sh\n" +
+                "size=$(wc -c < \"$2\")\n" +
+                "printf 'wslpath|%s\\n' \"$size\" >> \"$CLIP_LOG\"\n" +
+                "printf '%s\\n' '\\\\wsl.localhost\\Ubuntu\\tmp\\clip.txt'\n";
+            const string wslPowershellSize =
+                "#!/bin/sh\n" +
+                "printf 'powershell.exe|%s\\n' \"$3\" >> \"$CLIP_LOG\"\n";
+            await RunClipCase("copy_wsl_wt_oversized", "linux", new() { ["WSL_DISTRO_NAME"] = "Ubuntu", ["WT_SESSION"] = "session" },
+                new() { ["wslpath"] = (null, 0, wslWslpathSize), ["powershell.exe"] = (null, 0, wslPowershellSize) }, true, new string('x', 80000));
+            await RunClipCase("copy_wsl_interop_fail", "linux", new() { ["WSL_DISTRO_NAME"] = "Ubuntu" }, new(), true, "hello");
+            await RunClipCase("copy_wsl_wayland", "linux", new() { ["WSL_DISTRO_NAME"] = "Ubuntu", ["WAYLAND_DISPLAY"] = "wayland-0" },
+                new() { ["wl-copy"] = (null, 0, null) }, true, "hello");
+            Environment.SetEnvironmentVariable("PATH", oldPath);
+            Environment.SetEnvironmentVariable("CLIP_LOG", null);
+            result = new JsonObject { ["cases"] = casesOut };
+            break;
+        }
         case "platform-utils":
         {
             static JsonObject Attempt(Func<JsonObject> fn)

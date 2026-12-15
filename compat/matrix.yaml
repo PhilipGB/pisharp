@@ -22,7 +22,8 @@ rows:
     source: packages/coding-agent/src/utils/clipboard.ts, packages/coding-agent/src/modes/interactive/
     spec: spec/platform.md#macos
     tests: conformance/tests/test_platform.py
-    status: Open
+    evidence: ['conformance/fixtures/clipboard_contracts', 'conformance/fixtures/terminal_capabilities_contracts']
+    status: Verified
   - id: PLAT-003
     title: 'Native Windows resolution, Git Bash lookup, WSL detection, path normalization'
     package: coding-agent
@@ -37,7 +38,8 @@ rows:
     source: packages/coding-agent/src/utils/clipboard.ts, docs/termux.md
     spec: spec/platform.md#termux
     tests: conformance/tests/test_platform.py
-    status: Open
+    evidence: ['conformance/fixtures/clipboard_contracts', 'conformance/fixtures/terminal_capabilities_contracts']
+    status: Verified
   - id: PLAT-005
     title: 'Bash shell resolution and command transport (argv/stdin/env), process-tree kill'
     package: coding-agent

@@ -58,6 +58,103 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "clipboard") {
+    const { createRequire, syncBuiltinESMExports } = await import("node:module");
+    const require = createRequire(import.meta.url);
+    const fsMod = require("node:fs");
+    const osMod = require("node:os");
+    const { shell: _sh } = { shell: null };
+    const origPlatform = osMod.platform;
+    let currentPlatform = "linux";
+    osMod.platform = () => currentPlatform;
+    syncBuiltinESMExports();
+    const clip = await load("utils/clipboard.js");
+    const os = await import("node:os");
+    const path = await import("node:path");
+    const binDir = path.resolve(process.cwd(), "clipbin");
+    fsMod.mkdirSync(binDir, { recursive: true });
+    const logFile = path.resolve(process.cwd(), "clip.log");
+    const oldPath = process.env.PATH ?? "";
+    process.env.PATH = `${binDir}:${oldPath}`;
+    process.env.CLIP_LOG = logFile;
+    const origWrite = process.stdout.write;
+    let oscWrites = [];
+    process.stdout.write = ((chunk, ...rest) => {
+      const text = typeof chunk === "string" ? chunk : Buffer.from(chunk).toString("utf8");
+      if (text.startsWith("\x1b]52;c;")) { oscWrites.push(text); return true; }
+      return origWrite.call(process.stdout, chunk, ...rest);
+    });
+    const envKeys = ["SSH_CONNECTION", "SSH_CLIENT", "MOSH_CONNECTION", "WAYLAND_DISPLAY", "DISPLAY", "TERMUX_VERSION", "WT_SESSION", "WSL_DISTRO_NAME", "WSL_INTEROP", "WSLENV", "PI_CLIPBOARD_OSC52"];
+    const withEnv = async (overrides, fn) => {
+      const saved = {};
+      for (const key of envKeys) { saved[key] = process.env[key]; delete process.env[key]; }
+      try {
+        for (const [k, v] of Object.entries(overrides ?? {})) {
+          if (v === undefined || v === null) delete process.env[k]; else process.env[k] = v;
+        }
+        return await fn();
+      } finally {
+        for (const key of envKeys) { if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key]; }
+      }
+    };
+    const setupCommands = (commands) => {
+      for (const entry of fsMod.readdirSync(binDir)) fsMod.unlinkSync(path.join(binDir, entry));
+      if (fsMod.existsSync(logFile)) fsMod.unlinkSync(logFile);
+      for (const [name, spec] of Object.entries(commands ?? {})) {
+        const script = spec.script ?? `#!/bin/sh\nin=$(cat)\nprintf '%s %s|%s\\n' '${name}' "$*" "$in" >> "$CLIP_LOG"\n${spec.output ? `printf '%s' '${String(spec.output).replaceAll("'", "'\\''")}'\n` : ""}exit ${spec.exit ?? 0}\n`;
+        const file = path.join(binDir, name);
+        fsMod.writeFileSync(file, script, { mode: 0o755 });
+        fsMod.chmodSync(file, 0o755);
+      }
+    };
+    const readCalls = () => fsMod.existsSync(logFile) ? fsMod.readFileSync(logFile, "utf8").split("\n").filter((l) => l.length > 0) : [];
+    const runCase = async (name, platform, env, commands, op, text) => {
+      currentPlatform = platform;
+      oscWrites = [];
+      return await withEnv(env, async () => {
+        setupCommands(commands);
+        try {
+          const output = op === "read" ? await clip.readClipboardText() : (await clip.copyToClipboard(text), "ok");
+          return { name, result: output, osc52: oscWrites, calls: readCalls() };
+        } catch (error) {
+          return { name, result: { error: error instanceof Error ? error.message : String(error) }, osc52: oscWrites, calls: readCalls() };
+        }
+      });
+    };
+    const out = [];
+    out.push(await runCase("read_wayland", "linux", { WAYLAND_DISPLAY: "wayland-0", DISPLAY: ":0" }, { "wl-paste": { output: "wayland text" } }, "read"));
+    out.push(await runCase("read_wayland_empty", "linux", { WAYLAND_DISPLAY: "wayland-0", DISPLAY: ":0" }, { "wl-paste": { output: "" }, "xclip": { output: "stale" } }, "read"));
+    out.push(await runCase("read_x11_fallback", "linux", { DISPLAY: ":0" }, { "xclip": { exit: 1 }, "xsel": { output: "X11 text" } }, "read"));
+    out.push(await runCase("read_missing", "linux", {}, {}, "read"));
+    out.push(await runCase("read_termux", "android", { TERMUX_VERSION: "0.119" }, { "termux-clipboard-get": { output: "term" } }, "read"));
+    out.push(await runCase("read_termux_missing", "android", { TERMUX_VERSION: "0.119" }, {}, "read"));
+    out.push(await runCase("copy_darwin_pbcopy", "darwin", {}, { "pbcopy": {} }, "copy", "hello"));
+    out.push(await runCase("copy_win_clip", "win32", {}, { "clip": {} }, "copy", "hello"));
+    out.push(await runCase("copy_linux_xclip", "linux", { DISPLAY: ":0" }, { "xclip": {} }, "copy", "hello"));
+    out.push(await runCase("copy_linux_wl_fallback", "linux", { WAYLAND_DISPLAY: "wayland-0", DISPLAY: ":0" }, { "wl-copy": { exit: 1 }, "xclip": { exit: 1 }, "xsel": {} }, "copy", "hello"));
+    out.push(await runCase("copy_termux", "android", { TERMUX_VERSION: "0.119" }, { "termux-clipboard-set": {} }, "copy", "hello"));
+    out.push(await runCase("copy_termux_fail", "android", { TERMUX_VERSION: "0.119" }, {}, "copy", "hello"));
+    out.push(await runCase("copy_wayland_fail", "linux", { WAYLAND_DISPLAY: "wayland-0", DISPLAY: ":0" }, { "wl-copy": { exit: 1 }, "xclip": { exit: 1 }, "xsel": { exit: 1 } }, "copy", "hello"));
+    out.push(await runCase("copy_x11_fail", "linux", { DISPLAY: ":0" }, { "xclip": { exit: 1 }, "xsel": { exit: 1 } }, "copy", "hello"));
+    out.push(await runCase("copy_headless_osc52", "linux", {}, {}, "copy", "hello"));
+    out.push(await runCase("copy_remote_osc52", "darwin", { SSH_CONNECTION: "client server" }, { "pbcopy": {} }, "copy", "hello"));
+    out.push(await runCase("copy_pi_osc52", "linux", { DISPLAY: ":0", PI_CLIPBOARD_OSC52: "1" }, { "xclip": {} }, "copy", "hello"));
+    out.push(await runCase("copy_oversized_remote", "darwin", { SSH_CONNECTION: "client server" }, {}, "copy", "x".repeat(80_000)));
+    out.push(await runCase("copy_wsl_wt_osc52", "linux", { WSL_DISTRO_NAME: "Ubuntu", WT_SESSION: "session" }, {}, "copy", "hello"));
+    const wslWslpathNormal = `#!/bin/sh\ncontent=$(cat "$2")\nprintf 'wslpath|%s\\n' "$content" >> "$CLIP_LOG"\nprintf '%s\\n' '\\\\wsl.localhost\\Ubuntu\\tmp\\clip.txt'\n`;
+    const wslPowershellNormal = `#!/bin/sh\nprintf 'powershell.exe|%s\\n' "$3" >> "$CLIP_LOG"\n`;
+    out.push(await runCase("copy_wsl_powershell", "linux", { WSL_DISTRO_NAME: "Ubuntu" }, { "wslpath": { script: wslWslpathNormal }, "powershell.exe": { script: wslPowershellNormal } }, "copy", "héllo"));
+    const wslWslpathSize = `#!/bin/sh\nsize=$(wc -c < "$2")\nprintf 'wslpath|%s\\n' "$size" >> "$CLIP_LOG"\nprintf '%s\\n' '\\\\wsl.localhost\\Ubuntu\\tmp\\clip.txt'\n`;
+    const wslPowershellSize = `#!/bin/sh\nprintf 'powershell.exe|%s\\n' "$3" >> "$CLIP_LOG"\n`;
+    out.push(await runCase("copy_wsl_wt_oversized", "linux", { WSL_DISTRO_NAME: "Ubuntu", WT_SESSION: "session" }, { "wslpath": { script: wslWslpathSize }, "powershell.exe": { script: wslPowershellSize } }, "copy", "x".repeat(80_000)));
+    out.push(await runCase("copy_wsl_interop_fail", "linux", { WSL_DISTRO_NAME: "Ubuntu" }, {}, "copy", "hello"));
+    out.push(await runCase("copy_wsl_wayland", "linux", { WSL_DISTRO_NAME: "Ubuntu", WAYLAND_DISPLAY: "wayland-0" }, { "wl-copy": {} }, "copy", "hello"));
+    process.stdout.write = origWrite;
+    osMod.platform = origPlatform;
+    syncBuiltinESMExports();
+    process.env.PATH = oldPath;
+    delete process.env.CLIP_LOG;
+    result = { cases: out };
   } else if (probe === "platform-utils") {
     const { createRequire, syncBuiltinESMExports } = await import("node:module");
     const require = createRequire(import.meta.url);
