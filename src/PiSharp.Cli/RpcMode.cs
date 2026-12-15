@@ -164,6 +164,12 @@ public sealed class RpcServer
         var reader = new StreamReader(Console.OpenStandardInput(), new UTF8Encoding(false));
         var buffer = new StringBuilder();
         var charBuf = new char[8192];
+        var pendingTasks = new List<Task>();
+        void Launch(string line)
+        {
+            var t = HandleLineAsync(line);
+            lock (pendingTasks) pendingTasks.Add(t);
+        }
         while (true)
         {
             int n;
@@ -175,7 +181,7 @@ public sealed class RpcServer
                 {
                     var line = buffer.ToString();
                     if (line.EndsWith('\r')) line = line[..^1];
-                    await HandleLineAsync(line);
+                    Launch(line);
                 }
                 break;
             }
@@ -193,11 +199,18 @@ public sealed class RpcServer
                 var line = buffer.ToString();
                 buffer.Clear();
                 if (line.EndsWith('\r')) line = line[..^1];
-                await HandleLineAsync(line);
+                Launch(line);
                 pos = nl + 1;
             }
         }
-        // EOF: wait for active prompt/run tasks to finish before exit.
+        // EOF: wait for launched command handlers and active prompt/run tasks to finish before exit.
+        while (true)
+        {
+            Task[] arr;
+            lock (pendingTasks) arr = pendingTasks.Where(t => !t.IsCompleted).ToArray();
+            if (arr.Length == 0) break;
+            try { await Task.WhenAll(arr); } catch { }
+        }
         while (_session.IsStreaming || _activeCommands > 0) await Task.Delay(10);
         return 0;
     }
@@ -372,8 +385,11 @@ public sealed class RpcServer
                 _session.AutoRetryEnabled = PiJson.Bool(command, "enabled") ?? true;
                 return Success(command, "set_auto_retry");
             case "abort_retry":
+                _session.AbortRetry();
+                await _session.WaitForRetryAbortAsync();
                 return Success(command, "abort_retry");
             case "abort_bash":
+                _session.AbortBash();
                 return Success(command, "abort_bash");
             case "get_session_stats":
                 return Success(command, "get_session_stats", _session.GetSessionStats());
@@ -581,46 +597,7 @@ public sealed class RpcServer
         var bashCommand = PiJson.Str(command, "command") ?? "";
         var exclude = PiJson.Bool(command, "excludeFromContext") ?? false;
         var id = command.TryGetPropertyValue("id", out var idNode) && idNode is not null ? PiJson.Str(command, "id") : null;
-        var tool = new BashTool();
-        var ctx = new ToolContext { Cwd = _session.Cwd, Session = _session.SessionManager, Model = _session.Model, ThinkingLevel = _session.ThinkingLevel };
-        var result = await tool.ExecuteAsync("rpc-bash", new JsonObject { ["command"] = bashCommand }, ctx, async partial =>
-        {
-            if (partial["content"] is JsonArray arr && arr.Count > 0 && PiJson.Str(arr[0] as JsonObject ?? new JsonObject(), "text") is { Length: > 0 } text)
-            {
-                var upd = new JsonObject { ["type"] = "bash_execution_update" };
-                if (id is not null) upd["id"] = id;
-                upd["delta"] = text;
-                WriteRecord(upd);
-            }
-            await Task.CompletedTask;
-        }, CancellationToken.None);
-        var structured = result.StructuredContent as JsonObject;
-        var output = PiJson.Str(structured, "output") ?? PiJson.Str(result.Content[0] as JsonObject ?? new JsonObject(), "text") ?? "";
-        var exitCode = (int)(PiJson.Long(structured, "exit_code") ?? 0);
-        var truncated = PiJson.Bool(structured, "truncated") ?? false;
-        var data = new JsonObject
-        {
-            ["output"] = output,
-            ["exitCode"] = exitCode,
-            ["cancelled"] = false,
-            ["truncated"] = truncated,
-        };
-        if (structured?["full_output_path"] is { } fop) data["fullOutputPath"] = fop.DeepClone();
-        if (structured?["full_output_error"] is { } foe) data["fullOutputError"] = foe.DeepClone();
-        var bashMessage = new JsonObject
-        {
-            ["role"] = "bashExecution",
-            ["command"] = bashCommand,
-            ["output"] = output,
-            ["exitCode"] = exitCode,
-            ["cancelled"] = false,
-            ["truncated"] = truncated,
-            ["timestamp"] = PiJson.NowMs(),
-        };
-        if (exclude) bashMessage["excludeFromContext"] = true;
-        if (data["fullOutputPath"] is not null) bashMessage["fullOutputPath"] = data["fullOutputPath"]!.DeepClone();
-        if (data["fullOutputError"] is not null) bashMessage["fullOutputError"] = data["fullOutputError"]!.DeepClone();
-        _session.SessionManager.AppendMessage(bashMessage);
+        var data = await _session.ExecuteBashAsync(bashCommand, exclude, id);
         return Success(command, "bash", data);
     }
 }

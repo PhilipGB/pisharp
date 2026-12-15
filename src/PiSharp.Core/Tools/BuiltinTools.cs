@@ -679,7 +679,7 @@ internal static class ShellTool
         return null;
     }
 
-    private static Dictionary<string, string> BuildEnv(ToolContext ctx, string toolName)
+    internal static Dictionary<string, string> BuildEnv(ToolContext ctx, string toolName)
     {
         var env = new Dictionary<string, string>();
         foreach (System.Collections.DictionaryEntry entry in Environment.GetEnvironmentVariables())

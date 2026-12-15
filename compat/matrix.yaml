@@ -154,6 +154,7 @@ rows:
     source: packages/coding-agent/src/modes/rpc/rpc-mode.ts, packages/coding-agent/src/modes/rpc/rpc-types.ts, packages/coding-agent/src/modes/rpc/jsonl.ts
     spec: spec/rpc.md
     tests: conformance/fixtures/rpc_basic
+    evidence: ['conformance/fixtures/rpc_basic', 'conformance/fixtures/rpc_compact', 'conformance/fixtures/rpc_session_ops', 'conformance/fixtures/rpc_bash_cases', 'conformance/fixtures/rpc_bash_abort', 'conformance/fixtures/rpc_retry_abort']
     evidence: ['conformance/fixtures/rpc_basic']
     status: Verified
   - id: CLI-010

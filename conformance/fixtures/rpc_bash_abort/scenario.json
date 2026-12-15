@@ -1,0 +1,52 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "b1",
+        "type": "bash",
+        "command": "echo started; sleep 5; echo done"
+      },
+      "until": {
+        "type": "bash_execution_update",
+        "delta": "started\n"
+      }
+    },
+    {
+      "send": {
+        "id": "a1",
+        "type": "abort_bash"
+      },
+      "until": {
+        "type": "response",
+        "id": "a1"
+      }
+    },
+    {
+      "until": {
+        "type": "response",
+        "id": "b1"
+      }
+    },
+    {
+      "send": {
+        "id": "m1",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "m1"
+      }
+    }
+  ]
+}

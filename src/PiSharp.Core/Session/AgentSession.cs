@@ -10,7 +10,7 @@ using PiSharp.Core.Tools;
 
 namespace PiSharp.Core.Session;
 
-public sealed class AgentSessionOptions
+public sealed partial class AgentSessionOptions
 {
     public required string Cwd { get; init; }
     public required string AgentDir { get; init; }
@@ -29,7 +29,7 @@ public sealed class AgentSessionOptions
     public string FollowUpMode { get; set; } = "one-at-a-time";
 }
 
-public sealed class AgentSession
+public sealed partial class AgentSession
 {
     public string Cwd { get; }
     public string AgentDir { get; }
@@ -64,6 +64,8 @@ public sealed class AgentSession
     private JsonObject? _lastAssistantMessage;
     private string? _lastAssistantEntryId;
     private bool _overflowRecoveryAttempted;
+    private CancellationTokenSource? _retryDelayCts;
+    private TaskCompletionSource? _retryDelayDone;
 
     public AgentSession(AgentSessionOptions options)
     {
@@ -357,12 +359,23 @@ public sealed class AgentSession
                             ["errorMessage"] = PiJson.Str(assistantFinal, "errorMessage") ?? "Unknown error",
                         });
                         OmitRecoveryAttempt(assistantFinal);
-                        try { await Task.Delay(delay, _runCts.Token); }
+                        _retryDelayCts = CancellationTokenSource.CreateLinkedTokenSource(_runCts.Token);
+                        var retryDone = new TaskCompletionSource();
+                        _retryDelayDone = retryDone;
+                        try { await Task.Delay(delay, _retryDelayCts.Token); }
                         catch (OperationCanceledException)
                         {
                             Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = false, ["attempt"] = _retryAttempt, ["finalError"] = "Retry cancelled" });
                             _retryAttempt = 0;
+                            retryDone.TrySetResult();
                             break;
+                        }
+                        finally
+                        {
+                            _retryDelayCts.Dispose();
+                            _retryDelayCts = null;
+                            retryDone.TrySetResult();
+                            if (ReferenceEquals(_retryDelayDone, retryDone)) _retryDelayDone = null;
                         }
                         // Rebuild canonical context (omitted failed attempt is not replayed).
                         _transcript.Clear();
@@ -466,6 +479,7 @@ public sealed class AgentSession
             }
             if (!agentEndEmitted)
                 Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+            FlushPendingBashMessages();
             Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
         }
         catch (Exception ex)
@@ -806,6 +820,89 @@ public sealed class AgentSession
         if (role is "system" or "user" or "assistant" or "toolResult" or "custom" or "bashExecution")
             return SessionManager.AppendMessage(message);
         return null;
+    }
+
+    public void RefreshContext()
+    {
+        _transcript.Clear();
+        _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+        _transcriptInitialized = true;
+    }
+
+    public void AbortRetry()
+    {
+        _retryDelayCts?.Cancel();
+    }
+
+    public async Task WaitForRetryAbortAsync()
+    {
+        var done = _retryDelayDone;
+        if (done is not null) await done.Task;
+    }
+
+    public void AbortBash()
+    {
+        foreach (var cts in _bashAbortControllers.ToList())
+        {
+            try { cts.Cancel(); } catch { }
+        }
+    }
+
+    public async Task<JsonObject> ExecuteBashAsync(string command, bool excludeFromContext, string? id, CancellationToken externalCt = default)
+    {
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(externalCt);
+        _bashAbortControllers.Add(cts);
+        try
+        {
+            var prefix = Settings["shellCommandPrefix"] is JsonValue pv && pv.TryGetValue<string>(out var ps) ? ps : null;
+            var shellPath = Settings["shellPath"] is JsonValue sv && sv.TryGetValue<string>(out var ss) ? ss : null;
+            var resolvedCommand = !string.IsNullOrEmpty(prefix) ? $"{prefix}\n{command}" : command;
+            var ctx = new ToolContext { Cwd = Cwd, Session = SessionManager, Model = Model, ThinkingLevel = ThinkingLevel };
+            var env = ShellTool.BuildEnv(ctx, "bash");
+            var result = await BashExecutor.ExecuteAsync(resolvedCommand, Cwd, env, delta =>
+            {
+                var ev = new JsonObject { ["type"] = "bash_execution_update" };
+                if (id is not null) ev["id"] = id;
+                ev["delta"] = delta;
+                Emit(ev);
+            }, cts.Token, shellPath);
+            var data = result.ToJson();
+            var bashMessage = new JsonObject
+            {
+                ["role"] = "bashExecution",
+                ["command"] = command,
+                ["output"] = result.Output,
+            };
+            if (result.ExitCode is not null) bashMessage["exitCode"] = result.ExitCode.Value;
+            bashMessage["cancelled"] = result.Cancelled;
+            bashMessage["truncated"] = result.Truncated;
+            if (result.FullOutputPath is not null) bashMessage["fullOutputPath"] = result.FullOutputPath;
+            if (result.FullOutputError is not null) bashMessage["fullOutputError"] = result.FullOutputError;
+            bashMessage["timestamp"] = PiJson.NowMs();
+            if (excludeFromContext) bashMessage["excludeFromContext"] = true;
+            if (IsStreaming) _pendingBashMessages.Add(bashMessage);
+            else
+            {
+                SessionManager.AppendMessage(bashMessage);
+                RefreshContext();
+            }
+            return data;
+        }
+        finally
+        {
+            _bashAbortControllers.Remove(cts);
+        }
+    }
+
+    private readonly HashSet<CancellationTokenSource> _bashAbortControllers = new();
+    private readonly List<JsonObject> _pendingBashMessages = new();
+
+    private void FlushPendingBashMessages()
+    {
+        if (_pendingBashMessages.Count == 0) return;
+        foreach (var msg in _pendingBashMessages) SessionManager.AppendMessage(msg);
+        _pendingBashMessages.Clear();
+        RefreshContext();
     }
 
     private string ExpandSkillCommand(string text)

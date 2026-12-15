@@ -33,22 +33,21 @@
   Pi events/session persistence/retries/parallel tools, built-in read/write/edit/bash/grep/find/ls
   tools, JSONL session tree/migration/lifecycle, JSON/print/RPC basic modes, MAF `AIAgent` and
   `IChatClient` adapters, architecture tests.
-- Verified conformance fixtures (82): basic/print/json modes, CLI/help/version/list-models/stdin/
+- Verified conformance fixtures (85): basic/print/json modes, CLI/help/version/list-models/stdin/
   @files/errors, OpenAI streaming/reasoning/usage/errors/retries/multi-tools/unknown-tool/length,
   Anthropic basic/tool-use/thinking/cache/errors, read/edit/fuzzy/errors/bash/grep/find/ls tools,
   session persistence/migration/lifecycle, RPC basic command set plus manual compaction and
   clone/new_session/switch_session ops, threshold/pre-prompt/overflow auto-compaction, config
   resources/trust/prompts/skills, auth CLI check/print/logout/errors, OpenAI Responses basic/tools/reasoning/errors, Google Generative AI basic/thinking/tools/errors,
   Pi Messages basic/tools/errors, Mistral basic/tools/errors, session CLI flows/conflicts/dir, tool read/search/bash-edit edge cases, models.json extended/command auth and model
-  resolution/defaults.
-- Matrix: 36/130 rows Verified with fixture evidence; 94 Open.
+  resolution/defaults, RPC bash/abort/retry abort/concurrent dispatch.
+- Matrix: 37/130 rows Verified with fixture evidence; 93 Open.
 
 ## Outstanding work
 
 - Finish Phase 1 artifacts: expand specs for every matrix link (currently only README, cli, events,
   messages, session, tools) with normative statements linked to fixtures; complete matrix statuses.
-- RPC remaining commands (fork success, export_html, abort/retry/bash abort), extension UI
-  subprotocol.
+- RPC export_html command and extension UI subprotocol; fork success fixture.
 - CLI session resume/fork/list/export HTML/JSONL and session lifecycle edge cases.
 - Branch summaries and extension compaction hooks (auto-compaction threshold/overflow done).
 - Config/resources remaining: themes/keybindings, virtual models, full skill ignore/validation
