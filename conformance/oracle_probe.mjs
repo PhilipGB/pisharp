@@ -58,6 +58,53 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "session-cwd") {
+    const cwdMod = await load("core/session-cwd.js");
+    const { SessionManager } = await load("core/session-manager.js");
+    const attempt = (fn) => {
+      try { return fn(); }
+      catch (error) {
+        return {
+          errorName: error?.name ?? "Error",
+          message: error?.message ?? String(error),
+          ...(error?.issue ? { issue: error.issue } : {}),
+        };
+      }
+    };
+    const out = {};
+    for (const c of input.cases ?? []) {
+      let item;
+      if (c.op === "issue" || c.op === "assert") {
+        let sm;
+        if (c.sessionFile) {
+          sm = SessionManager.open(resolve(process.cwd(), c.sessionFile));
+        } else {
+          sm = SessionManager.inMemory(resolve(process.cwd(), c.memoryCwd ?? "."), undefined, []);
+        }
+        const fallback = resolve(process.cwd(), c.fallbackCwd ?? ".");
+        if (c.op === "issue") {
+          item = attempt(() => {
+            const issue = cwdMod.getMissingSessionCwdIssue(sm, fallback);
+            return { issue: issue ?? null };
+          });
+        } else {
+          item = attempt(() => {
+            cwdMod.assertSessionCwdExists(sm, fallback);
+            return { ok: true };
+          });
+        }
+      } else if (c.op === "formatError") {
+        item = attempt(() => ({ value: cwdMod.formatMissingSessionCwdError(c.issue) }));
+      } else if (c.op === "formatPrompt") {
+        item = attempt(() => ({ value: cwdMod.formatMissingSessionCwdPrompt(c.issue) }));
+      } else if (c.op === "options") {
+        item = attempt(() => ({ value: cwdMod.getMissingSessionCwdOptions(c.issue) }));
+      } else {
+        throw new Error(`unknown session-cwd op: ${c.op}`);
+      }
+      out[c.name] = item;
+    }
+    result = out;
   } else if (probe === "branch-summarization") {
     const bm = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/coding-agent/dist/core/compaction/branch-summarization.js")).href);
     const { SessionManager } = await load("core/session-manager.js");

@@ -690,10 +690,10 @@ rows:
     title: 'Session naming, deletion, missing-cwd handling and migration'
     package: coding-agent
     source: packages/coding-agent/src/core/session-cwd.ts, packages/coding-agent/src/migrations.ts
-    spec: spec/session.md#lifecycle
+    spec: spec/session.md#missing-cwd
     tests: conformance/tests/test_sessions.py
-    evidence: ['conformance/fixtures/session_missing_cwd', 'conformance/fixtures/session_lifecycle', 'conformance/fixtures/session_migration', 'conformance/fixtures/migrations_auth_sessions', 'conformance/fixtures/migrations_commands_tools_keybindings']
-    status: Open
+    evidence: ['conformance/fixtures/session_cwd_contracts', 'conformance/fixtures/session_missing_cwd', 'conformance/fixtures/session_lifecycle', 'conformance/fixtures/session_migration', 'conformance/fixtures/migrations_auth_sessions', 'conformance/fixtures/migrations_commands_tools_keybindings']
+    status: Verified
   - id: SESS-008
     title: 'Session statistics (messages, tool calls, tokens, cost, context usage)'
     package: coding-agent

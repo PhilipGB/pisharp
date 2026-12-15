@@ -63,7 +63,16 @@ public static class Program
             Console.Error.WriteLine($"{(type == "error" ? "Error" : "Warning")}: {message}");
         if (parsed.Diagnostics.Any(d => d.Type == "error")) return 1;
 
-        var cwd = Directory.GetCurrentDirectory();
+        string cwd;
+        try
+        {
+            cwd = Directory.GetCurrentDirectory();
+        }
+        catch (DirectoryNotFoundException)
+        {
+            Console.Error.WriteLine("Error: The current working directory no longer exists. Change to an existing directory and try again.");
+            return 1;
+        }
         var agentDir = PiPaths.GetAgentDir();
 
         if (parsed.Version)
@@ -168,9 +177,10 @@ public static class Program
                 Console.Error.WriteLine($"Error: {message}");
             return 1;
         }
-        if (sessionManager.SessionFile is not null && !Directory.Exists(sessionManager.Cwd))
+        var missingCwdIssue = SessionCwd.GetMissingSessionCwdIssue(sessionManager, cwd);
+        if (missingCwdIssue is not null)
         {
-            Console.Error.WriteLine($"Stored session working directory does not exist: {sessionManager.Cwd}\nSession file: {sessionManager.SessionFile}\nCurrent working directory: {cwd}");
+            Console.Error.WriteLine(new MissingSessionCwdError(missingCwdIssue).Message);
             return 1;
         }
         if (parsed.Name is not null)

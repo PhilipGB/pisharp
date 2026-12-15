@@ -1,0 +1,67 @@
+{
+  "exit_code": 0,
+  "output": {
+    "assert_existing": {
+      "ok": true
+    },
+    "assert_memory": {
+      "ok": true
+    },
+    "assert_missing": {
+      "errorName": "MissingSessionCwdError",
+      "issue": {
+        "fallbackCwd": "<PROJ>",
+        "sessionCwd": "<PROJ>/missing-dir",
+        "sessionFile": "<PROJ>/sess-missing.jsonl"
+      },
+      "message": "Stored session working directory does not exist: <PROJ>/missing-dir\nSession file: <PROJ>/sess-missing.jsonl\nCurrent working directory: <PROJ>"
+    },
+    "format_error_with_file": {
+      "value": "Stored session working directory does not exist: <PROJ>/gone\nSession file: <PROJ>/sessions/s.jsonl\nCurrent working directory: <PROJ>"
+    },
+    "format_error_without_file": {
+      "value": "Stored session working directory does not exist: /missing\nCurrent working directory: /fallback"
+    },
+    "format_prompt": {
+      "value": "Session cwd does not exist: /missing"
+    },
+    "issue_empty_cwd": {
+      "issue": null
+    },
+    "issue_existing": {
+      "issue": null
+    },
+    "issue_file_cwd": {
+      "issue": null
+    },
+    "issue_memory_missing_cwd": {
+      "issue": null
+    },
+    "issue_memory_no_file": {
+      "issue": null
+    },
+    "issue_missing": {
+      "issue": {
+        "fallbackCwd": "<PROJ>",
+        "sessionCwd": "<PROJ>/missing-dir",
+        "sessionFile": "<PROJ>/sess-missing.jsonl"
+      }
+    },
+    "options": {
+      "value": [
+        {
+          "label": "Continue in /fallback (asks again next time)",
+          "value": "continue"
+        },
+        {
+          "label": "Fork into /fallback (new session ID, original kept)",
+          "value": "fork"
+        },
+        {
+          "label": "Cancel"
+        }
+      ]
+    }
+  },
+  "stderr": ""
+}

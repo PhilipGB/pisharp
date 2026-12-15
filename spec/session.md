@@ -65,6 +65,27 @@ fork confirmation in interactive mode (non-interactive: error). `--fork` copies 
 into new session file with new id/cwd/parentSession. `--session-id` opens existing local session
 with that id or creates it (warning to stderr if newly created).
 
+## Missing session cwd handling {#missing-cwd} (`SESS-007`)
+
+A persisted session (`sessionFile` present) whose stored `cwd` is non-empty and does not exist on
+disk produces a missing-cwd issue `{sessionFile, sessionCwd, fallbackCwd}`; in-memory sessions
+without a file, empty stored cwd, and existing cwd paths (files included) produce no issue. The
+error text is
+`Stored session working directory does not exist: <sessionCwd>\nSession file: <sessionFile>\nCurrent working directory: <fallbackCwd>`
+(the `Session file:` line is omitted when the session has no file); the prompt text is
+`Session cwd does not exist: <sessionCwd>`. Interactive startup options are, in order:
+`Continue in <fallbackCwd> (asks again next time)` -> `continue`,
+`Fork into <fallbackCwd> (new session ID, original kept)` -> `fork`,
+`Cancel` -> no choice (cancels). Non-interactive startup fails with exit code 1 and the error text
+on stderr. Asserting the cwd throws `MissingSessionCwdError` carrying the issue.
+
+Fixture `session_cwd_contracts` covers issue detection for missing/existing/empty/file cwd and
+in-memory sessions, assertion success/error, error/prompt formatting and option labels/values.
+Session naming (`--name` trims and rejects empty values with
+`Error: --name requires a non-empty value`, RPC `set_session_name` trims and rejects empty names
+with `Session name cannot be empty`) and migrations are covered by the fixtures listed in
+`spec/session.md#lifecycle-migrations` and `session_lifecycle`.
+
 ## Stats {#stats}
 
 Session stats count userMessages, assistantMessages, toolCalls, toolResults, totalMessages;

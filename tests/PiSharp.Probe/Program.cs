@@ -529,6 +529,118 @@ try
             result = results;
             break;
         }
+        case "session-cwd":
+        {
+            static JsonObject CwdIssueJson(SessionCwdIssue issue) => new()
+            {
+                ["sessionFile"] = issue.SessionFile,
+                ["sessionCwd"] = issue.SessionCwd,
+                ["fallbackCwd"] = issue.FallbackCwd,
+            };
+            static JsonObject CwdAttempt(Func<JsonObject> fn)
+            {
+                try { return fn(); }
+                catch (MissingSessionCwdError ex)
+                {
+                    return new JsonObject
+                    {
+                        ["errorName"] = ex.ErrorName,
+                        ["message"] = ex.Message,
+                        ["issue"] = CwdIssueJson(ex.Issue),
+                    };
+                }
+                catch (Exception ex)
+                {
+                    return new JsonObject { ["errorName"] = ex.GetType().Name, ["message"] = ex.Message };
+                }
+            }
+            var outObj = new JsonObject();
+            foreach (var c in (PiJson.Arr(input, "cases") ?? new JsonArray()).OfType<JsonObject>())
+            {
+                var op = PiJson.Str(c, "op") ?? "";
+                JsonObject item;
+                if (op is "issue" or "assert")
+                {
+                    var sessionFile = PiJson.Str(c, "sessionFile");
+                    SessionManager sm;
+                    if (!string.IsNullOrEmpty(sessionFile))
+                    {
+                        sm = SessionManager.Open(Path.GetFullPath(sessionFile));
+                    }
+                    else
+                    {
+                        var memCwd = Path.GetFullPath(PiJson.Str(c, "memoryCwd") ?? ".");
+                        sm = SessionManager.InMemory(memCwd, null, []);
+                    }
+                    var fallback = Path.GetFullPath(PiJson.Str(c, "fallbackCwd") ?? ".");
+                    if (op == "issue")
+                    {
+                        item = CwdAttempt(() =>
+                        {
+                            var issue = SessionCwd.GetMissingSessionCwdIssue(sm, fallback);
+                            return new JsonObject { ["issue"] = issue is null ? null : CwdIssueJson(issue) };
+                        });
+                    }
+                    else
+                    {
+                        item = CwdAttempt(() =>
+                        {
+                            SessionCwd.AssertSessionCwdExists(sm, fallback);
+                            return new JsonObject { ["ok"] = true };
+                        });
+                    }
+                }
+                else if (op == "formatError")
+                {
+                    var issueObj = PiJson.Obj(c, "issue") ?? new JsonObject();
+                    var issue = new SessionCwdIssue
+                    {
+                        SessionFile = PiJson.Str(issueObj, "sessionFile"),
+                        SessionCwd = PiJson.Str(issueObj, "sessionCwd") ?? "",
+                        FallbackCwd = PiJson.Str(issueObj, "fallbackCwd") ?? "",
+                    };
+                    item = CwdAttempt(() => new JsonObject { ["value"] = SessionCwd.FormatMissingSessionCwdError(issue) });
+                }
+                else if (op == "formatPrompt")
+                {
+                    var issueObj = PiJson.Obj(c, "issue") ?? new JsonObject();
+                    var issue = new SessionCwdIssue
+                    {
+                        SessionFile = PiJson.Str(issueObj, "sessionFile"),
+                        SessionCwd = PiJson.Str(issueObj, "sessionCwd") ?? "",
+                        FallbackCwd = PiJson.Str(issueObj, "fallbackCwd") ?? "",
+                    };
+                    item = CwdAttempt(() => new JsonObject { ["value"] = SessionCwd.FormatMissingSessionCwdPrompt(issue) });
+                }
+                else if (op == "options")
+                {
+                    var issueObj = PiJson.Obj(c, "issue") ?? new JsonObject();
+                    var issue = new SessionCwdIssue
+                    {
+                        SessionFile = PiJson.Str(issueObj, "sessionFile"),
+                        SessionCwd = PiJson.Str(issueObj, "sessionCwd") ?? "",
+                        FallbackCwd = PiJson.Str(issueObj, "fallbackCwd") ?? "",
+                    };
+                    item = CwdAttempt(() => new JsonObject
+                    {
+                        ["value"] = new JsonArray(SessionCwd.GetMissingSessionCwdOptions(issue)
+                            .Select(o =>
+                            {
+                                var opt = new JsonObject { ["label"] = o.Label };
+                                if (o.Value is not null) opt["value"] = o.Value;
+                                return (JsonNode?)opt;
+                            }).ToArray()),
+                    });
+                }
+                else
+                {
+                    throw new InvalidOperationException($"unknown session-cwd op: {op}");
+                }
+                outObj[PiJson.Str(c, "name") ?? ""] = item;
+            }
+            result = outObj;
+            break;
+        }
         case "branch-summarization":
         {
             static JsonObject BranchAttempt(Func<JsonObject> fn)
