@@ -58,6 +58,160 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "terminal-capabilities") {
+    const img = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/terminal-image.js")).href);
+    const term = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/terminal.js")).href);
+    const ENV_KEYS = ["TERM","TERM_PROGRAM","ORCA_IMAGE_PROTOCOL","TERMINAL_EMULATOR","COLORTERM","TMUX","KITTY_WINDOW_ID","GHOSTTY_RESOURCES_DIR","WEZTERM_PANE","ITERM_SESSION_ID","WT_SESSION","ALACRITTY_WINDOW_ID","WARP_SESSION_ID","WARP_TERMINAL_SESSION_UUID","PI_HYPERLINKS","PI_IMAGE_PROTOCOL","PI_TRUE_COLOR","SSH_CONNECTION","SSH_TTY","PI_TUI_ESC_TIMEOUT"];
+    const withEnv = (overrides, fn) => {
+      const saved = {};
+      for (const key of ENV_KEYS) { saved[key] = process.env[key]; delete process.env[key]; }
+      try {
+        for (const [k, v] of Object.entries(overrides ?? {})) {
+          if (v === undefined || v === null) delete process.env[k]; else process.env[k] = v;
+        }
+        return fn();
+      } finally {
+        for (const key of ENV_KEYS) {
+          if (saved[key] === undefined) delete process.env[key]; else process.env[key] = saved[key];
+        }
+      }
+    };
+    const out = {};
+    const envCases = [
+      ["unknown", {}, false],
+      ["unknown_colorterm", { COLORTERM: "truecolor" }, false],
+      ["unknown_24bit", { COLORTERM: "24bit" }, false],
+      ["unknown_direct", { TERM: "xterm-direct" }, false],
+      ["overrides", { TERM_PROGRAM: "iterm.app", PI_HYPERLINKS: "1", PI_IMAGE_PROTOCOL: "kitty", PI_TRUE_COLOR: "1" }, false],
+      ["overrides_off", { TERM_PROGRAM: "iterm.app", PI_HYPERLINKS: "0", PI_IMAGE_PROTOCOL: "none", PI_TRUE_COLOR: "0" }, false],
+      ["auto_env", { TERM_PROGRAM: "ghostty", PI_HYPERLINKS: "auto", PI_IMAGE_PROTOCOL: "auto", PI_TRUE_COLOR: "auto" }, false],
+      ["tmux_true", { TMUX: "/tmp/tmux", TERM_PROGRAM: "ghostty" }, true],
+      ["tmux_false", { TMUX: "/tmp/tmux", TERM_PROGRAM: "ghostty" }, false],
+      ["tmux_term", { TERM: "tmux-256color", TERM_PROGRAM: "iterm.app", COLORTERM: "truecolor" }, true],
+      ["tmux_override", { TMUX: "/tmp/tmux", PI_HYPERLINKS: "1", PI_IMAGE_PROTOCOL: "kitty" }, false],
+      ["screen", { TERM: "screen-256color", COLORTERM: "truecolor" }, false],
+      ["screen_direct", { TERM: "screen-direct" }, false],
+      ["herdr", { TERM_PROGRAM: "herdr", TERM: "xterm-256color", COLORTERM: "truecolor", KITTY_WINDOW_ID: "1" }, false],
+      ["rex", { TERM_PROGRAM: "rex" }, false],
+      ["orca", { TERM_PROGRAM: "orca", ORCA_IMAGE_PROTOCOL: "kitty" }, false],
+      ["orca_no_proto", { TERM_PROGRAM: "orca" }, false],
+      ["kitty_id", { KITTY_WINDOW_ID: "1" }, false],
+      ["kitty_program", { TERM_PROGRAM: "Kitty" }, false],
+      ["ghostty_term", { TERM: "xterm-ghostty" }, false],
+      ["ghostty_res", { GHOSTTY_RESOURCES_DIR: "/x" }, false],
+      ["wezterm", { WEZTERM_PANE: "2" }, false],
+      ["warp", { TERM_PROGRAM: "WarpTerminal" }, false],
+      ["warp_id", { WARP_SESSION_ID: "s" }, false],
+      ["iterm", { ITERM_SESSION_ID: "w0" }, false],
+      ["iterm_app", { TERM_PROGRAM: "iTerm.app" }, false],
+      ["wt", { WT_SESSION: "guid" }, false],
+      ["alacritty_term", { TERM: "alacritty" }, false],
+      ["alacritty_id", { ALACRITTY_WINDOW_ID: "1" }, false],
+      ["vscode", { TERM_PROGRAM: "vscode" }, false],
+      ["zed", { TERM_PROGRAM: "zed" }, false],
+      ["jediterm", { TERMINAL_EMULATOR: "JetBrains-JediTerm" }, false],
+      ["windows_default", { TERM: "xterm-256color" }, true],
+      ["image_protocol_iterm2", { PI_IMAGE_PROTOCOL: "iterm2" }, false],
+      ["image_protocol_0", { PI_IMAGE_PROTOCOL: "0", KITTY_WINDOW_ID: "1" }, false],
+    ];
+    const detect = {};
+    for (const [name, env, tmux] of envCases) {
+      detect[name] = withEnv(env, () => img.detectCapabilities(() => tmux));
+    }
+    out.detect = detect;
+    // overrides and cache
+    out.overrides = withEnv({ PI_HYPERLINKS: "1", PI_IMAGE_PROTOCOL: "kitty", PI_TRUE_COLOR: "1" }, () => {
+      img.resetCapabilitiesCache();
+      img.setCapabilityOverrides({});
+      img.setCapabilityOverrides({ images: null, trueColor: false, hyperlinks: false });
+      const overridden = img.getCapabilities();
+      img.setCapabilityOverrides({});
+      const restored = img.getCapabilities();
+      img.resetCapabilitiesCache();
+      return { overridden, restored };
+    });
+    img.resetCapabilitiesCache();
+    img.setCapabilityOverrides({});
+    // keyboard protocol helpers
+    out.keyboard = {
+      parse: ["\x1b[?7u", "\x1b[?0u", "\x1b[?62;4;52c", "\x1b[?u", "\x1b[>7u", "abc", "\x1b[?12u"].map((s) => ({ input: s, parsed: term.parseKeyboardProtocolNegotiationSequence(s) ?? null })),
+      prefixes: ["\x1b[", "\x1b[?", "\x1b[?7", "\x1b[?12;3", "\x1b[?7u", "a"].map((s) => ({ input: s, prefix: /^\x1b\[(?:\?[\d;]*)?$/.test(s) })),
+      normalize: [["\r", true, true], ["\x1b\r", true, true], ["\x1b\r", true, false], ["\x1b\r", false, true], ["\r", false, true], ["\r", true, false], ["\x1b[13;2u", true, true], ["a", true, true]].map(([data, detectShift, shift]) => ({ data, detectShift, shift, result: term.normalizeNativeShiftEnterInput(data, detectShift, shift) })),
+      apple: [["\r", true, true], ["\r", true, false], ["\r", false, true], ["\x1b[13;2u", true, true], ["a", true, true]].map(([data, apple, shift]) => ({ data, apple, shift, result: term.normalizeAppleTerminalInput(data, apple, shift) })),
+      escapeTimeout: [
+        ["configured", { PI_TUI_ESC_TIMEOUT: "80" }],
+        ["configured_ssh", { PI_TUI_ESC_TIMEOUT: "80", SSH_TTY: "/dev/pts/1" }],
+        ["invalid_abc", { PI_TUI_ESC_TIMEOUT: "abc" }],
+        ["invalid_zero", { PI_TUI_ESC_TIMEOUT: "0" }],
+        ["invalid_neg", { PI_TUI_ESC_TIMEOUT: "-5" }],
+        ["empty", { PI_TUI_ESC_TIMEOUT: "" }],
+        ["ssh_connection", { SSH_CONNECTION: "10.0.0.1 22" }],
+        ["ssh_tty", { SSH_TTY: "/dev/pts/1" }],
+        ["default", {}],
+      ].map(([name, env]) => ({ name, value: term.resolveEscapeTimeoutMs(env) })),
+    };
+    // image helpers
+    const longB64 = "A".repeat(9000);
+    const png = Buffer.from([0x89, 0x50, 0x4e, 0x47, 13,10,26,10, 0,0,0,13, 0,0,0,0, 0,0,0,20, 0,0,0,10]).toString("base64");
+    const gif = Buffer.concat([Buffer.from("GIF89a"), Buffer.from([40,1,60,2])]).toString("base64");
+    const jpeg = Buffer.from([0xff,0xd8, 0xff,0xc0, 0x00,0x11, 0x08, 0x00,0x20, 0x00,0x30, 0x03, 0x01,0x11,0x00, 0xff,0xd9]).toString("base64");
+    const webpVp8 = Buffer.alloc(30); webpVp8.write("RIFF",0); webpVp8.write("WEBP",8); webpVp8.write("VP8 ",12); webpVp8.writeUInt16LE(128,26); webpVp8.writeUInt16LE(64,28);
+    const webpVp8x = Buffer.alloc(30); webpVp8x.write("RIFF",0); webpVp8x.write("WEBP",8); webpVp8x.write("VP8X",12); webpVp8x[24]=0x39; webpVp8x[25]=0x05; webpVp8x[26]=0; webpVp8x[27]=0x2c; webpVp8x[28]=0x01; webpVp8x[29]=0;
+    const r1 = img.calculateImageCellSize({ widthPx: 800, heightPx: 600 }, 40);
+    const r2 = img.calculateImageCellSize({ widthPx: 800, heightPx: 600 }, 40, 10);
+    const r3 = img.calculateImageCellSize({ widthPx: 1000, heightPx: 333 }, 50, undefined, undefined, true);
+    const r4 = img.calculateImageCellSize({ widthPx: 333, heightPx: 1000 }, 50, undefined, undefined, true);
+    img.setCapabilities({ images: "kitty", trueColor: true, hyperlinks: true });
+    const kittyId = 7;
+    const renderedKitty = img.renderImage("AAAA", { widthPx: 800, heightPx: 600 }, { maxWidthCells: 40, imageId: kittyId });
+    const kittyMeta = img.registerKittyImageMetadata({ imageId: kittyId, columns: 3, rows: 2, widthPx: 120, heightPx: 80 });
+    const kittyLine = "\x1b_Ga=T,f=100,q=2,c=3,r=2,i=7;AAAA\x1b\\text";
+    const kittyPlacement = img.getKittyImagePlacement(kittyLine);
+    const kittyRows = img.getKittyImagePlacementRows(kittyLine);
+    const kittyMetaRead = img.getKittyImageMetadata(kittyLine);
+    const kittyCrop = img.cropKittyImageLine(kittyLine, 1, 1);
+    const kittyMaxRows = img.getMaxKittyImageRows();
+    const extentKitty = img.getImageLineExtent(kittyLine);
+    img.setCapabilities({ images: "iterm2", trueColor: false, hyperlinks: false });
+    const renderedIterm = img.renderImage("AAAA", { widthPx: 800, heightPx: 600 }, { maxWidthCells: 20 });
+    const extentIterm = img.getImageLineExtent("\x1b]1337;File=inline=1;width=5:AAAA\x07text");
+    const imageLine = { kitty: img.isImageLine(kittyLine), iterm: img.isImageLine("\x1b]1337;File=inline=1:AAAA\x07"), text: img.isImageLine("plain") };
+    const stripped = img.stripImageSequences("before\x1b_Ga=T;AAAA\x1b\\after\x1b]1337;File=inline=1:AAAA\x07end");
+    const hyper = img.hyperlink("link", "https://example.com/a");
+    const hyperLong = img.hyperlink("link", "h".repeat(9000));
+    img.setCapabilities({ images: null, trueColor: false, hyperlinks: true });
+    const fallbackLinked = img.imageFallback("image/png", { widthPx: 10, heightPx: 20 }, "/tmp/a b.png");
+    const fallbackPlain = img.imageFallback("image/jpeg", undefined, "rel/a.jpg");
+    img.setCapabilities({ images: null, trueColor: false, hyperlinks: false });
+    const fallbackNoLink = img.imageFallback("image/gif", { widthPx: 1, heightPx: 2 }, "/tmp/a.png");
+    out.images = {
+      encodings: {
+        kittySmall: img.encodeKitty("AAAA"),
+        kittyOpts: img.encodeKitty("AAAA", { columns: 2, rows: 3, imageId: 9, moveCursor: false }),
+        kittyLong: img.encodeKitty(longB64),
+        deleteImage: img.deleteKittyImage(5),
+        deleteAll: img.deleteAllKittyImages(),
+        deletePlacements: img.deleteAllKittyPlacements(),
+        itermSmall: img.encodeITerm2("AAAA"),
+        itermOpts: img.encodeITerm2("AAAA", { width: 10, height: "auto", name: "a b.png", preserveAspectRatio: false, inline: false }),
+      },
+      cellSizes: { r1, r2, r3, r4, rows: img.calculateImageRows({ widthPx: 800, heightPx: 600 }, 40) },
+      dimensions: {
+        png: img.getPngDimensions(png), pngBad: img.getPngDimensions("AAAA"),
+        jpeg: img.getJpegDimensions(jpeg), gif: img.getGifDimensions(gif),
+        webpVp8: img.getWebpDimensions(webpVp8), webpVp8x: img.getWebpDimensions(webpVp8x), webpBad: img.getWebpDimensions("AAAA"),
+        byMime: img.getImageDimensions(png, "image/png"), unknown: img.getImageDimensions(png, "image/bmp"),
+      },
+      renderedKitty, renderedIterm, kittyMaxRows,
+      kittyMetaRead, kittyRows, kittyPlacement,
+      kittyCrop,
+      extentKitty: { ...extentKitty, endCol: extentKitty.endCol === Infinity ? null : extentKitty.endCol },
+      extentIterm: { ...extentIterm, endCol: extentIterm.endCol === Infinity ? null : extentIterm.endCol },
+      imageLine, stripped, hyper, hyperLong, fallbackLinked, fallbackPlain, fallbackNoLink,
+    };
+    img.resetCapabilitiesCache();
+    img.setCapabilityOverrides({});
+    result = out;
   } else if (probe === "virtual-models") {
     const { ModelRuntime } = await load("core/model-runtime.js");
     const { AuthStorage } = await load("core/auth-storage.js");

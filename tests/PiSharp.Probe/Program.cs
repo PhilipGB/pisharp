@@ -8,6 +8,7 @@ using PiSharp.Core.Paths;
 using PiSharp.Core.Providers;
 using PiSharp.Core.Session;
 using PiSharp.Core.Telemetry;
+using PiSharp.Core.Terminal;
 
 static void WriteOutput(string path, JsonNode? node)
 {
@@ -527,6 +528,266 @@ try
                 ["cancelledState"] = new JsonArray(cancelledP.State.CancelledDeferred.Select(h => (JsonNode?)h.DeepClone()).ToArray()),
             };
             result = results;
+            break;
+        }
+        case "terminal-capabilities":
+        {
+            var envKeys = new[] { "TERM","TERM_PROGRAM","ORCA_IMAGE_PROTOCOL","TERMINAL_EMULATOR","COLORTERM","TMUX","KITTY_WINDOW_ID","GHOSTTY_RESOURCES_DIR","WEZTERM_PANE","ITERM_SESSION_ID","WT_SESSION","ALACRITTY_WINDOW_ID","WARP_SESSION_ID","WARP_TERMINAL_SESSION_UUID","PI_HYPERLINKS","PI_IMAGE_PROTOCOL","PI_TRUE_COLOR","SSH_CONNECTION","SSH_TTY","PI_TUI_ESC_TIMEOUT" };
+            T WithEnv<T>(Dictionary<string, string?> overrides, Func<T> fn)
+            {
+                var saved = new Dictionary<string, string?>();
+                foreach (var key in envKeys) { saved[key] = Environment.GetEnvironmentVariable(key); Environment.SetEnvironmentVariable(key, null); }
+                try
+                {
+                    foreach (var (k, v) in overrides) Environment.SetEnvironmentVariable(k, v);
+                    return fn();
+                }
+                finally
+                {
+                    foreach (var key in envKeys) Environment.SetEnvironmentVariable(key, saved[key]);
+                }
+            }
+            JsonObject CapsJson(TerminalCapabilities c) => new() { ["images"] = c.Images, ["trueColor"] = c.TrueColor, ["hyperlinks"] = c.Hyperlinks };
+            var outObj = new JsonObject();
+            var envCases = new (string Name, Dictionary<string, string?> Env, bool Tmux)[]
+            {
+                ("unknown", new(), false),
+                ("unknown_colorterm", new() { ["COLORTERM"] = "truecolor" }, false),
+                ("unknown_24bit", new() { ["COLORTERM"] = "24bit" }, false),
+                ("unknown_direct", new() { ["TERM"] = "xterm-direct" }, false),
+                ("overrides", new() { ["TERM_PROGRAM"] = "iterm.app", ["PI_HYPERLINKS"] = "1", ["PI_IMAGE_PROTOCOL"] = "kitty", ["PI_TRUE_COLOR"] = "1" }, false),
+                ("overrides_off", new() { ["TERM_PROGRAM"] = "iterm.app", ["PI_HYPERLINKS"] = "0", ["PI_IMAGE_PROTOCOL"] = "none", ["PI_TRUE_COLOR"] = "0" }, false),
+                ("auto_env", new() { ["TERM_PROGRAM"] = "ghostty", ["PI_HYPERLINKS"] = "auto", ["PI_IMAGE_PROTOCOL"] = "auto", ["PI_TRUE_COLOR"] = "auto" }, false),
+                ("tmux_true", new() { ["TMUX"] = "/tmp/tmux", ["TERM_PROGRAM"] = "ghostty" }, true),
+                ("tmux_false", new() { ["TMUX"] = "/tmp/tmux", ["TERM_PROGRAM"] = "ghostty" }, false),
+                ("tmux_term", new() { ["TERM"] = "tmux-256color", ["TERM_PROGRAM"] = "iterm.app", ["COLORTERM"] = "truecolor" }, true),
+                ("tmux_override", new() { ["TMUX"] = "/tmp/tmux", ["PI_HYPERLINKS"] = "1", ["PI_IMAGE_PROTOCOL"] = "kitty" }, false),
+                ("screen", new() { ["TERM"] = "screen-256color", ["COLORTERM"] = "truecolor" }, false),
+                ("screen_direct", new() { ["TERM"] = "screen-direct" }, false),
+                ("herdr", new() { ["TERM_PROGRAM"] = "herdr", ["TERM"] = "xterm-256color", ["COLORTERM"] = "truecolor", ["KITTY_WINDOW_ID"] = "1" }, false),
+                ("rex", new() { ["TERM_PROGRAM"] = "rex" }, false),
+                ("orca", new() { ["TERM_PROGRAM"] = "orca", ["ORCA_IMAGE_PROTOCOL"] = "kitty" }, false),
+                ("orca_no_proto", new() { ["TERM_PROGRAM"] = "orca" }, false),
+                ("kitty_id", new() { ["KITTY_WINDOW_ID"] = "1" }, false),
+                ("kitty_program", new() { ["TERM_PROGRAM"] = "Kitty" }, false),
+                ("ghostty_term", new() { ["TERM"] = "xterm-ghostty" }, false),
+                ("ghostty_res", new() { ["GHOSTTY_RESOURCES_DIR"] = "/x" }, false),
+                ("wezterm", new() { ["WEZTERM_PANE"] = "2" }, false),
+                ("warp", new() { ["TERM_PROGRAM"] = "WarpTerminal" }, false),
+                ("warp_id", new() { ["WARP_SESSION_ID"] = "s" }, false),
+                ("iterm", new() { ["ITERM_SESSION_ID"] = "w0" }, false),
+                ("iterm_app", new() { ["TERM_PROGRAM"] = "iTerm.app" }, false),
+                ("wt", new() { ["WT_SESSION"] = "guid" }, false),
+                ("alacritty_term", new() { ["TERM"] = "alacritty" }, false),
+                ("alacritty_id", new() { ["ALACRITTY_WINDOW_ID"] = "1" }, false),
+                ("vscode", new() { ["TERM_PROGRAM"] = "vscode" }, false),
+                ("zed", new() { ["TERM_PROGRAM"] = "zed" }, false),
+                ("jediterm", new() { ["TERMINAL_EMULATOR"] = "JetBrains-JediTerm" }, false),
+                ("windows_default", new() { ["TERM"] = "xterm-256color" }, false),
+                ("image_protocol_iterm2", new() { ["PI_IMAGE_PROTOCOL"] = "iterm2" }, false),
+                ("image_protocol_0", new() { ["PI_IMAGE_PROTOCOL"] = "0", ["KITTY_WINDOW_ID"] = "1" }, false),
+            };
+            var detect = new JsonObject();
+            foreach (var (name, env, tmux) in envCases)
+            {
+                var localEnv = env;
+                detect[name] = CapsJson(TerminalImage.DetectCapabilities(() => tmux, localEnv));
+            }
+            outObj["detect"] = detect;
+            outObj["overrides"] = WithEnv(new() { ["PI_HYPERLINKS"] = "1", ["PI_IMAGE_PROTOCOL"] = "kitty", ["PI_TRUE_COLOR"] = "1" }, () =>
+            {
+                TerminalImage.ResetCapabilitiesCache();
+                TerminalImage.SetCapabilityOverrides(new CapabilityOverrides());
+                TerminalImage.SetCapabilityOverrides(new CapabilityOverrides { Images = null, ImagesSet = true, TrueColor = false, Hyperlinks = false, HyperlinksSet = true });
+                var overridden = TerminalImage.GetCapabilities();
+                TerminalImage.SetCapabilityOverrides(new CapabilityOverrides());
+                var restored = TerminalImage.GetCapabilities();
+                TerminalImage.ResetCapabilitiesCache();
+                return new JsonObject { ["overridden"] = CapsJson(overridden), ["restored"] = CapsJson(restored) };
+            });
+            TerminalImage.ResetCapabilitiesCache();
+            TerminalImage.SetCapabilityOverrides(new CapabilityOverrides());
+            var parseInputs = new[] { "\x1b[?7u", "\x1b[?0u", "\x1b[?62;4;52c", "\x1b[?u", "\x1b[>7u", "abc", "\x1b[?12u" };
+            var parsedArr = new JsonArray();
+            foreach (var seqInput in parseInputs)
+            {
+                var parsed = TerminalHelpers.ParseKeyboardProtocolNegotiationSequence(seqInput);
+                parsedArr.Add(new JsonObject
+                {
+                    ["input"] = seqInput,
+                    ["parsed"] = parsed is null ? null : parsed.Type == "kitty-flags"
+                        ? new JsonObject { ["type"] = parsed.Type, ["flags"] = parsed.Flags }
+                        : new JsonObject { ["type"] = parsed.Type },
+                });
+            }
+            var prefixArr = new JsonArray();
+            foreach (var prefixInput in new[] { "\x1b[", "\x1b[?", "\x1b[?7", "\x1b[?12;3", "\x1b[?7u", "a" })
+                prefixArr.Add(new JsonObject { ["input"] = prefixInput, ["prefix"] = TerminalHelpers.IsKeyboardProtocolNegotiationSequencePrefix(prefixInput) });
+            JsonArray NormArray(Func<string, bool, bool, string> fn)
+            {
+                var arr = new JsonArray();
+                foreach (var (data, b, c) in new[] { ("\r", true, true), ("\x1b\r", true, true), ("\x1b\r", true, false), ("\x1b\r", false, true), ("\r", false, true), ("\r", true, false), ("\x1b[13;2u", true, true), ("a", true, true) })
+                    arr.Add(new JsonObject { ["data"] = data, ["detectShift"] = b, ["shift"] = c, ["result"] = fn(data, b, c) });
+                return arr;
+            }
+            var appleArr = new JsonArray();
+            foreach (var (data, apple, shift) in new[] { ("\r", true, true), ("\r", true, false), ("\r", false, true), ("\x1b[13;2u", true, true), ("a", true, true) })
+                appleArr.Add(new JsonObject { ["data"] = data, ["apple"] = apple, ["shift"] = shift, ["result"] = TerminalHelpers.NormalizeAppleTerminalInput(data, apple, shift) });
+            var timeoutArr = new JsonArray();
+            foreach (var (name, env) in new (string, Dictionary<string, string?>)[] {
+                ("configured", new() { ["PI_TUI_ESC_TIMEOUT"] = "80" }),
+                ("configured_ssh", new() { ["PI_TUI_ESC_TIMEOUT"] = "80", ["SSH_TTY"] = "/dev/pts/1" }),
+                ("invalid_abc", new() { ["PI_TUI_ESC_TIMEOUT"] = "abc" }),
+                ("invalid_zero", new() { ["PI_TUI_ESC_TIMEOUT"] = "0" }),
+                ("invalid_neg", new() { ["PI_TUI_ESC_TIMEOUT"] = "-5" }),
+                ("empty", new() { ["PI_TUI_ESC_TIMEOUT"] = "" }),
+                ("ssh_connection", new() { ["SSH_CONNECTION"] = "10.0.0.1 22" }),
+                ("ssh_tty", new() { ["SSH_TTY"] = "/dev/pts/1" }),
+                ("default", new()),
+            })
+                timeoutArr.Add(new JsonObject { ["name"] = name, ["value"] = TerminalHelpers.ResolveEscapeTimeoutMs(env) });
+            outObj["keyboard"] = new JsonObject
+            {
+                ["parse"] = parsedArr,
+                ["prefixes"] = prefixArr,
+                ["normalize"] = NormArray((d, b, c) => TerminalHelpers.NormalizeNativeShiftEnterInput(d, b, c)),
+                ["apple"] = appleArr,
+                ["escapeTimeout"] = timeoutArr,
+            };
+            var longB64 = new string('A', 9000);
+            var pngBytes = new byte[] { 0x89, 0x50, 0x4e, 0x47, 13,10,26,10, 0,0,0,13, 0,0,0,0, 0,0,0,20, 0,0,0,10 };
+            var png = Convert.ToBase64String(pngBytes);
+            var gifBytes = Encoding.ASCII.GetBytes("GIF89a").Concat(new byte[] { 40,1,60,2 }).ToArray();
+            var gif = Convert.ToBase64String(gifBytes);
+            var jpeg = Convert.ToBase64String(new byte[] { 0xff,0xd8, 0xff,0xc0, 0x00,0x11, 0x08, 0x00,0x20, 0x00,0x30, 0x03, 0x01,0x11,0x00, 0xff,0xd9 });
+            var webpVp8 = new byte[30];
+            Encoding.ASCII.GetBytes("RIFF").CopyTo(webpVp8, 0);
+            Encoding.ASCII.GetBytes("WEBP").CopyTo(webpVp8, 8);
+            Encoding.ASCII.GetBytes("VP8 ").CopyTo(webpVp8, 12);
+            webpVp8[26] = 128; webpVp8[27] = 0; webpVp8[28] = 64; webpVp8[29] = 0;
+            var webpVp8x = new byte[30];
+            Encoding.ASCII.GetBytes("RIFF").CopyTo(webpVp8x, 0);
+            Encoding.ASCII.GetBytes("WEBP").CopyTo(webpVp8x, 8);
+            Encoding.ASCII.GetBytes("VP8X").CopyTo(webpVp8x, 12);
+            webpVp8x[24] = 0x39; webpVp8x[25] = 0x05; webpVp8x[26] = 0; webpVp8x[27] = 0x2c; webpVp8x[28] = 0x01; webpVp8x[29] = 0;
+            JsonObject? DimJson(ImageDimensions? d) => d is null ? null : new JsonObject { ["widthPx"] = d.WidthPx, ["heightPx"] = d.HeightPx };
+            JsonObject CellJson(ImageCellSize s) => new() { ["columns"] = s.Columns, ["rows"] = s.Rows };
+            var r1 = TerminalImage.CalculateImageCellSize(new ImageDimensions(800, 600), 40);
+            var r2 = TerminalImage.CalculateImageCellSize(new ImageDimensions(800, 600), 40, 10);
+            var r3 = TerminalImage.CalculateImageCellSize(new ImageDimensions(1000, 333), 50, null, null, true);
+            var r4 = TerminalImage.CalculateImageCellSize(new ImageDimensions(333, 1000), 50, null, null, true);
+            TerminalImage.SetCapabilities(new TerminalCapabilities { Images = "kitty", TrueColor = true, Hyperlinks = true });
+            const int kittyId = 7;
+            var renderedKitty = TerminalImage.RenderImage("AAAA", new ImageDimensions(800, 600), new ImageRenderOptions { MaxWidthCells = 40, ImageId = kittyId });
+            TerminalImage.RegisterKittyImageMetadata(new KittyImageMetadata(kittyId, 3, 2, 120, 80));
+            var kittyLine = "\x1b_Ga=T,f=100,q=2,c=3,r=2,i=7;AAAA\x1b\\text";
+            var kittyPlacement = TerminalImage.GetKittyImagePlacement(kittyLine);
+            var kittyRows = TerminalImage.GetKittyImagePlacementRows(kittyLine);
+            var kittyMetaRead = TerminalImage.GetKittyImageMetadata(kittyLine);
+            var kittyCrop = TerminalImage.CropKittyImageLine(kittyLine, 1, 1);
+            var kittyMaxRows = TerminalImage.GetMaxKittyImageRows();
+            var extentKitty = TerminalImage.GetImageLineExtent(kittyLine);
+            TerminalImage.SetCapabilities(new TerminalCapabilities { Images = "iterm2", TrueColor = false, Hyperlinks = false });
+            var renderedIterm = TerminalImage.RenderImage("AAAA", new ImageDimensions(800, 600), new ImageRenderOptions { MaxWidthCells = 20 });
+            var extentIterm = TerminalImage.GetImageLineExtent("\x1b]1337;File=inline=1;width=5:AAAA\x07text");
+            var imageLine = new JsonObject
+            {
+                ["kitty"] = TerminalImage.IsImageLine(kittyLine),
+                ["iterm"] = TerminalImage.IsImageLine("\x1b]1337;File=inline=1:AAAA\x07"),
+                ["text"] = TerminalImage.IsImageLine("plain"),
+            };
+            var stripped = TerminalImage.StripImageSequences("before\u001b_Ga=T;AAAA\u001b\\after\u001b]1337;File=inline=1:AAAA\u0007end");
+            var hyper = TerminalImage.Hyperlink("link", "https://example.com/a");
+            var hyperLong = TerminalImage.Hyperlink("link", new string('h', 9000));
+            TerminalImage.SetCapabilities(new TerminalCapabilities { Images = null, TrueColor = false, Hyperlinks = true });
+            var fallbackLinked = TerminalImage.ImageFallback("image/png", new ImageDimensions(10, 20), "/tmp/a b.png");
+            var fallbackPlain = TerminalImage.ImageFallback("image/jpeg", null, "rel/a.jpg");
+            TerminalImage.SetCapabilities(new TerminalCapabilities { Images = null, TrueColor = false, Hyperlinks = false });
+            var fallbackNoLink = TerminalImage.ImageFallback("image/gif", new ImageDimensions(1, 2), "/tmp/a.png");
+            JsonObject? RenderJson(ImageRenderResult? r)
+            {
+                if (r is null) return null;
+                var o = new JsonObject { ["sequence"] = r.Sequence, ["columns"] = r.Columns, ["rows"] = r.Rows };
+                if (r.ImageId is not null) o["imageId"] = r.ImageId.Value;
+                return o;
+            }
+            JsonObject? ExtentJson(ImageLineExtent? e)
+            {
+                if (e is null) return null;
+                return new JsonObject
+                {
+                    ["firstRow"] = e.FirstRow,
+                    ["lastRow"] = e.LastRow,
+                    ["startCol"] = e.StartCol,
+                    ["endCol"] = double.IsInfinity(e.EndCol) ? null : JsonValue.Create((long)e.EndCol),
+                };
+            }
+            outObj["images"] = new JsonObject
+            {
+                ["encodings"] = new JsonObject
+                {
+                    ["kittySmall"] = TerminalImage.EncodeKitty("AAAA"),
+                    ["kittyOpts"] = TerminalImage.EncodeKitty("AAAA", 2, 3, 9, false),
+                    ["kittyLong"] = TerminalImage.EncodeKitty(longB64),
+                    ["deleteImage"] = TerminalImage.DeleteKittyImage(5),
+                    ["deleteAll"] = TerminalImage.DeleteAllKittyImages(),
+                    ["deletePlacements"] = TerminalImage.DeleteAllKittyPlacements(),
+                    ["itermSmall"] = TerminalImage.EncodeITerm2("AAAA"),
+                    ["itermOpts"] = TerminalImage.EncodeITerm2("AAAA", "10", "auto", "a b.png", false, false),
+                },
+                ["cellSizes"] = new JsonObject
+                {
+                    ["r1"] = CellJson(r1),
+                    ["r2"] = CellJson(r2),
+                    ["r3"] = CellJson(r3),
+                    ["r4"] = CellJson(r4),
+                    ["rows"] = TerminalImage.CalculateImageRows(new ImageDimensions(800, 600), 40),
+                },
+                ["dimensions"] = new JsonObject
+                {
+                    ["png"] = DimJson(TerminalImage.GetPngDimensions(png)),
+                    ["pngBad"] = DimJson(TerminalImage.GetPngDimensions("AAAA")),
+                    ["jpeg"] = DimJson(TerminalImage.GetJpegDimensions(jpeg)),
+                    ["gif"] = DimJson(TerminalImage.GetGifDimensions(gif)),
+                    ["webpVp8"] = DimJson(TerminalImage.GetWebpDimensions(Convert.ToBase64String(webpVp8))),
+                    ["webpVp8x"] = DimJson(TerminalImage.GetWebpDimensions(Convert.ToBase64String(webpVp8x))),
+                    ["webpBad"] = DimJson(TerminalImage.GetWebpDimensions("AAAA")),
+                    ["byMime"] = DimJson(TerminalImage.GetImageDimensions(png, "image/png")),
+                    ["unknown"] = DimJson(TerminalImage.GetImageDimensions(png, "image/bmp")),
+                },
+                ["renderedKitty"] = RenderJson(renderedKitty),
+                ["renderedIterm"] = RenderJson(renderedIterm),
+                ["kittyMaxRows"] = kittyMaxRows,
+                ["kittyMetaRead"] = kittyMetaRead is null ? null : new JsonObject
+                {
+                    ["imageId"] = kittyMetaRead.ImageId, ["columns"] = kittyMetaRead.Columns, ["rows"] = kittyMetaRead.Rows,
+                    ["widthPx"] = kittyMetaRead.WidthPx, ["heightPx"] = kittyMetaRead.HeightPx,
+                },
+                ["kittyRows"] = kittyRows,
+                ["kittyPlacement"] = kittyPlacement is null ? null : new JsonObject
+                {
+                    ["imageId"] = kittyPlacement.ImageId,
+                    ["transmissionGeneration"] = kittyPlacement.TransmissionGeneration,
+                    ["transmissionBytes"] = kittyPlacement.TransmissionBytes,
+                    ["estimatedDecodedBytes"] = kittyPlacement.EstimatedDecodedBytes,
+                    ["rows"] = kittyPlacement.Rows,
+                    ["sequence"] = kittyPlacement.Sequence,
+                    ["replacementLine"] = kittyPlacement.ReplacementLine,
+                },
+                ["kittyCrop"] = kittyCrop,
+                ["extentKitty"] = ExtentJson(extentKitty),
+                ["extentIterm"] = ExtentJson(extentIterm),
+                ["imageLine"] = imageLine,
+                ["stripped"] = stripped,
+                ["hyper"] = hyper,
+                ["hyperLong"] = hyperLong,
+                ["fallbackLinked"] = fallbackLinked,
+                ["fallbackPlain"] = fallbackPlain,
+                ["fallbackNoLink"] = fallbackNoLink,
+            };
+            TerminalImage.ResetCapabilitiesCache();
+            TerminalImage.SetCapabilityOverrides(new CapabilityOverrides());
+            result = outObj;
             break;
         }
         case "virtual-models":

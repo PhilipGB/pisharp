@@ -1,0 +1,497 @@
+{
+  "exit_code": 0,
+  "output": {
+    "detect": {
+      "alacritty_id": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": true
+      },
+      "alacritty_term": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": true
+      },
+      "auto_env": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "ghostty_res": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "ghostty_term": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "herdr": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "image_protocol_0": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": true
+      },
+      "image_protocol_iterm2": {
+        "hyperlinks": false,
+        "images": "iterm2",
+        "trueColor": false
+      },
+      "iterm": {
+        "hyperlinks": true,
+        "images": "iterm2",
+        "trueColor": true
+      },
+      "iterm_app": {
+        "hyperlinks": true,
+        "images": "iterm2",
+        "trueColor": true
+      },
+      "jediterm": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": true
+      },
+      "kitty_id": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "kitty_program": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "orca": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "orca_no_proto": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": false
+      },
+      "overrides": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "overrides_off": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": false
+      },
+      "rex": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "screen": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": false
+      },
+      "screen_direct": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": true
+      },
+      "tmux_false": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": false
+      },
+      "tmux_override": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": false
+      },
+      "tmux_term": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": true
+      },
+      "tmux_true": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": false
+      },
+      "unknown": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": false
+      },
+      "unknown_24bit": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": true
+      },
+      "unknown_colorterm": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": true
+      },
+      "unknown_direct": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": true
+      },
+      "vscode": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": true
+      },
+      "warp": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "warp_id": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "wezterm": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      },
+      "windows_default": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": false
+      },
+      "wt": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": true
+      },
+      "zed": {
+        "hyperlinks": true,
+        "images": null,
+        "trueColor": true
+      }
+    },
+    "images": {
+      "cellSizes": {
+        "r1": {
+          "columns": 40,
+          "rows": 15
+        },
+        "r2": {
+          "columns": 27,
+          "rows": 10
+        },
+        "r3": {
+          "columns": 50,
+          "rows": 8
+        },
+        "r4": {
+          "columns": 50,
+          "rows": 75
+        },
+        "rows": 15
+      },
+      "dimensions": {
+        "byMime": {
+          "heightPx": 10,
+          "widthPx": 20
+        },
+        "gif": {
+          "heightPx": 572,
+          "widthPx": 296
+        },
+        "jpeg": {
+          "heightPx": 32,
+          "widthPx": 48
+        },
+        "png": {
+          "heightPx": 10,
+          "widthPx": 20
+        },
+        "pngBad": null,
+        "unknown": null,
+        "webpBad": null,
+        "webpVp8": {
+          "heightPx": 64,
+          "widthPx": 128
+        },
+        "webpVp8x": {
+          "heightPx": 301,
+          "widthPx": 1338
+        }
+      },
+      "encodings": {
+        "deleteAll": "\u001b_Ga=d,d=A,q=2\u001b\\",
+        "deleteImage": "\u001b_Ga=d,d=I,i=5,q=2\u001b\\",
+        "deletePlacements": "\u001b_Ga=d,d=a,q=2\u001b\\",
+        "itermOpts": "\u001b]1337;File=inline=0;size=3;width=10;height=auto;name=YSBiLnBuZw==;preserveAspectRatio=0:AAAA\u0007",
+        "itermSmall": "\u001b]1337;File=inline=1;size=3:AAAA\u0007",
+        "kittyLong": "\u001b_Ga=T,f=100,q=2,m=1;AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u001b\\\u001b_Gm=1;AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u001b\\\u001b_Gm=0;AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\u001b\\",
+        "kittyOpts": "\u001b_Ga=T,f=100,q=2,C=1,c=2,r=3,i=9;AAAA\u001b\\",
+        "kittySmall": "\u001b_Ga=T,f=100,q=2;AAAA\u001b\\"
+      },
+      "extentIterm": {
+        "endCol": 5,
+        "firstRow": 0,
+        "lastRow": 0,
+        "startCol": 0
+      },
+      "extentKitty": {
+        "endCol": 3,
+        "firstRow": 0,
+        "lastRow": 1,
+        "startCol": 0
+      },
+      "fallbackLinked": "[Image: \u001b]8;;file:///tmp/a%20b.png\u001b\\/tmp/a b.png\u001b]8;;\u001b\\ [image/png] 10x20]",
+      "fallbackNoLink": "[Image: /tmp/a.png [image/gif] 1x2]",
+      "fallbackPlain": "[Image: rel/a.jpg [image/jpeg]]",
+      "hyper": "\u001b]8;;https://example.com/a\u001b\\link\u001b]8;;\u001b\\",
+      "hyperLong": "link",
+      "imageLine": {
+        "iterm": true,
+        "kitty": true,
+        "text": false
+      },
+      "kittyCrop": "\u001b_Ga=T,f=100,q=2,c=3,i=7,y=40,h=40,r=1;AAAA\u001b\\text",
+      "kittyMaxRows": 15,
+      "kittyMetaRead": {
+        "columns": 3,
+        "heightPx": 80,
+        "imageId": 7,
+        "rows": 2,
+        "widthPx": 120
+      },
+      "kittyPlacement": {
+        "estimatedDecodedBytes": 38400,
+        "imageId": 7,
+        "replacementLine": "\u001b_Ga=p,q=2,c=3,r=2,i=7\u001b\\text",
+        "rows": 2,
+        "sequence": "\u001b_Ga=p,q=2,c=3,r=2,i=7\u001b\\",
+        "transmissionBytes": 35,
+        "transmissionGeneration": 2
+      },
+      "kittyRows": 2,
+      "renderedIterm": {
+        "columns": 20,
+        "rows": 8,
+        "sequence": "\u001b]1337;File=inline=1;size=3;width=20;height=auto:AAAA\u0007"
+      },
+      "renderedKitty": {
+        "columns": 40,
+        "imageId": 7,
+        "rows": 15,
+        "sequence": "\u001b_Ga=T,f=100,q=2,c=40,r=15,i=7;AAAA\u001b\\"
+      },
+      "stripped": "beforeafterend"
+    },
+    "keyboard": {
+      "apple": [
+        {
+          "apple": true,
+          "data": "\r",
+          "result": "\u001b[13;2u",
+          "shift": true
+        },
+        {
+          "apple": true,
+          "data": "\r",
+          "result": "\r",
+          "shift": false
+        },
+        {
+          "apple": false,
+          "data": "\r",
+          "result": "\r",
+          "shift": true
+        },
+        {
+          "apple": true,
+          "data": "\u001b[13;2u",
+          "result": "\u001b[13;2u",
+          "shift": true
+        },
+        {
+          "apple": true,
+          "data": "a",
+          "result": "a",
+          "shift": true
+        }
+      ],
+      "escapeTimeout": [
+        {
+          "name": "configured",
+          "value": 80
+        },
+        {
+          "name": "configured_ssh",
+          "value": 80
+        },
+        {
+          "name": "invalid_abc",
+          "value": 10
+        },
+        {
+          "name": "invalid_zero",
+          "value": 10
+        },
+        {
+          "name": "invalid_neg",
+          "value": 10
+        },
+        {
+          "name": "empty",
+          "value": 10
+        },
+        {
+          "name": "ssh_connection",
+          "value": 100
+        },
+        {
+          "name": "ssh_tty",
+          "value": 100
+        },
+        {
+          "name": "default",
+          "value": 10
+        }
+      ],
+      "normalize": [
+        {
+          "data": "\r",
+          "detectShift": true,
+          "result": "\u001b[13;2u",
+          "shift": true
+        },
+        {
+          "data": "\u001b\r",
+          "detectShift": true,
+          "result": "\u001b[13;2u",
+          "shift": true
+        },
+        {
+          "data": "\u001b\r",
+          "detectShift": true,
+          "result": "\u001b\r",
+          "shift": false
+        },
+        {
+          "data": "\u001b\r",
+          "detectShift": false,
+          "result": "\u001b\r",
+          "shift": true
+        },
+        {
+          "data": "\r",
+          "detectShift": false,
+          "result": "\r",
+          "shift": true
+        },
+        {
+          "data": "\r",
+          "detectShift": true,
+          "result": "\r",
+          "shift": false
+        },
+        {
+          "data": "\u001b[13;2u",
+          "detectShift": true,
+          "result": "\u001b[13;2u",
+          "shift": true
+        },
+        {
+          "data": "a",
+          "detectShift": true,
+          "result": "a",
+          "shift": true
+        }
+      ],
+      "parse": [
+        {
+          "input": "\u001b[?7u",
+          "parsed": {
+            "flags": 7,
+            "type": "kitty-flags"
+          }
+        },
+        {
+          "input": "\u001b[?0u",
+          "parsed": {
+            "flags": 0,
+            "type": "kitty-flags"
+          }
+        },
+        {
+          "input": "\u001b[?62;4;52c",
+          "parsed": {
+            "type": "device-attributes"
+          }
+        },
+        {
+          "input": "\u001b[?u",
+          "parsed": null
+        },
+        {
+          "input": "\u001b[>7u",
+          "parsed": null
+        },
+        {
+          "input": "abc",
+          "parsed": null
+        },
+        {
+          "input": "\u001b[?12u",
+          "parsed": {
+            "flags": 12,
+            "type": "kitty-flags"
+          }
+        }
+      ],
+      "prefixes": [
+        {
+          "input": "\u001b[",
+          "prefix": true
+        },
+        {
+          "input": "\u001b[?",
+          "prefix": true
+        },
+        {
+          "input": "\u001b[?7",
+          "prefix": true
+        },
+        {
+          "input": "\u001b[?12;3",
+          "prefix": true
+        },
+        {
+          "input": "\u001b[?7u",
+          "prefix": false
+        },
+        {
+          "input": "a",
+          "prefix": false
+        }
+      ]
+    },
+    "overrides": {
+      "overridden": {
+        "hyperlinks": false,
+        "images": null,
+        "trueColor": false
+      },
+      "restored": {
+        "hyperlinks": true,
+        "images": "kitty",
+        "trueColor": true
+      }
+    }
+  },
+  "stderr": ""
+}

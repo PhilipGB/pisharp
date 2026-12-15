@@ -75,7 +75,8 @@ rows:
     source: packages/tui/src/terminal-capabilities.ts, packages/tui/src/terminal.ts
     spec: spec/terminal.md#capabilities
     tests: conformance/tests/test_terminal.py
-    status: Open
+    evidence: ['conformance/fixtures/terminal_capabilities_contracts']
+    status: Verified
   - id: PLAT-010
     title: 'Terminal modes regular and fullscreen, synchronized output, differential rendering, mouse/wheel scrolling, bracketed paste'
     package: tui
