@@ -114,7 +114,21 @@ public static class Program
             catch (Exception ex) { Console.Error.WriteLine($"Error: {ex.Message}"); return 1; }
         }
 
-        var settingsManager = SettingsManager.Create(cwd, agentDir);
+        var bootstrapSettings = SettingsManager.Create(cwd, agentDir, projectTrusted: false);
+        var defaultTrust = PiJson.Str(bootstrapSettings.Global, "defaultProjectTrust") is "always" or "never"
+            ? PiJson.Str(bootstrapSettings.Global, "defaultProjectTrust")
+            : "ask";
+        bool projectTrusted;
+        try
+        {
+            projectTrusted = ProjectTrust.Resolve(cwd, agentDir, parsed.ProjectTrustOverride, defaultTrust, Console.IsInputRedirected == false && Console.IsOutputRedirected == false);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
+            return 1;
+        }
+        var settingsManager = SettingsManager.Create(cwd, agentDir, projectTrusted);
         var sessionDir = parsed.SessionDir is not null ? PiPaths.NormalizePath(parsed.SessionDir)
             : Environment.GetEnvironmentVariable("PI_CODING_AGENT_SESSION_DIR") is { Length: > 0 } envSd ? PiPaths.NormalizePath(envSd)
             : settingsManager.GetSessionDir();
@@ -218,7 +232,7 @@ public static class Program
             NoContextFiles = parsed.NoContextFiles,
             NoSkills = parsed.NoSkills,
             NoPromptTemplates = parsed.NoPromptTemplates,
-            ProjectTrusted = parsed.ProjectTrustOverride ?? true,
+            ProjectTrusted = projectTrusted,
             SystemPrompt = parsed.SystemPrompt,
             AppendSystemPrompt = parsed.AppendSystemPrompt,
             AdditionalSkillPaths = resolvedSkills,

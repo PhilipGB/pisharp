@@ -160,7 +160,7 @@ public static class Compaction
             if (usageEntryIndex > latestInvalidatingEntryIndex) return estimate;
         }
         var currentSystem = Transcript.GetCurrentSystemMessage(projection.Messages);
-        long tokens = EstimateTokens(currentSystem);
+        long tokens = currentSystem is null ? 0 : EstimateTokens(currentSystem);
         foreach (var message in projection.Messages)
             if (PiJson.Str(message, "role") != "system") tokens += EstimateTokens(message);
         return new ContextUsageEstimate { Tokens = tokens, UsageTokens = 0, TrailingTokens = tokens, LastUsageIndex = null };

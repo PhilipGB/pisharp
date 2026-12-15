@@ -1,0 +1,51 @@
+{
+  "category": "cli_config",
+  "files": {
+    "AGENTS.md": "Project instructions here.\n",
+    ".pi/SYSTEM.md": "Custom system prompt.\n",
+    ".pi/APPEND_SYSTEM.md": "Extra append context.\n",
+    ".pi/prompts/greet.md": "---\ndescription: Greet someone\nargument-hint: \"<name>\"\n---\nSay hello to $1 and $ARGUMENTS!\n"
+  },
+  "agent_files": {
+    "AGENTS.md": "User agents file.\n",
+    "skills/foo/SKILL.md": "---\nname: foo\ndescription: Foo skill description\n---\n# Foo\nDo foo things.\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--approve",
+    "--mode",
+    "json",
+    "/greet World"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

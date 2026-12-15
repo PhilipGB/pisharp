@@ -665,8 +665,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/compaction/compaction.ts, docs/compaction.md
     spec: spec/compaction.md#cut-points
-    tests: conformance/tests/test_compaction.py
-    status: Open
+    tests: conformance/fixtures/rpc_compact
+    evidence: ['conformance/fixtures/rpc_compact', 'conformance/fixtures/compaction_threshold', 'conformance/fixtures/compaction_overflow']
+    status: Verified
   - id: COMP-002
     title: 'Summarization prompts, structured output, iterative previous summary and file tracking details'
     package: coding-agent
@@ -687,8 +688,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/agent-session.ts, docs/compaction.md#overflow-and-length-recovery-ordering
     spec: spec/compaction.md#recovery
-    tests: conformance/tests/test_compaction.py
-    status: Open
+    tests: conformance/fixtures/compaction_threshold
+    evidence: ['conformance/fixtures/compaction_threshold', 'conformance/fixtures/compaction_pre_prompt', 'conformance/fixtures/compaction_overflow']
+    status: Verified
   - id: COMP-005
     title: 'Branch summarization on tree navigation with cumulative file tracking'
     package: coding-agent
@@ -724,22 +726,25 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/trust-manager.ts, packages/coding-agent/src/core/project-trust.ts, docs/security.md
     spec: spec/config.md#trust
-    tests: conformance/tests/test_config.py
-    status: Open
+    tests: conformance/fixtures/config_trust_store
+    evidence: ['conformance/fixtures/config_trust_store', 'conformance/fixtures/config_untrusted', 'conformance/fixtures/config_resources']
+    status: Verified
   - id: CFG-004
     title: 'Context file discovery (AGENTS.override/AGENTS/CLAUDE across agent dir, cwd and ancestors, worktree shadowing, no-context-files)'
     package: coding-agent
     source: packages/coding-agent/src/core/resource-loader.ts, docs/configuration.md#context-files
     spec: spec/config.md#context-files
-    tests: conformance/tests/test_config.py
-    status: Open
+    tests: conformance/fixtures/config_resources
+    evidence: ['conformance/fixtures/config_resources', 'conformance/fixtures/config_flags', 'conformance/fixtures/config_untrusted']
+    status: Verified
   - id: CFG-005
     title: 'SYSTEM.md / APPEND_SYSTEM.md and --system-prompt / --append-system-prompt precedence and prompt sections'
     package: coding-agent
     source: packages/coding-agent/src/core/resource-loader.ts, packages/coding-agent/src/core/system-prompt.ts
     spec: spec/config.md#system-prompt
-    tests: conformance/tests/test_config.py
-    status: Open
+    tests: conformance/fixtures/config_resources
+    evidence: ['conformance/fixtures/config_resources', 'conformance/fixtures/config_trust_store', 'conformance/fixtures/config_untrusted']
+    status: Verified
   - id: CFG-006
     title: 'Skills discovery frontmatter validation, ignore rules, skill commands and prompt formatting'
     package: coding-agent
@@ -752,8 +757,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/prompt-templates.ts, docs/prompt-templates.md
     spec: spec/prompts.md
-    tests: conformance/tests/test_prompts.py
-    status: Open
+    tests: conformance/fixtures/config_prompt_args
+    evidence: ['conformance/fixtures/config_prompt_args', 'conformance/fixtures/config_resources', 'conformance/fixtures/config_trust_store', 'conformance/fixtures/config_flags']
+    status: Verified
   - id: CFG-008
     title: 'Themes discovery, schema validation, built-in themes and selection'
     package: coding-agent

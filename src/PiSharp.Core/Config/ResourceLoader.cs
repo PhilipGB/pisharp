@@ -39,11 +39,13 @@ public sealed class ResourceLoader
     public string? SystemPrompt { get; private set; }
     public List<string> AppendSystemPrompt { get; } = new();
     public List<string> Diagnostics { get; } = new();
+    public bool ProjectTrusted { get; }
 
     public ResourceLoader(ResourceLoaderOptions options)
     {
         Cwd = PiPaths.ResolvePath(options.Cwd);
         AgentDir = PiPaths.ResolvePath(options.AgentDir);
+        ProjectTrusted = options.ProjectTrusted;
         if (!options.NoContextFiles) LoadContextFiles();
         LoadSystemPromptFiles(options);
         if (!options.NoSkills) LoadSkills(options.AdditionalSkillPaths);
@@ -101,15 +103,19 @@ public sealed class ResourceLoader
 
     private string? DiscoverSystemPromptFile()
     {
-        if (File.Exists(Path.Combine(Cwd, ".pi", "SYSTEM.md"))) return Path.Combine(Cwd, ".pi", "SYSTEM.md");
-        if (File.Exists(Path.Combine(AgentDir, "SYSTEM.md"))) return Path.Combine(AgentDir, "SYSTEM.md");
+        var project = Path.Combine(Cwd, ".pi", "SYSTEM.md");
+        if (ProjectTrusted && File.Exists(project)) return project;
+        var global = Path.Combine(AgentDir, "SYSTEM.md");
+        if (File.Exists(global)) return global;
         return null;
     }
 
     private string? DiscoverAppendSystemPromptFile()
     {
-        if (File.Exists(Path.Combine(Cwd, ".pi", "APPEND_SYSTEM.md"))) return Path.Combine(Cwd, ".pi", "APPEND_SYSTEM.md");
-        if (File.Exists(Path.Combine(AgentDir, "APPEND_SYSTEM.md"))) return Path.Combine(AgentDir, "APPEND_SYSTEM.md");
+        var project = Path.Combine(Cwd, ".pi", "APPEND_SYSTEM.md");
+        if (ProjectTrusted && File.Exists(project)) return project;
+        var global = Path.Combine(AgentDir, "APPEND_SYSTEM.md");
+        if (File.Exists(global)) return global;
         return null;
     }
 
@@ -139,7 +145,22 @@ public sealed class ResourceLoader
             }
         }
         Add(LoadSkillsFromDir(Path.Combine(AgentDir, "skills"), "user"));
-        Add(LoadSkillsFromDir(Path.Combine(Cwd, ".pi", "skills"), "project"));
+        var home = Environment.GetEnvironmentVariable("HOME") ?? PiPaths.HomeDirectory;
+        if (!string.IsNullOrEmpty(home)) Add(LoadSkillsFromDir(Path.Combine(home, ".agents", "skills"), "user"));
+        if (ProjectTrusted)
+        {
+            Add(LoadSkillsFromDir(Path.Combine(Cwd, ".pi", "skills"), "project"));
+            var gitRoot = FindGitRepoRoot(Cwd);
+            var current = Cwd;
+            while (true)
+            {
+                Add(LoadSkillsFromDir(Path.Combine(current, ".agents", "skills"), "project"));
+                if (gitRoot is not null && PiPaths.PathsEqual(current, gitRoot)) break;
+                var parent = Path.GetDirectoryName(current);
+                if (string.IsNullOrEmpty(parent) || parent == current) break;
+                current = parent;
+            }
+        }
         foreach (var raw in additionalPaths)
         {
             var path = PiPaths.ResolvePath(raw, Cwd);
@@ -148,6 +169,18 @@ public sealed class ResourceLoader
             else Diagnostics.Add($"skill path does not exist: {path}");
         }
         Skills.AddRange(byName.Values.OrderBy(s => s.Name));
+    }
+
+    private static string? FindGitRepoRoot(string startDir)
+    {
+        var dir = PiPaths.ResolvePath(startDir);
+        while (true)
+        {
+            if (Directory.Exists(Path.Combine(dir, ".git")) || File.Exists(Path.Combine(dir, ".git"))) return dir;
+            var parent = Path.GetDirectoryName(dir);
+            if (string.IsNullOrEmpty(parent) || parent == dir) return null;
+            dir = parent;
+        }
     }
 
     public static List<SkillInfo> LoadSkillsFromDir(string dir, string source) => LoadSkillsFromDirInternal(dir, source, true);
@@ -236,7 +269,7 @@ public sealed class ResourceLoader
             }
         }
         AddFromDir(Path.Combine(AgentDir, "prompts"));
-        AddFromDir(Path.Combine(Cwd, ".pi", "prompts"));
+        if (ProjectTrusted) AddFromDir(Path.Combine(Cwd, ".pi", "prompts"));
         foreach (var raw in additionalPaths)
         {
             var path = PiPaths.ResolvePath(raw, Cwd);

@@ -88,7 +88,7 @@ public static class Transcript
         };
     }
 
-    public static JsonObject GetCurrentSystemMessage(IEnumerable<JsonObject> messages)
+    public static JsonObject? GetCurrentSystemMessage(IEnumerable<JsonObject> messages)
     {
         var contentParts = new List<string>();
         var sections = new Dictionary<string, string>();
@@ -109,6 +109,7 @@ public static class Transcript
             }
         }
         var tools = GetCurrentTools(messages);
+        if (timestamp is null && tools.Count == 0) return null;
         var result = new JsonObject
         {
             ["role"] = "system",
@@ -158,7 +159,8 @@ public static class Transcript
     public static List<JsonObject> CollapseSystemMessages(List<JsonObject> messages)
     {
         var head = GetCurrentSystemMessage(messages);
-        var result = new List<JsonObject> { head };
+        var result = new List<JsonObject>();
+        if (head is not null) result.Add(head);
         foreach (var msg in messages)
             if (PiJson.Str(msg, "role") != "system") result.Add(msg);
         return result;

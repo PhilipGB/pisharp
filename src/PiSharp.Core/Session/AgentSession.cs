@@ -1,4 +1,5 @@
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 using PiSharp.Core.Config;
 using PiSharp.Core.Json;
 using PiSharp.Core.Messages;
@@ -62,6 +63,7 @@ public sealed class AgentSession
     private string? _lastAssistantText;
     private JsonObject? _lastAssistantMessage;
     private string? _lastAssistantEntryId;
+    private bool _overflowRecoveryAttempted;
 
     public AgentSession(AgentSessionOptions options)
     {
@@ -185,7 +187,7 @@ public sealed class AgentSession
         var desiredContent = PiJson.Str(desired, "content") ?? "";
         var desiredSections = desired["sections"] as JsonObject;
         var hasSystem = current.Any(m => PiJson.Str(m, "role") == "system");
-        var prevSystem = Transcript.GetCurrentSystemMessage(current);
+        var prevSystem = Transcript.GetCurrentSystemMessage(current) ?? new JsonObject();
         var prevContent = SystemPromptBuilder.ContentText(prevSystem["content"]);
         var prevSections = new JsonObject();
         foreach (var msg in current)
@@ -308,6 +310,10 @@ public sealed class AgentSession
         try
         {
             var newPrompts = new List<JsonObject> { userMessage };
+            var priorMessages = _transcriptInitialized ? _transcript : SessionManager.BuildSessionContext().Messages;
+            var lastPriorAssistant = priorMessages.LastOrDefault(m => PiJson.Str(m, "role") == "assistant");
+            if (lastPriorAssistant is not null)
+                await CheckCompactionAsync(lastPriorAssistant, false);
             var (_, toEmit) = PrepareInitialPrompt("", null, newPrompts);
             var currentContext = _transcript;
             Emit(new JsonObject { ["type"] = "agent_start" });
@@ -374,6 +380,19 @@ public sealed class AgentSession
                         Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = false, ["attempt"] = _retryAttempt, ["finalError"] = PiJson.Str(assistantFinal, "errorMessage") ?? "" });
                         _retryAttempt = 0;
                     }
+                    if (await CheckCompactionAsync(assistantFinal))
+                    {
+                        _transcript.Clear();
+                        _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+                        _transcriptInitialized = true;
+                        currentContext = _transcript;
+                        runMessages = new List<JsonObject>();
+                        _runMessages = runMessages;
+                        agentEndEmitted = false;
+                        Emit(new JsonObject { ["type"] = "agent_start" });
+                        Emit(new JsonObject { ["type"] = "turn_start" });
+                        continue;
+                    }
                     break;
                 }
                 var hasMoreToolCalls = toolResults.Count > 0 && !terminated;
@@ -430,6 +449,19 @@ public sealed class AgentSession
                 }
                 Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
                 agentEndEmitted = true;
+                if (await CheckCompactionAsync(assistantFinal))
+                {
+                    _transcript.Clear();
+                    _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+                    _transcriptInitialized = true;
+                    currentContext = _transcript;
+                    runMessages = new List<JsonObject>();
+                    _runMessages = runMessages;
+                    agentEndEmitted = false;
+                    Emit(new JsonObject { ["type"] = "agent_start" });
+                    Emit(new JsonObject { ["type"] = "turn_start" });
+                    continue;
+                }
                 break;
             }
             if (!agentEndEmitted)
@@ -516,6 +548,7 @@ public sealed class AgentSession
                         _lastAssistantText = ExtractAssistantText(final);
                         _lastAssistantMessage = (JsonObject)final.DeepClone();
                         var finalStop = PiJson.Str(final, "stopReason");
+                        if (finalStop is not ("error" or "length")) _overflowRecoveryAttempted = false;
                         if (_retryAttempt > 0 && finalStop is not ("error" or "length"))
                         {
                             Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = true, ["attempt"] = _retryAttempt });
@@ -768,6 +801,7 @@ public sealed class AgentSession
 
     private string? PersistMessage(JsonObject message)
     {
+        if (PiJson.Str(message, "role") == "user") _overflowRecoveryAttempted = false;
         var role = PiJson.Str(message, "role");
         if (role is "system" or "user" or "assistant" or "toolResult" or "custom" or "bashExecution")
             return SessionManager.AppendMessage(message);
@@ -909,6 +943,235 @@ public sealed class AgentSession
             ReserveTokens = Settings["compaction"] is JsonObject c && PiJson.Long(c, "reserveTokens") is { } r ? (int)r : 16384,
             KeepRecentTokens = Settings["compaction"] is JsonObject c2 && PiJson.Long(c2, "keepRecentTokens") is { } k ? (int)k : 20000,
         };
+    }
+
+    private static readonly Regex[] OverflowPatterns =
+    [
+        new(@"prompt (?:is )?too long", RegexOptions.IgnoreCase),
+        new(@"prompt exceeds max length", RegexOptions.IgnoreCase),
+        new(@"(?<![a-z0-9_])request_too_large(?![a-z0-9_])", RegexOptions.IgnoreCase),
+        new(@"decoded body exceeds \d+ bytes", RegexOptions.IgnoreCase),
+        new(@"input is too long for requested model", RegexOptions.IgnoreCase),
+        new(@"exceeds the context window", RegexOptions.IgnoreCase),
+        new(@"exceeds (?:the )?(?:model'?s )?maximum context length(?: of [\d,]+ tokens?|\s*\([\d,]+\))", RegexOptions.IgnoreCase),
+        new(@"context window exceeded", RegexOptions.IgnoreCase),
+        new(@"input token count.*exceeds the maximum", RegexOptions.IgnoreCase),
+        new(@"maximum prompt length is \d+", RegexOptions.IgnoreCase),
+        new(@"reduce the length of the messages", RegexOptions.IgnoreCase),
+        new(@"maximum context length is \d+ tokens", RegexOptions.IgnoreCase),
+        new(@"exceeds (?:the )?maximum allowed input length of [\d,]+ tokens?", RegexOptions.IgnoreCase),
+        new(@"input \(\d+ tokens\) is longer than the model'?s context length \(\d+ tokens\)", RegexOptions.IgnoreCase),
+        new(@"exceeds the limit of \d+", RegexOptions.IgnoreCase),
+        new(@"exceeds the available context size", RegexOptions.IgnoreCase),
+        new(@"greater than the context length", RegexOptions.IgnoreCase),
+        new(@"context window exceeds limit", RegexOptions.IgnoreCase),
+        new(@"exceeded model token limit", RegexOptions.IgnoreCase),
+        new(@"too large for model with \d+ maximum context length", RegexOptions.IgnoreCase),
+        new(@"prompt has [\d,]+ tokens?, but the configured context size is [\d,]+ tokens?", RegexOptions.IgnoreCase),
+        new(@"model_context_window_exceeded", RegexOptions.IgnoreCase),
+        new(@"prompt too long; exceeded (?:max )?context length", RegexOptions.IgnoreCase),
+        new(@"range of input length should be", RegexOptions.IgnoreCase),
+        new(@"context[_ ]length[_ ]exceeded", RegexOptions.IgnoreCase),
+        new(@"too many tokens", RegexOptions.IgnoreCase),
+        new(@"token limit exceeded", RegexOptions.IgnoreCase),
+        new(@"^(?:[\w -]+ API error \(413\):|413(?:\s|:|$))", RegexOptions.IgnoreCase),
+    ];
+    private static readonly Regex[] NonOverflowPatterns =
+    [
+        new(@"^(Throttling error|Service unavailable):", RegexOptions.IgnoreCase),
+        new(@"rate limit", RegexOptions.IgnoreCase),
+        new(@"too many requests", RegexOptions.IgnoreCase),
+    ];
+    private static readonly Regex CerebrasBodylessOverflow = new(@"^4(?:00|13)\s*(?:status code)?\s*\(no body\)", RegexOptions.IgnoreCase);
+
+    public static bool IsContextOverflow(JsonObject message, int contextWindow = 0)
+    {
+        var stop = PiJson.Str(message, "stopReason");
+        var errorMessage = PiJson.Str(message, "errorMessage");
+        var usage = PiJson.Obj(message, "usage") ?? new JsonObject();
+        long input = PiJson.Long(usage, "input") ?? 0;
+        long cacheRead = PiJson.Long(usage, "cacheRead") ?? 0;
+        long output = PiJson.Long(usage, "output") ?? 0;
+        if (stop == "error" && !string.IsNullOrEmpty(errorMessage))
+        {
+            var isNonOverflow = NonOverflowPatterns.Any(p => p.IsMatch(errorMessage));
+            if (!isNonOverflow)
+            {
+                if (OverflowPatterns.Any(p => p.IsMatch(errorMessage))) return true;
+                if (PiJson.Str(message, "provider") == "cerebras" && CerebrasBodylessOverflow.IsMatch(errorMessage)) return true;
+            }
+        }
+        if (contextWindow > 0 && stop == "stop" && input + cacheRead > contextWindow) return true;
+        if (contextWindow > 0 && stop == "length" && output == 0 && input + cacheRead >= contextWindow * 0.99) return true;
+        return false;
+    }
+
+    public static bool IsRecoverableLength(JsonObject message, int desiredMaxOutput)
+    {
+        if (PiJson.Str(message, "stopReason") != "length" || desiredMaxOutput <= 0) return false;
+        var usage = PiJson.Obj(message, "usage");
+        return (PiJson.Long(usage, "output") ?? 0) < desiredMaxOutput;
+    }
+
+    private string? FindPersistedMessageEntryId(JsonObject message)
+    {
+        var role = PiJson.Str(message, "role");
+        var ts = PiJson.Long(message, "timestamp");
+        var entries = SessionManager.Entries;
+        for (var i = entries.Count - 1; i >= 0; i--)
+        {
+            var entry = entries[i];
+            if (PiJson.Str(entry, "type") != "message") continue;
+            var m = PiJson.Obj(entry, "message");
+            if (m is null) continue;
+            if (PiJson.Str(m, "role") != role) continue;
+            if (ts is not null && PiJson.Long(m, "timestamp") != ts) continue;
+            if (role == "assistant" && PiJson.Str(m, "model") != PiJson.Str(message, "model")) continue;
+            return PiJson.Str(entry, "id");
+        }
+        return null;
+    }
+
+    private async Task<bool> CheckCompactionAsync(JsonObject assistantMessage, bool skipAbortedCheck = true)
+    {
+        var settings = GetCompactionSettings();
+        if (!settings.Enabled) return false;
+        var stopReason = PiJson.Str(assistantMessage, "stopReason");
+        if (skipAbortedCheck && stopReason == "aborted") return false;
+        var messageModel = Model is not null &&
+            PiJson.Str(assistantMessage, "provider") == Model.Provider &&
+            PiJson.Str(assistantMessage, "model") == Model.Id ? Model : null;
+        var sameModel = messageModel is not null;
+        var contextWindow = (messageModel ?? Model)?.ContextWindow ?? 0;
+        var branch = SessionManager.GetBranch();
+        JsonObject? compactionEntry = null;
+        foreach (var entry in branch)
+            if (PiJson.Str(entry, "type") == "compaction") compactionEntry = entry;
+        var assistantTs = PiJson.Long(assistantMessage, "timestamp") ?? 0;
+        if (compactionEntry is not null && DateTimeOffset.TryParse(PiJson.Str(compactionEntry, "timestamp"), out var compDto) &&
+            assistantTs <= compDto.ToUnixTimeMilliseconds()) return false;
+        var currentProjection = SessionManager.BuildSessionProjection();
+        var assistantEntryId = FindPersistedMessageEntryId(assistantMessage);
+        var assistantIsProjected = assistantEntryId is null || currentProjection.Entries.Any(entry =>
+            PiJson.Str(entry.SourceEntry, "id") == assistantEntryId &&
+            entry.Messages.Any(m => PiJson.Str(m, "role") == "assistant"));
+        var assistantIndex = assistantEntryId is not null ? branch.FindIndex(e => PiJson.Str(e, "id") == assistantEntryId) : -1;
+        var entriesAfterAssistant = assistantIndex >= 0 ? branch.Skip(assistantIndex + 1).ToList() : new List<JsonObject>();
+        var hasPostAssistantContextEdit = entriesAfterAssistant.Any(e => PiJson.Str(e, "type") == "context_edit");
+        JsonObject? latestAssistantEdit = null;
+        foreach (var entry in entriesAfterAssistant)
+            if (PiJson.Str(entry, "type") == "context_edit" && PiJson.Str(entry, "targetId") == assistantEntryId)
+                latestAssistantEdit = entry;
+        var assistantRetainedForExplicitRecovery = assistantEntryId is null ||
+            (!entriesAfterAssistant.Any(e => PiJson.Str(e, "type") == "compaction") &&
+             (latestAssistantEdit is null || latestAssistantEdit["replacement"] is not null));
+        var assistantUsageMatchesProjection = assistantIsProjected && !hasPostAssistantContextEdit;
+        var explicitOverflow = stopReason == "error" && IsContextOverflow(assistantMessage);
+        var contextOverflow = sameModel &&
+            ((explicitOverflow && assistantRetainedForExplicitRecovery) ||
+             (assistantUsageMatchesProjection && IsContextOverflow(assistantMessage, contextWindow)));
+        var recoverableLength = sameModel && assistantIsProjected && messageModel is not null && IsRecoverableLength(assistantMessage, messageModel.MaxTokens);
+        if (contextOverflow || recoverableLength)
+        {
+            var willRetry = stopReason != "stop";
+            if (!willRetry) return await RunAutoCompactionAsync("overflow", false);
+            if (_overflowRecoveryAttempted)
+            {
+                var errorMessage = contextOverflow
+                    ? "Context overflow recovery failed after one compact-and-retry attempt. Try reducing context or switching to a larger-context model."
+                    : "Truncated response recovery failed after one compact-and-retry attempt.";
+                Emit(new JsonObject
+                {
+                    ["type"] = "compaction_end", ["reason"] = "overflow", ["aborted"] = false,
+                    ["willRetry"] = false, ["errorMessage"] = errorMessage,
+                });
+                return false;
+            }
+            _overflowRecoveryAttempted = true;
+            OmitRecoveryAttempt(assistantMessage);
+            var retry = await RunAutoCompactionAsync("overflow", willRetry);
+            return retry;
+        }
+        long contextTokens;
+        var projection = currentProjection;
+        var hasContextEdits = projection.Entries.Any(e => PiJson.Str(e.SourceEntry, "type") == "context_edit");
+        var directContextTokens = PiJson.Obj(assistantMessage, "usage") is { } usage ? Compaction.CalculateContextTokens(usage) : 0;
+        if (hasContextEdits)
+        {
+            contextTokens = Compaction.EstimateProjectedContextTokens(projection, branch).Tokens;
+        }
+        else if (stopReason == "error" || directContextTokens == 0)
+        {
+            var messages = _transcript;
+            var estimate = Compaction.EstimateContextTokens(messages);
+            if (estimate.LastUsageIndex is int idx)
+            {
+                var usageMsg = messages[idx];
+                if (compactionEntry is not null && PiJson.Str(usageMsg, "role") == "assistant" &&
+                    (PiJson.Long(usageMsg, "timestamp") ?? 0) <= (DateTimeOffset.TryParse(PiJson.Str(compactionEntry, "timestamp"), out var cd) ? cd.ToUnixTimeMilliseconds() : 0))
+                    return false;
+            }
+            contextTokens = estimate.Tokens;
+        }
+        else contextTokens = directContextTokens;
+        if (Compaction.ShouldCompact(contextTokens, contextWindow, settings))
+            return await RunAutoCompactionAsync("threshold", false);
+        return false;
+    }
+
+    private async Task<bool> RunAutoCompactionAsync(string reason, bool willRetry)
+    {
+        var model = Model;
+        if (model is null) return false;
+        var settings = GetCompactionSettings();
+        var pathEntries = SessionManager.GetBranch();
+        var preparation = Compaction.PrepareCompaction(pathEntries, settings);
+        if (preparation is null) return false;
+        IsCompacting = true;
+        Emit(new JsonObject { ["type"] = "compaction_start", ["reason"] = reason });
+        try
+        {
+            var auth = ModelRuntime.GetAuth(model);
+            var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
+            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, null, CancellationToken.None, ThinkingLevel, auth?.Env);
+            SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, false, result.Usage);
+            var estimatedTokensAfter = Compaction.EstimateMessagesTokens(SessionManager.BuildSessionProjection().Messages);
+            _transcript.Clear();
+            _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+            _transcriptInitialized = true;
+            var finalResult = new CompactionResult
+            {
+                Summary = result.Summary,
+                FirstKeptEntryId = result.FirstKeptEntryId,
+                TokensBefore = result.TokensBefore,
+                EstimatedTokensAfter = estimatedTokensAfter,
+                Usage = result.Usage,
+                Details = result.Details,
+            };
+            Emit(new JsonObject
+            {
+                ["type"] = "compaction_end",
+                ["reason"] = reason,
+                ["result"] = finalResult.ToJson(),
+                ["aborted"] = false,
+                ["willRetry"] = willRetry,
+            });
+            if (willRetry) return true;
+            return PendingMessageCount > 0;
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = reason == "overflow"
+                ? $"Context overflow recovery failed: {ex.Message}"
+                : $"Auto-compaction failed: {ex.Message}";
+            Emit(new JsonObject
+            {
+                ["type"] = "compaction_end", ["reason"] = reason, ["aborted"] = false,
+                ["willRetry"] = false, ["errorMessage"] = errorMessage,
+            });
+            return false;
+        }
+        finally { IsCompacting = false; }
     }
 
     public async Task<CompactionResult> CompactAsync(string? customInstructions = null, CancellationToken? externalCt = null)
