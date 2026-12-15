@@ -112,7 +112,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
                 throw new InvalidOperationException($"No API key for provider: {model.Provider}");
             apiKey ??= hasAuthHeader ? "unused" : "";
             var isOAuth = apiKey.Contains("sk-ant-oat");
-            var cacheRetention = options.CacheRetention ?? (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true ? cr : null) ?? "short";
+            var cacheRetention = options.CacheRetention ?? (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true && cr == "long" ? "long" : null) ?? "short";
             JsonObject? cacheControl = null;
             if (cacheRetention != "none")
             {

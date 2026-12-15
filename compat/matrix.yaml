@@ -483,8 +483,8 @@ rows:
     source: packages/ai/src/cache-warming.ts, packages/coding-agent/src/core/cache-warmer.ts
     spec: spec/caching.md
     tests: conformance/tests/test_caching.py
-    evidence: ['conformance/fixtures/cache_warming_idle', 'conformance/fixtures/cache_warming_off', 'conformance/fixtures/anthropic_cache_long']
-    status: Open
+    evidence: ['conformance/fixtures/cache_warming_idle', 'conformance/fixtures/cache_warming_off', 'conformance/fixtures/anthropic_cache_long', 'conformance/fixtures/cache_markers_anthropic_none', 'conformance/fixtures/cache_markers_anthropic_long', 'conformance/fixtures/cache_markers_openai_long', 'conformance/fixtures/cache_markers_openai_none', 'conformance/fixtures/cache_markers_responses_long', 'conformance/fixtures/cache_markers_responses_explicit', 'conformance/fixtures/cache_markers_mistral', 'conformance/fixtures/cache_markers_pi_messages']
+    status: Verified
   - id: AI-021
     title: 'OAuth providers login/refresh/logout and token storage'
     package: ai

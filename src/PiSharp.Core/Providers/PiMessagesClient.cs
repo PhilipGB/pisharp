@@ -46,7 +46,7 @@ public sealed class PiMessagesClient : ILlmClient
             if (options.MaxTokens is not null) opts["maxTokens"] = options.MaxTokens.Value;
             if (!string.IsNullOrEmpty(options.Reasoning)) opts["reasoning"] = options.Reasoning;
             var cacheRetention = options.CacheRetention ??
-                (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true ? cr : null);
+                (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true && cr == "long" ? "long" : null);
             if (!string.IsNullOrEmpty(cacheRetention)) opts["cacheRetention"] = cacheRetention;
             if (!string.IsNullOrEmpty(options.SessionId)) opts["sessionId"] = options.SessionId;
             if (!string.IsNullOrEmpty(options.ToolChoice)) opts["toolChoice"] = options.ToolChoice;

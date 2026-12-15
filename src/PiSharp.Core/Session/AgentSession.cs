@@ -548,7 +548,7 @@ public sealed partial class AgentSession
             SessionId = SessionManager.SessionId,
             Reasoning = thinkingLevel,
             ThinkingEnabled = thinkingLevel is not ("off" or ""),
-            CacheRetention = Environment.GetEnvironmentVariable("PI_CACHE_RETENTION"),
+            CacheRetention = Environment.GetEnvironmentVariable("PI_CACHE_RETENTION") == "long" ? "long" : null,
             TimeoutMs = ProviderRetryTimeoutMs ?? (HttpIdleTimeoutMs == 0 ? 2147483647 : HttpIdleTimeoutMs),
             MaxRetries = ProviderRetryMaxRetries,
             MaxRetryDelayMs = ProviderRetryMaxRetryDelayMs,

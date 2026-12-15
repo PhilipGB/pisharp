@@ -1,14 +1,20 @@
 # Prompt caching and cache warming
 
-Matrix: `AI-020`. Fixtures: `anthropic_cache_long`, `cache_warming_idle`, `cache_warming_off`.
-Provider request transformations for cache retention are also covered by `openai_*`, `responses_*`,
-`mistral_*`, `pi_messages_*`, and session-affinity fixtures.
+Matrix: `AI-020`. Fixtures: `anthropic_cache_long`, `cache_markers_anthropic_none`,
+`cache_markers_anthropic_long`, `cache_markers_openai_long`, `cache_markers_openai_none`,
+`cache_markers_responses_long`, `cache_markers_responses_explicit`, `cache_markers_mistral`,
+`cache_markers_pi_messages`, `cache_warming_idle`, `cache_warming_off`.
 
 ## Retention and cache control markers (`AI-020`)
 
 Cache retention is selected per request: an explicit `cacheRetention` option, else `long` when
-`PI_CACHE_RETENTION=long` in the request environment, else `short`. `none` disables caching
-behavior for the request.
+`PI_CACHE_RETENTION=long` in the request/provider environment, else `short`. Only the value `long`
+opts in from the environment; other environment values (including `none`) are ignored and yield
+`short`. An explicit `cacheRetention: "none"` disables caching behavior for the request. Fixtures
+`cache_markers_anthropic_none` (env `none` is ignored: markers remain),
+`cache_markers_anthropic_long`, `cache_markers_openai_long`, `cache_markers_openai_none`
+(env `none` is ignored; local baseUrl with short retention emits no prompt cache key/retention), `cache_markers_responses_long`, `cache_markers_responses_explicit`,
+`cache_markers_mistral`, `cache_markers_pi_messages`.
 
 - OpenAI Chat Completions and Responses APIs send `prompt_cache_key` derived from the session id
   when retention is not `none` and the model compatibility allows it; long retention on compatible
@@ -73,5 +79,6 @@ Fixture `cache_warming_idle`: a model with `promptCache.short = 11` and profitab
 prompt produces one normal request, settles, and ~1 second later sends one warm request with
 `max_tokens: 1` and appends the `cache_warm` usage entry plus `entry_appended` event. Fixture
 `cache_warming_off`: with `cacheWarming: "off"`, no warm request or usage entry is produced.
-Extension decision overrides (`cache_warming_decision`) are wired with the extension host tracked
-by `EXT-*` rows.
+Extension decision overrides (`cache_warming_decision`) are part of the extension surface tracked
+by `EXT-*` rows; the policy decision and idle/streaming host lifecycle above are verified by
+`AI-020`.

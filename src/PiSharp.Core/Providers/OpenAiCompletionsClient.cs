@@ -174,7 +174,7 @@ public sealed class OpenAiCompletionsClient : ILlmClient
             requestHeaders = IdentityHeaders.ForTarget(model.Provider, effectiveBaseUrl);
             if (model.Headers is not null)
                 foreach (var (k, v) in model.Headers) requestHeaders[k] = v;
-            var cacheRetention = options.CacheRetention ?? (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true ? cr : null) ?? "short";
+            var cacheRetention = options.CacheRetention ?? (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true && cr == "long" ? "long" : null) ?? "short";
             if (cacheRetention != "none" && options.SessionId is not null && compat.SendSessionAffinityHeaders)
             {
                 if (compat.SessionAffinityFormat == "openrouter") requestHeaders["x-session-id"] = options.SessionId;

@@ -199,7 +199,7 @@ public sealed class OpenAiResponsesClient : ILlmClient
             if (string.IsNullOrEmpty(apiKey) && !(!_azure && hasAuthHeader)) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
             if (string.IsNullOrEmpty(apiKey)) apiKey = "unused";
             var cacheRetention = options.CacheRetention ??
-                (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true ? cr : null) ?? "short";
+                (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true && cr == "long" ? "long" : null) ?? "short";
             var cacheSessionId = cacheRetention == "none" ? null : options.SessionId;
             var effectiveBaseUrl = _azure ? AzureOpenAiConfig.ResolveBaseUrl(model, options) : model.BaseUrl;
             var azureDeployment = _azure ? AzureOpenAiConfig.ResolveDeployment(model, options) : model.Id;
