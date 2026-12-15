@@ -20,7 +20,7 @@ public sealed class EditTool : ITool
 
     public static JsonObject PrepareArguments(JsonObject input)
     {
-        var args = (JsonObject)input.DeepClone();
+        var args = input;
         if (args["edits"] is JsonValue ev && ev.TryGetValue<string>(out var editsText))
         {
             try
@@ -34,15 +34,18 @@ public sealed class EditTool : ITool
         }
         else if (PiJson.Obj(args, "edits") is { } single && PiJson.Str(single, "oldText") is not null && PiJson.Str(single, "newText") is not null)
         {
-            args["edits"] = new JsonArray(single.DeepClone());
+            var singleCopy = (JsonObject)single.DeepClone();
+            args["edits"] = new JsonArray(singleCopy);
         }
         if (PiJson.Str(args, "oldText") is { } oldText && PiJson.Str(args, "newText") is { } newText)
         {
             var edits = PiJson.Arr(args, "edits") is { } existing ? (JsonArray)existing.DeepClone() : new JsonArray();
             edits.Add(new JsonObject { ["oldText"] = oldText, ["newText"] = newText });
-            args.Remove("oldText");
-            args.Remove("newText");
-            args["edits"] = edits;
+            var result = (JsonObject)args.DeepClone();
+            result.Remove("oldText");
+            result.Remove("newText");
+            result["edits"] = edits;
+            return result;
         }
         return args;
     }

@@ -192,10 +192,12 @@ public sealed class LsTool : ITool
         var candidates = PathCandidates.ReadCandidates(path, ctx.Cwd);
         var lookup = PathCandidates.FindExisting(candidates, PathCandidates.LocalExists, ct);
         var dirPath = lookup.Candidate.AbsolutePath;
-        if (lookup.Error is not null || !Directory.Exists(dirPath)) throw new ToolException($"Not a directory: {dirPath}");
+        if (lookup.Error is not null || (!File.Exists(dirPath) && !Directory.Exists(dirPath)))
+            throw new ToolException($"Path not found: {dirPath}");
+        if (!Directory.Exists(dirPath)) throw new ToolException($"Not a directory: {dirPath}");
         var effectiveLimit = Math.Max(1, (int)Math.Floor(limit ?? 500));
         var entries = Directory.EnumerateFileSystemEntries(dirPath).Select(Path.GetFileName).Where(x => x is not null).Cast<string>().ToList();
-        entries.Sort(StringComparer.OrdinalIgnoreCase);
+        entries.Sort((a, b) => string.Compare(a.ToLowerInvariant(), b.ToLowerInvariant(), System.Globalization.CultureInfo.GetCultureInfo("en-US"), System.Globalization.CompareOptions.None));
         var results = new List<string>();
         var limitReached = false;
         foreach (var entry in entries)
@@ -251,8 +253,7 @@ public sealed class FindTool : ITool
         var limit = PiJson.Double(args, "limit");
         var candidates = PathCandidates.ReadCandidates(searchDir ?? ".", ctx.Cwd);
         var lookup = PathCandidates.FindExisting(candidates, PathCandidates.LocalExists, ct);
-        var searchPath = lookup.Candidate.AbsolutePath;
-        if (lookup.Error is not null || !Directory.Exists(searchPath)) throw new ToolException($"Path not found: {searchPath}");
+        var searchPath = lookup.Error is not null ? candidates[0].AbsolutePath : lookup.Candidate.AbsolutePath;
         var effectiveLimit = Math.Max(1, (int)Math.Floor(limit ?? 1000));
         var fd = FindExecutable("fd") ?? FindExecutable("fdfind");
         List<string> results;

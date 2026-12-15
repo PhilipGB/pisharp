@@ -505,8 +505,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/read.ts, packages/coding-agent/src/core/tools/truncate.ts
     spec: spec/tools.md#read
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_read_ranges
+    evidence: ['conformance/fixtures/tool_read_ranges', 'conformance/fixtures/tool_read_edges', 'conformance/fixtures/tool_read_then_answer']
+    status: Verified
   - id: TOOL-002
     title: 'bash tool execution, output tail truncation, full-output temp file, timeout, abort, exit-code error, updates'
     package: coding-agent
@@ -526,8 +527,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/edit.ts, packages/coding-agent/src/core/tools/edit-diff.ts
     spec: spec/tools.md#edit
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_edit_errors
+    evidence: ['conformance/fixtures/tool_edit_errors', 'conformance/fixtures/tool_edit_fuzzy_bom', 'conformance/fixtures/tool_bash_edges']
+    status: Verified
   - id: TOOL-005
     title: 'write tool file creation, overwrite, parent directory creation'
     package: coding-agent
@@ -555,8 +557,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/ls.ts
     spec: spec/tools.md#ls
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_grep_ls
+    evidence: ['conformance/fixtures/tool_grep_ls', 'conformance/fixtures/tool_search_edges']
+    status: Verified
   - id: TOOL-009
     title: 'Tool definition descriptions, schemas, prompt snippets/guidelines and structured content'
     package: coding-agent

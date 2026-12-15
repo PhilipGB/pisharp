@@ -279,8 +279,9 @@ public sealed class ReadTool : ITool
         var limit = PiJson.Double(args, "limit");
         var candidates = PathCandidates.ReadCandidates(path, ctx.Cwd);
         var lookup = PathCandidates.FindExisting(candidates, PathCandidates.LocalExists, ct);
-        if (lookup.Error is not null) throw new ToolException($"ENOENT: no such file or directory, access '{lookup.Candidate.AbsolutePath}'");
         var cand = lookup.Candidate;
+        if (lookup.Error is not null || (!File.Exists(cand.AbsolutePath) && !Directory.Exists(cand.AbsolutePath)))
+            throw new ToolException($"ENOENT: no such file or directory, access '{cand.AbsolutePath}'");
         var mime = DetectImageMime(cand.AbsolutePath);
         if (mime is not null)
         {
@@ -291,9 +292,13 @@ public sealed class ReadTool : ITool
                 new JsonObject { ["type"] = "text", ["text"] = $"Read image file [{mime}]" },
                 new JsonObject { ["type"] = "image", ["data"] = data, ["mimeType"] = mime },
             };
+            JsonNode? imageDetails = null;
+            if (ctx.Model is not null && !ctx.Model.Input.Contains("image"))
+                imageDetails = new JsonObject { ["imageUnsupportedByModel"] = ctx.Model.Id };
             return new ToolResult
             {
                 Content = content,
+                Details = imageDetails,
                 StructuredContent = new JsonObject { ["type"] = "image", ["data"] = data, ["mimeType"] = mime, ["note"] = $"Read image file [{mime}]" },
             };
         }
@@ -301,26 +306,33 @@ public sealed class ReadTool : ITool
         var text = Encoding.UTF8.GetString(buffer);
         var allLines = text.Split('\n');
         var totalFileLines = allLines.Length;
-        var startLine = offset is not null && offset != 0 ? Math.Max(0, (int)offset.Value - 1) : 0;
+        double startLine = offset is not null && offset.Value != 0 ? Math.Max(0, offset.Value - 1) : 0;
         var startLineDisplay = startLine + 1;
-        int? endLine = null;
-        if (limit is not null)
+        var streamable = (offset is null || offset.Value == Math.Floor(offset.Value)) &&
+            (limit is null || (limit.Value == Math.Floor(limit.Value) && limit.Value >= 0));
+        List<string> selected;
+        if (streamable)
         {
-            var l = limit.Value;
-            if (l >= 0) endLine = (int)Math.Min(startLine + Math.Floor(l), allLines.Length);
-            else endLine = allLines.Length + (int)Math.Ceiling(l);
+            var s = (int)startLine;
+            int? end = null;
+            if (limit is not null) end = (int)Math.Min(s + limit.Value, allLines.Length);
+            selected = SliceLines(allLines, s, end);
         }
-        var selected = SliceLines(allLines, startLine, endLine);
+        else
+        {
+            double endLine = limit is null ? allLines.Length : Math.Min(startLine + limit.Value, allLines.Length);
+            selected = JsSlice(allLines, startLine, endLine);
+        }
         var truncation = Truncate.TruncateHead(string.Join("\n", selected));
         if (startLine >= totalFileLines)
-            throw new ToolException($"Offset {offset} is beyond end of file ({totalFileLines} lines total)");
-        int? userLimitedLines = limit is null ? null : Math.Min(startLine + (int)limit.Value, totalFileLines) - startLine;
+            throw new ToolException($"Offset {FormatJsNumber(offset ?? 0)} is beyond end of file ({totalFileLines} lines total)");
+        double? userLimitedLines = limit is null ? null : Math.Min(startLine + limit.Value, totalFileLines) - startLine;
         string outputText;
         JsonNode? details = null;
         if (truncation.FirstLineExceedsLimit)
         {
-            var firstLineBytes = startLine < allLines.Length ? PiJson.Utf8Bytes(allLines[startLine]) : 0;
-            outputText = $"[Line {startLineDisplay} is {Truncate.FormatSize(firstLineBytes)}, exceeds {Truncate.FormatSize(Truncate.DefaultMaxBytes)} limit. Use bash: sed -n '{startLineDisplay}p' {cand.Spelling} | head -c {Truncate.DefaultMaxBytes}]";
+            var firstLineBytes = startLine < allLines.Length ? PiJson.Utf8Bytes(allLines[(int)startLine]) : 0;
+            outputText = $"[Line {FormatJsNumber(startLineDisplay)} is {Truncate.FormatSize(firstLineBytes)}, exceeds {Truncate.FormatSize(Truncate.DefaultMaxBytes)} limit. Use bash: sed -n '{FormatJsNumber(startLineDisplay)}p' {cand.Spelling} | head -c {Truncate.DefaultMaxBytes}]";
             details = new JsonObject { ["truncation"] = truncation.ToJson() };
         }
         else if (truncation.Truncated)
@@ -329,16 +341,16 @@ public sealed class ReadTool : ITool
             var nextOffset = endLineDisplay + 1;
             outputText = truncation.Content;
             if (truncation.TruncatedBy == "lines")
-                outputText += $"\n\n[Showing lines {startLineDisplay}-{endLineDisplay} of {totalFileLines}. Use offset={nextOffset} to continue.]";
+                outputText += $"\n\n[Showing lines {FormatJsNumber(startLineDisplay)}-{FormatJsNumber(endLineDisplay)} of {totalFileLines}. Use offset={FormatJsNumber(nextOffset)} to continue.]";
             else
-                outputText += $"\n\n[Showing lines {startLineDisplay}-{endLineDisplay} of {totalFileLines} ({Truncate.FormatSize(Truncate.DefaultMaxBytes)} limit). Use offset={nextOffset} to continue.]";
+                outputText += $"\n\n[Showing lines {FormatJsNumber(startLineDisplay)}-{FormatJsNumber(endLineDisplay)} of {totalFileLines} ({Truncate.FormatSize(Truncate.DefaultMaxBytes)} limit). Use offset={FormatJsNumber(nextOffset)} to continue.]";
             details = new JsonObject { ["truncation"] = truncation.ToJson() };
         }
-        else if (userLimitedLines is not null && startLine + userLimitedLines < totalFileLines)
+        else if (userLimitedLines is not null && startLine + userLimitedLines.Value < totalFileLines)
         {
             var remaining = totalFileLines - (startLine + userLimitedLines.Value);
             var nextOffset = startLine + userLimitedLines.Value + 1;
-            outputText = $"{truncation.Content}\n\n[{remaining} more lines in file. Use offset={nextOffset} to continue.]";
+            outputText = $"{truncation.Content}\n\n[{FormatJsNumber(remaining)} more lines in file. Use offset={FormatJsNumber(nextOffset)} to continue.]";
         }
         else
         {
@@ -351,6 +363,27 @@ public sealed class ReadTool : ITool
             StructuredContent = JsonValue.Create(outputText),
         };
         return result;
+    }
+
+    private static List<string> JsSlice(string[] lines, double start, double end)
+    {
+        int ToInt(double v) => double.IsNaN(v) ? 0 : double.IsPositiveInfinity(v) ? int.MaxValue : double.IsNegativeInfinity(v) ? int.MinValue : (int)Math.Truncate(v);
+        var sInt = ToInt(start);
+        var s = sInt < 0 ? Math.Max(0, lines.Length + sInt) : Math.Min(sInt, lines.Length);
+        var eInt = ToInt(end);
+        var e = eInt < 0 ? Math.Max(0, lines.Length + eInt) : Math.Min(eInt, lines.Length);
+        var result = new List<string>();
+        for (var i = s; i < e; i++) result.Add(lines[i]);
+        return result;
+    }
+
+    private static string FormatJsNumber(double value)
+    {
+        if (double.IsNaN(value)) return "NaN";
+        if (double.IsPositiveInfinity(value)) return "Infinity";
+        if (double.IsNegativeInfinity(value)) return "-Infinity";
+        if (value == Math.Truncate(value) && Math.Abs(value) < 1e15) return ((long)value).ToString(System.Globalization.CultureInfo.InvariantCulture);
+        return value.ToString("G15", System.Globalization.CultureInfo.InvariantCulture);
     }
 
     private static List<string> SliceLines(string[] lines, int start, int? end)
@@ -426,6 +459,8 @@ internal static class ShellTool
 {
     public static async Task<ToolResult> RunAsync(string name, string shellName, string tempPrefix, string command, double? timeout, ToolContext ctx, Func<JsonObject, Task>? onUpdate, CancellationToken ct)
     {
+        if (onUpdate is not null)
+            await onUpdate(new JsonObject { ["content"] = new JsonArray() });
         double? timeoutMs = null;
         if (timeout is not null)
         {
@@ -433,7 +468,7 @@ internal static class ShellTool
                 throw new ToolException("Invalid timeout: must be a finite number of seconds");
             timeoutMs = timeout.Value * 1000;
             if (timeoutMs > 2147483647)
-                throw new ToolException($"Invalid timeout: maximum is {2147483647 / 1000} seconds");
+                throw new ToolException($"Invalid timeout: maximum is {(2147483647 / 1000.0).ToString(System.Globalization.CultureInfo.InvariantCulture)} seconds");
         }
         if (ct.IsCancellationRequested) throw new ToolException("aborted");
         var shell = name == "powershell" ? ResolvePowerShell() : ResolveBash();
@@ -511,8 +546,6 @@ internal static class ShellTool
                 if (emitNow) await EmitUpdate(true);
             }
         }
-        if (onUpdate is not null)
-            await onUpdate(new JsonObject { ["content"] = new JsonArray() });
         proc.Start();
         var outTask = Handle(proc.StandardOutput.BaseStream);
         var errTask = Handle(proc.StandardError.BaseStream);

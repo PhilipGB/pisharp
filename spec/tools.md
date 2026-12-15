@@ -132,3 +132,39 @@ Parameters `path?`, `limit?` (default 500). Missing path `Path not found: <abs>`
 includes dotfiles, stat failures skipped. Empty `(empty directory)`. Notices
 `[<limit> entries limit reached. Use limit=<2n> for more]` and/or `[50KB limit reached]`.
 (`TOOL-008`)
+
+## Verified edge behaviour (additional fixtures)
+
+Fixtures: `tool_read_edges`, `tool_search_edges`, `tool_bash_edges`.
+
+- **read**: a missing path (including the single-candidate case) fails with
+  `ENOENT: no such file or directory, access '<absolute spelling>'`. Non-positive/fractional
+  offset or negative/fractional limit use JavaScript `Array.prototype.slice` semantics on the full
+  `text.split("\n")` line array, with user-limit continuation counts and offsets computed as JS
+  numbers (for example `offset: 1.5, limit: 2.5` on a six-element split returns three lines and
+  `[3 more lines in file. Use offset=4 to continue.]`; `offset: 0, limit: -1` returns all but the
+  last line and reports `[7 more lines in file. Use offset=0 to continue.]`). Extra unknown
+  argument fields are ignored by tool schema validation. Reading an image for a model whose input
+  lacks `image` keeps the text+image content and sets details `{imageUnsupportedByModel: <model id>}`.
+- **ls**: sorting uses case-insensitive `localeCompare` (en-US collation, e.g.
+  `ignored_dir` before `ignored.txt`); a missing path reports `Path not found: <abs>`, while an
+  existing non-directory reports `Not a directory: <abs>`. Empty directories report
+  `(empty directory)`; limit notice is `<n> entries limit reached. Use limit=<2n> for more`.
+- **find**: a missing search path is not prechecked; it is passed to `fd`, whose stderr becomes
+  the tool error (for example `[fd error]: Search path '<abs>' is not a directory.\n[fd error]:
+  No valid search paths given.`). Results preserve `fd` output order; smart-case and path-relative
+  glob behavior follow reference `find.ts`.
+- **grep**: a missing path reports `Path not found: <abs>`; matching is delegated to `rg --json`
+  with the documented flags; context lines follow matches and limit notices appear after the
+  last allowed match/context window.
+- **bash**: `onUpdate` receives the initial `{content: []}` update before timeout/cwd/shell
+  validation errors; invalid timeout (`<= 0`, non-finite) reports
+  `Invalid timeout: must be a finite number of seconds`; over-limit reports
+  `Invalid timeout: maximum is 2147483.647 seconds`; timeout kills the process tree and reports
+  `<output>\n\nCommand timed out after <seconds> seconds` as an error result.
+- **edit argument preparation**: `edits` may be a JSON string, a single edit object, or legacy
+  top-level `oldText`/`newText`. String and single-object forms mutate the model-supplied
+  arguments object in place (so later turn/agent events and subsequent replayed context see the
+  normalized `edits` array), while legacy top-level fields produce a separate prepared object and
+  leave the original tool-call arguments unchanged. Helper/engine token estimates for tool calls
+  below can include this normalized object.

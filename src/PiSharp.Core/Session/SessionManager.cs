@@ -320,7 +320,7 @@ public sealed class SessionManager
     public string AppendMessage(JsonObject message)
     {
         var entry = BaseEntry("message", GenerateId());
-        entry["message"] = message.DeepClone();
+        entry["message"] = message;
         return AppendEntry(entry);
     }
 

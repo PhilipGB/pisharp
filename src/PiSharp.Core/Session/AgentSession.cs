@@ -555,7 +555,7 @@ public sealed class AgentSession
                             _retryAttempt = 0;
                         }
                     }
-                    context.Add((JsonObject)final.DeepClone());
+                    context.Add(final);
                     runMessages.Add(final);
                 }
             }
@@ -568,7 +568,7 @@ public sealed class AgentSession
             Emit(new JsonObject { ["type"] = "message_start", ["message"] = final.DeepClone() });
             Emit(new JsonObject { ["type"] = "message_end", ["message"] = final.DeepClone() });
             PersistMessage(final);
-            context.Add((JsonObject)final.DeepClone());
+            context.Add(final);
             runMessages.Add(final);
         }
 
