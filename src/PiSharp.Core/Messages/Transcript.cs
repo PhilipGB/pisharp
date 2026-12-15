@@ -401,6 +401,17 @@ public static class Transcript
         return result;
     }
 
+    public static string ContentText(JsonNode? content, string separator = "\n")
+    {
+        if (content is null) return "";
+        if (content is JsonValue v && v.TryGetValue<string>(out var s)) return s;
+        if (content is JsonArray arr)
+            return string.Join(separator, arr.OfType<JsonObject>()
+                .Where(b => PiJson.Str(b, "type") == "text")
+                .Select(b => PiJson.Str(b, "text") ?? ""));
+        return "";
+    }
+
     public static string SanitizeSurrogates(string text)
     {
         var sb = new System.Text.StringBuilder(text.Length);

@@ -164,7 +164,7 @@ def run_scenario(scenario: dict[str, Any], runner: str, request_delay: float | N
 
 def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
     import queue
-    tmp = make_temp_dir(f"pi-conformance-{runner}-")
+    tmp = make_temp_dir("pi-conformance-")
     server = None
     try:
         home = tmp / "home"; agent = tmp / "agent"; proj = tmp / "proj"
@@ -182,10 +182,15 @@ def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float
         models_cfg = scenario.get("models_json") or {"providers": {"stub": {"baseUrl": "{BASE_URL}", "api": "openai-completions", "apiKey": "sk-test", "models": [{"id": "test-model", "name": "Test Model", "reasoning": False, "input": ["text"], "contextWindow": 32000, "maxTokens": 4096, "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}]}}}
         (agent / "models.json").write_text(json.dumps(models_cfg).replace("{BASE_URL_ROOT}", f"http://127.0.0.1:{server.port}").replace("{BASE_URL}", base_url), encoding="utf-8")
         for rel, content in (scenario.get("agent_files") or {}).items():
-            path = agent / rel; path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(str(content), encoding="utf-8")
+            r2 = rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            path = agent / r2; path.parent.mkdir(parents=True, exist_ok=True)
+            c2 = str(content).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) if isinstance(content, str) else json.dumps(content)
+            path.write_text(c2, encoding="utf-8")
         def repl(x: Any) -> Any:
-            return str(x).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            if isinstance(x, dict): return {k: repl(v) for k, v in x.items()}
+            if isinstance(x, list): return [repl(v) for v in x]
+            if isinstance(x, str): return x.replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            return x
         args = [repl(a) for a in scenario.get("args", [])]
         env = {"PATH": str(ROOT / "tools" / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(home), "PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1", "PI_SKIP_VERSION_CHECK": "1", "PI_PACKAGE_DIR": PACKAGE_DIR, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC"}
         if runner == "oracle": cmd = ["node", str(ORACLE_CLI)] + args
@@ -225,7 +230,7 @@ def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float
         for item in scenario["rpc_script"]:
             if "send" in item:
                 assert proc.stdin is not None
-                proc.stdin.write((json.dumps(item["send"], ensure_ascii=False) + "\n").encode("utf-8"))
+                proc.stdin.write((json.dumps(repl(item["send"]), ensure_ascii=False) + "\n").encode("utf-8"))
                 proc.stdin.flush()
             elif "send_raw" in item:
                 assert proc.stdin is not None
@@ -280,7 +285,7 @@ def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float
 
 
 def run_multistep_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
-    tmp = make_temp_dir(f"pi-conformance-{runner}-")
+    tmp = make_temp_dir("pi-conformance-")
     results = []
     server = None
     try:
@@ -343,7 +348,7 @@ def run_multistep_scenario(scenario: dict[str, Any], runner: str, request_delay:
 
 
 def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
-    tmp = make_temp_dir(f"pi-conformance-{runner}-")
+    tmp = make_temp_dir("pi-conformance-")
     try:
         home = tmp / "home"
         agent = tmp / "agent"

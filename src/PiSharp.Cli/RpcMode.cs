@@ -58,6 +58,7 @@ public sealed class RpcServer
     private readonly CancellationTokenSource _shutdownCts = new();
     private readonly List<Task> _tasks = new();
     private AgentSession _session;
+    private Action? _unsubscribe;
     private int _activeCommands;
 
     public RpcServer(RpcRuntime runtime)
@@ -69,11 +70,43 @@ public sealed class RpcServer
 
     private void Subscribe()
     {
-        _session.Subscribe(ev =>
+        _unsubscribe?.Invoke();
+        _unsubscribe = _session.Subscribe(ev =>
         {
             WriteRecord(JsonEvent.ToJson(ev));
             if (PiJson.Str(ev, "type") == "agent_settled") CheckShutdown();
         });
+    }
+
+    private AgentSession CreateSessionRuntime(SessionManager manager)
+    {
+        var old = _session;
+        var session = new AgentSession(new AgentSessionOptions
+        {
+            Cwd = manager.Cwd,
+            AgentDir = old.AgentDir,
+            ModelRuntime = old.ModelRuntime,
+            SessionManager = manager,
+            ResourceLoader = old.ResourceLoader,
+            Model = old.Model,
+            ThinkingLevel = old.ThinkingLevel,
+            Tools = old.Tools,
+            Settings = old.Settings,
+            AutoCompactionEnabled = old.AutoCompactionEnabled,
+            AutoRetryEnabled = old.AutoRetryEnabled,
+            RetryMaxRetries = old.RetryMaxRetries,
+            RetryBaseDelayMs = old.RetryBaseDelayMs,
+            SteeringMode = old.SteeringMode,
+            FollowUpMode = old.FollowUpMode,
+        });
+        return session;
+    }
+
+    private void ReplaceSession(AgentSession session)
+    {
+        _session = session;
+        _runtime.Session = session;
+        Subscribe();
     }
 
     private void WriteRecord(JsonObject record)
@@ -252,7 +285,20 @@ public sealed class RpcServer
                 });
             }
             case "new_session":
+            {
+                if (_session.IsStreaming) await _session.AbortAsync();
+                var parentSession = PiJson.Str(command, "parentSession");
+                var oldManager = _session.SessionManager;
+                var manager = oldManager.IsPersisted
+                    ? SessionManager.Create(oldManager.Cwd, oldManager.SessionDir, null, parentSession)
+                    : SessionManager.InMemory(oldManager.Cwd);
+                if (!oldManager.IsPersisted && parentSession is not null)
+                {
+                    // In-memory sessions retain no header parent unless persisted.
+                }
+                ReplaceSession(CreateSessionRuntime(manager));
                 return Success(command, "new_session", new JsonObject { ["cancelled"] = false });
+            }
             case "get_state":
             {
                 var o = new JsonObject
@@ -437,14 +483,94 @@ public sealed class RpcServer
                 return Success(command, "get_commands", new JsonObject { ["commands"] = commands });
             }
             case "compact":
-                throw new InvalidOperationException("Compaction is not implemented in this slice");
+            {
+                var result = await _session.CompactAsync(PiJson.Str(command, "customInstructions"));
+                return Success(command, "compact", result.ToJson());
+            }
             case "bash":
                 return await HandleBashAsync(command);
             case "switch_session":
+            {
+                if (_session.IsStreaming) await _session.AbortAsync();
+                var sessionPath = PiJson.Str(command, "sessionPath") ?? "";
+                if (!File.Exists(PiPaths.ResolvePath(sessionPath, _session.Cwd)))
+                    throw new InvalidOperationException($"Session file not found: {PiPaths.ResolvePath(sessionPath, _session.Cwd)}");
+                var oldManager = _session.SessionManager;
+                var manager = SessionManager.Open(sessionPath, oldManager.SessionDir);
+                if (!Directory.Exists(manager.Cwd))
+                    throw new InvalidOperationException($"Session working directory does not exist: {manager.Cwd}");
+                ReplaceSession(CreateSessionRuntime(manager));
+                return Success(command, "switch_session", new JsonObject { ["cancelled"] = false });
+            }
             case "fork":
+            {
+                if (_session.IsStreaming) await _session.AbortAsync();
+                var entryId = PiJson.Str(command, "entryId") ?? "";
+                var selectedEntry = _session.SessionManager.GetEntry(entryId)
+                    ?? throw new InvalidOperationException("Invalid entry ID for forking");
+                if (PiJson.Str(selectedEntry, "type") != "message" ||
+                    PiJson.Str(PiJson.Obj(selectedEntry, "message"), "role") != "user")
+                    throw new InvalidOperationException("Invalid entry ID for forking");
+                var targetLeafId = PiJson.Str(selectedEntry, "parentId");
+                var selectedText = Transcript.ContentText(PiJson.Obj(selectedEntry, "message")?["content"], "");
+                var oldManager = _session.SessionManager;
+                SessionManager manager;
+                if (oldManager.IsPersisted)
+                {
+                    var currentSessionFile = oldManager.SessionFile
+                        ?? throw new InvalidOperationException("Persisted session is missing a session file");
+                    if (!File.Exists(currentSessionFile))
+                        throw new InvalidOperationException("This session has not been saved yet. Send a message before cloning or forking it.");
+                    if (targetLeafId is null)
+                    {
+                        manager = SessionManager.Create(oldManager.Cwd, oldManager.SessionDir, null, currentSessionFile);
+                    }
+                    else
+                    {
+                        manager = SessionManager.Open(currentSessionFile, oldManager.SessionDir, oldManager.Cwd);
+                        var forkedPath = manager.CreateBranchedSession(targetLeafId);
+                        if (forkedPath is null) throw new InvalidOperationException("Failed to create forked session");
+                    }
+                }
+                else
+                {
+                    var previousFile = oldManager.SessionFile;
+                    if (targetLeafId is null) oldManager.ResetForFork(previousFile);
+                    else oldManager.ResetToBranched(targetLeafId);
+                    manager = oldManager;
+                }
+                ReplaceSession(CreateSessionRuntime(manager));
+                var data = new JsonObject { ["cancelled"] = false };
+                data["text"] = selectedText;
+                return Success(command, "fork", data);
+            }
             case "clone":
+            {
+                var leafId = _session.SessionManager.LeafId
+                    ?? throw new InvalidOperationException("Cannot clone session: no current entry selected");
+                if (_session.IsStreaming) await _session.AbortAsync();
+                var oldManager = _session.SessionManager;
+                SessionManager manager;
+                if (oldManager.IsPersisted)
+                {
+                    var currentSessionFile = oldManager.SessionFile
+                        ?? throw new InvalidOperationException("Persisted session is missing a session file");
+                    if (!File.Exists(currentSessionFile))
+                        throw new InvalidOperationException("This session has not been saved yet. Send a message before cloning or forking it.");
+                    manager = SessionManager.Open(currentSessionFile, oldManager.SessionDir, oldManager.Cwd);
+                    var forkedPath = manager.CreateBranchedSession(leafId);
+                    if (forkedPath is null) throw new InvalidOperationException("Failed to create forked session");
+                }
+                else
+                {
+                    oldManager.ResetToBranched(leafId);
+                    manager = oldManager;
+                }
+                ReplaceSession(CreateSessionRuntime(manager));
+                return Success(command, "clone", new JsonObject { ["cancelled"] = false });
+            }
             case "export_html":
-                throw new InvalidOperationException($"{type} is not implemented in this slice");
+                throw new InvalidOperationException("Session HTML export is not implemented in this slice");
             default:
                 return Error(command, type, $"Unknown command: {type}");
         }

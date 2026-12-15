@@ -1,0 +1,131 @@
+{
+  "category": "rpc",
+  "agent_files": {
+    "settings.json": "{\"compaction\": {\"keepRecentTokens\": 1, \"reserveTokens\": 16384, \"enabled\": true}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hello there"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "## Goal\nSay hi"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 5,
+            "total_tokens": 15
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "prompt",
+        "message": "Hello"
+      },
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "2",
+        "type": "compact"
+      },
+      "until": {
+        "type": "response",
+        "id": "2"
+      }
+    },
+    {
+      "send": {
+        "id": "3",
+        "type": "compact"
+      },
+      "until": {
+        "type": "response",
+        "id": "3"
+      }
+    },
+    {
+      "send": {
+        "id": "4",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "4"
+      }
+    },
+    {
+      "send": {
+        "id": "5",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "5"
+      }
+    },
+    {
+      "send": {
+        "id": "6",
+        "type": "get_session_stats"
+      },
+      "until": {
+        "type": "response",
+        "id": "6"
+      }
+    }
+  ]
+}

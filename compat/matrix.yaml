@@ -679,8 +679,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/session-manager.ts, docs/session-format.md#compactionentry
     spec: spec/compaction.md#entry
-    tests: conformance/tests/test_compaction.py
-    status: Open
+    tests: conformance/fixtures/rpc_compact
+    evidence: ['conformance/fixtures/rpc_compact']
+    status: Verified
   - id: COMP-004
     title: 'Auto-compaction between turns and before prompts; overflow and length recovery ordering with context edits'
     package: coding-agent

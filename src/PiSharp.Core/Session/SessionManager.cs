@@ -1,5 +1,6 @@
 using System.Text.Json.Nodes;
 using PiSharp.Core.Json;
+using PiSharp.Core.Messages;
 using PiSharp.Core.Paths;
 
 namespace PiSharp.Core.Session;
@@ -350,7 +351,7 @@ public sealed class SessionManager
         return entry;
     }
 
-    public string AppendCompaction(string summary, string firstKeptEntryId, int tokensBefore, JsonObject? details = null, JsonObject? usage = null, bool? fromHook = null, JsonObject? systemMessage = null)
+    public string AppendCompaction(string summary, string firstKeptEntryId, int tokensBefore, JsonObject? details = null, bool? fromHook = null, JsonObject? usage = null, JsonObject? systemMessage = null)
     {
         var entry = BaseEntry("compaction", GenerateId());
         entry["summary"] = summary;
@@ -359,7 +360,15 @@ public sealed class SessionManager
         if (details is not null) entry["details"] = details.DeepClone();
         if (usage is not null) entry["usage"] = usage.DeepClone();
         if (fromHook is not null) entry["fromHook"] = fromHook.Value;
-        if (systemMessage is not null) entry["systemMessage"] = systemMessage.DeepClone();
+        var currentSystem = systemMessage ?? Transcript.GetCurrentSystemMessage(BuildSessionProjection().Messages);
+        if (currentSystem is not null)
+        {
+            var copy = (JsonObject)currentSystem.DeepClone();
+            if (DateTimeOffset.TryParse(PiJson.Str(entry, "timestamp"), out var dto))
+                copy["timestamp"] = dto.ToUnixTimeMilliseconds();
+            else copy["timestamp"] = PiJson.NowMs();
+            entry["systemMessage"] = copy;
+        }
         return AppendEntry(entry);
     }
 
@@ -507,6 +516,40 @@ public sealed class SessionManager
         _sessionFile = null;
         BuildIndex();
         return null;
+    }
+
+    public void ResetForFork(string? parentSession)
+    {
+        var previousFile = parentSession;
+        NewSession(null, null);
+        if (previousFile is not null)
+        {
+            _fileEntries[0]!["parentSession"] = previousFile;
+        }
+    }
+
+    public void ResetToBranched(string leafId)
+    {
+        if (_persist) { CreateBranchedSession(leafId); return; }
+        var path = BuildSessionPath(_fileEntries.Where(e => PiJson.Str(e, "type") != "session").ToList(), leafId, _byId);
+        if (path.Count == 0) throw new InvalidOperationException($"Entry {leafId} not found");
+        var header = (JsonObject)_fileEntries[0]!.DeepClone();
+        var newId = PiJson.UuidV7();
+        header["id"] = newId;
+        header["version"] = CurrentSessionVersion;
+        header["timestamp"] = PiJson.TimestampIso();
+        _fileEntries = new List<JsonObject> { header };
+        string? parentId = null;
+        foreach (var entry in path)
+        {
+            var copy = (JsonObject)entry.DeepClone();
+            copy["parentId"] = parentId;
+            _fileEntries.Add(copy);
+            parentId = PiJson.Str(entry, "id");
+        }
+        _sessionId = newId;
+        _sessionFile = null;
+        BuildIndex();
     }
 
     public void Branch(string branchFromId)

@@ -901,10 +901,124 @@ public sealed class AgentSession
         return (next, ThinkingLevel, false);
     }
 
+    public CompactionSettings GetCompactionSettings()
+    {
+        return new CompactionSettings
+        {
+            Enabled = AutoCompactionEnabled,
+            ReserveTokens = Settings["compaction"] is JsonObject c && PiJson.Long(c, "reserveTokens") is { } r ? (int)r : 16384,
+            KeepRecentTokens = Settings["compaction"] is JsonObject c2 && PiJson.Long(c2, "keepRecentTokens") is { } k ? (int)k : 20000,
+        };
+    }
+
+    public async Task<CompactionResult> CompactAsync(string? customInstructions = null, CancellationToken? externalCt = null)
+    {
+        if (IsStreaming) await AbortAsync();
+        using var cts = CancellationTokenSource.CreateLinkedTokenSource(externalCt ?? CancellationToken.None);
+        var ct = cts.Token;
+        IsCompacting = true;
+        Emit(new JsonObject { ["type"] = "compaction_start", ["reason"] = "manual" });
+        try
+        {
+            var model = Model ?? throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
+            var settings = GetCompactionSettings();
+            var pathEntries = SessionManager.GetBranch();
+            var preparation = Compaction.PrepareCompaction(pathEntries, settings);
+            if (preparation is null)
+            {
+                var lastEntry = pathEntries.Count > 0 ? pathEntries[^1] : null;
+                if (lastEntry is not null && PiJson.Str(lastEntry, "type") == "compaction")
+                    throw new InvalidOperationException("Already compacted");
+                throw new InvalidOperationException("Nothing to compact (session too small)");
+            }
+            var auth = ModelRuntime.GetAuth(model);
+            var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
+            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, customInstructions, ct, ThinkingLevel, auth?.Env);
+            if (ct.IsCancellationRequested) throw new OperationCanceledException("Compaction cancelled");
+            SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, false, result.Usage);
+            var estimatedTokensAfter = Compaction.EstimateMessagesTokens(SessionManager.BuildSessionProjection().Messages);
+            _transcript.Clear();
+            _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+            _transcriptInitialized = true;
+            var finalResult = new CompactionResult
+            {
+                Summary = result.Summary,
+                FirstKeptEntryId = result.FirstKeptEntryId,
+                TokensBefore = result.TokensBefore,
+                EstimatedTokensAfter = estimatedTokensAfter,
+                Usage = result.Usage,
+                Details = result.Details,
+            };
+            Emit(new JsonObject
+            {
+                ["type"] = "compaction_end",
+                ["reason"] = "manual",
+                ["result"] = finalResult.ToJson(),
+                ["aborted"] = false,
+                ["willRetry"] = false,
+            });
+            return finalResult;
+        }
+        catch (Exception ex)
+        {
+            var aborted = ct.IsCancellationRequested;
+            var errorMessage = aborted ? (string?)null : $"Compaction failed: {ex.Message}";
+            var endEvent = new JsonObject
+            {
+                ["type"] = "compaction_end",
+                ["reason"] = "manual",
+                ["aborted"] = aborted,
+                ["willRetry"] = false,
+            };
+            if (errorMessage is not null) endEvent["errorMessage"] = errorMessage;
+            Emit(endEvent);
+            throw;
+        }
+        finally
+        {
+            IsCompacting = false;
+        }
+    }
+
+    public JsonObject? GetContextUsage()
+    {
+        var model = Model;
+        if (model is null) return null;
+        var contextWindow = model.ContextWindow;
+        if (contextWindow <= 0) return null;
+        var projection = SessionManager.BuildSessionProjection();
+        var branch = SessionManager.GetBranch();
+        JsonObject? latestCompaction = null;
+        foreach (var entry in branch)
+            if (PiJson.Str(entry, "type") == "compaction") latestCompaction = entry;
+        if (latestCompaction is not null)
+        {
+            var projectedAssistants = new HashSet<string>();
+            foreach (var entry in projection.Entries)
+            {
+                if (entry.Messages.Any(m => PiJson.Str(m, "role") == "assistant" &&
+                        PiJson.Str(m, "stopReason") is not ("aborted" or "error") &&
+                        PiJson.Obj(m, "usage") is { } u && Compaction.CalculateContextTokens(u) > 0))
+                {
+                    var id = PiJson.Str(entry.SourceEntry, "id");
+                    if (id is not null) projectedAssistants.Add(id);
+                }
+            }
+            var compactionIndex = branch.FindIndex(e => PiJson.Str(e, "id") == PiJson.Str(latestCompaction, "id"));
+            var hasPostCompactionUsage = false;
+            for (var i = compactionIndex + 1; i < branch.Count; i++)
+                if (projectedAssistants.Contains(PiJson.Str(branch[i], "id") ?? "")) { hasPostCompactionUsage = true; break; }
+            if (!hasPostCompactionUsage)
+                return new JsonObject { ["tokens"] = null, ["contextWindow"] = contextWindow, ["percent"] = null };
+        }
+        var estimate = Compaction.EstimateProjectedContextTokens(projection, branch);
+        var percent = estimate.Tokens / (double)contextWindow * 100.0;
+        return new JsonObject { ["tokens"] = estimate.Tokens, ["contextWindow"] = contextWindow, ["percent"] = percent };
+    }
+
     public JsonObject GetSessionStats()
     {
         var entries = SessionManager.Entries;
-        var messages = SessionManager.BuildSessionContext().Messages;
         var userMessages = 0; var assistantMessages = 0; var toolCalls = 0; var toolResults = 0;
         long input = 0, output = 0, cacheRead = 0, cacheWrite = 0;
         double cost = 0;
@@ -957,16 +1071,8 @@ public sealed class AgentSession
             ["cost"] = cost,
         };
         if (SessionManager.SessionFile is null) result.Remove("sessionFile");
-        if (Model is not null && Model.ContextWindow > 0 && messages.Count > 0)
-        {
-            var estimate = Transcript.EstimateContextTokens(Transcript.ConvertToLlm(messages));
-            result["contextUsage"] = new JsonObject
-            {
-                ["tokens"] = estimate,
-                ["contextWindow"] = Model.ContextWindow,
-                ["percent"] = estimate * 100.0 / Model.ContextWindow,
-            };
-        }
+        var contextUsage = GetContextUsage();
+        if (contextUsage is not null) result["contextUsage"] = contextUsage;
         return result;
     }
 
