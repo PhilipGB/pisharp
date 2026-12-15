@@ -58,6 +58,95 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "powershell-tool") {
+    const { createRequire, syncBuiltinESMExports } = await import("node:module");
+    const { EventEmitter } = await import("node:events");
+    const { PassThrough } = await import("node:stream");
+    const require = createRequire(import.meta.url);
+    const fsMod = require("node:fs");
+    const cpMod = require("node:child_process");
+    const origAccess = fsMod.accessSync, origSpawnSync = cpMod.spawnSync, origSpawn = cpMod.spawn;
+    const origPlatform = Object.getOwnPropertyDescriptor(process, "platform");
+    const psMod = await load("core/tools/powershell.js");
+    let installed = new Set();
+    let whereMap = {};
+    let spawnCalls = [];
+    fsMod.accessSync = (p) => { if (!installed.has(p)) throw Object.assign(new Error("ENOENT"), { code: "ENOENT" }); };
+    cpMod.spawnSync = (command, args = []) => {
+      if (command === "where") {
+        const found = whereMap[args[0]];
+        return found ? { status: 0, stdout: `${found}\r\n` } : { status: 1, stdout: "" };
+      }
+      return { status: 1, stdout: "" };
+    };
+    cpMod.spawn = (file, args = [], options = {}) => {
+      spawnCalls.push({ file, args: [...args], options });
+      const child = new EventEmitter();
+      child.pid = 12345;
+      child.stdout = new PassThrough();
+      child.stderr = new PassThrough();
+      child.stdin = new PassThrough();
+      child.stdin.on("error", () => {});
+      child.signalCode = null;
+      child.kill = () => {};
+      setImmediate(() => {
+        child.stdout.end();
+        child.stderr.end();
+        child.emit("exit", 0, null);
+        child.emit("close", 0, null);
+      });
+      return child;
+    };
+    syncBuiltinESMExports();
+    Object.defineProperty(process, "platform", { configurable: true, value: "win32" });
+    const envKeys = ["ProgramFiles", "SystemRoot", "POWERSHELL_TELEMETRY_OPTOUT"];
+    const savedEnv = {};
+    for (const k of envKeys) { savedEnv[k] = process.env[k]; delete process.env[k]; }
+    process.env.ProgramFiles = "C:\\Program Files";
+    process.env.SystemRoot = "C:\\Windows";
+    const pwsh = "C:\\Program Files\\PowerShell\\7\\pwsh.exe";
+    const winps = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+    const cwd = process.cwd();
+    const runInvocation = async (name, shellPath, command, envOverride) => {
+      installed = new Set([shellPath]);
+      whereMap = shellPath.toLowerCase().endsWith("pwsh.exe") ? { "pwsh.exe": shellPath } : { "powershell.exe": shellPath };
+      spawnCalls = [];
+      const operations = psMod.createLocalPowerShellOperations();
+      const options = { onData: () => {} };
+      if (envOverride) options.env = { ...process.env, ...envOverride };
+      await operations.exec(command, cwd, options).catch(() => {});
+      const call = spawnCalls[0];
+      return {
+        name,
+        file: call?.file ?? null,
+        args: call?.args ?? null,
+        telemetryOptout: call?.options?.env?.POWERSHELL_TELEMETRY_OPTOUT ?? null,
+        stdio0: call?.options?.stdio?.[0] ?? null,
+        windowsHide: call?.options?.windowsHide ?? null,
+      };
+    };
+    const invocation = [];
+    invocation.push(await runInvocation("powershell_utf8_suffix", winps, "Write-Output hi"));
+    invocation.push(await runInvocation("pwsh_no_suffix", pwsh, "Write-Output hi"));
+    invocation.push(await runInvocation("powershell_trailing_backtick", winps, "Write-Output hi `"));
+    invocation.push(await runInvocation("telemetry_env_preserved", pwsh, "Write-Output hi", { POWERSHELL_TELEMETRY_OPTOUT: "0" }));
+    const definition = psMod.createPowerShellToolDefinition(cwd);
+    const toolDef = {
+      name: definition.name,
+      label: definition.label,
+      description: definition.description,
+      promptSnippet: definition.promptSnippet,
+      promptGuidelines: definition.promptGuidelines,
+      parameters: definition.parameters,
+      constrainedSampling: definition.constrainedSampling,
+    };
+    cpMod.spawn = origSpawn;
+    cpMod.spawnSync = origSpawnSync;
+    fsMod.accessSync = origAccess;
+    Object.defineProperty(process, "platform", origPlatform);
+    for (const k of envKeys) { if (savedEnv[k] === undefined) delete process.env[k]; else process.env[k] = savedEnv[k]; }
+    syncBuiltinESMExports();
+    result = { invocation, toolDef };
   } else if (probe === "clipboard") {
     const { createRequire, syncBuiltinESMExports } = await import("node:module");
     const require = createRequire(import.meta.url);

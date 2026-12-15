@@ -238,6 +238,9 @@ public static class ShellResolver
     public static string SanitizeBinaryOutput(string str) =>
         Regex.Replace(str, "[\x00-\x08\x0B\x0C\x0E-\x1F\uFFF9-\uFFFB]", "");
 
+    public static string ResolvePowerShellTelemetryOptout(string? existing) =>
+        string.IsNullOrEmpty(existing) ? "1" : existing;
+
     public static string BuildPowerShellCommand(string command, string shellPath)
     {
         var fileName = shellPath.Replace('/', '\\').Split('\\').Last().ToLowerInvariant();

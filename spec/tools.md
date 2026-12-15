@@ -77,10 +77,25 @@ full_output_error?, exit_code, wall_time_seconds}`. Timeout kills process tree a
 ## powershell {#powershell}
 
 Only available on native Windows (`The powershell tool is only available on Windows.` otherwise).
-Prefers `pwsh.exe` then `powershell.exe` from PATH / standard install dirs; args
-`-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command`; Windows PowerShell 5.1 adds the
-UTF-8 output prefix and exit-code suffix documented in reference `powershell.ts`. Shares bash tool
-output/truncation/errors. (`TOOL-003`, `PLAT-006`)
+Discovery prefers `where pwsh.exe`, then `<ProgramFiles>\PowerShell\7\pwsh.exe`, then
+`where powershell.exe`, then `<SystemRoot>\System32\WindowsPowerShell\v1.0\powershell.exe`, and
+fails with
+`No PowerShell executable found. Install PowerShell or add powershell.exe/pwsh.exe to PATH.`
+when none exists. Args are `-NoProfile -NonInteractive -ExecutionPolicy Bypass -Command`. The
+command passed after `-Command` always starts with
+`try { [Console]::OutputEncoding=[System.Text.Encoding]::UTF8 } catch {}\n`. When the resolved
+shell basename is `powershell.exe` (case-insensitive) and the command does not end in a backtick,
+the following exit-code suffix is appended:
+`\n;\nif ($?) { exit 0 }\nif (($LASTEXITCODE -eq 0) -and ("$($Error[0].FullyQualifiedErrorId)" -like "NativeCommandError*")) { exit 0 }\nexit 1`
+(pwsh and commands ending in a backtick omit the suffix). `POWERSHELL_TELEMETRY_OPTOUT` defaults
+to `1` unless the caller/environment already supplies a value. The tool declaration name is
+`powershell`, label/tool name `powershell`, description
+`Execute a PowerShell command in the current working directory. Returns stdout and stderr. Output is truncated to last {lines} lines or {KB}KB (whichever is hit first). If truncated, full output is saved to a temp file. Optionally provide a timeout in seconds.`,
+prompt snippet `Execute PowerShell commands`, guideline
+`You can inspect PI_* environment variables for current model and session details.`, schema
+`{command: string, timeout?: number}` with `required:["command"]`, strict JSON-schema constrained
+sampling `prefer`, and shared shell output/truncation/exit/timeout/abort errors. Fixtures
+`powershell_tool_contracts` (`TOOL-003`, `PLAT-006`) and `platform_utils_contracts`.
 
 ## Session environment {#session-environment}
 

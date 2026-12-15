@@ -54,7 +54,8 @@ rows:
     source: packages/coding-agent/src/utils/shell.ts, packages/coding-agent/src/core/tools/powershell.ts
     spec: spec/tools.md#powershell
     tests: conformance/tests/test_tools.py
-    status: Open
+    evidence: ['conformance/fixtures/powershell_tool_contracts', 'conformance/fixtures/platform_utils_contracts']
+    status: Verified
   - id: PLAT-007
     title: 'Shell tool session environment (PI_SESSION_ID, PI_SESSION_FILE, PI_PROVIDER, PI_MODEL, PI_REASONING_LEVEL) and clearing stale values'
     package: coding-agent
@@ -560,7 +561,8 @@ rows:
     source: packages/coding-agent/src/core/tools/powershell.ts
     spec: spec/tools.md#powershell
     tests: conformance/tests/test_tools.py
-    status: Open
+    evidence: ['conformance/fixtures/powershell_tool_contracts', 'conformance/fixtures/platform_utils_contracts']
+    status: Verified
   - id: TOOL-004
     title: 'edit tool exact multi-replacement, uniqueness/overlap errors, BOM/CRLF preservation, legacy/string input, diff/patch details'
     package: coding-agent

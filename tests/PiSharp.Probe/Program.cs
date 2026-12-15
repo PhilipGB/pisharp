@@ -10,6 +10,7 @@ using PiSharp.Core.Providers;
 using PiSharp.Core.Session;
 using PiSharp.Core.Telemetry;
 using PiSharp.Core.Terminal;
+using PiSharp.Core.Tools;
 
 static void WriteOutput(string path, JsonNode? node)
 {
@@ -529,6 +530,43 @@ try
                 ["cancelledState"] = new JsonArray(cancelledP.State.CancelledDeferred.Select(h => (JsonNode?)h.DeepClone()).ToArray()),
             };
             result = results;
+            break;
+        }
+        case "powershell-tool":
+        {
+            var invocation = new JsonArray();
+            var tool = new PowerShellTool();
+            const string pwsh = "C:\\Program Files\\PowerShell\\7\\pwsh.exe";
+            const string winps = "C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe";
+            JsonObject InvocationJson(string name, string shellPath, string command, string? envOptout = null)
+            {
+                var args = ShellResolver.PowerShellArgs.Concat([ShellResolver.BuildPowerShellCommand(command, shellPath)]).ToArray();
+                return new JsonObject
+                {
+                    ["name"] = name,
+                    ["file"] = shellPath,
+                    ["args"] = new JsonArray(args.Select(a => (JsonNode?)a).ToArray()),
+                    ["telemetryOptout"] = ShellResolver.ResolvePowerShellTelemetryOptout(envOptout),
+                    ["stdio0"] = "ignore",
+                    ["windowsHide"] = true,
+                };
+            }
+            invocation.Add(InvocationJson("powershell_utf8_suffix", winps, "Write-Output hi"));
+            invocation.Add(InvocationJson("pwsh_no_suffix", pwsh, "Write-Output hi"));
+            invocation.Add(InvocationJson("powershell_trailing_backtick", winps, "Write-Output hi `"));
+            invocation.Add(InvocationJson("telemetry_env_preserved", pwsh, "Write-Output hi", "0"));
+            var decl = (JsonObject)tool.Declaration.DeepClone();
+            var toolDef = new JsonObject
+            {
+                ["name"] = tool.Name,
+                ["label"] = tool.Name,
+                ["description"] = PiJson.Str(decl, "description"),
+                ["promptSnippet"] = tool.PromptSnippet,
+                ["promptGuidelines"] = new JsonArray(tool.PromptGuidelines.Select(g => (JsonNode?)g).ToArray()),
+                ["parameters"] = decl["parameters"]?.DeepClone(),
+                ["constrainedSampling"] = decl["constrainedSampling"]?.DeepClone(),
+            };
+            result = new JsonObject { ["invocation"] = invocation, ["toolDef"] = toolDef };
             break;
         }
         case "clipboard":

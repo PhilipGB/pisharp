@@ -62,6 +62,7 @@ internal static class ToolSchemas
                 ["timeout"] = new JsonObject { ["type"] = "number", ["description"] = "Timeout in seconds (optional, no default timeout)" },
             },
         },
+        ["constrainedSampling"] = Constrained.DeepClone(),
     };
 
     public static JsonObject Edit => new()
