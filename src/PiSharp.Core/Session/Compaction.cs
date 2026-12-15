@@ -15,6 +15,13 @@ public sealed class CompactionSettings
     public int KeepRecentTokens { get; init; } = 20000;
 }
 
+public sealed class CompactionRetryPolicy
+{
+    public bool Enabled { get; init; }
+    public int MaxRetries { get; init; }
+    public int BaseDelayMs { get; init; }
+}
+
 public sealed class CompactionPreparation
 {
     public required string FirstKeptEntryId { get; init; }
@@ -576,7 +583,7 @@ public static class Compaction
         },
     ];
 
-    private static async Task<JsonObject> CompleteAsync(ModelInfo model, List<JsonObject> context, LlmRequestOptions options, CancellationToken ct)
+    private static async Task<JsonObject> CompleteOnceAsync(ModelInfo model, List<JsonObject> context, LlmRequestOptions options, CancellationToken ct)
     {
         var client = LlmClients.ForApi(model.Api);
         JsonObject? final = null;
@@ -586,6 +593,72 @@ public static class Compaction
         }
         if (final is null) throw new InvalidOperationException("Summarization failed: no response");
         return final;
+    }
+
+    private static async Task<JsonObject> CompleteAsync(ModelInfo model, List<JsonObject> context, LlmRequestOptions options, CancellationToken ct, CompactionRetryPolicy? policy, Action<JsonObject>? emit, string reason)
+    {
+        var maxAttempts = policy?.Enabled == true ? policy.MaxRetries : 0;
+        var attempt = 0;
+        var hadRetry = false;
+        void EmitFinished()
+        {
+            if (!hadRetry) return;
+            emit?.Invoke(new JsonObject { ["type"] = "summarization_retry_finished" });
+            hadRetry = false;
+        }
+        while (true)
+        {
+            JsonObject response;
+            try { response = await CompleteOnceAsync(model, context, options, ct); }
+            catch (Exception) when (!ct.IsCancellationRequested)
+            {
+                // A provider throw is treated like an error assistant response for retry policy purposes.
+                response = new JsonObject { ["stopReason"] = "error", ["errorMessage"] = "Provider stream failed" };
+            }
+            var stop = PiJson.Str(response, "stopReason");
+            if (stop == "aborted")
+            {
+                EmitFinished();
+                return response;
+            }
+            if (stop != "error")
+            {
+                EmitFinished();
+                return response;
+            }
+            var errorMessage = PiJson.Str(response, "errorMessage") ?? "";
+            if (attempt >= maxAttempts || !AgentSession.IsRetryableErrorMessage(errorMessage))
+            {
+                EmitFinished();
+                return response;
+            }
+            attempt++;
+            hadRetry = true;
+            long delay = Math.Min((long)policy!.BaseDelayMs * (long)Math.Pow(2, attempt - 1), 60000);
+            emit?.Invoke(new JsonObject
+            {
+                ["type"] = "summarization_retry_scheduled",
+                ["attempt"] = attempt,
+                ["maxAttempts"] = maxAttempts,
+                ["delayMs"] = delay,
+                ["errorMessage"] = errorMessage.Length > 0 ? errorMessage : "Unknown error",
+            });
+            try { await Task.Delay((int)delay, ct); }
+            catch (OperationCanceledException)
+            {
+                EmitFinished();
+                var aborted = (JsonObject)response.DeepClone();
+                aborted.Remove("errorMessage");
+                aborted["stopReason"] = "aborted";
+                return aborted;
+            }
+            emit?.Invoke(new JsonObject
+            {
+                ["type"] = "summarization_retry_attempt_start",
+                ["source"] = "compaction",
+                ["reason"] = reason,
+            });
+        }
     }
 
     private static LlmRequestOptions BuildOptions(ModelInfo model, string? apiKey, Dictionary<string, string>? headers, IReadOnlyDictionary<string, string>? env, string? sessionId, string? thinkingLevel)
@@ -606,7 +679,7 @@ public static class Compaction
     private static async Task<(string Text, JsonObject Usage)> GenerateSummaryWithUsageAsync(
         List<JsonObject> currentMessages, ModelInfo model, string? apiKey, Dictionary<string, string>? headers,
         CancellationToken ct, string? customInstructions, string? previousSummary, string? thinkingLevel,
-        IReadOnlyDictionary<string, string>? env, string? sessionId)
+        IReadOnlyDictionary<string, string>? env, string? sessionId, CompactionRetryPolicy? retryPolicy, Action<JsonObject>? emit, string reason)
     {
         var basePrompt = previousSummary is not null ? UpdateSummarizationPrompt : SummarizationPrompt;
         if (!string.IsNullOrEmpty(customInstructions)) basePrompt = $"{basePrompt}\n\nAdditional focus: {customInstructions}";
@@ -616,7 +689,7 @@ public static class Compaction
         if (previousSummary is not null) promptText += $"<previous-summary>\n{previousSummary}\n</previous-summary>\n\n";
         promptText += basePrompt;
         var options = BuildOptions(model, apiKey, headers, env, sessionId, thinkingLevel);
-        var response = await CompleteAsync(model, BuildSummarizationContext(promptText), options, ct);
+        var response = await CompleteAsync(model, BuildSummarizationContext(promptText), options, ct, retryPolicy, emit, reason);
         var failure = GetSummarizationFailure(response, "Summarization");
         if (failure.Length > 0) throw new InvalidOperationException(failure);
         if (response["content"] is JsonArray blocks && blocks.OfType<JsonObject>().Any(b => PiJson.Str(b, "type") == "toolCall"))
@@ -628,14 +701,15 @@ public static class Compaction
 
     private static async Task<(string Text, JsonObject Usage)> GenerateTurnPrefixSummaryAsync(
         List<JsonObject> messages, ModelInfo model, string? apiKey, Dictionary<string, string>? headers,
-        IReadOnlyDictionary<string, string>? env, CancellationToken ct, string? thinkingLevel, string? sessionId, string? customInstructions)
+        IReadOnlyDictionary<string, string>? env, CancellationToken ct, string? thinkingLevel, string? sessionId, string? customInstructions,
+        CompactionRetryPolicy? retryPolicy, Action<JsonObject>? emit, string reason)
     {
         var llmMessages = Transcript.ConvertToLlm(messages);
         var conversationText = SerializeConversation(llmMessages);
         var promptText = $"# Conversation\n{conversationText}\n\n# Instructions\n{TurnPrefixSummarizationPrompt}";
         if (!string.IsNullOrEmpty(customInstructions)) promptText = $"{promptText}\n\nAdditional focus: {customInstructions}";
         var options = BuildOptions(model, apiKey, headers, env, sessionId, thinkingLevel);
-        var response = await CompleteAsync(model, BuildSummarizationContext(promptText), options, ct);
+        var response = await CompleteAsync(model, BuildSummarizationContext(promptText), options, ct, retryPolicy, emit, reason);
         var failure = GetSummarizationFailure(response, "Turn prefix summarization");
         if (failure.Length > 0) throw new InvalidOperationException(failure);
         if (response["content"] is JsonArray blocks && blocks.OfType<JsonObject>().Any(b => PiJson.Str(b, "type") == "toolCall"))
@@ -678,7 +752,8 @@ public static class Compaction
 
     public static async Task<CompactionResult> CompactAsync(
         CompactionPreparation preparation, ModelInfo model, string? apiKey, Dictionary<string, string>? headers,
-        string? customInstructions, CancellationToken ct, string? thinkingLevel, IReadOnlyDictionary<string, string>? env, string? sessionId = null)
+        string? customInstructions, CancellationToken ct, string? thinkingLevel, IReadOnlyDictionary<string, string>? env, string? sessionId = null,
+        CompactionRetryPolicy? retryPolicy = null, Action<JsonObject>? emit = null, string reason = "manual")
     {
         string summary;
         JsonObject summaryUsage;
@@ -690,12 +765,12 @@ public static class Compaction
             {
                 var historyResult = await GenerateSummaryWithUsageAsync(
                     preparation.MessagesToSummarize, model, apiKey, headers, ct, customInstructions,
-                    preparation.PreviousSummary, thinkingLevel, env, sessionId);
+                    preparation.PreviousSummary, thinkingLevel, env, sessionId, retryPolicy, emit, reason);
                 historyText = historyResult.Text;
                 historyUsage = historyResult.Usage;
             }
             var turnPrefixResult = await GenerateTurnPrefixSummaryAsync(
-                preparation.TurnPrefixMessages, model, apiKey, headers, env, ct, thinkingLevel, sessionId, customInstructions);
+                preparation.TurnPrefixMessages, model, apiKey, headers, env, ct, thinkingLevel, sessionId, customInstructions, retryPolicy, emit, reason);
             summary = $"{historyText}\n\n---\n\n**Turn Context (split turn):**\n\n{turnPrefixResult.Text}";
             summaryUsage = historyUsage is not null ? CombineUsage(historyUsage, turnPrefixResult.Usage) : turnPrefixResult.Usage;
         }
@@ -703,7 +778,7 @@ public static class Compaction
         {
             var result = await GenerateSummaryWithUsageAsync(
                 preparation.MessagesToSummarize, model, apiKey, headers, ct, customInstructions,
-                preparation.PreviousSummary, thinkingLevel, env, sessionId);
+                preparation.PreviousSummary, thinkingLevel, env, sessionId, retryPolicy, emit, reason);
             summary = result.Text;
             summaryUsage = result.Usage;
         }

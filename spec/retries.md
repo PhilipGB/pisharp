@@ -1,6 +1,6 @@
 # Retries and provider errors
 
-Matrix: AGENT-008, AI-019. Fixtures: `provider_retry_success`, `rpc_retry_abort`,
+Matrix: AGENT-008, AI-019. Fixtures: `provider_retry_success`, `provider_retry_nonretryable`, `rpc_retry_abort`, `compaction_retry`,
 `provider_http_error_print`, `provider_http_error_json`, `anthropic_http_error`,
 `openai_responses_error`, `google_error`, `mistral_error`, `pi_messages_error`.
 
@@ -21,8 +21,17 @@ replayed), emits a fresh `agent_start`/`turn_start`, and retries. Success emits
 `auto_retry_end {success:false,attempt,finalError:"Retry cancelled"}` before its response and
 before `agent_settled`, and ends with `agent_end willRetry:true`.
 `rpc_retry_abort` fixture covers delay 5000ms cancellation after attempt 1; `provider_retry_success`
-covers 529 then success with baseDelayMs 1. Retry policy customization via `retry.provider` /
-AgentError taxonomy and extension error hooks remain pending.
+covers 529 then success with baseDelayMs 1. `provider_retry_nonretryable` covers 429
+`insufficient_quota`/billing errors classified as terminal (one request, error result, no retry).
+The retryable classifier uses the reference patterns: non-retryable limit patterns (usage/quota/
+billing exclusions, Z.ai code 1308, Google AI Ultra allowance) are checked first, then transient
+HTTP/status, overload, rate-limit, network, stream-interruption and explicit-retry patterns with
+digit/word boundaries. Summarization calls use the same retry budget/backoff: retryable errors
+emit `summarization_retry_scheduled {attempt,maxAttempts,delayMs,errorMessage}`, sleep, emit
+`summarization_retry_attempt_start {source:"compaction",reason}`, retry, and emit
+`summarization_retry_finished` once when the loop ends; abort during sleep returns an aborted
+response and also emits `summarization_retry_finished`. Fixture `compaction_retry`. Retry policy
+customization via `retry.provider` / AgentError taxonomy and extension error hooks remain pending.
 
 ## Provider error formatting
 

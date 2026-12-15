@@ -1,0 +1,52 @@
+{
+  "category": "errors",
+  "agent_files": {
+    "settings.json": "{\"retry\":{\"enabled\":true,\"maxRetries\":2,\"baseDelayMs\":1}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "status": 429,
+      "json": {
+        "error": {
+          "message": "insufficient_quota: billing hard limit"
+        }
+      }
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "should not happen"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1,
+            "completion_tokens": 1,
+            "total_tokens": 2
+          }
+        }
+      ]
+    }
+  ]
+}

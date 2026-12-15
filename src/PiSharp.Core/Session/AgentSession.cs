@@ -1252,7 +1252,8 @@ public sealed partial class AgentSession
         {
             var auth = ModelRuntime.GetAuth(model);
             var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
-            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, null, CancellationToken.None, ThinkingLevel, auth?.Env);
+            var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
+            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, null, CancellationToken.None, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, reason);
             SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, false, result.Usage);
             var estimatedTokensAfter = Compaction.EstimateMessagesTokens(SessionManager.BuildSessionProjection().Messages);
             _transcript.Clear();
@@ -1315,7 +1316,8 @@ public sealed partial class AgentSession
             }
             var auth = ModelRuntime.GetAuth(model);
             var headers = auth is null ? null : ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env);
-            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, customInstructions, ct, ThinkingLevel, auth?.Env);
+            var retryPolicy = new CompactionRetryPolicy { Enabled = AutoRetryEnabled, MaxRetries = RetryMaxRetries, BaseDelayMs = RetryBaseDelayMs };
+            var result = await Compaction.CompactAsync(preparation, model, auth?.ApiKey, headers, customInstructions, ct, ThinkingLevel, auth?.Env, null, retryPolicy, Emit, "manual");
             if (ct.IsCancellationRequested) throw new OperationCanceledException("Compaction cancelled");
             SessionManager.AppendCompaction(result.Summary, result.FirstKeptEntryId, (int)result.TokensBefore, result.Details, false, result.Usage);
             var estimatedTokensAfter = Compaction.EstimateMessagesTokens(SessionManager.BuildSessionProjection().Messages);
@@ -1487,11 +1489,31 @@ public sealed partial class AgentSession
         return result;
     }
 
-    private static bool IsRetryableError(string message)
+    private static readonly Regex[] NonRetryableLimitPatterns =
+    [
+        new("GoUsageLimitError|FreeUsageLimitError|Monthly usage limit reached|available balance|insufficient_quota|out of budget|quota exceeded|billing|subscription_sharing_usage_limit_exceeded|subscription_sharing_workplace_individual_usage_limit_exceeded", RegexOptions.IgnoreCase),
+        new("\"code\"\\s*:\\s*\"?1308(?![0-9])", RegexOptions.IgnoreCase),
+        new("reached (?:your monthly|today's) .*?(?:allowance|limit)|Monthly Google AI Ultra allowance reached|is not available on the Google AI Ultra plan", RegexOptions.IgnoreCase),
+    ];
+
+    private static readonly Regex[] RetryableErrorPatterns =
+    [
+        new("overloaded|server_busy|servers are currently busy|currently experiencing high demand|model is at capacity|admission ceiling|rate.?limit|too many requests|^throttling error:|rate increased too quickly", RegexOptions.IgnoreCase),
+        new("(?<![a-z0-9])(?:429|500|502|503|504|520|524|525)(?![a-z0-9])", RegexOptions.IgnoreCase),
+        new("service.?(?:is.?)?(?:temporarily.?)?unavailable|provider.?(?:is.?)?temporarily.?unavailable|server.?error|internal.?error", RegexOptions.IgnoreCase),
+        new("provider.?returned.?(?:an.?)?error|\"type\"\\s*:\\s*\"api_error\"|exceeded request buffer limit while retrying upstream|unable to forward upstream|upstream.?request.?failed|upstream_stream_read_error|stream was interrupted|http/?2 stream failed|upstream.?sse.?stream.?failed", RegexOptions.IgnoreCase),
+        new("network.?error|connection.?error|connection.?refused|connection.?lost|connection.?closed|other side closed|fetch failed|request to \\S+ failed, reason:|getaddrinfo|(?<![a-z0-9_])(?:ECONNRESET|ECONNABORTED|ECONNREFUSED|ETIMEDOUT|EPIPE)(?![a-z0-9_])|connection reset by peer|ENOTFOUND|EAI_AGAIN|upstream.?connect|reset before headers|socket hang up|socket connection was closed|timed? out|timeout|terminated", RegexOptions.IgnoreCase),
+        new("websocket.?closed|websocket.?error|websocket.?connection.?limit.?reached", RegexOptions.IgnoreCase),
+        new("ended without|stream ended before message_stop|stream ended before a terminal response event|http2 request did not get a response|provider finish_reason: error|provider stopped with: error|provider stopped with: malformed_response|returned an empty response|stopped before completing the response|stream disconnected before completion|cut short after the reply had begun|ended the response before it was complete|connection to the provider was reset|reported a failure while generating the response|pending stream has been canceled", RegexOptions.IgnoreCase),
+        new("retry delay|you can retry your request|try your request again|please retry your request|repeat the request later|ResourceExhausted|subscription_sharing_usage_unavailable|subscription_sharing_user_unavailable", RegexOptions.IgnoreCase),
+    ];
+
+    internal static bool IsRetryableErrorMessage(string message)
     {
-        var lower = message.ToLowerInvariant();
-        if (lower.Contains("429") || lower.Contains("rate limit") || lower.Contains("overloaded") || lower.Contains("529") || lower.Contains("500") || lower.Contains("502") || lower.Contains("503") || lower.Contains("504")) return true;
-        if (lower.Contains("timeout") || lower.Contains("econnreset") || lower.Contains("etimedout") || lower.Contains("temporary")) return true;
-        return false;
+        if (string.IsNullOrEmpty(message)) return false;
+        if (NonRetryableLimitPatterns.Any(p => p.IsMatch(message))) return false;
+        return RetryableErrorPatterns.Any(p => p.IsMatch(message));
     }
+
+    private static bool IsRetryableError(string message) => IsRetryableErrorMessage(message);
 }
