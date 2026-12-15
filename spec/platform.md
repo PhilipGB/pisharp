@@ -7,7 +7,12 @@ Matrix: PLAT-001..PLAT-011. Fixtures: `cli_help`, `cli_version`, `basic_print`,
 
 The CLI entrypoint sets `AI_AGENT=pi` and `PI_CODING_AGENT=true` before dispatch, uses exit code
 1 for thrown errors and argument/configuration failures, and reserves stdout for protocol output
-(print text, JSONL records or RPC JSON lines) with diagnostics on stderr. (`PLAT-001`)
+(print text, JSONL records or RPC JSON lines) with diagnostics on stderr. `--help` and `--version`
+print to stdout and exit 0; unknown/malformed arguments, missing `@file` inputs, invalid modes and
+provider/HTTP errors exit 1 with `Error: ...` on stderr and no protocol corruption. Non-TTY runs
+fall back to print mode. Fixtures `cli_help`, `cli_version`, `cli_args_errors`, `cli_bad_mode`,
+`cli_unknown_short`, `platform_process_markers`, `basic_print`, `cli_non_tty_fallback`,
+`provider_http_error_print`. (`PLAT-001`)
 
 ## Process markers {#process-markers}
 
