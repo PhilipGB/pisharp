@@ -33,13 +33,13 @@
   Pi events/session persistence/retries/parallel tools, built-in read/write/edit/bash/grep/find/ls
   tools, JSONL session tree/migration/lifecycle, JSON/print/RPC basic modes, MAF `AIAgent` and
   `IChatClient` adapters, architecture tests.
-- Verified conformance fixtures (58): basic/print/json modes, CLI/help/version/list-models/stdin/
+- Verified conformance fixtures (62): basic/print/json modes, CLI/help/version/list-models/stdin/
   @files/errors, OpenAI streaming/reasoning/usage/errors/retries/multi-tools/unknown-tool/length,
   Anthropic basic/tool-use/thinking/cache/errors, read/edit/fuzzy/errors/bash/grep/find/ls tools,
   session persistence/migration/lifecycle, RPC basic command set plus manual compaction and
   clone/new_session/switch_session ops, threshold/pre-prompt/overflow auto-compaction, config
-  resources/trust/prompts/skills, auth CLI check/print/logout/errors.
-- Matrix: 28/130 rows Verified with fixture evidence; 102 Open.
+  resources/trust/prompts/skills, auth CLI check/print/logout/errors, OpenAI Responses basic/tools/reasoning/errors.
+- Matrix: 29/130 rows Verified with fixture evidence; 101 Open.
 
 ## Outstanding work
 
@@ -51,8 +51,8 @@
 - Branch summaries and extension compaction hooks (auto-compaction threshold/overflow done).
 - Config/resources remaining: themes/keybindings, virtual models, full skill ignore/validation
   diagnostics, OAuth login/refresh (auth check/print/logout implemented).
-- Remaining providers: OpenAI Responses/Azure/Codex, Google/Interactions, Bedrock, Mistral,
-  Pi Messages, deferred, faux, image/classifier models, caching/cache warming.
+- Remaining providers: Azure/Codex, Google/Interactions, Bedrock, Mistral, Pi Messages,
+  deferred, faux, image/classifier models, caching/cache warming.
 - Extensions JavaScript host, MCP client/extension, codemode, packages, tool_search.
 - Interactive TUI, terminal capabilities, themes/keybindings, session export.
 - Separate packages: chord, durable, env, evals, telemetry, schema, tui.

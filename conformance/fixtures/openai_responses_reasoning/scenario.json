@@ -1,0 +1,185 @@
+{
+  "category": "providers",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-responses",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--thinking",
+    "medium",
+    "--mode",
+    "json",
+    "Think"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "sse_event_lines": true,
+      "done": false,
+      "chunks": [
+        {
+          "type": "response.created",
+          "response": {
+            "id": "resp_r",
+            "status": "in_progress",
+            "output": []
+          }
+        },
+        {
+          "type": "response.output_item.added",
+          "output_index": 0,
+          "item": {
+            "id": "rs_1",
+            "type": "reasoning",
+            "summary": []
+          }
+        },
+        {
+          "type": "response.reasoning_summary_text.delta",
+          "output_index": 0,
+          "item_id": "rs_1",
+          "summary_index": 0,
+          "delta": "Thinking"
+        },
+        {
+          "type": "response.reasoning_summary_text.delta",
+          "output_index": 0,
+          "item_id": "rs_1",
+          "summary_index": 0,
+          "delta": " about it"
+        },
+        {
+          "type": "response.reasoning_summary_part.done",
+          "output_index": 0,
+          "item_id": "rs_1",
+          "summary_index": 0,
+          "part": {
+            "type": "summary_text",
+            "text": "Thinking about it"
+          }
+        },
+        {
+          "type": "response.output_item.done",
+          "output_index": 0,
+          "item": {
+            "id": "rs_1",
+            "type": "reasoning",
+            "summary": [
+              {
+                "type": "summary_text",
+                "text": "Thinking about it"
+              }
+            ],
+            "encrypted_content": "secret-enc"
+          }
+        },
+        {
+          "type": "response.output_item.added",
+          "output_index": 1,
+          "item": {
+            "id": "msg_r",
+            "type": "message",
+            "role": "assistant",
+            "status": "in_progress",
+            "content": []
+          }
+        },
+        {
+          "type": "response.output_text.delta",
+          "output_index": 1,
+          "item_id": "msg_r",
+          "content_index": 0,
+          "delta": "Answer"
+        },
+        {
+          "type": "response.output_item.done",
+          "output_index": 1,
+          "item": {
+            "id": "msg_r",
+            "type": "message",
+            "role": "assistant",
+            "status": "completed",
+            "content": [
+              {
+                "type": "output_text",
+                "text": "Answer",
+                "annotations": []
+              }
+            ]
+          }
+        },
+        {
+          "type": "response.completed",
+          "response": {
+            "id": "resp_r",
+            "status": "completed",
+            "output": [
+              {
+                "id": "rs_1",
+                "type": "reasoning",
+                "summary": [
+                  {
+                    "type": "summary_text",
+                    "text": "Thinking about it"
+                  }
+                ],
+                "encrypted_content": "secret-enc"
+              },
+              {
+                "id": "msg_r",
+                "type": "message",
+                "role": "assistant",
+                "status": "completed",
+                "content": [
+                  {
+                    "type": "output_text",
+                    "text": "Answer",
+                    "annotations": []
+                  }
+                ]
+              }
+            ],
+            "usage": {
+              "input_tokens": 15,
+              "output_tokens": 7,
+              "total_tokens": 22,
+              "input_tokens_details": {
+                "cached_tokens": 0
+              },
+              "output_tokens_details": {
+                "reasoning_tokens": 0
+              }
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

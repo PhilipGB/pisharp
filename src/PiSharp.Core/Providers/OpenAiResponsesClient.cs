@@ -1,0 +1,787 @@
+using System.Runtime.CompilerServices;
+using System.Text;
+using System.Text.Json.Nodes;
+using PiSharp.Core.Config;
+using PiSharp.Core.Json;
+using PiSharp.Core.Messages;
+using PiSharp.Core.Models;
+
+namespace PiSharp.Core.Providers;
+
+internal sealed class ResponsesCompat
+{
+    public bool SupportsDeveloperRole = true;
+    public bool SupportsMidConvoSystemMessages;
+    public string SessionAffinityFormat = "openai";
+    public string PromptCacheKeyMode = "auto";
+    public bool SupportsLongCacheRetention = true;
+    public bool SupportsStrictMode;
+    public bool SupportsOpenAIGrammarTools;
+    public bool SupportsAdditionalTools;
+    public bool SupportsToolSearch;
+    public bool SupportsExplicitPromptCacheMode;
+    public bool SupportsMaxOutputTokens = true;
+    public bool SupportsMidConvoEffort;
+    public bool OmitUnsupportedFields;
+    public string? ConfigurationUpdateEffort;
+
+    public static ResponsesCompat Resolve(ModelInfo model, string? apiKey)
+    {
+        var c = new ResponsesCompat
+        {
+            SessionAffinityFormat = model.Provider == "openrouter" || model.BaseUrl.Contains("openrouter.ai") ? "openrouter" : "openai",
+        };
+        if (model.Compat is { } compat)
+        {
+            bool? B(string key) => PiJson.Bool(compat, key);
+            string? S(string key) => PiJson.Str(compat, key);
+            c.SupportsDeveloperRole = B("supportsDeveloperRole") ?? c.SupportsDeveloperRole;
+            c.SupportsMidConvoSystemMessages = B("supportsMidConvoSystemMessages") ?? c.SupportsMidConvoSystemMessages;
+            c.SessionAffinityFormat = S("sessionAffinityFormat") ?? c.SessionAffinityFormat;
+            c.PromptCacheKeyMode = S("promptCacheKeyMode") ?? c.PromptCacheKeyMode;
+            c.SupportsLongCacheRetention = B("supportsLongCacheRetention") ?? c.SupportsLongCacheRetention;
+            c.SupportsStrictMode = B("supportsStrictMode") ?? c.SupportsStrictMode;
+            c.SupportsOpenAIGrammarTools = B("supportsOpenAIGrammarTools") ?? c.SupportsOpenAIGrammarTools;
+            c.SupportsAdditionalTools = B("supportsAdditionalTools") ?? c.SupportsAdditionalTools;
+            c.SupportsToolSearch = B("supportsToolSearch") ?? c.SupportsToolSearch;
+            c.SupportsExplicitPromptCacheMode = B("supportsExplicitPromptCacheMode") ?? c.SupportsExplicitPromptCacheMode;
+            c.SupportsMaxOutputTokens = B("supportsMaxOutputTokens") ?? c.SupportsMaxOutputTokens;
+            c.SupportsMidConvoEffort = B("supportsMidConvoEffort") ?? c.SupportsMidConvoEffort;
+        }
+        c.OmitUnsupportedFields = model.Provider == "openai" && model.BaseUrl == "https://api.openai.com/v1" &&
+            !string.IsNullOrEmpty(apiKey) && !apiKey.StartsWith("sk-", StringComparison.Ordinal);
+        if (c.SupportsMidConvoEffort && !c.OmitUnsupportedFields && !string.IsNullOrEmpty(model.Provider)) c.ConfigurationUpdateEffort = "medium";
+        return c;
+    }
+}
+
+public sealed class OpenAiResponsesClient : ILlmClient
+{
+    private static readonly HashSet<string> OpenAiToolCallProviders = ["openai", "openai-codex", "opencode"];
+
+    public async IAsyncEnumerable<ProviderEvent> StreamAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, [EnumeratorCancellation] CancellationToken ct)
+    {
+        var events = new List<ProviderEvent>();
+        await StreamToEventsAsync(model, agentMessages, options, ct, events);
+        foreach (var ev in events) yield return ev;
+    }
+
+    private static async Task<HttpResponseMessage> SendWithRetriesAsync(HttpClient client, Func<HttpRequestMessage> requestFactory, int maxRetries, CancellationToken ct)
+    {
+        for (var attempt = 0; ; attempt++)
+        {
+            HttpResponseMessage response;
+            using var request = requestFactory();
+            try { response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, ct); }
+            catch when (attempt < maxRetries && !ct.IsCancellationRequested) { await Task.Delay(Math.Min(250 * (1 << attempt), 2000), ct); continue; }
+            if (response.IsSuccessStatusCode) return response;
+            if (attempt >= maxRetries || (int)response.StatusCode < 500 && (int)response.StatusCode != 429)
+            {
+                return response;
+            }
+            response.Dispose();
+            await Task.Delay(Math.Min(250 * (1 << attempt), 2000), ct);
+        }
+    }
+
+    private async Task StreamToEventsAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, CancellationToken ct, List<ProviderEvent> events)
+    {
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        var output = Transcript.CreateAssistantMessage(model, "pending");
+        var compat = ResponsesCompat.Resolve(model, options.ApiKey);
+        var llmMessages = Transcript.ConvertToLlm(agentMessages);
+        var collapsed = compat.SupportsMidConvoSystemMessages ? llmMessages : Transcript.CollapseSystemMessages(llmMessages);
+        string? errorText = null;
+        var errorStatus = 0;
+        HttpResponseMessage? response = null;
+        try
+        {
+            var apiKey = options.ApiKey;
+            var hasAuthHeader = options.Headers is not null && options.Headers.Keys.Any(k =>
+                k.Equals("authorization", StringComparison.OrdinalIgnoreCase) || k.Equals("cf-aig-authorization", StringComparison.OrdinalIgnoreCase));
+            if (string.IsNullOrEmpty(apiKey) && !hasAuthHeader) throw new InvalidOperationException($"No API key for provider: {model.Provider}");
+            if (string.IsNullOrEmpty(apiKey)) apiKey = "unused";
+            var cacheRetention = options.CacheRetention ??
+                (options.Env?.TryGetValue("PI_CACHE_RETENTION", out var cr) == true ? cr : null) ?? "short";
+            var cacheSessionId = cacheRetention == "none" ? null : options.SessionId;
+            var headers = IdentityHeaders.ForTarget(model.Provider, model.BaseUrl);
+            if (model.Headers is not null) foreach (var (k, v) in model.Headers) headers[k] = v;
+            if (cacheSessionId is not null)
+            {
+                if (compat.SessionAffinityFormat == "openrouter") headers["x-session-id"] = cacheSessionId;
+                else
+                {
+                    if (compat.SessionAffinityFormat == "openai") headers["session-id"] = cacheSessionId;
+                    headers["x-client-request-id"] = cacheSessionId;
+                }
+            }
+            if (options.Headers is not null) foreach (var (k, v) in options.Headers) headers[k] = v;
+            if (!headers.Keys.Any(k => k.Equals("authorization", StringComparison.OrdinalIgnoreCase)) && !string.IsNullOrEmpty(apiKey))
+                headers["Authorization"] = $"Bearer {apiKey}";
+            headers["Content-Type"] = "application/json";
+            headers["Accept"] = "application/json";
+
+            var input = ConvertInput(model, collapsed, options, compat);
+            var requestTools = Transcript.GetCurrentTools(collapsed);
+            var maxTokens = options.MaxTokens ?? model.MaxTokens;
+            maxTokens = Math.Max(1, maxTokens);
+            var parameters = new JsonObject
+            {
+                ["model"] = model.Id,
+                ["input"] = input,
+                ["stream"] = true,
+                ["store"] = false,
+            };
+            if (cacheRetention != "none" && compat.PromptCacheKeyMode != "disabled" && options.SessionId is not null)
+            {
+                var key = options.SessionId.Length > 64 ? options.SessionId[..64] : options.SessionId;
+                parameters["prompt_cache_key"] = key;
+            }
+            if (!compat.OmitUnsupportedFields && cacheRetention == "long" && compat.SupportsLongCacheRetention && !compat.SupportsExplicitPromptCacheMode)
+                parameters["prompt_cache_retention"] = "24h";
+            if (!compat.OmitUnsupportedFields && compat.SupportsExplicitPromptCacheMode)
+            {
+                if (cacheRetention == "none") parameters["prompt_cache_options"] = new JsonObject { ["mode"] = "explicit" };
+                else if (cacheRetention == "long" && compat.SupportsLongCacheRetention) parameters["prompt_cache_options"] = new JsonObject { ["ttl"] = "30m" };
+            }
+            if (compat.SupportsMaxOutputTokens && !compat.OmitUnsupportedFields)
+                parameters["max_output_tokens"] = Math.Max(16, maxTokens);
+            if (options.Temperature is not null && !compat.OmitUnsupportedFields) parameters["temperature"] = options.Temperature.Value;
+            if (requestTools.Count > 0)
+            {
+                var tools = new JsonArray();
+                foreach (var tool in requestTools)
+                {
+                    var t = new JsonObject
+                    {
+                        ["type"] = "function",
+                        ["name"] = PiJson.Str(tool, "name"),
+                        ["description"] = PiJson.Str(tool, "description"),
+                        ["parameters"] = tool["parameters"]?.DeepClone(),
+                    };
+                    if (compat.SupportsStrictMode) t["strict"] = false;
+                    tools.Add(t);
+                }
+                parameters["tools"] = tools;
+            }
+            if (!string.IsNullOrEmpty(options.ToolChoice)) parameters["tool_choice"] = options.ToolChoice;
+            var reasoningEffort = options.Reasoning == "off" ? null : options.Reasoning;
+            if (model.Reasoning && reasoningEffort is not null)
+            {
+                var clamped = ThinkingLevels.Clamp(model, reasoningEffort);
+                if (clamped == "off") reasoningEffort = null; else reasoningEffort = clamped;
+            }
+            if (model.Reasoning)
+            {
+                if (reasoningEffort is not null)
+                {
+                    var optionEffort = options.ThinkingDisplay is not null ? reasoningEffort : reasoningEffort;
+                    var mapped = model.ThinkingLevelMap?[reasoningEffort] is JsonValue ev && ev.TryGetValue<string>(out var es) ? es : optionEffort;
+                    parameters["reasoning"] = new JsonObject { ["effort"] = mapped, ["summary"] = options.ThinkingDisplay ?? "auto" };
+                    parameters["include"] = new JsonArray("reasoning.encrypted_content");
+                }
+                else if (model.Provider != "github-copilot" && !(model.ThinkingLevelMap is not null && model.ThinkingLevelMap.TryGetPropertyValue("off", out var offNode) && offNode is null))
+                {
+                    var off = model.ThinkingLevelMap?["off"] is JsonValue ov && ov.TryGetValue<string>(out var os) ? os : "none";
+                    parameters["reasoning"] = new JsonObject { ["effort"] = off };
+                }
+                if (model.Provider == "xai" && parameters["include"] is null) parameters["include"] = new JsonArray("reasoning.encrypted_content");
+            }
+            if (model.SamplingParams is { } sp) foreach (var (k, v) in sp) parameters[k] = v?.DeepClone();
+            if (options.SamplingParams is { } rp) foreach (var (k, v) in rp) parameters[k] = v?.DeepClone();
+
+            var url = model.BaseUrl.TrimEnd('/') + "/responses";
+            using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
+            var maxRetries = options.MaxRetries ?? 0;
+            var json = PiJson.Stringify(parameters);
+            response = await SendWithRetriesAsync(client, () =>
+            {
+                var req = new HttpRequestMessage(HttpMethod.Post, url);
+                foreach (var (k, v) in headers)
+                {
+                    if (k.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)) continue;
+                    req.Headers.TryAddWithoutValidation(k, v);
+                }
+                var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
+                content.Headers.TryAddWithoutValidation("Content-Type", "application/json");
+                req.Content = content;
+                return req;
+            }, maxRetries, ct);
+            if (!response.IsSuccessStatusCode)
+            {
+                var body = await response.Content.ReadAsStringAsync(ct);
+                errorStatus = (int)response.StatusCode;
+                string? bodyText = null;
+                if (!string.IsNullOrWhiteSpace(body))
+                {
+                    try
+                    {
+                        var parsed = PiJson.Parse(body) as JsonObject;
+                        if (parsed is not null && parsed["error"] is JsonObject eo && eo.Count > 0) bodyText = PiJson.Stringify(eo);
+                        else if (parsed is not null && parsed.Count > 0) bodyText = PiJson.Stringify(parsed);
+                        else bodyText = body.Trim();
+                    }
+                    catch { bodyText = body.Trim(); }
+                    if (bodyText is not null && bodyText.Length > 4000) bodyText = bodyText[..4000] + "... [truncated]";
+                }
+                errorText = bodyText is null ? $"{errorStatus} status code (no body)" : $"{errorStatus}: {bodyText}";
+                throw new InvalidOperationException(errorText);
+            }
+            events.Add(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
+
+            var slots = new Dictionary<int, ResponseSlot>();
+            var blocks = (JsonArray)output["content"]!;
+            var sawTerminal = false;
+            var pendingToolCalls = new HashSet<JsonObject>();
+            void Push(string type, JsonObject data)
+            {
+                events.Add(new ProviderEvent { Type = type, EventData = data, Partial = (JsonObject)output.DeepClone() });
+            }
+            ResponseSlot? GetOrCreate(int outputIndex, JsonObject item)
+            {
+                if (slots.TryGetValue(outputIndex, out var existing)) return existing;
+                var itemType = PiJson.Str(item, "type");
+                if (itemType == "reasoning")
+                {
+                    var block = new JsonObject { ["type"] = "thinking", ["thinking"] = "" };
+                    blocks.Add(block);
+                    var slot = new ResponseSlot("thinking", outputIndex, blocks.Count - 1, block);
+                    slots[outputIndex] = slot;
+                    Push("thinking_start", new JsonObject { ["type"] = "thinking_start", ["contentIndex"] = slot.ContentIndex });
+                    return slot;
+                }
+                if (itemType == "message")
+                {
+                    if (PiJson.Str(item, "phase") == "final_answer") output["stopReason"] = "stop";
+                    var block = new JsonObject { ["type"] = "text", ["text"] = "" };
+                    blocks.Add(block);
+                    var slot = new ResponseSlot("text", outputIndex, blocks.Count - 1, block);
+                    slots[outputIndex] = slot;
+                    Push("text_start", new JsonObject { ["type"] = "text_start", ["contentIndex"] = slot.ContentIndex });
+                    return slot;
+                }
+                if (itemType == "function_call")
+                {
+                    var block = new JsonObject
+                    {
+                        ["type"] = "toolCall",
+                        ["id"] = $"{PiJson.Str(item, "call_id") ?? ""}|{PiJson.Str(item, "id") ?? ""}",
+                        ["name"] = PiJson.Str(item, "name") ?? "",
+                        ["arguments"] = new JsonObject(),
+                    };
+                    if (item["namespace"] is not null) block["namespace"] = item["namespace"]!.DeepClone();
+                    blocks.Add(block);
+                    var slot = new ResponseSlot("toolCall", outputIndex, blocks.Count - 1, block) { IsJson = true };
+                    slots[outputIndex] = slot;
+                    pendingToolCalls.Add(block);
+                    Push("toolcall_start", new JsonObject { ["type"] = "toolcall_start", ["contentIndex"] = slot.ContentIndex });
+                    return slot;
+                }
+                if (itemType == "custom_tool_call")
+                {
+                    var inputProp = "input";
+                    var initial = PiJson.Str(item, "input") ?? "";
+                    var block = new JsonObject
+                    {
+                        ["type"] = "toolCall",
+                        ["id"] = $"{PiJson.Str(item, "call_id") ?? ""}|{PiJson.Str(item, "id") ?? ""}",
+                        ["name"] = PiJson.Str(item, "name") ?? "",
+                        ["arguments"] = new JsonObject { [inputProp] = initial },
+                    };
+                    if (item["namespace"] is not null) block["namespace"] = item["namespace"]!.DeepClone();
+                    blocks.Add(block);
+                    var slot = new ResponseSlot("toolCall", outputIndex, blocks.Count - 1, block) { IsCustom = true, CustomProperty = inputProp, CustomInput = initial, CustomUnsent = initial.Length > 0 ? $"{{\"{inputProp}\":\"{JsonEscape(initial)}\"}}" : "" };
+                    slots[outputIndex] = slot;
+                    pendingToolCalls.Add(block);
+                    Push("toolcall_start", new JsonObject { ["type"] = "toolcall_start", ["contentIndex"] = slot.ContentIndex });
+                    return slot;
+                }
+                return null;
+            }
+            var sse = SseReader.ReadAsync(response.Content, ct);
+            await foreach (var dataPayload in sse)
+            {
+                if (dataPayload == "[DONE]") continue;
+                JsonObject? ev;
+                try { ev = PiJson.Parse(dataPayload) as JsonObject; }
+                catch { continue; }
+                if (ev is null) continue;
+                var type = PiJson.Str(ev, "type") ?? "";
+                if (type == "response.created" && PiJson.Obj(ev, "response") is { } created && PiJson.Str(created, "id") is { } rid)
+                    output["responseId"] = rid;
+                else if (type == "response.output_item.added" && PiJson.Obj(ev, "item") is { } item)
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    GetOrCreate(idx, item);
+                }
+                else if (type == "response.reasoning_summary_text.delta" || type == "response.reasoning_text.delta")
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    if (slots.TryGetValue(idx, out var slot) && slot.Kind == "thinking")
+                    {
+                        var delta = PiJson.Str(ev, "delta") ?? "";
+                        slot.Block!["thinking"] = (PiJson.Str(slot.Block, "thinking") ?? "") + delta;
+                        Push("thinking_delta", new JsonObject { ["type"] = "thinking_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = delta });
+                    }
+                }
+                else if (type == "response.reasoning_summary_part.done")
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    if (slots.TryGetValue(idx, out var slot) && slot.Kind == "thinking")
+                    {
+                        slot.Block!["thinking"] = (PiJson.Str(slot.Block, "thinking") ?? "") + "\n\n";
+                        Push("thinking_delta", new JsonObject { ["type"] = "thinking_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = "\n\n" });
+                    }
+                }
+                else if (type == "response.output_text.delta" || type == "response.refusal.delta")
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    if (slots.TryGetValue(idx, out var slot) && slot.Kind == "text")
+                    {
+                        var delta = PiJson.Str(ev, "delta") ?? "";
+                        slot.Block!["text"] = (PiJson.Str(slot.Block, "text") ?? "") + delta;
+                        Push("text_delta", new JsonObject { ["type"] = "text_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = delta });
+                    }
+                }
+                else if (type == "response.function_call_arguments.delta")
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    if (slots.TryGetValue(idx, out var slot) && slot.Kind == "toolCall" && slot.IsJson)
+                    {
+                        var delta = PiJson.Str(ev, "delta") ?? "";
+                        slot.ArgsRaw += delta;
+                        slot.Block!["arguments"] = TryParsePartialObject(slot.ArgsRaw);
+                        Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = delta });
+                    }
+                }
+                else if (type == "response.function_call_arguments.done")
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    if (slots.TryGetValue(idx, out var slot) && slot.Kind == "toolCall" && slot.IsJson)
+                    {
+                        var finalArgs = PiJson.Str(ev, "arguments") ?? slot.ArgsRaw;
+                        var old = slot.ArgsRaw;
+                        slot.ArgsRaw = finalArgs;
+                        if (finalArgs != old)
+                        {
+                            slot.Block!["arguments"] = TryParsePartialObject(finalArgs);
+                            Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = finalArgs });
+                        }
+                    }
+                }
+                else if (type == "response.custom_tool_call_input.delta")
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    if (slots.TryGetValue(idx, out var slot) && slot.Kind == "toolCall" && slot.IsCustom)
+                    {
+                        var delta = PiJson.Str(ev, "delta") ?? "";
+                        var prop = slot.CustomProperty ?? "input";
+                        var hadStarted = slot.CustomStarted;
+                        var piece = hadStarted ? JsonEscape(delta) : $"{{\"{prop}\":\"{JsonEscape(delta)}";
+                        if (!hadStarted) slot.CustomStarted = true;
+                        slot.CustomInput += delta;
+                        slot.Block!["arguments"] = new JsonObject { [prop] = slot.CustomInput };
+                        var send = slot.CustomUnsent + piece;
+                        slot.CustomUnsent = "";
+                        Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = send });
+                    }
+                }
+                else if (type == "response.custom_tool_call_input.done")
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    if (slots.TryGetValue(idx, out var slot) && slot.Kind == "toolCall" && slot.IsCustom)
+                    {
+                        var finalInput = PiJson.Str(ev, "input");
+                        var prop = slot.CustomProperty ?? "input";
+                        string? piece = null;
+                        if (!slot.CustomClosed)
+                        {
+                            var rest = finalInput is not null && finalInput.StartsWith(slot.CustomInput, StringComparison.Ordinal) ? finalInput[slot.CustomInput.Length..] : "";
+                            if (finalInput is not null) slot.CustomInput = finalInput;
+                            slot.CustomClosed = true;
+                            piece = $"{(!slot.CustomStarted ? $"{{\"{prop}\":\"" : "")}{JsonEscape(rest)}\"}}";
+                            slot.Block!["arguments"] = new JsonObject { [prop] = slot.CustomInput };
+                        }
+                        if (slot.CustomUnsent.Length > 0) { piece = slot.CustomUnsent + piece; slot.CustomUnsent = ""; }
+                        if (!string.IsNullOrEmpty(piece)) Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = piece });
+                    }
+                }
+                else if (type == "response.output_item.done" && PiJson.Obj(ev, "item") is { } doneItem)
+                {
+                    var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
+                    var slot = GetOrCreate(idx, doneItem);
+                    var itemType = PiJson.Str(doneItem, "type");
+                    if (slot is not null)
+                    {
+                        if (itemType == "reasoning" && slot.Kind == "thinking")
+                        {
+                            string summaryText = string.Join("\n\n", (PiJson.Arr(doneItem, "summary") ?? new JsonArray()).OfType<JsonObject>().Select(x => PiJson.Str(x, "text") ?? ""));
+                            string contentText = string.Join("\n\n", (PiJson.Arr(doneItem, "content") ?? new JsonArray()).OfType<JsonObject>().Select(x => PiJson.Str(x, "text") ?? ""));
+                            slot.Block!["thinking"] = !string.IsNullOrEmpty(summaryText) ? summaryText : !string.IsNullOrEmpty(contentText) ? contentText : (PiJson.Str(slot.Block, "thinking") ?? "");
+                            slot.Block["thinkingSignature"] = PiJson.Stringify(doneItem);
+                            Push("thinking_end", new JsonObject { ["type"] = "thinking_end", ["contentIndex"] = slot.ContentIndex, ["content"] = PiJson.Str(slot.Block, "thinking") ?? "" });
+                            slots.Remove(idx);
+                        }
+                        else if (itemType == "message" && slot.Kind == "text")
+                        {
+                            if (PiJson.Str(doneItem, "phase") == "final_answer") output["stopReason"] = "stop";
+                            var text = string.Concat((PiJson.Arr(doneItem, "content") ?? new JsonArray()).OfType<JsonObject>()
+                                .Select(c => PiJson.Str(c, "type") == "output_text" ? PiJson.Str(c, "text") ?? "" : PiJson.Str(c, "refusal") ?? ""));
+                            slot.Block!["text"] = text;
+                            var sig = new JsonObject { ["v"] = 1, ["id"] = PiJson.Str(doneItem, "id") };
+                            if (PiJson.Str(doneItem, "phase") is { Length: > 0 } phase) sig["phase"] = phase;
+                            slot.Block["textSignature"] = PiJson.Stringify(sig);
+                            Push("text_end", new JsonObject { ["type"] = "text_end", ["contentIndex"] = slot.ContentIndex, ["content"] = text });
+                            slots.Remove(idx);
+                        }
+                        else if (itemType == "function_call" && slot.Kind == "toolCall" && slot.IsJson)
+                        {
+                            if (PiJson.Str(doneItem, "arguments") is { } args && args.Length > 0) slot.ArgsRaw = args;
+                            var parsed = OpenAiCompletionsClient.ParseToolCallArguments(slot.ArgsRaw);
+                            slot.Block!["arguments"] = parsed.Arguments;
+                            if (parsed.Error is not null) slot.Block["argumentsError"] = parsed.Error;
+                            if (doneItem["namespace"] is not null) slot.Block!["namespace"] = doneItem["namespace"]!.DeepClone();
+                            pendingToolCalls.Remove(slot.Block!);
+                            Push("toolcall_end", new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = slot.ContentIndex, ["toolCall"] = slot.Block!.DeepClone() });
+                            slots.Remove(idx);
+                        }
+                        else if (itemType == "custom_tool_call" && slot.Kind == "toolCall" && slot.IsCustom)
+                        {
+                            if (doneItem["namespace"] is not null) slot.Block!["namespace"] = doneItem["namespace"]!.DeepClone();
+                            pendingToolCalls.Remove(slot.Block!);
+                            Push("toolcall_end", new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = slot.ContentIndex, ["toolCall"] = slot.Block!.DeepClone() });
+                            slots.Remove(idx);
+                        }
+                    }
+                }
+                else if (type is "response.completed" or "response.incomplete")
+                {
+                    sawTerminal = true;
+                    var resp = PiJson.Obj(ev, "response") ?? new JsonObject();
+                    if (PiJson.Str(resp, "id") is { } respId) output["responseId"] = respId;
+                    if (PiJson.Obj(resp, "usage") is { } usage)
+                    {
+                        var inputDetails = PiJson.Obj(usage, "input_tokens_details");
+                        long cached = PiJson.Long(inputDetails, "cached_tokens") ?? 0;
+                        long cacheWrite = PiJson.Long(inputDetails, "cache_write_tokens") ?? 0;
+                        long rawInput = PiJson.Long(usage, "input_tokens") ?? 0;
+                        long outTokens = PiJson.Long(usage, "output_tokens") ?? 0;
+                        long reasoning = PiJson.Long(PiJson.Obj(usage, "output_tokens_details"), "reasoning_tokens") ?? 0;
+                        var u = new JsonObject
+                        {
+                            ["input"] = Math.Max(0, rawInput - cached - cacheWrite),
+                            ["output"] = outTokens,
+                            ["cacheRead"] = cached,
+                            ["cacheWrite"] = cacheWrite,
+                            ["reasoning"] = reasoning,
+                            ["totalTokens"] = PiJson.Long(usage, "total_tokens") ?? 0,
+                            ["cost"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["total"] = 0 },
+                        };
+                        Transcript.CalculateCost(model, u);
+                        output["usage"] = u;
+                    }
+                    var status = PiJson.Str(resp, "status");
+                    var incompleteReason = PiJson.Str(PiJson.Obj(resp, "incomplete_details"), "reason");
+                    output["rawStopReason"] = incompleteReason is not null ? $"{status}.{incompleteReason}" : status;
+                    if (status is null or "completed" or "in_progress" or "queued")
+                    {
+                        output["stopReason"] = "stop";
+                        output.Remove("errorMessage");
+                    }
+                    else if (status == "incomplete")
+                    {
+                        if (incompleteReason == "max_output_tokens") { output["stopReason"] = "length"; output.Remove("errorMessage"); }
+                        else
+                        {
+                            output["stopReason"] = "error";
+                            output["errorMessage"] = incompleteReason is not null ? $"Response incomplete: {incompleteReason}" : "Response incomplete without a provider reason";
+                        }
+                    }
+                    else if (status is "failed" or "cancelled")
+                    {
+                        output["stopReason"] = "error";
+                    }
+                    else output["stopReason"] = "stop";
+                    if ((output["content"] as JsonArray)?.OfType<JsonObject>().Any(b => PiJson.Str(b, "type") == "toolCall") == true && PiJson.Str(output, "stopReason") == "stop")
+                        output["stopReason"] = "toolUse";
+                }
+                else if (type == "error")
+                {
+                    throw new InvalidOperationException($"Error Code {PiJson.Str(ev, "code")}: {PiJson.Str(ev, "message")}");
+                }
+                else if (type == "response.failed")
+                {
+                    sawTerminal = true;
+                    var resp = PiJson.Obj(ev, "response") ?? new JsonObject();
+                    output["rawStopReason"] = PiJson.Str(resp, "status");
+                    var err = PiJson.Obj(resp, "error");
+                    var details = PiJson.Obj(resp, "incomplete_details");
+                    var msg = err is not null
+                        ? $"{PiJson.Str(err, "code") ?? "unknown"}: {PiJson.Str(err, "message") ?? "no message"}"
+                        : details is not null && PiJson.Str(details, "reason") is { } reason ? $"incomplete: {reason}" : "Unknown error (no error details in response)";
+                    throw new InvalidOperationException(msg);
+                }
+            }
+            if (!sawTerminal) throw new InvalidOperationException("OpenAI Responses stream ended before a terminal response event");
+            if (PiJson.Str(output, "stopReason") == "pending") throw new InvalidOperationException("OpenAI Responses stream ended without a stop reason");
+            if (PiJson.Str(output, "stopReason") == "toolUse")
+            {
+                foreach (var tc in pendingToolCalls)
+                    throw new InvalidOperationException($"OpenAI Responses stream completed with an unfinished tool call: {PiJson.Str(tc, "name")} ({PiJson.Str(tc, "id")})");
+            }
+            if (PiJson.Str(output, "stopReason") is "aborted" or "error")
+                throw new InvalidOperationException(PiJson.Str(output, "errorMessage") ?? "An unknown error occurred");
+            output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
+            events.Add(new ProviderEvent
+            {
+                Type = "done",
+                EventData = new JsonObject { ["type"] = "done", ["reason"] = PiJson.Str(output, "stopReason") },
+                Partial = (JsonObject)output.DeepClone(),
+                Final = (JsonObject)output.DeepClone(),
+            });
+        }
+        catch (Exception ex)
+        {
+            var isAbort = ct.IsCancellationRequested || ex is OperationCanceledException;
+            output["stopReason"] = isAbort ? "aborted" : "error";
+            var httpError = errorText is not null && errorText.Contains(": ", StringComparison.Ordinal)
+                ? errorText[(errorText.IndexOf(": ", StringComparison.Ordinal) + 2)..]
+                : errorText;
+            var providerPrefix = model.Provider == "openai" ? "OpenAI" : model.Provider;
+            output["errorMessage"] = isAbort ? "Request was aborted"
+                : errorStatus > 0 ? $"{providerPrefix} API error ({errorStatus}): {httpError}"
+                : ex.Message;
+            output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
+            events.Add(new ProviderEvent
+            {
+                Type = "error",
+                EventData = new JsonObject { ["type"] = "error", ["reason"] = PiJson.Str(output, "stopReason") },
+                Partial = (JsonObject)output.DeepClone(),
+                Final = (JsonObject)output.DeepClone(),
+            });
+        }
+        finally
+        {
+            response?.Dispose();
+        }
+    }
+
+    private sealed class ResponseSlot(string kind, int outputIndex, int contentIndex, JsonObject? block)
+    {
+        public string Kind { get; } = kind;
+        public int OutputIndex { get; } = outputIndex;
+        public int ContentIndex { get; } = contentIndex;
+        public JsonObject? Block { get; } = block;
+        public string ArgsRaw { get; set; } = "";
+        public bool IsJson { get; init; }
+        public bool IsCustom { get; init; }
+        public string? CustomProperty { get; init; }
+        public string CustomInput { get; set; } = "";
+        public string CustomUnsent { get; set; } = "";
+        public bool CustomStarted { get; set; }
+        public bool CustomClosed { get; set; }
+    }
+
+    private static string JsonEscape(string s) => PiJson.Stringify(JsonValue.Create(s)!).Trim('"');
+
+    private static JsonObject TryParsePartialObject(string raw)
+    {
+        try { return PiJson.Parse(raw) as JsonObject ?? new JsonObject(); }
+        catch
+        {
+            try
+            {
+                var attempt = raw.TrimEnd();
+                if (attempt.StartsWith('{'))
+                {
+                    var inString = false;
+                    var escape = false;
+                    var depth = 0;
+                    foreach (var c in attempt)
+                    {
+                        if (escape) { escape = false; continue; }
+                        if (c == '\\') { escape = true; continue; }
+                        if (c == '"') inString = !inString;
+                        else if (!inString && c == '{') depth++;
+                        else if (!inString && c == '}') depth--;
+                    }
+                    if (inString) attempt += "\"";
+                    attempt = attempt.TrimEnd(',', ':');
+                    attempt += new string('}', Math.Max(0, depth));
+                    if (PiJson.Parse(attempt) is JsonObject obj) return obj;
+                }
+            }
+            catch { }
+            return new JsonObject();
+        }
+    }
+
+    private static string SanitizeSurrogates(string text) => Transcript.SanitizeSurrogates(text);
+
+    private static JsonNode ConvertToolResultOutput(ModelInfo model, JsonNode? content)
+    {
+        var blocks = content as JsonArray ?? new JsonArray();
+        var textResult = string.Join("\n", blocks.OfType<JsonObject>().Where(b => PiJson.Str(b, "type") == "text").Select(b => PiJson.Str(b, "text") ?? ""));
+        var images = blocks.OfType<JsonObject>().Where(b => PiJson.Str(b, "type") == "image").ToList();
+        var hasText = textResult.Trim().Length > 0;
+        if (images.Count == 0 || !model.Input.Contains("image"))
+            return JsonValue.Create(SanitizeSurrogates(hasText ? textResult : images.Count > 0 ? "(see attached image)" : "(no tool output)"))!;
+        var output = new JsonArray();
+        if (hasText) output.Add(new JsonObject { ["type"] = "input_text", ["text"] = SanitizeSurrogates(textResult) });
+        foreach (var image in images)
+            output.Add(new JsonObject { ["type"] = "input_image", ["detail"] = "auto", ["image_url"] = $"data:{PiJson.Str(image, "mimeType")};base64,{PiJson.Str(image, "data")}" });
+        return output;
+    }
+
+    private static JsonArray ConvertInput(ModelInfo model, List<JsonObject> messages, LlmRequestOptions options, ResponsesCompat compat)
+    {
+        var transformed = Transcript.TransformMessages(messages, model, id =>
+        {
+            if (!OpenAiToolCallProviders.Contains(model.Provider))
+            {
+                var cleaned = new string(id.Select(c => char.IsLetterOrDigit(c) || c is '_' or '-' ? c : '_').ToArray());
+                if (cleaned.Length > 64) cleaned = cleaned[..64];
+                return cleaned.TrimEnd('_');
+            }
+            if (!id.Contains('|'))
+            {
+                var cleaned = new string(id.Select(c => char.IsLetterOrDigit(c) || c is '_' or '-' ? c : '_').ToArray());
+                if (cleaned.Length > 64) cleaned = cleaned[..64];
+                return cleaned.TrimEnd('_');
+            }
+            var parts = id.Split('|', 2);
+            string Norm(string part)
+            {
+                var cleaned = new string(part.Select(c => char.IsLetterOrDigit(c) || c is '_' or '-' ? c : '_').ToArray());
+                if (cleaned.Length > 64) cleaned = cleaned[..64];
+                return cleaned.TrimEnd('_');
+            }
+            var callId = Norm(parts[0]);
+            var itemId = Norm(parts[1]);
+            if (!itemId.StartsWith("fc_", StringComparison.Ordinal)) itemId = Norm("fc_" + itemId);
+            return $"{callId}|{itemId}";
+        });
+        var input = new JsonArray();
+        var instructionRole = model.Reasoning && compat.SupportsDeveloperRole ? "developer" : "system";
+        var msgIndex = 0;
+        var sourceIndex = 0;
+        foreach (var msg in transformed)
+        {
+            var role = PiJson.Str(msg, "role");
+            var isLeadingSystem = sourceIndex++ == 0 && role == "system";
+            if (role == "system")
+            {
+                var text = isLeadingSystem ? SystemPromptBuilder.GetSystemMessageText(msg) : SystemPromptBuilder.RenderSystemMessageUpdate(msg);
+                if (text.Length > 0) input.Add(new JsonObject { ["role"] = instructionRole, ["content"] = SanitizeSurrogates(text) });
+            }
+            else if (role == "user")
+            {
+                if (msg["content"] is JsonValue uv && uv.TryGetValue<string>(out var us))
+                {
+                    input.Add(new JsonObject
+                    {
+                        ["role"] = "user",
+                        ["content"] = new JsonArray(new JsonObject { ["type"] = "input_text", ["text"] = SanitizeSurrogates(us) }),
+                    });
+                }
+                else if (msg["content"] is JsonArray uarr)
+                {
+                    var content = new JsonArray();
+                    foreach (var item in uarr.OfType<JsonObject>())
+                    {
+                        var itemType = PiJson.Str(item, "type");
+                        if (itemType == "text")
+                            content.Add(new JsonObject { ["type"] = "input_text", ["text"] = SanitizeSurrogates(PiJson.Str(item, "text") ?? "") });
+                        else if (itemType == "image")
+                            content.Add(new JsonObject { ["type"] = "input_image", ["detail"] = "auto", ["image_url"] = $"data:{PiJson.Str(item, "mimeType")};base64,{PiJson.Str(item, "data")}" });
+                    }
+                    if (content.Count > 0) input.Add(new JsonObject { ["role"] = "user", ["content"] = content });
+                }
+            }
+            else if (role == "assistant")
+            {
+                var output = new JsonArray();
+                var sameProviderAndApi = PiJson.Str(msg, "provider") == model.Provider && PiJson.Str(msg, "api") == model.Api;
+                var sameModel = sameProviderAndApi && PiJson.Str(msg, "model") == model.Id;
+                var differentModel = sameProviderAndApi && PiJson.Str(msg, "model") != model.Id;
+                var textBlockIndex = 0;
+                foreach (var block in (msg["content"] as JsonArray ?? new JsonArray()).OfType<JsonObject>())
+                {
+                    var blockType = PiJson.Str(block, "type");
+                    if (blockType == "thinking")
+                    {
+                        if (PiJson.Str(block, "thinkingSignature") is { Length: > 0 } sig)
+                        {
+                            try { if (PiJson.Parse(sig) is JsonNode itemNode) output.Add(itemNode.DeepClone()); } catch { }
+                        }
+                    }
+                    else if (blockType == "text")
+                    {
+                        var fallbackId = textBlockIndex == 0 ? $"msg_pi_{msgIndex}" : $"msg_pi_{msgIndex}_{textBlockIndex}";
+                        textBlockIndex++;
+                        string msgId = fallbackId;
+                        string? phase = null;
+                        if (PiJson.Str(block, "textSignature") is { Length: > 0 } tsig)
+                        {
+                            try
+                            {
+                                var parsedSig = PiJson.Parse(tsig) as JsonObject;
+                                if (parsedSig is not null && PiJson.Long(parsedSig, "v") == 1 && PiJson.Str(parsedSig, "id") is { } sid)
+                                {
+                                    msgId = sid;
+                                    phase = PiJson.Str(parsedSig, "phase");
+                                }
+                                else msgId = tsig;
+                            }
+                            catch { msgId = tsig; }
+                        }
+                        var msgItem = new JsonObject
+                        {
+                            ["type"] = "message",
+                            ["role"] = "assistant",
+                            ["content"] = new JsonArray(new JsonObject { ["type"] = "output_text", ["text"] = SanitizeSurrogates(PiJson.Str(block, "text") ?? ""), ["annotations"] = new JsonArray() }),
+                            ["status"] = "completed",
+                            ["id"] = msgId,
+                        };
+                        if (phase is not null) msgItem["phase"] = phase;
+                        output.Add(msgItem);
+                    }
+                    else if (blockType == "toolCall")
+                    {
+                        var id = PiJson.Str(block, "id") ?? "";
+                        var sep = id.IndexOf('|');
+                        var callId = sep >= 0 ? id[..sep] : id;
+                        var itemId = sep >= 0 ? id[(sep + 1)..] : null;
+                        if (differentModel || itemId is null || !itemId.StartsWith("fc_", StringComparison.Ordinal)) itemId = null;
+                        var call = new JsonObject
+                        {
+                            ["call_id"] = callId,
+                            ["name"] = PiJson.Str(block, "name") ?? "",
+                            ["status"] = "completed",
+                            ["type"] = "function_call",
+                            ["arguments"] = PiJson.Stringify(block["arguments"] ?? new JsonObject()),
+                        };
+                        if (itemId is not null) call["id"] = itemId;
+                        if (sameModel && block["namespace"] is not null) call["namespace"] = block["namespace"]!.DeepClone();
+                        output.Add(call);
+                    }
+                }
+                if (output.Count > 0) foreach (var item in output) input.Add(item?.DeepClone());
+            }
+            else if (role == "toolResult")
+            {
+                var toolCallId = PiJson.Str(msg, "toolCallId") ?? "";
+                var sep = toolCallId.IndexOf('|');
+                var callId = sep >= 0 ? toolCallId[..sep] : toolCallId;
+                input.Add(new JsonObject
+                {
+                    ["type"] = "function_call_output",
+                    ["call_id"] = callId,
+                    ["output"] = ConvertToolResultOutput(model, msg["content"]),
+                });
+            }
+            if (!isLeadingSystem) msgIndex++;
+        }
+        return input;
+    }
+}

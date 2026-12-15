@@ -543,6 +543,8 @@ def normalize_request(req: dict[str, Any], proj: str, agent: str, tmp: str) -> d
             v = re.sub(r"^pi/1\.10\.0 \(([^;]+); [^;]+; ([^)]+)\)$", r"pi/1.10.0 (\1; <runtime>; \2)", v)
         if k == "content-type":
             v = v.split(";")[0].strip()
+        if isinstance(v, str):
+            v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<SESSION_ID>", v)
         headers[k] = v
     body = req.get("body")
     if body is not None:
