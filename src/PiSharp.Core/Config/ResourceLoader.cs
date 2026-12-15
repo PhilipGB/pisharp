@@ -151,6 +151,14 @@ public sealed class ResourceLoader
                 ordered.Add(skill);
             }
         }
+        foreach (var package in PackageResourceDiscovery.Discover(Cwd, AgentDir, ProjectTrusted))
+        {
+            foreach (var file in package.SkillFiles)
+            {
+                var loaded = LoadSkillFile(file, "package", Diagnostics);
+                if (loaded is not null) Add([loaded]);
+            }
+        }
         if (ProjectTrusted)
         {
             Add(LoadSkillsFromDirInternal(Path.Combine(Cwd, ".pi", "skills"), "project", true, null, null, Diagnostics));
@@ -394,6 +402,10 @@ public sealed class ResourceLoader
             if (!Directory.Exists(dir)) return;
             foreach (var file in Directory.EnumerateFiles(dir, "*.md").OrderBy(f => f, StringComparer.Ordinal))
                 AddFile(file);
+        }
+        foreach (var package in PackageResourceDiscovery.Discover(Cwd, AgentDir, ProjectTrusted))
+        {
+            foreach (var file in package.PromptFiles) AddFile(file);
         }
         AddFromDir(Path.Combine(AgentDir, "prompts"));
         if (ProjectTrusted) AddFromDir(Path.Combine(Cwd, ".pi", "prompts"));

@@ -53,6 +53,8 @@ public static class Program
 
         if (args.Length > 0 && args[0] == "auth")
             return await AuthMode.RunAsync(args);
+        var packageExit = await PackageMode.HandleAsync(args);
+        if (packageExit is not null) return packageExit.Value;
         if (args.Length > 0 && args[0] == "mcp")
             return await McpMode.RunAsync(args.Skip(1).ToArray(), Environment.CurrentDirectory, PiPaths.GetAgentDir());
 

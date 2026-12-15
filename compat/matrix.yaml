@@ -202,6 +202,7 @@ rows:
     source: packages/coding-agent/src/package-manager-cli.ts, docs/packages.md
     spec: spec/packages.md#cli
     tests: conformance/tests/test_packages.py
+    evidence: ['conformance/fixtures/packages_cli_local', 'conformance/fixtures/packages_cli_help_errors', 'conformance/fixtures/packages_project_trust']
     status: Open
   - id: CLI-015
     title: 'Interactive terminal UI session loop, editor, transcript, footer, selectors, slash commands and keybindings'
@@ -930,6 +931,7 @@ rows:
     source: packages/coding-agent/src/core/package-manager.ts, docs/packages.md
     spec: spec/packages.md
     tests: conformance/tests/test_packages.py
+    evidence: ['conformance/fixtures/packages_resources_local', 'conformance/fixtures/packages_filters', 'conformance/fixtures/packages_project_trust']
     status: Open
   - id: PKG-002
     title: 'Built-in extensions (mcp, llama.cpp, codemode, tool-search) load/disable and replacement rules'

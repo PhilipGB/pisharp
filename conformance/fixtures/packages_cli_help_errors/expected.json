@@ -1,0 +1,276 @@
+{
+  "steps": [
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Usage:\n  pi install <source> [-l] [--approve|--no-approve]\n\nInstall a package and add it to settings.\n\nOptions:\n  -l, --local       Install project-locally (.pi/settings.json)\n  -a, --approve     Trust project-local files for this command\n  -na, --no-approve Ignore project-local files for this command\n\nExamples:\n  pi install npm:@foo/bar\n  pi install git:github.com/user/repo\n  pi install git:git@github.com:user/repo\n  pi install https://github.com/user/repo\n  pi install ssh://git@github.com/user/repo\n  pi install ./local/path\n\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Usage:\n  pi remove <source> [-l] [--approve|--no-approve]\n\nRemove a package and its source from settings.\nAlias: pi uninstall <source> [-l]\n\nOptions:\n  -l, --local       Remove from project settings (.pi/settings.json)\n  -a, --approve     Trust project-local files for this command\n  -na, --no-approve Ignore project-local files for this command\n\nExamples:\n  pi remove npm:@foo/bar\n  pi uninstall npm:@foo/bar\n\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Usage:\n  pi remove <source> [-l] [--approve|--no-approve]\n\nRemove a package and its source from settings.\nAlias: pi uninstall <source> [-l]\n\nOptions:\n  -l, --local       Remove from project settings (.pi/settings.json)\n  -a, --approve     Trust project-local files for this command\n  -na, --no-approve Ignore project-local files for this command\n\nExamples:\n  pi remove npm:@foo/bar\n  pi uninstall npm:@foo/bar\n\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Usage:\n  pi list [--approve|--no-approve]\n\nList installed packages from user and project settings.\n\nOptions:\n  -a, --approve      Trust project-local files for this command\n  -na, --no-approve  Ignore project-local files for this command\n\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Usage:\n  pi update [source|self|pi] [--self|--extensions|--models|--all] [--extension <source>] [--approve|--no-approve] [--force]\n\nUpdate pi, installed packages, or model catalogs.\n\nOptions:\n  --self                  Update pi only (default when no target is given)\n  --extensions            Update installed packages only\n  --models                Refresh model catalogs only\n  --all                   Update pi and installed packages\n  --extension <source>    Update one package only\n  -a, --approve           Trust project-local files for this command\n  -na, --no-approve       Ignore project-local files for this command\n  --force                 Reinstall pi even if the current version is latest\n\nShort forms:\n  pi update                Update pi only\n  pi update --all          Update pi and all extensions\n  pi update --models       Refresh model catalogs only\n  pi update <source>       Update one package\n  pi update pi             Update pi only (self works as alias to pi)\n\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Usage:\n  pi config [-l] [--approve|--no-approve]\n\nOpen the resource configuration TUI to enable or disable package resources.\nWithout -l, starts in global settings (~/.pi/agent/settings.json).\nPress Tab in the TUI to switch between global and project-local modes.\n\nOptions:\n  -l, --local       Edit project overrides (.pi/settings.json)\n  -a, --approve     Trust project-local files for this command with -l\n  -na, --no-approve Ignore project-local files for this command with -l\n\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unknown option --url for \"install\".\nUse \"pi --help\" or \"pi install <source> [-l] [--approve|--no-approve]\".\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unknown option --bad for \"config\".\nUse \"pi --help\" or \"pi config [-l] [--approve|--no-approve]\".\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Unexpected argument extra.\nUsage: pi config [-l] [--approve|--no-approve]\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "--all cannot be combined with --self, --extensions, --models, or --extension\nUsage: pi update [source|self|pi] [--self|--extensions|--models|--all] [--extension <source>] [--approve|--no-approve] [--force]\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "--models cannot be combined with a positional source\nUsage: pi update [source|self|pi] [--self|--extensions|--models|--all] [--extension <source>] [--approve|--no-approve] [--force]\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Missing value for --extension.\nUsage: pi update [source|self|pi] [--self|--extensions|--models|--all] [--extension <source>] [--approve|--no-approve] [--force]\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "--extension can only be provided once\nUsage: pi update [source|self|pi] [--self|--extensions|--models|--all] [--extension <source>] [--approve|--no-approve] [--force]\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Skipped package updates (offline mode)\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Skipped package updates (offline mode)\n"
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 1,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "Error: No matching package found for ./nope\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+      },
+      "exit_code": 0,
+      "files": {
+        "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+        "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+        "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+        "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "User packages:\n  ../proj/pkg\n    <PROJ>/pkg\n"
+    }
+  ]
+}

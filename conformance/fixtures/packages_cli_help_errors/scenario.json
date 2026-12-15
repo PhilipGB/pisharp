@@ -1,0 +1,142 @@
+{
+  "category": "packages",
+  "files": {
+    "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
+    "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
+    "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\nargument-hint: \"<who>\"\n---\nGreet $1",
+    "pkg/prompts/default.md": "---\ndescription: Default prompt\n---\nDefault body"
+  },
+  "agent_files": {
+    "settings.json": "{\"packages\": [\"../proj/pkg\"]}"
+  },
+  "agent_files_snapshot": [
+    "settings.json"
+  ],
+  "steps": [
+    {
+      "args": [
+        "install",
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "remove",
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "uninstall",
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "list",
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "config",
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "install",
+        "--url",
+        "x"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "config",
+        "--bad"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "config",
+        "extra"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "--all",
+        "--extensions"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "--models",
+        "x"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "--extension"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "--extension",
+        "a",
+        "--extension",
+        "b"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "--extensions"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "./pkg"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "update",
+        "./nope"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "list",
+        "extra"
+      ],
+      "responses": []
+    }
+  ]
+}
