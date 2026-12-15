@@ -1,0 +1,83 @@
+{
+  "category": "mcp",
+  "files": {
+    "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+  },
+  "agent_files": {
+    "mcp.json": "{\"mcpServers\": {\"fixture\": {\"command\": \"node\", \"args\": [\"{PROJ}/server.mjs\"], \"exposure\": \"direct\"}}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "Echo"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "mcp__fixture__echo",
+                      "arguments": "{\"text\":\"hello\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c2",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    }
+  ]
+}

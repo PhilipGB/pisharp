@@ -1,0 +1,150 @@
+{
+  "steps": [
+    {
+      "agent_files": {
+        "mcp.json": "{\"mcpServers\": {\"fixture\": {\"command\": \"node\", \"args\": [\"<PROJ>/server.mjs\"]}, \"parked\": {\"command\": \"node\", \"args\": [\"<PROJ>/server.mjs\"], \"enabled\": false}}}"
+      },
+      "exit_code": 0,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Usage:\n  pi mcp add <server> [options] -- <command> [args...]\n  pi mcp add <server> [options] --url <url>\n  pi mcp remove <server> [-l]\n  pi mcp list [--json]\n  pi mcp login <server> [-l] [--timeout <seconds>]\n  pi mcp logout <server> [-l]\n\nConfigure and check MCP servers and sign in to OAuth servers without starting a session.\nReads ~/.pi/agent/mcp.json and, in trusted projects, .pi/mcp.json.\n\nCommands:\n  add <server>            Add or replace a server in mcp.json\n  remove <server>         Remove a server from mcp.json\n  list                    Show state, tools, and errors (exits 1 on failure)\n  login <server>          Sign in through the browser\n  logout <server>         Delete the stored OAuth credentials\n\nOptions for add, remove, login, and logout:\n  -l, --local             Use .pi/mcp.json in the current project instead of the global file\n\nOptions for add:\n  --url <url>             Streamable HTTP server URL (instead of a command)\n  --env <KEY=VALUE>       Environment variable for a stdio server (repeatable)\n  --cwd <dir>             Working directory for a stdio server\n  --header <KEY=VALUE>    HTTP header (repeatable)\n  --bearer-token-env-var <NAME>\n                          Send \"Authorization: Bearer ${NAME}\"\n  --oauth-client-id <id>  Pre-registered OAuth client id\n  --oauth-client-secret <secret>\n                          OAuth client secret (may be ${NAME} or !command)\n  --oauth-callback-port <port>\n                          Fixed OAuth callback port\n  --oauth-client-name <name>\n                          Client name sent when registering with the OAuth server\n  --oauth-client-registration <mode>\n                          auto (default), cimd, or dcr\n  --exposure <mode>       codemode (default), deferred, direct, or hidden\n  --description <text>    What the server offers, shown in the system prompt\n\nOther options:\n  --json                  Print the list as JSON\n  --timeout <seconds>     Time limit for the whole sign-in (default: 300)\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"files\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"server.mjs\",\n        \"--flag\"\n      ],\n      \"env\": {\n        \"A\": \"1\",\n        \"B\": \"x=y\"\n      }\n    }\n  }\n}\n"
+      },
+      "exit_code": 0,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Added global MCP server \"files\" in <AGENT>/mcp.json.\nCheck it with: pi mcp list\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"files\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"server.mjs\",\n        \"--flag\"\n      ],\n      \"env\": {\n        \"A\": \"1\",\n        \"B\": \"x=y\"\n      }\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 0,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Added global MCP server \"docs\" in <AGENT>/mcp.json.\nCheck it with: pi mcp list\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"files\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"server.mjs\",\n        \"--flag\"\n      ],\n      \"env\": {\n        \"A\": \"1\",\n        \"B\": \"x=y\"\n      }\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "{\n  \"servers\": [\n    {\n      \"name\": \"fixture\",\n      \"scope\": \"global\",\n      \"source\": \"<AGENT>/mcp.json\",\n      \"enabled\": true,\n      \"exposure\": \"codemode\",\n      \"transport\": \"node <PROJ>/server.mjs\",\n      \"state\": \"connected\",\n      \"tools\": [\n        \"echo\"\n      ]\n    },\n    {\n      \"name\": \"parked\",\n      \"scope\": \"global\",\n      \"source\": \"<AGENT>/mcp.json\",\n      \"enabled\": false,\n      \"exposure\": \"codemode\",\n      \"transport\": \"node <PROJ>/server.mjs\",\n      \"state\": \"disabled\",\n      \"tools\": []\n    },\n    {\n      \"name\": \"files\",\n      \"scope\": \"global\",\n      \"source\": \"<AGENT>/mcp.json\",\n      \"enabled\": true,\n      \"exposure\": \"codemode\",\n      \"transport\": \"node server.mjs --flag\",\n      \"state\": \"connected\",\n      \"tools\": [\n        \"echo\"\n      ]\n    },\n    {\n      \"name\": \"docs\",\n      \"scope\": \"global\",\n      \"source\": \"<AGENT>/mcp.json\",\n      \"enabled\": true,\n      \"exposure\": \"direct\",\n      \"transport\": \"https://example.com/mcp\",\n      \"state\": \"failed\",\n      \"tools\": [],\n      \"error\": \"Failed to resolve MCP server \\\"docs\\\" header \\\"Authorization\\\" from environment variable: DOCS_TOKEN\"\n    }\n  ],\n  \"errors\": []\n}\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"files\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"server.mjs\",\n        \"--flag\"\n      ],\n      \"env\": {\n        \"A\": \"1\",\n        \"B\": \"x=y\"\n      }\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "fixture: connected, 1 tool (codemode, global)\n  node <PROJ>/server.mjs\n  tools: echo\nparked: disabled (codemode, global)\n  node <PROJ>/server.mjs\nfiles: connected, 1 tool (codemode, global)\n  node server.mjs --flag\n  tools: echo\ndocs: failed (direct, global)\n  https://example.com/mcp\n  Failed to resolve MCP server \"docs\" header \"Authorization\" from environment variable: DOCS_TOKEN\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 0,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Removed global MCP server \"files\" from <AGENT>/mcp.json.\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "MCP server \"fixture\" does not use OAuth. Only HTTP servers without an Authorization header do.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "No MCP server named \"fixtures\". Did you mean \"fixture\"? Configured: fixture, parked, docs.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 0,
+      "files": {
+        ".pi/mcp.json": "{\n  \"mcpServers\": {\n    \"local\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"server.js\"\n      ]\n    }\n  }\n}\n",
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Added project MCP server \"local\" in <PROJ>/.pi/mcp.json.\nThe project is not trusted, so <PROJ>/.pi/mcp.json is ignored until you start pi in the project and trust it.\nCheck it with: pi mcp list\n"
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 1,
+      "files": {
+        ".pi/mcp.json": "{\n  \"mcpServers\": {\n    \"local\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"server.js\"\n      ]\n    }\n  }\n}\n",
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "No global MCP server named \"local\" in <AGENT>/mcp.json. It is defined in <PROJ>/.pi/mcp.json; use --local.\n",
+      "stdout_text": ""
+    },
+    {
+      "agent_files": {
+        "mcp.json": "{\n  \"mcpServers\": {\n    \"fixture\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ]\n    },\n    \"parked\": {\n      \"command\": \"node\",\n      \"args\": [\n        \"<PROJ>/server.mjs\"\n      ],\n      \"enabled\": false\n    },\n    \"docs\": {\n      \"url\": \"https://example.com/mcp\",\n      \"headers\": {\n        \"X-Team\": \"core\",\n        \"Authorization\": \"Bearer ${DOCS_TOKEN}\"\n      },\n      \"exposure\": \"direct\",\n      \"description\": \"Product docs\"\n    }\n  }\n}\n"
+      },
+      "exit_code": 0,
+      "files": {
+        ".pi/mcp.json": "{\n  \"mcpServers\": {}\n}\n",
+        "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+      },
+      "requests": [],
+      "session_files": {},
+      "stderr": "",
+      "stdout_text": "Removed project MCP server \"local\" from <PROJ>/.pi/mcp.json.\n"
+    }
+  ]
+}

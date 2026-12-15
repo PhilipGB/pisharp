@@ -1,0 +1,123 @@
+{
+  "category": "mcp",
+  "files": {
+    "server.mjs": "import { createInterface } from \"node:readline\";\nconsole.error(\"stdio fixture ready\");\nconst lines = createInterface({ input: process.stdin, crlfDelay: Infinity });\nfor await (const line of lines) {\n  const message = JSON.parse(line);\n  if (!(\"id\" in message)) continue;\n  let result;\n  if (message.method === \"initialize\") {\n    result = { protocolVersion: \"2025-06-18\", capabilities: { tools: {} }, serverInfo: { name: \"stdio-fixture\", version: \"1.0.0\" } };\n  } else if (message.method === \"tools/list\") {\n    result = { tools: [{ name: \"echo\", inputSchema: { type: \"object\", properties: { text: { type: \"string\" } }, required: [\"text\"] } }] };\n  } else if (message.method === \"tools/call\") {\n    result = { content: [{ type: \"text\", text: String(message.params.arguments.text) }] };\n  } else if (message.method === \"ping\") {\n    result = {};\n  } else {\n    process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, error: { code: -32601, message: \"not found\" } })}\\n`);\n    continue;\n  }\n  process.stdout.write(`${JSON.stringify({ jsonrpc: \"2.0\", id: message.id, result })}\\n`);\n}\n"
+  },
+  "agent_files": {
+    "mcp.json": "{\"mcpServers\": {\"fixture\": {\"command\": \"node\", \"args\": [\"{PROJ}/server.mjs\"]}, \"parked\": {\"command\": \"node\", \"args\": [\"{PROJ}/server.mjs\"], \"enabled\": false}}}"
+  },
+  "agent_files_snapshot": [
+    "mcp.json"
+  ],
+  "steps": [
+    {
+      "args": [
+        "mcp",
+        "--help"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "files",
+        "--env",
+        "A=1",
+        "--env",
+        "B=x=y",
+        "--",
+        "node",
+        "server.mjs",
+        "--flag"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "docs",
+        "--url",
+        "https://example.com/mcp",
+        "--header",
+        "X-Team=core",
+        "--bearer-token-env-var",
+        "DOCS_TOKEN",
+        "--exposure",
+        "direct",
+        "--description",
+        "Product docs"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "list",
+        "--json"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "list"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "remove",
+        "files"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "login",
+        "fixture"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "login",
+        "fixtures"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "add",
+        "-l",
+        "local",
+        "--",
+        "node",
+        "server.js"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "remove",
+        "local"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "mcp",
+        "remove",
+        "local",
+        "--local"
+      ],
+      "responses": []
+    }
+  ]
+}

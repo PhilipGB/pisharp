@@ -194,6 +194,7 @@ rows:
     source: packages/coding-agent/src/extensions/mcp/cli.ts, docs/cli.md#mcp-commands
     spec: spec/mcp.md#cli
     tests: conformance/tests/test_mcp.py
+    evidence: ['conformance/fixtures/mcp_cli_commands', 'conformance/fixtures/mcp_cli_logout', 'conformance/fixtures/mcp_config_validation']
     status: Open
   - id: CLI-014
     title: 'Package commands (install/remove/uninstall/update/list/config) and settings persistence'
@@ -885,6 +886,7 @@ rows:
     source: packages/mcp/src/, docs/mcp.md
     spec: spec/mcp.md#client
     tests: conformance/tests/test_mcp.py
+    evidence: ['conformance/fixtures/mcp_config_validation', 'conformance/fixtures/mcp_direct_tool']
     status: Open
   - id: MCP-002
     title: 'MCP tools/resources/prompts/roots/sampling, requests, cancellation, timeouts and OAuth'
@@ -899,6 +901,7 @@ rows:
     source: packages/coding-agent/src/extensions/mcp/, docs/mcp.md
     spec: spec/mcp.md#extension
     tests: conformance/tests/test_mcp.py
+    evidence: ['conformance/fixtures/mcp_cli_commands', 'conformance/fixtures/mcp_direct_tool', 'conformance/fixtures/mcp_resource_tools']
     status: Open
   - id: CODE-001
     title: 'Codemode QuickJS sandbox script API (tools, ALL_TOOLS, text, image, exit, store, load, @options) and result format'

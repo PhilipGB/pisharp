@@ -4,6 +4,7 @@ using PiSharp.Cli.Cli;
 using PiSharp.Core;
 using PiSharp.Core.Config;
 using PiSharp.Core.Json;
+using PiSharp.Core.Mcp;
 using PiSharp.Core.Models;
 using PiSharp.Core.Paths;
 using PiSharp.Core.Providers;
@@ -52,6 +53,8 @@ public static class Program
 
         if (args.Length > 0 && args[0] == "auth")
             return await AuthMode.RunAsync(args);
+        if (args.Length > 0 && args[0] == "mcp")
+            return await McpMode.RunAsync(args.Skip(1).ToArray(), Environment.CurrentDirectory, PiPaths.GetAgentDir());
 
         var parsed = ArgsParser.Parse(args);
         foreach (var (type, message) in parsed.Diagnostics)
@@ -291,6 +294,24 @@ public static class Program
             }
         }
         var tools = BuildTools(toolNames);
+        var enableMcp = !parsed.NoMcp && !parsed.NoExtensions;
+        await using var mcpRuntime = McpRuntime.Load(agentDir, sessionCwd, enableMcp && projectTrusted);
+        if (enableMcp)
+        {
+            var connectTask = mcpRuntime.ConnectAllAsync(CancellationToken.None);
+            await Task.WhenAny(connectTask, Task.Delay(10000));
+            var mcpTools = mcpRuntime.CreateTools();
+            if (parsed.ExcludeTools is { Count: > 0 } mcpExcludes)
+                mcpTools = mcpTools.Where(t => !mcpExcludes.Any(p => GlobMatch(t.Name, p))).ToList();
+            if (parsed.Tools is { Count: > 0 } allowlist && !parsed.NoTools)
+            {
+                var allModifiers = allowlist.All(t => t.StartsWith('+') || t.StartsWith('-'));
+                var filtersMcp = allowlist.Count == 0 || allowlist.Any(t => t.StartsWith("mcp__", StringComparison.Ordinal));
+                if (!allModifiers && filtersMcp)
+                    mcpTools = mcpTools.Where(t => allowlist.Any(p => GlobMatch(t.Name, p))).ToList();
+            }
+            tools.AddRange(mcpTools);
+        }
 
         var thinking = parsed.Thinking ?? cliThinkingFromModel ?? settingsManager.GetDefaultThinkingLevel();
         if (selectedModel is not null) thinking = ThinkingLevels.Clamp(selectedModel, thinking);

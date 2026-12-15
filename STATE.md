@@ -33,15 +33,15 @@
   Pi events/session persistence/retries/parallel tools, built-in read/write/edit/bash/grep/find/ls
   tools, JSONL session tree/migration/lifecycle, JSON/print/RPC basic modes, MAF `AIAgent` and
   `IChatClient` adapters, architecture tests.
-- Verified conformance fixtures (138): basic/print/json modes, CLI/help/version/list-models/stdin/
+- Verified conformance fixtures (143): basic/print/json modes, CLI/help/version/list-models/stdin/
   @files/errors, OpenAI streaming/reasoning/usage/errors/retries/multi-tools/unknown-tool/length,
   Anthropic basic/tool-use/thinking/cache/errors, read/edit/fuzzy/errors/bash/grep/find/ls tools,
   session persistence/migration/lifecycle, RPC basic command set plus manual compaction and
   clone/new_session/switch_session ops, threshold/pre-prompt/overflow auto-compaction, config
   resources/trust/prompts/skills, auth CLI check/print/logout/errors, OpenAI Responses basic/tools/reasoning/errors, Google Generative AI basic/thinking/tools/errors,
   Pi Messages basic/tools/errors, Mistral basic/tools/errors, session CLI flows/conflicts/dir, tool read/search/bash-edit edge cases, models.json extended/command auth and model
-  resolution/defaults, RPC bash/abort/retry abort/concurrent dispatch, CLI/RPC HTML session export, live stream abort, queue modes/steering/follow-up, tool validation/edit overlap, abort during tool/queued runs, Azure Responses/completions config and missing-key guidance, Google Vertex and Interactions provider parity, grep/find/path/truncation/mutation-queue tool edges, message extension roles/system sections, agent-dir/env/settings/skills/config fixtures, CLI argument edge/separator/non-tty fallback, process markers, session discovery/prefix/fork/missing-cwd/labels-tree, credential precedence/authHeader, provider identity headers (OpenRouter/NVIDIA/OpenCode), usage tiers/1h cache writes, cross-provider message replay, auth CLI coverage, iterative/file-tracking compaction, compaction summarization retry events and terminal quota classification.
-- Matrix: 72/130 rows Verified with fixture evidence; 58 Open.
+  resolution/defaults, RPC bash/abort/retry abort/concurrent dispatch, CLI/RPC HTML session export, live stream abort, queue modes/steering/follow-up, tool validation/edit overlap, abort during tool/queued runs, Azure Responses/completions config and missing-key guidance, Google Vertex and Interactions provider parity, grep/find/path/truncation/mutation-queue tool edges, message extension roles/system sections, agent-dir/env/settings/skills/config fixtures, CLI argument edge/separator/non-tty fallback, process markers, session discovery/prefix/fork/missing-cwd/labels-tree, credential precedence/authHeader, provider identity headers (OpenRouter/NVIDIA/OpenCode), usage tiers/1h cache writes, cross-provider message replay, auth CLI coverage, iterative/file-tracking compaction, compaction summarization retry events and terminal quota classification, MCP config validation/CLI/direct tools/resources.
+- Matrix: 72/130 rows Verified with fixture evidence; 58 Open (MCP rows have partial fixture evidence and remain Open pending interactive OAuth, codemode/deferred activation, and dynamic tool-change lifecycle).
 
 ## Outstanding work
 
@@ -79,5 +79,6 @@
 
 ## Next action
 
-- Implement remaining RPC/CLI session commands and compaction slice with oracle fixtures; update
-  specs and matrix in the same commits.
+- Continue MCP-complete slice (interactive OAuth login/refresh, codemode/deferred tool exposure and
+  tool_search integration, dynamic list_changed lifecycle) or next high-value remaining slice;
+  update specs and matrix in the same commits.
