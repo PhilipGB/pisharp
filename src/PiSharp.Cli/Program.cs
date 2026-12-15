@@ -238,8 +238,8 @@ public static class Program
         }
         if (selectedModel is null)
         {
-            var ctxModel = sessionManager.BuildSessionContext().Model;
-            if (ctxModel is { } cm) selectedModel = modelRuntime.GetModel(cm.Item1, cm.Item2);
+            var ctxSelection = VirtualModels.GetBranchSelection(sessionManager.GetBranch(), (provider, id) => modelRuntime.GetModel(provider, id));
+            if (ctxSelection is { } cm) selectedModel = modelRuntime.GetModel(cm.Provider, cm.ModelId);
             if (selectedModel is null)
             {
                 var sp = settingsManager.GetDefaultProvider();

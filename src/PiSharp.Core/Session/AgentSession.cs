@@ -129,10 +129,19 @@ public sealed partial class AgentSession
         var context = SessionManager.BuildSessionContext();
         var hasExisting = context.Messages.Count > 0;
         var hasThinkingEntry = SessionManager.Entries.Any(e => PiJson.Str(e, "type") == "thinking_level_change");
-        if (context.Model is { } m)
+        if (Model is null)
         {
-            var restored = ModelRuntime.GetModel(m.Item1, m.Item2);
-            if (restored is not null) Model = restored;
+            var branchSelection = VirtualModels.GetBranchSelection(SessionManager.GetBranch(), (provider, id) => ModelRuntime.GetModel(provider, id));
+            if (branchSelection is { } sel)
+            {
+                var restored = ModelRuntime.GetModel(sel.Provider, sel.ModelId);
+                if (restored is not null) Model = restored;
+            }
+            if (Model is null && context.Model is { } m)
+            {
+                var restored = ModelRuntime.GetModel(m.Item1, m.Item2);
+                if (restored is not null) Model = restored;
+            }
         }
         if (hasThinkingEntry || SessionManager.Entries.Any(e => PiJson.Str(e, "type") == "model_change"))
             ThinkingLevel = context.ThinkingLevel;
@@ -334,8 +343,21 @@ public sealed partial class AgentSession
         if (Model is null) throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
         var auth = ModelRuntime.GetAuth(Model);
         if (auth is null) throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(Model.Provider));
+        RecordModelSelection();
         onPreflight?.Invoke("started");
         await StartRunAsync(userMessage);
+    }
+
+    private void RecordModelSelection()
+    {
+        var model = Model;
+        if (model is null) return;
+        var branch = SessionManager.GetBranch();
+        var recorded = VirtualModels.GetBranchSelection(branch, (provider, id) => ModelRuntime.GetModel(provider, id));
+        if (recorded is null || (recorded.Value.Provider == model.Provider && recorded.Value.ModelId == model.Id)) return;
+        var recordedModel = ModelRuntime.GetModel(recorded.Value.Provider, recorded.Value.ModelId);
+        if (!VirtualModels.IsVirtualModel(model) && !(recordedModel is not null && VirtualModels.IsVirtualModel(recordedModel))) return;
+        SessionManager.AppendModelChange(model.Provider, model.Id);
     }
 
     private async Task StartRunAsync(JsonObject userMessage)
@@ -553,6 +575,40 @@ public sealed partial class AgentSession
 
     private async Task<(JsonObject? Final, List<JsonObject> ToolResults, bool Terminated)> RunTurnAsync(List<JsonObject> context, List<JsonObject> runMessages, ModelInfo model, string thinkingLevel, CancellationToken ct)
     {
+        if (VirtualModels.IsVirtualModel(model))
+        {
+            var branch = SessionManager.GetBranch();
+            var routeState = VirtualModels.GetVirtualModelState(branch, model.Provider, model.Id);
+            var routingMessages = Transcript.ConvertToLlm(context);
+            string reason;
+            JsonObject? failedMessage = null;
+            if (_retryAttempt > 0 && _lastAssistantMessage is not null && PiJson.Str(_lastAssistantMessage, "stopReason") == "error")
+            {
+                reason = "retry";
+                failedMessage = _lastAssistantMessage;
+            }
+            else
+            {
+                var lastAssistantIndex = context.FindLastIndex(m => PiJson.Str(m, "role") == "assistant");
+                var userTurn = context.Skip(lastAssistantIndex + 1).Any(m => PiJson.Str(m, "role") == "user");
+                reason = userTurn ? "user" : "continuation";
+            }
+            var route = await ModelRuntime.ResolveModelAsync(model, routingMessages, reason, thinkingLevel, failedMessage, routeState, ct);
+            if (route.State is not null && !JsonNode.DeepEquals(route.State, routeState))
+            {
+                var data = new JsonObject
+                {
+                    ["provider"] = model.Provider,
+                    ["modelId"] = model.Id,
+                    ["state"] = route.State.DeepClone(),
+                };
+                var entryId = SessionManager.AppendCustomEntry(VirtualModelConstants.StateEntry, data);
+                if (SessionManager.GetEntry(entryId) is { } entry)
+                    Emit(new JsonObject { ["type"] = "entry_appended", ["entry"] = entry.DeepClone() });
+            }
+            model = route.Model;
+            thinkingLevel = route.ThinkingLevel;
+        }
         var auth = ModelRuntime.GetAuth(model) ?? throw new InvalidOperationException(AuthGuidance.FormatNoApiKeyFoundMessage(model.Provider));
         var requestOptions = new LlmRequestOptions
         {

@@ -20,6 +20,13 @@ public sealed class AuthResult
 public sealed class ModelRuntime
 {
     private readonly List<ModelInfo> _models = new();
+    private readonly Dictionary<string, List<RegisteredVirtualModel>> _virtualModels = new();
+
+    private sealed class RegisteredVirtualModel
+    {
+        public required ModelInfo Model { get; init; }
+        public required VirtualModelRoute Route { get; init; }
+    }
     private readonly Dictionary<string, AuthResult?> _runtimeKeys = new();
     private readonly Dictionary<string, AuthResult> _configured = new(StringComparer.OrdinalIgnoreCase);
     private readonly Dictionary<string, string> _providerEnvVars = new()
@@ -294,23 +301,151 @@ public sealed class ModelRuntime
 
     public void RemoveRuntimeApiKey(string provider) => _runtimeKeys.Remove(provider);
 
-    public IReadOnlyList<ModelInfo> GetModels() => _models;
+    public void RegisterVirtualModel(VirtualModelDefinition definition)
+    {
+        if (string.IsNullOrWhiteSpace(definition.Provider) || string.IsNullOrWhiteSpace(definition.Id))
+            throw new InvalidOperationException("Virtual model provider and id must not be empty.");
+        var physical = _models.FirstOrDefault(m => m.Provider == definition.Provider && m.Id == definition.Id);
+        if (physical is not null && !VirtualModels.IsVirtualModel(physical))
+            throw new InvalidOperationException($"Virtual model {definition.Provider}/{definition.Id} conflicts with a physical model.");
+        if (!_virtualModels.TryGetValue(definition.Provider, out var list))
+        {
+            list = new List<RegisteredVirtualModel>();
+            _virtualModels[definition.Provider] = list;
+        }
+        var model = VirtualModels.CreateVirtualModel(definition);
+        var replacement = new RegisteredVirtualModel { Model = model, Route = definition.Route };
+        var index = list.FindIndex(r => r.Model.Id == definition.Id);
+        if (index >= 0) list[index] = replacement; else list.Add(replacement);
+    }
 
-    public IReadOnlyList<ModelInfo> GetAllModels() => _models;
+    public void UnregisterVirtualModel(string provider, string id)
+    {
+        if (!_virtualModels.TryGetValue(provider, out var list)) return;
+        list.RemoveAll(r => r.Model.Id == id);
+        if (list.Count == 0) _virtualModels.Remove(provider);
+    }
 
-    public ModelInfo? GetModel(string provider, string id) =>
-        _models.FirstOrDefault(m => m.Provider == provider && m.Id == id);
+    private IReadOnlyList<ModelInfo> VirtualModelsFor(string provider) =>
+        _virtualModels.TryGetValue(provider, out var list) ? list.Select(r => r.Model).ToList() : [];
 
-    public IReadOnlyList<ModelInfo> GetModels(string provider) => _models.Where(m => m.Provider == provider).ToList();
+    private bool IsVirtualId(string provider, string id) =>
+        _virtualModels.TryGetValue(provider, out var list) && list.Any(r => r.Model.Id == id);
 
-    public IReadOnlyList<string> GetProviders() => _models.Select(m => m.Provider).Distinct().ToList();
+    public IReadOnlyList<ModelInfo> GetModels()
+    {
+        var result = new List<ModelInfo>();
+        var seenProviders = new HashSet<string>();
+        var physicalProviders = new List<string>();
+        foreach (var model in _models)
+        {
+            if (seenProviders.Add(model.Provider)) physicalProviders.Add(model.Provider);
+        }
+        foreach (var provider in physicalProviders)
+        {
+            result.AddRange(_models.Where(m => m.Provider == provider && !IsVirtualId(provider, m.Id)));
+            result.AddRange(VirtualModelsFor(provider));
+        }
+        foreach (var provider in _virtualModels.Keys)
+        {
+            if (seenProviders.Contains(provider)) continue;
+            seenProviders.Add(provider);
+            result.AddRange(VirtualModelsFor(provider));
+        }
+        return result;
+    }
 
-    public bool HasConfiguredAuth(string provider) => GetAuthForProvider(provider) is not null;
+    public IReadOnlyList<ModelInfo> GetAllModels() => GetModels();
+
+    public ModelInfo? GetModel(string provider, string id)
+    {
+        if (_virtualModels.TryGetValue(provider, out var list))
+        {
+            var virtualModel = list.FirstOrDefault(r => r.Model.Id == id)?.Model;
+            if (virtualModel is not null) return virtualModel;
+        }
+        return _models.FirstOrDefault(m => m.Provider == provider && m.Id == id && !VirtualModels.IsVirtualModel(m));
+    }
+
+    public ModelInfo? GetPhysicalModel(string provider, string id)
+    {
+        if (IsVirtualId(provider, id)) return null;
+        return _models.FirstOrDefault(m => m.Provider == provider && m.Id == id && !VirtualModels.IsVirtualModel(m));
+    }
+
+    public IReadOnlyList<ModelInfo> GetModels(string provider)
+    {
+        var result = _models.Where(m => m.Provider == provider && !IsVirtualId(provider, m.Id)).ToList();
+        result.AddRange(VirtualModelsFor(provider));
+        return result;
+    }
+
+    public IReadOnlyList<string> GetProviders()
+    {
+        var ids = _models.Select(m => m.Provider).ToList();
+        foreach (var provider in _virtualModels.Keys)
+            if (!ids.Contains(provider)) ids.Add(provider);
+        return ids;
+    }
+
+    private bool IsVirtualOnlyProvider(string provider) =>
+        _virtualModels.ContainsKey(provider) && !_models.Any(m => m.Provider == provider);
+
+    public bool HasConfiguredAuth(string provider) =>
+        IsVirtualOnlyProvider(provider) || GetAuthForProvider(provider) is not null;
 
     public IReadOnlyList<ModelInfo> GetAvailable()
     {
-        var available = _models.Where(m => HasConfiguredAuth(m.Provider)).ToList();
+        var available = GetModels().Where(m => HasConfiguredAuth(m.Provider)).ToList();
         return available.Count > 0 ? available : [];
+    }
+
+    public async Task<ModelRoute> ResolveModelAsync(
+        ModelInfo model,
+        List<JsonObject> messages,
+        string reason,
+        string thinkingLevel,
+        JsonObject? failedMessage = null,
+        JsonNode? state = null,
+        CancellationToken signal = default)
+    {
+        var name = $"Virtual model {model.Provider}/{model.Id}";
+        RegisteredVirtualModel? registered = null;
+        if (_virtualModels.TryGetValue(model.Provider, out var list))
+            registered = list.FirstOrDefault(r => r.Model.Id == model.Id);
+        if (registered is null) throw new InvalidOperationException($"{name} is not registered.");
+        var latest = VirtualModels.FindLatestResponse(messages);
+        ModelInfo? previousModel = null;
+        if (latest is not null)
+            previousModel = GetPhysicalModel(PiJson.Str(latest, "provider") ?? "", PiJson.Str(latest, "model") ?? "");
+        ModelInfo? failedModel = null;
+        if (failedMessage is not null)
+            failedModel = GetPhysicalModel(PiJson.Str(failedMessage, "provider") ?? "", PiJson.Str(failedMessage, "model") ?? "");
+        var request = new ModelRouteRequest
+        {
+            Model = model,
+            ThinkingLevel = thinkingLevel,
+            Reason = reason,
+            PreviousModel = previousModel,
+            PreviousThinkingLevel = previousModel is not null ? PiJson.Str(latest, "thinkingLevel") : null,
+            FailedModel = failedModel,
+            FailedThinkingLevel = failedModel is not null ? PiJson.Str(failedMessage, "thinkingLevel") : null,
+            FailedMessage = failedModel is not null ? failedMessage : null,
+            State = state?.DeepClone(),
+            Messages = messages,
+            Signal = signal,
+        };
+        var route = await registered.Route(request);
+        var target = GetPhysicalModel(route.Model.Provider, route.Model.Id);
+        var routed = $"{name} routed to {route.Model.Provider}/{route.Model.Id}";
+        if (target is null) throw new InvalidOperationException($"{routed}, which is not a physical model.");
+        if (GetAuthForProvider(target.Provider) is null) throw new InvalidOperationException($"{routed}, which has no credentials.");
+        return new ModelRoute
+        {
+            Model = target,
+            ThinkingLevel = ThinkingLevels.Clamp(target, route.ThinkingLevel),
+            State = route.State?.DeepClone(),
+        };
     }
 
     public AuthResult? GetAuthForProvider(string provider)

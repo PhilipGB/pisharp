@@ -145,18 +145,15 @@ public static class ThinkingLevels
 
     public static string Clamp(ModelInfo model, string level)
     {
-        if (!model.Reasoning) return "off";
-        if (level is "xhigh" or "max")
-        {
-            var mapped = model.ThinkingLevelMap?[level];
-            if (mapped is null) return "high";
-        }
-        if (model.ThinkingLevelMap is not null)
-        {
-            var node = model.ThinkingLevelMap[level];
-            if (node is not null && node.GetValueKind() == System.Text.Json.JsonValueKind.Null) return "off";
-        }
-        return level;
+        var available = Available(model);
+        if (available.Contains(level)) return level;
+        var requestedIndex = Array.IndexOf(All, level);
+        if (requestedIndex == -1) return available.Count > 0 ? available[0] : "off";
+        for (var i = requestedIndex; i < All.Length; i++)
+            if (available.Contains(All[i])) return All[i];
+        for (var i = requestedIndex - 1; i >= 0; i--)
+            if (available.Contains(All[i])) return All[i];
+        return available.Count > 0 ? available[0] : "off";
     }
 
     public static List<string> Available(ModelInfo model)

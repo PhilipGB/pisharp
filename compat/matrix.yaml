@@ -14,7 +14,8 @@ rows:
     source: packages/coding-agent/src/cli.ts, packages/coding-agent/src/main.ts
     spec: spec/platform.md#linux
     tests: conformance/tests/test_cli_startup.py
-    status: Open
+    evidence: ['conformance/fixtures/cli_help', 'conformance/fixtures/cli_version', 'conformance/fixtures/cli_args_errors', 'conformance/fixtures/platform_process_markers', 'conformance/fixtures/cli_non_tty_fallback']
+    status: Verified
   - id: PLAT-002
     title: 'macOS x64/arm64 behaviour including Terminal.app fallbacks and clipboard (pbcopy/pbpaste)'
     package: coding-agent
@@ -838,7 +839,8 @@ rows:
     source: packages/coding-agent/src/core/virtual-models.ts, docs/virtual-models.md
     spec: spec/config.md#virtual-models
     tests: conformance/tests/test_models.py
-    status: Open
+    evidence: ['conformance/fixtures/virtual_models_contracts']
+    status: Verified
   - id: CFG-011
     title: 'Environment variables read by Pi and API key variables; --offline and PI_OFFLINE'
     package: coding-agent

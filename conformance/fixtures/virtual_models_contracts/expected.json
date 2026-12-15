@@ -1,0 +1,385 @@
+{
+  "exit_code": 0,
+  "output": {
+    "scenario": {
+      "afterUnregisterFaux": [
+        "small",
+        "large",
+        "auto"
+      ],
+      "afterUnregisterRouter": [
+        "second"
+      ],
+      "availableFaux": [
+        "small",
+        "large",
+        "auto",
+        "fast"
+      ],
+      "availableRouter": [
+        "auto",
+        "second"
+      ],
+      "badTargets": [
+        {
+          "error": "Virtual model router/bad routed to router/auto, which is not a physical model."
+        },
+        {
+          "error": "Virtual model router/bad routed to faux/missing, which is not a physical model."
+        }
+      ],
+      "branchSelection": {
+        "lastChangeNoResponses": {
+          "lookups": [],
+          "selection": {
+            "modelId": "small",
+            "provider": "faux"
+          }
+        },
+        "latestPhysical": {
+          "lookups": [],
+          "selection": {
+            "modelId": "large",
+            "provider": "faux"
+          }
+        },
+        "physical": {
+          "lookups": [
+            "faux/small"
+          ],
+          "selection": {
+            "modelId": "large",
+            "provider": "faux"
+          }
+        },
+        "routed": {
+          "lookups": [
+            "router/auto"
+          ],
+          "selection": {
+            "modelId": "large",
+            "provider": "faux"
+          }
+        }
+      },
+      "conflict": {
+        "error": "Virtual model faux/large conflicts with a physical model."
+      },
+      "fastResolution": {
+        "id": "small",
+        "provider": "faux",
+        "thinkingLevel": "off"
+      },
+      "high": {
+        "model": {
+          "id": "large",
+          "provider": "faux"
+        },
+        "state": null,
+        "thinkingLevel": "high"
+      },
+      "isVirtual": {
+        "physical": false,
+        "virtual": true
+      },
+      "latestResponse": "small",
+      "listFaux": [
+        "small",
+        "large",
+        "auto",
+        "fast"
+      ],
+      "listRouter": [
+        "auto",
+        "second"
+      ],
+      "low": {
+        "model": {
+          "id": "small",
+          "provider": "faux"
+        },
+        "state": null,
+        "thinkingLevel": "off"
+      },
+      "modelInfo": {
+        "api": "pi-virtual",
+        "baseUrl": "",
+        "contextWindow": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0
+        },
+        "id": "auto",
+        "input": [
+          "text",
+          "image"
+        ],
+        "maxTokens": 0,
+        "name": "Auto",
+        "provider": "router",
+        "reasoning": true,
+        "supported": [
+          "low",
+          "high"
+        ],
+        "thinkingLevelMap": {
+          "high": "high",
+          "low": "low",
+          "max": null,
+          "medium": null,
+          "minimal": null,
+          "off": null,
+          "xhigh": null
+        }
+      },
+      "requests": [
+        {
+          "failed": null,
+          "hasSignal": false,
+          "messages": [
+            "user",
+            "assistant",
+            "user"
+          ],
+          "model": {
+            "id": "auto",
+            "provider": "router"
+          },
+          "previous": {
+            "id": "large",
+            "provider": "faux",
+            "thinkingLevel": "medium"
+          },
+          "reason": "user",
+          "state": null,
+          "thinkingLevel": "low"
+        },
+        {
+          "failed": null,
+          "hasSignal": false,
+          "messages": [
+            "user",
+            "assistant",
+            "user"
+          ],
+          "model": {
+            "id": "auto",
+            "provider": "router"
+          },
+          "previous": {
+            "id": "large",
+            "provider": "faux",
+            "thinkingLevel": "medium"
+          },
+          "reason": "user",
+          "state": null,
+          "thinkingLevel": "high"
+        },
+        {
+          "failed": {
+            "id": "large",
+            "message": {
+              "api": "openai-completions",
+              "content": [],
+              "errorMessage": "overloaded_error",
+              "model": "large",
+              "provider": "faux",
+              "role": "assistant",
+              "stopReason": "error",
+              "thinkingLevel": "high",
+              "timestamp": "<TS>",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 0,
+                "output": 0,
+                "totalTokens": 0
+              }
+            },
+            "provider": "faux",
+            "thinkingLevel": "high"
+          },
+          "hasSignal": false,
+          "messages": [
+            "user",
+            "assistant",
+            "user"
+          ],
+          "model": {
+            "id": "auto",
+            "provider": "router"
+          },
+          "previous": {
+            "id": "large",
+            "provider": "faux",
+            "thinkingLevel": "medium"
+          },
+          "reason": "retry",
+          "state": null,
+          "thinkingLevel": "low"
+        },
+        {
+          "failed": null,
+          "hasSignal": false,
+          "messages": [
+            "user",
+            "assistant",
+            "user"
+          ],
+          "model": {
+            "id": "auto",
+            "provider": "router"
+          },
+          "previous": {
+            "id": "large",
+            "provider": "faux",
+            "thinkingLevel": "medium"
+          },
+          "reason": "retry",
+          "state": null,
+          "thinkingLevel": "low"
+        },
+        {
+          "failed": null,
+          "hasSignal": false,
+          "messages": [],
+          "model": {
+            "id": "phased",
+            "provider": "router"
+          },
+          "previous": null,
+          "reason": "user",
+          "state": null,
+          "thinkingLevel": "low"
+        },
+        {
+          "failed": null,
+          "hasSignal": false,
+          "messages": [],
+          "model": {
+            "id": "phased",
+            "provider": "router"
+          },
+          "previous": null,
+          "reason": "continuation",
+          "state": {
+            "count": 1,
+            "phase": "build"
+          },
+          "thinkingLevel": "low"
+        },
+        {
+          "failed": null,
+          "hasSignal": false,
+          "messages": [],
+          "model": {
+            "id": "phased",
+            "provider": "router"
+          },
+          "previous": null,
+          "reason": "direct",
+          "state": null,
+          "thinkingLevel": "low"
+        }
+      ],
+      "retry": {
+        "model": {
+          "id": "small",
+          "provider": "faux"
+        },
+        "thinkingLevel": "off"
+      },
+      "retryAfterRouteFailure": {
+        "model": {
+          "id": "small",
+          "provider": "faux"
+        },
+        "thinkingLevel": "off"
+      },
+      "state": {
+        "s1": {
+          "model": "small",
+          "state": {
+            "count": 1,
+            "phase": "build"
+          },
+          "thinkingLevel": "off"
+        },
+        "s2": {
+          "model": "small",
+          "state": {
+            "count": 2,
+            "phase": "plan"
+          },
+          "thinkingLevel": "off"
+        },
+        "s3": {
+          "model": "small",
+          "state": {
+            "ignored": true
+          },
+          "thinkingLevel": "off"
+        },
+        "stateRequests": [
+          {
+            "failed": null,
+            "hasSignal": false,
+            "messages": [],
+            "model": {
+              "id": "phased",
+              "provider": "router"
+            },
+            "previous": null,
+            "reason": "user",
+            "state": null,
+            "thinkingLevel": "low"
+          },
+          {
+            "failed": null,
+            "hasSignal": false,
+            "messages": [],
+            "model": {
+              "id": "phased",
+              "provider": "router"
+            },
+            "previous": null,
+            "reason": "continuation",
+            "state": {
+              "count": 1,
+              "phase": "build"
+            },
+            "thinkingLevel": "low"
+          },
+          {
+            "failed": null,
+            "hasSignal": false,
+            "messages": [],
+            "model": {
+              "id": "phased",
+              "provider": "router"
+            },
+            "previous": null,
+            "reason": "direct",
+            "state": null,
+            "thinkingLevel": "low"
+          }
+        ]
+      },
+      "virtualState": {
+        "count": 2,
+        "phase": "build"
+      },
+      "virtualStateMissing": null
+    }
+  },
+  "stderr": ""
+}

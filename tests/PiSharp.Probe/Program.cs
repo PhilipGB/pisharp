@@ -529,6 +529,310 @@ try
             result = results;
             break;
         }
+        case "virtual-models":
+        {
+            static JsonObject ModelJsonForProbe(ModelInfo m)
+            {
+                var o = new JsonObject
+                {
+                    ["id"] = m.Id,
+                    ["name"] = m.Name,
+                    ["api"] = m.Api,
+                    ["provider"] = m.Provider,
+                    ["baseUrl"] = m.BaseUrl,
+                    ["reasoning"] = m.Reasoning,
+                    ["input"] = new JsonArray(m.Input.Select(x => (JsonNode?)x).ToArray()),
+                    ["contextWindow"] = m.ContextWindow,
+                    ["maxTokens"] = m.MaxTokens,
+                };
+                if (m.ThinkingLevelMap is not null) o["thinkingLevelMap"] = m.ThinkingLevelMap.DeepClone();
+                o["cost"] = new JsonObject
+                {
+                    ["input"] = m.Cost.Input, ["output"] = m.Cost.Output,
+                    ["cacheRead"] = m.Cost.CacheRead, ["cacheWrite"] = m.Cost.CacheWrite,
+                };
+                return o;
+            }
+            static JsonObject RouteSummary(ModelRouteRequest r)
+            {
+                var o = new JsonObject
+                {
+                    ["model"] = new JsonObject { ["provider"] = r.Model.Provider, ["id"] = r.Model.Id },
+                    ["thinkingLevel"] = r.ThinkingLevel,
+                    ["reason"] = r.Reason,
+                    ["previous"] = r.PreviousModel is null ? null : new JsonObject
+                    {
+                        ["provider"] = r.PreviousModel.Provider,
+                        ["id"] = r.PreviousModel.Id,
+                        ["thinkingLevel"] = r.PreviousThinkingLevel,
+                    },
+                    ["failed"] = r.FailedModel is null ? null : new JsonObject
+                    {
+                        ["provider"] = r.FailedModel.Provider,
+                        ["id"] = r.FailedModel.Id,
+                        ["thinkingLevel"] = r.FailedThinkingLevel,
+                        ["message"] = r.FailedMessage?.DeepClone(),
+                    },
+                    ["state"] = r.State?.DeepClone(),
+                    ["messages"] = new JsonArray(r.Messages.Select(m => (JsonNode?)PiJson.Str(m, "role")).ToArray()),
+                    ["hasSignal"] = r.Signal.CanBeCanceled,
+                };
+                return o;
+            }
+            static JsonObject Attempt(Action action)
+            {
+                try { action(); return new JsonObject(); }
+                catch (Exception ex) { return new JsonObject { ["error"] = ex.Message }; }
+            }
+            var probeAgentDir = PiPaths.GetAgentDir();
+            var runtime = ModelRuntime.Create(probeAgentDir);
+            var requests = new JsonArray();
+            async Task<ModelRoute> MakeRoute(string name, ModelRouteRequest request)
+            {
+                requests.Add(RouteSummary(request));
+                if (name == "virtual")
+                    return new ModelRoute { Model = request.Model, ThinkingLevel = "off" };
+                if (name == "unknown")
+                {
+                    var unknown = new ModelInfo
+                    {
+                        Id = "missing", Name = "faux", Api = "openai-completions", Provider = "faux",
+                        BaseUrl = "http://x", Reasoning = false, Input = ["text"], ContextWindow = 0, MaxTokens = 0,
+                        Cost = new ModelCost(),
+                    };
+                    return new ModelRoute { Model = unknown, ThinkingLevel = "off" };
+                }
+                var targetId = request.ThinkingLevel == "high" ? "large" : "small";
+                var target = runtime.GetModel("faux", targetId)!;
+                JsonNode? state = null;
+                if (name == "stateful")
+                {
+                    var phase = PiJson.Str(request.State as JsonObject, "phase") ?? "plan";
+                    var count = PiJson.Long(request.State as JsonObject, "count") ?? 0;
+                    state = request.Reason == "direct"
+                        ? new JsonObject { ["ignored"] = true }
+                        : new JsonObject { ["phase"] = phase == "plan" ? "build" : "plan", ["count"] = count + 1 };
+                }
+                return await Task.FromResult(new ModelRoute
+                {
+                    Model = target,
+                    ThinkingLevel = request.ThinkingLevel == "high" ? "high" : "low",
+                    State = state,
+                });
+            }
+            runtime.RegisterVirtualModel(new VirtualModelDefinition
+            {
+                Provider = "router", Id = "auto", Name = "Auto", ThinkingLevels = ["low", "high"],
+                Route = r => MakeRoute("basic", r),
+            });
+            var virtualModel = runtime.GetModel("router", "auto")!;
+            var modelInfo = ModelJsonForProbe(virtualModel);
+            modelInfo["supported"] = new JsonArray(ThinkingLevels.Available(virtualModel).Select(x => (JsonNode?)x).ToArray());
+            var large = runtime.GetModel("faux", "large")!;
+            var messages = new List<JsonObject>
+            {
+                new() { ["role"] = "user", ["content"] = "first", ["timestamp"] = 1 },
+                new()
+                {
+                    ["role"] = "assistant", ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "answer" }),
+                    ["api"] = large.Api, ["provider"] = large.Provider, ["model"] = large.Id, ["thinkingLevel"] = "medium",
+                    ["usage"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["totalTokens"] = 0,
+                        ["cost"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["total"] = 0 } },
+                    ["stopReason"] = "stop", ["timestamp"] = 2,
+                },
+                new() { ["role"] = "user", ["content"] = "second", ["timestamp"] = 3 },
+            };
+            var low = await runtime.ResolveModelAsync(virtualModel, messages, "user", "low");
+            var high = await runtime.ResolveModelAsync(virtualModel, messages, "user", "high");
+            var failed = new JsonObject
+            {
+                ["role"] = "assistant", ["content"] = new JsonArray(), ["api"] = large.Api, ["provider"] = large.Provider,
+                ["model"] = large.Id, ["thinkingLevel"] = "high",
+                ["usage"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["totalTokens"] = 0,
+                    ["cost"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["total"] = 0 } },
+                ["stopReason"] = "error", ["errorMessage"] = "overloaded_error", ["timestamp"] = 10,
+            };
+            var retry = await runtime.ResolveModelAsync(virtualModel, messages, "retry", "low", failed);
+            var failedRoute = new JsonObject
+            {
+                ["role"] = "assistant", ["content"] = new JsonArray(), ["api"] = virtualModel.Api, ["provider"] = virtualModel.Provider,
+                ["model"] = virtualModel.Id,
+                ["usage"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["totalTokens"] = 0,
+                    ["cost"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["total"] = 0 } },
+                ["stopReason"] = "error", ["errorMessage"] = "router failed", ["timestamp"] = 11,
+            };
+            var retryAfterRouteFailure = await runtime.ResolveModelAsync(virtualModel, messages, "retry", "low", failedRoute);
+            VirtualModelRoute smallRoute = r => Task.FromResult(new ModelRoute
+            {
+                Model = runtime.GetModel("faux", "small")!,
+                ThinkingLevel = "low",
+            });
+            runtime.RegisterVirtualModel(new VirtualModelDefinition { Provider = "faux", Id = "auto", Name = "Auto", ThinkingLevels = ["low", "high"], Route = smallRoute });
+            runtime.RegisterVirtualModel(new VirtualModelDefinition { Provider = "faux", Id = "fast", Name = "Fast", ThinkingLevels = ["low", "high"], Route = smallRoute });
+            runtime.RegisterVirtualModel(new VirtualModelDefinition { Provider = "router", Id = "second", Name = "Second", ThinkingLevels = ["low", "high"], Route = smallRoute });
+            var listFaux = new JsonArray(runtime.GetModels("faux").Select(m => (JsonNode?)m.Id).ToArray());
+            var listRouter = new JsonArray(runtime.GetModels("router").Select(m => (JsonNode?)m.Id).ToArray());
+            var availableFaux = new JsonArray(runtime.GetAvailable().Where(m => m.Provider == "faux").Select(m => (JsonNode?)m.Id).ToArray());
+            var availableRouter = new JsonArray(runtime.GetAvailable().Where(m => m.Provider == "router").Select(m => (JsonNode?)m.Id).ToArray());
+            var conflict = Attempt(() => runtime.RegisterVirtualModel(new VirtualModelDefinition
+            {
+                Provider = "faux", Id = "large", Name = "Auto", ThinkingLevels = ["low", "high"], Route = smallRoute,
+            }));
+            var fastResolution = await runtime.ResolveModelAsync(runtime.GetModel("faux", "fast")!, [], "user", "off");
+            runtime.UnregisterVirtualModel("faux", "fast");
+            runtime.UnregisterVirtualModel("router", "auto");
+            var afterUnregisterFaux = new JsonArray(runtime.GetModels("faux").Select(m => (JsonNode?)m.Id).ToArray());
+            var afterUnregisterRouter = new JsonArray(runtime.GetModels("router").Select(m => (JsonNode?)m.Id).ToArray());
+            var badTargets = new JsonArray();
+            foreach (var target in new[] { virtualModel, new ModelInfo
+            {
+                Id = "missing", Name = "faux", Api = "openai-completions", Provider = "faux",
+                BaseUrl = "http://x", Reasoning = false, Input = ["text"], ContextWindow = 0, MaxTokens = 0, Cost = new ModelCost(),
+            } })
+            {
+                runtime.RegisterVirtualModel(new VirtualModelDefinition
+                {
+                    Provider = "router", Id = "bad", Name = "Auto", ThinkingLevels = ["low", "high"],
+                    Route = _ => Task.FromResult(new ModelRoute { Model = target, ThinkingLevel = "off" }),
+                });
+                try
+                {
+                    await runtime.ResolveModelAsync(runtime.GetModel("router", "bad")!, [], "user", "low");
+                    badTargets.Add(new JsonObject { ["ok"] = true });
+                }
+                catch (Exception ex)
+                {
+                    badTargets.Add(new JsonObject { ["error"] = ex.Message });
+                }
+            }
+            runtime.RegisterVirtualModel(new VirtualModelDefinition
+            {
+                Provider = "router", Id = "phased", Name = "Phased", ThinkingLevels = ["low", "high"],
+                Route = r => MakeRoute("stateful", r),
+            });
+            var phased = runtime.GetModel("router", "phased")!;
+            var beforeState = requests.Count;
+            var s1 = await runtime.ResolveModelAsync(phased, [], "user", "low");
+            var s2 = await runtime.ResolveModelAsync(phased, [], "continuation", "low", null, s1.State);
+            var s3 = await runtime.ResolveModelAsync(phased, [], "direct", "low");
+            var stateRequests = new JsonArray(requests.Skip(beforeState).Select(r => r!.DeepClone()).ToArray());
+            var lookupLog = new List<string>();
+            ModelInfo? GetModelLookup(string provider, string id)
+            {
+                lookupLog.Add($"{provider}/{id}");
+                return runtime.GetModel(provider, id);
+            }
+            JsonObject MkAssistant(string provider, string id, JsonObject? extra = null)
+            {
+                var message = new JsonObject
+                {
+                    ["role"] = "assistant", ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "ok" }),
+                    ["api"] = provider == "router" ? "pi-virtual" : "openai-completions",
+                    ["provider"] = provider, ["model"] = id, ["stopReason"] = "stop",
+                    ["usage"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["totalTokens"] = 0,
+                        ["cost"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["total"] = 0 } },
+                    ["timestamp"] = 2,
+                };
+                if (extra is not null) foreach (var (k, v) in extra) message[k] = v?.DeepClone();
+                return new JsonObject
+                {
+                    ["type"] = "message", ["id"] = $"{provider}-{id}", ["parentId"] = null,
+                    ["timestamp"] = "2026-01-01T00:00:01.000Z", ["message"] = message,
+                };
+            }
+            JsonObject Mc(string provider, string modelId, string id)
+            {
+                return new JsonObject
+                {
+                    ["type"] = "model_change", ["id"] = id, ["parentId"] = null,
+                    ["timestamp"] = "2026-01-01T00:00:01.000Z", ["provider"] = provider, ["modelId"] = modelId,
+                };
+            }
+            JsonObject SelJson((string Provider, string ModelId)? sel)
+            {
+                if (sel is null) return new JsonObject { ["selection"] = null, ["lookups"] = new JsonArray() };
+                return new JsonObject
+                {
+                    ["selection"] = new JsonObject { ["provider"] = sel.Value.Provider, ["modelId"] = sel.Value.ModelId },
+                    ["lookups"] = new JsonArray(lookupLog.Select(x => (JsonNode?)x).ToArray()),
+                };
+            }
+            lookupLog.Clear();
+            var branchPhysical = new List<JsonObject> { Mc("faux", "small", "m0") };
+            for (var i = 0; i < 5; i++) { var a = MkAssistant("faux", "large"); a["id"] = $"a{i}"; branchPhysical.Add(a); }
+            var selPhysical = SelJson(VirtualModels.GetBranchSelection(branchPhysical, GetModelLookup));
+            lookupLog.Clear();
+            var branchRouted = new List<JsonObject> { Mc("faux", "small", "m0"), MkAssistant("faux", "small"), Mc("router", "auto", "m-auto") };
+            for (var i = 0; i < 5; i++) { var a = MkAssistant("faux", "large"); a["id"] = $"a{i}"; branchRouted.Add(a); }
+            var selRouted = SelJson(VirtualModels.GetBranchSelection(branchRouted, GetModelLookup));
+            lookupLog.Clear();
+            var branchLast = new List<JsonObject> { Mc("router", "auto", "m0"), MkAssistant("faux", "small"), Mc("faux", "small", "m1") };
+            var selLast = SelJson(VirtualModels.GetBranchSelection(branchLast, GetModelLookup));
+            lookupLog.Clear();
+            var branchLatest = new List<JsonObject>
+            {
+                MkAssistant("faux", "small"), MkAssistant("faux", "large"),
+                MkAssistant("router", "auto", new JsonObject { ["stopReason"] = "error", ["errorMessage"] = "router failed" }),
+            };
+            var selLatest = SelJson(VirtualModels.GetBranchSelection(branchLatest, GetModelLookup));
+            var stateBranch = new List<JsonObject>
+            {
+                new() { ["type"] = "custom", ["id"] = "c1", ["parentId"] = null, ["timestamp"] = "2026-01-01T00:00:01.000Z", ["customType"] = "pi.virtual-model-state",
+                    ["data"] = new JsonObject { ["provider"] = "router", ["modelId"] = "auto", ["state"] = new JsonObject { ["phase"] = "plan" } } },
+                new() { ["type"] = "custom", ["id"] = "c2", ["parentId"] = "c1", ["timestamp"] = "2026-01-01T00:00:02.000Z", ["customType"] = "other",
+                    ["data"] = new JsonObject { ["provider"] = "router", ["modelId"] = "auto", ["state"] = new JsonObject { ["phase"] = "bad" } } },
+                new() { ["type"] = "custom", ["id"] = "c3", ["parentId"] = "c2", ["timestamp"] = "2026-01-01T00:00:03.000Z", ["customType"] = "pi.virtual-model-state",
+                    ["data"] = new JsonObject { ["provider"] = "router", ["modelId"] = "auto", ["state"] = new JsonObject { ["phase"] = "build", ["count"] = 2 } } },
+                new() { ["type"] = "custom", ["id"] = "c4", ["parentId"] = "c3", ["timestamp"] = "2026-01-01T00:00:04.000Z", ["customType"] = "pi.virtual-model-state",
+                    ["data"] = new JsonObject { ["provider"] = "router", ["modelId"] = "other", ["state"] = new JsonObject { ["phase"] = "wrong" } } },
+            };
+            var latestMsg = VirtualModels.FindLatestResponse(new List<JsonObject>
+            {
+                new() { ["role"] = "assistant", ["stopReason"] = "stop", ["model"] = "small" },
+                new() { ["role"] = "assistant", ["stopReason"] = "error", ["model"] = "large" },
+                new() { ["role"] = "assistant", ["stopReason"] = "aborted", ["model"] = "large" },
+            });
+            result = new JsonObject
+            {
+                ["scenario"] = new JsonObject
+                {
+                    ["modelInfo"] = modelInfo,
+                    ["low"] = new JsonObject { ["model"] = new JsonObject { ["provider"] = low.Model.Provider, ["id"] = low.Model.Id }, ["thinkingLevel"] = low.ThinkingLevel, ["state"] = low.State?.DeepClone() },
+                    ["high"] = new JsonObject { ["model"] = new JsonObject { ["provider"] = high.Model.Provider, ["id"] = high.Model.Id }, ["thinkingLevel"] = high.ThinkingLevel, ["state"] = high.State?.DeepClone() },
+                    ["retry"] = new JsonObject { ["model"] = new JsonObject { ["provider"] = retry.Model.Provider, ["id"] = retry.Model.Id }, ["thinkingLevel"] = retry.ThinkingLevel },
+                    ["retryAfterRouteFailure"] = new JsonObject { ["model"] = new JsonObject { ["provider"] = retryAfterRouteFailure.Model.Provider, ["id"] = retryAfterRouteFailure.Model.Id }, ["thinkingLevel"] = retryAfterRouteFailure.ThinkingLevel },
+                    ["requests"] = requests.DeepClone(),
+                    ["listFaux"] = listFaux,
+                    ["listRouter"] = listRouter,
+                    ["availableFaux"] = availableFaux,
+                    ["availableRouter"] = availableRouter,
+                    ["conflict"] = conflict,
+                    ["fastResolution"] = new JsonObject { ["provider"] = fastResolution.Model.Provider, ["id"] = fastResolution.Model.Id, ["thinkingLevel"] = fastResolution.ThinkingLevel },
+                    ["afterUnregisterFaux"] = afterUnregisterFaux,
+                    ["afterUnregisterRouter"] = afterUnregisterRouter,
+                    ["badTargets"] = badTargets,
+                    ["state"] = new JsonObject
+                    {
+                        ["s1"] = new JsonObject { ["model"] = s1.Model.Id, ["thinkingLevel"] = s1.ThinkingLevel, ["state"] = s1.State?.DeepClone() },
+                        ["s2"] = new JsonObject { ["model"] = s2.Model.Id, ["thinkingLevel"] = s2.ThinkingLevel, ["state"] = s2.State?.DeepClone() },
+                        ["s3"] = new JsonObject { ["model"] = s3.Model.Id, ["thinkingLevel"] = s3.ThinkingLevel, ["state"] = s3.State?.DeepClone() },
+                        ["stateRequests"] = stateRequests,
+                    },
+                    ["branchSelection"] = new JsonObject
+                    {
+                        ["physical"] = selPhysical,
+                        ["routed"] = selRouted,
+                        ["lastChangeNoResponses"] = selLast,
+                        ["latestPhysical"] = selLatest,
+                    },
+                    ["virtualState"] = VirtualModels.GetVirtualModelState(stateBranch, "router", "auto")?.DeepClone(),
+                    ["virtualStateMissing"] = VirtualModels.GetVirtualModelState(stateBranch, "router", "missing")?.DeepClone(),
+                    ["isVirtual"] = new JsonObject { ["virtual"] = VirtualModels.IsVirtualModel(virtualModel), ["physical"] = VirtualModels.IsVirtualModel(runtime.GetModel("faux", "small")!) },
+                    ["latestResponse"] = PiJson.Str(latestMsg, "model"),
+                },
+            };
+            break;
+        }
         case "session-cwd":
         {
             static JsonObject CwdIssueJson(SessionCwdIssue issue) => new()

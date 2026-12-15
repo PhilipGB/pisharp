@@ -58,6 +58,195 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "virtual-models") {
+    const { ModelRuntime } = await load("core/model-runtime.js");
+    const { AuthStorage } = await load("core/auth-storage.js");
+    const { InMemoryModelsStore } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/models-store.js")).href);
+    const { getSupportedThinkingLevels } = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/models.js")).href);
+    const vm = await load("core/virtual-models.js");
+    const { SessionManager } = await load("core/session-manager.js");
+    const agentDir = process.env.PI_CODING_AGENT_DIR;
+    const attempt = (fn) => {
+      try { return fn(); }
+      catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
+    };
+    const modelJson = (m) => ({
+      id: m.id, name: m.name, api: m.api, provider: m.provider, baseUrl: m.baseUrl,
+      reasoning: m.reasoning, input: m.input, contextWindow: m.contextWindow, maxTokens: m.maxTokens,
+      ...(m.thinkingLevelMap !== undefined ? { thinkingLevelMap: m.thinkingLevelMap } : {}),
+      ...(m.cost !== undefined ? { cost: m.cost } : {}),
+    });
+    const routeSummary = (r) => ({
+      model: { provider: r.model.provider, id: r.model.id },
+      thinkingLevel: r.thinkingLevel,
+      reason: r.reason,
+      previous: r.previous ? { provider: r.previous.model.provider, id: r.previous.model.id, thinkingLevel: r.previous.thinkingLevel ?? null } : null,
+      failed: r.failed ? { provider: r.failed.model.provider, id: r.failed.model.id, thinkingLevel: r.failed.thinkingLevel ?? null, message: r.failed.message } : null,
+      state: r.state ?? null,
+      messages: r.messages.map((m) => m.role),
+      hasSignal: r.signal !== undefined && r.signal !== null,
+    });
+    const out = {};
+    if (input.op === "suite") {
+      const credentials = AuthStorage.inMemory({ faux: { type: "api_key", key: "sk-test" } });
+      const runtime = await ModelRuntime.create({
+        credentials,
+        modelsStore: new InMemoryModelsStore(),
+        modelsPath: resolve(agentDir, "models.json"),
+        allowModelNetwork: false,
+      });
+      const requests = [];
+      let currentState = null;
+      const makeRoute = (name) => async (request) => {
+        requests.push(routeSummary(request));
+        if (name === "virtual") return { model: request.model, thinkingLevel: "off" };
+        if (name === "unknown") return { model: { ...request.model, provider: "faux", id: "missing", api: "openai-completions", baseUrl: "http://x", reasoning: false, input: ["text"], cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0 }, contextWindow: 0, maxTokens: 0 }, thinkingLevel: "off" };
+        const id = request.thinkingLevel === "high" ? "large" : "small";
+        const model = runtime.getModel("faux", id);
+        let state;
+        if (name === "stateful") {
+          const prev = request.state ?? { phase: "plan" };
+          state = request.reason === "direct" ? { ignored: true } : { phase: prev.phase === "plan" ? "build" : "plan", count: (request.state?.count ?? 0) + 1 };
+        }
+        return { model, thinkingLevel: request.thinkingLevel === "high" ? "high" : "low", ...(state !== undefined ? { state } : {}) };
+      };
+      const definition = {
+        provider: "router", id: "auto", name: "Auto", thinkingLevels: ["low", "high"],
+        route: makeRoute("basic"),
+      };
+      runtime.registerVirtualModel(definition);
+      const virtual = runtime.getModel("router", "auto");
+      const modelInfo = {
+        ...modelJson(virtual),
+        supported: getSupportedThinkingLevels(virtual),
+      };
+      const large = runtime.getModel("faux", "large");
+      const small = runtime.getModel("faux", "small");
+      const messages = [
+        { role: "user", content: "first", timestamp: 1 },
+        { role: "assistant", content: [{ type: "text", text: "answer" }], api: large.api, provider: large.provider, model: large.id, thinkingLevel: "medium", usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } }, stopReason: "stop", timestamp: 2 },
+        { role: "user", content: "second", timestamp: 3 },
+      ];
+      const low = await runtime.resolveModel(virtual, messages, { reason: "user", thinkingLevel: "low" });
+      const high = await runtime.resolveModel(virtual, messages, { reason: "user", thinkingLevel: "high" });
+      const failed = {
+        role: "assistant", content: [], api: large.api, provider: large.provider, model: large.id, thinkingLevel: "high",
+        usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+        stopReason: "error", errorMessage: "overloaded_error", timestamp: 10,
+      };
+      const retry = await runtime.resolveModel(virtual, messages, { reason: "retry", thinkingLevel: "low", failed });
+      const failedRoute = {
+        role: "assistant", content: [], api: virtual.api, provider: virtual.provider, model: virtual.id,
+        usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+        stopReason: "error", errorMessage: "router failed", timestamp: 11,
+      };
+      const retryAfterRouteFailure = await runtime.resolveModel(virtual, messages, { reason: "retry", thinkingLevel: "low", failed: failedRoute });
+      // lists and availability
+      const route = () => ({ model: runtime.getModel("faux", "small"), thinkingLevel: "off" });
+      runtime.registerVirtualModel({ ...definition, provider: "faux", id: "auto", route });
+      runtime.registerVirtualModel({ ...definition, provider: "faux", id: "fast", name: "Fast", route });
+      runtime.registerVirtualModel({ ...definition, id: "second", name: "Second", route });
+      const listFaux = runtime.getModels("faux").map((m) => m.id);
+      const listRouter = runtime.getModels("router").map((m) => m.id);
+      const availableFaux = (await runtime.getAvailable()).filter((m) => m.provider === "faux").map((m) => m.id);
+      const availableRouter = (await runtime.getAvailable()).filter((m) => m.provider === "router").map((m) => m.id);
+      const conflict = attempt(() => runtime.registerVirtualModel({ ...definition, provider: "faux", id: "large" }));
+      const fastResolution = await runtime.resolveModel(runtime.getModel("faux", "fast"), [], { reason: "user", thinkingLevel: "off" });
+      runtime.unregisterVirtualModel("faux", "fast");
+      runtime.unregisterVirtualModel("router", "auto");
+      const afterUnregisterFaux = runtime.getModels("faux").map((m) => m.id);
+      const afterUnregisterRouter = runtime.getModels("router").map((m) => m.id);
+      const missingResolution = attempt; // marker
+      const badTargets = [];
+      for (const target of [virtual, { ...virtual, provider: "faux", id: "missing" }]) {
+        runtime.registerVirtualModel({ ...definition, provider: "router", id: "bad", route: () => ({ model: target, thinkingLevel: "off" }) });
+        try {
+          await runtime.resolveModel(runtime.getModel("router", "bad"), [], { reason: "user", thinkingLevel: "low" });
+          badTargets.push({ ok: true });
+        } catch (error) {
+          badTargets.push({ error: error instanceof Error ? error.message : String(error) });
+        }
+      }
+      // stateful routing & direct
+      runtime.registerVirtualModel({ ...definition, provider: "router", id: "phased", name: "Phased", route: makeRoute("stateful") });
+      const phased = runtime.getModel("router", "phased");
+      const beforeState = requests.length;
+      const s1 = await runtime.resolveModel(phased, [], { reason: "user", thinkingLevel: "low", state: undefined });
+      const s2 = await runtime.resolveModel(phased, [], { reason: "continuation", thinkingLevel: "low", state: s1.state });
+      const s3 = await runtime.resolveModel(phased, [], { reason: "direct", thinkingLevel: "low", state: undefined });
+      const stateRequests = requests.slice(beforeState);
+      // branch selection and state helpers
+      const lookupLog = [];
+      const getModel = (provider, id) => {
+        lookupLog.push(`${provider}/${id}`);
+        return runtime.getModel(provider, id);
+      };
+      const mkAssistant = (provider, id, extra = {}) => ({
+        type: "message", id: `${provider}-${id}`, parentId: null, timestamp: "2026-01-01T00:00:01.000Z",
+        message: {
+          role: "assistant", content: [{ type: "text", text: "ok" }], api: provider === "router" ? "pi-virtual" : "openai-completions",
+          provider, model: id, stopReason: "stop",
+          usage: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } },
+          timestamp: 2, ...extra,
+        },
+      });
+      const mc = (provider, modelId, extra = {}) => ({ type: "model_change", id: `mc-${provider}-${modelId}`, parentId: null, timestamp: "2026-01-01T00:00:01.000Z", provider, modelId, ...extra });
+      const selPhysical = (() => {
+        lookupLog.length = 0;
+        const branch = [mc("faux", "small", { id: "m0" }), ...Array.from({ length: 5 }, (_, i) => ({ ...mkAssistant("faux", "large"), id: `a${i}` }))];
+        return { selection: vm.getBranchSelection(branch, getModel), lookups: [...lookupLog] };
+      })();
+      const selRouted = (() => {
+        lookupLog.length = 0;
+        const branch = [mc("faux", "small", { id: "m0" }), mkAssistant("faux", "small"), mc("router", "auto"), ...Array.from({ length: 5 }, (_, i) => ({ ...mkAssistant("faux", "large"), id: `a${i}` }))];
+        return { selection: vm.getBranchSelection(branch, getModel), lookups: [...lookupLog] };
+      })();
+      const selLastChangeNoResponses = (() => {
+        lookupLog.length = 0;
+        const branch = [mc("router", "auto", { id: "m0" }), mkAssistant("faux", "small"), mc("faux", "small", { id: "m1" })];
+        return { selection: vm.getBranchSelection(branch, getModel), lookups: [...lookupLog] };
+      })();
+      const selLatestPhysical = (() => {
+        lookupLog.length = 0;
+        const branch = [mkAssistant("faux", "small"), mkAssistant("faux", "large"), mkAssistant("router", "auto", { stopReason: "error", errorMessage: "router failed" })];
+        return { selection: vm.getBranchSelection(branch, getModel), lookups: [...lookupLog] };
+      })();
+      const stateBranch = [
+        { type: "custom", id: "c1", parentId: null, timestamp: "2026-01-01T00:00:01.000Z", customType: "pi.virtual-model-state", data: { provider: "router", modelId: "auto", state: { phase: "plan" } } },
+        { type: "custom", id: "c2", parentId: "c1", timestamp: "2026-01-01T00:00:02.000Z", customType: "other", data: { provider: "router", modelId: "auto", state: { phase: "bad" } } },
+        { type: "custom", id: "c3", parentId: "c2", timestamp: "2026-01-01T00:00:03.000Z", customType: "pi.virtual-model-state", data: { provider: "router", modelId: "auto", state: { phase: "build", count: 2 } } },
+        { type: "custom", id: "c4", parentId: "c3", timestamp: "2026-01-01T00:00:04.000Z", customType: "pi.virtual-model-state", data: { provider: "router", modelId: "other", state: { phase: "wrong" } } },
+      ];
+      out.scenario = {
+        modelInfo,
+        low: { model: { provider: low.model.provider, id: low.model.id }, thinkingLevel: low.thinkingLevel, state: low.state ?? null },
+        high: { model: { provider: high.model.provider, id: high.model.id }, thinkingLevel: high.thinkingLevel, state: high.state ?? null },
+        retry: { model: { provider: retry.model.provider, id: retry.model.id }, thinkingLevel: retry.thinkingLevel },
+        retryAfterRouteFailure: { model: { provider: retryAfterRouteFailure.model.provider, id: retryAfterRouteFailure.model.id }, thinkingLevel: retryAfterRouteFailure.thinkingLevel },
+        requests,
+        listFaux, listRouter, availableFaux, availableRouter,
+        conflict,
+        fastResolution: { provider: fastResolution.model.provider, id: fastResolution.model.id, thinkingLevel: fastResolution.thinkingLevel },
+        afterUnregisterFaux, afterUnregisterRouter,
+        badTargets,
+        state: {
+          s1: { model: s1.model.id, thinkingLevel: s1.thinkingLevel, state: s1.state ?? null },
+          s2: { model: s2.model.id, thinkingLevel: s2.thinkingLevel, state: s2.state ?? null },
+          s3: { model: s3.model.id, thinkingLevel: s3.thinkingLevel, state: s3.state ?? null },
+          stateRequests,
+        },
+        branchSelection: { physical: selPhysical, routed: selRouted, lastChangeNoResponses: selLastChangeNoResponses, latestPhysical: selLatestPhysical },
+        virtualState: vm.getVirtualModelState(stateBranch, "router", "auto") ?? null,
+        virtualStateMissing: vm.getVirtualModelState(stateBranch, "router", "missing") ?? null,
+        isVirtual: { virtual: vm.isVirtualModel(virtual), physical: vm.isVirtualModel(small) },
+        latestResponse: vm.findLatestResponse([
+          { role: "assistant", stopReason: "stop", model: "small" },
+          { role: "assistant", stopReason: "error", model: "large" },
+          { role: "assistant", stopReason: "aborted", model: "large" },
+        ])?.model ?? null,
+      };
+    }
+    result = out;
   } else if (probe === "session-cwd") {
     const cwdMod = await load("core/session-cwd.js");
     const { SessionManager } = await load("core/session-manager.js");
