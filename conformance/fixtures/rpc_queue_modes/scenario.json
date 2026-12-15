@@ -1,0 +1,234 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "One"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ],
+      "delay": 0.8
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Two"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ],
+      "delay": 0.8
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Three"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ],
+      "delay": 0.8
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Four"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ],
+      "delay": 0.8
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "sm",
+        "type": "set_steering_mode",
+        "mode": "all"
+      },
+      "until": {
+        "type": "response",
+        "id": "sm"
+      }
+    },
+    {
+      "send": {
+        "id": "fm",
+        "type": "set_follow_up_mode",
+        "mode": "one-at-a-time"
+      },
+      "until": {
+        "type": "response",
+        "id": "fm"
+      }
+    },
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "Hi"
+      },
+      "until": {
+        "type": "response",
+        "id": "p1"
+      }
+    },
+    {
+      "until": {
+        "type": "message_start",
+        "message": {
+          "role": "assistant"
+        }
+      }
+    },
+    {
+      "send": {
+        "id": "s1",
+        "type": "steer",
+        "message": "Steer one"
+      },
+      "until": {
+        "type": "response",
+        "id": "s1"
+      }
+    },
+    {
+      "send": {
+        "id": "s2",
+        "type": "steer",
+        "message": "Steer two"
+      },
+      "until": {
+        "type": "response",
+        "id": "s2"
+      }
+    },
+    {
+      "send": {
+        "id": "f1",
+        "type": "follow_up",
+        "message": "Follow one"
+      },
+      "until": {
+        "type": "response",
+        "id": "f1"
+      }
+    },
+    {
+      "send": {
+        "id": "f2",
+        "type": "follow_up",
+        "message": "Follow two"
+      },
+      "until": {
+        "type": "response",
+        "id": "f2"
+      }
+    },
+    {
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "q1",
+        "type": "clear_queue"
+      },
+      "until": {
+        "type": "response",
+        "id": "q1"
+      }
+    },
+    {
+      "send": {
+        "id": "m1",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "m1"
+      }
+    }
+  ]
+}

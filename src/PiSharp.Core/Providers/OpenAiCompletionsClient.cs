@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Threading.Channels;
 using System.Text;
 using System.Text.Json.Nodes;
 using PiSharp.Core.Config;
@@ -129,13 +130,22 @@ public sealed class OpenAiCompletionsClient : ILlmClient
 
     public async IAsyncEnumerable<ProviderEvent> StreamAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, [EnumeratorCancellation] CancellationToken ct)
     {
-        var events = new List<ProviderEvent>();
-        await StreamToEventsAsync(model, agentMessages, options, ct, events);
-        foreach (var ev in events) yield return ev;
+        var channel = Channel.CreateUnbounded<ProviderEvent>();
+        async Task ProduceAsync()
+        {
+            try { await StreamToEventsAsync(model, agentMessages, options, ct, channel.Writer); }
+            catch (Exception ex) { channel.Writer.TryComplete(ex); return; }
+            channel.Writer.TryComplete();
+        }
+        var producer = ProduceAsync();
+        await foreach (var ev in channel.Reader.ReadAllAsync(CancellationToken.None)) yield return ev;
+        await producer;
     }
 
-    private async Task StreamToEventsAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, CancellationToken ct, List<ProviderEvent> events)
+    private async Task StreamToEventsAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, CancellationToken ct, ChannelWriter<ProviderEvent> writer)
     {
+        void Write(ProviderEvent ev) => writer.TryWrite(ev);
+
         var compat = OpenAiCompat.Resolve(model);
         var started = System.Diagnostics.Stopwatch.StartNew();
         var output = Transcript.CreateAssistantMessage(model, "pending");
@@ -149,6 +159,9 @@ public sealed class OpenAiCompletionsClient : ILlmClient
         HttpResponseMessage? response = null;
         string? errorText = null;
         var errorStatus = 0;
+        var blocksFinished = false;
+        var blocksRef = (JsonArray)output["content"]!;
+        var toolArgsRaw = new Dictionary<JsonObject, string>();
         try
         {
             var hasAuthHeader = options.Headers is not null && options.Headers.Keys.Any(k => k.Equals("authorization", StringComparison.OrdinalIgnoreCase) || k.Equals("cf-aig-authorization", StringComparison.OrdinalIgnoreCase));
@@ -213,14 +226,13 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                 errorText = bodyText is null ? $"{errorStatus} status code (no body)" : $"{errorStatus}: {bodyText}";
                 throw new InvalidOperationException(errorText);
             }
-            events.Add(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
+            Write(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             // Streaming state
             JsonObject? textBlock = null;
             JsonObject? thinkingBlock = null;
             var toolBlocksByIndex = new Dictionary<int, JsonObject>();
             var toolBlocksById = new Dictionary<string, JsonObject>();
-            var toolArgsRaw = new Dictionary<JsonObject, string>();
             var blocks = (JsonArray)output["content"]!;
             var hasFinishReason = false;
             string? responseId = null;
@@ -287,10 +299,10 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                             ["thinkingSignature"] = model.Provider == "opencode-go" && foundReasoningField == "reasoning" ? "reasoning_content" : foundReasoningField,
                         };
                         blocks.Add(thinkingBlock);
-                        events.Add(new ProviderEvent { Type = "thinking_start", EventData = new JsonObject { ["type"] = "thinking_start", ["contentIndex"] = ContentIndex(thinkingBlock) }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "thinking_start", EventData = new JsonObject { ["type"] = "thinking_start", ["contentIndex"] = ContentIndex(thinkingBlock) }, Partial = (JsonObject)output.DeepClone() });
                     }
                     thinkingBlock["thinking"] = (PiJson.Str(thinkingBlock, "thinking") ?? "") + reasoningDelta;
-                    events.Add(new ProviderEvent { Type = "thinking_delta", EventData = new JsonObject { ["type"] = "thinking_delta", ["contentIndex"] = ContentIndex(thinkingBlock), ["delta"] = reasoningDelta }, Partial = (JsonObject)output.DeepClone() });
+                    Write(new ProviderEvent { Type = "thinking_delta", EventData = new JsonObject { ["type"] = "thinking_delta", ["contentIndex"] = ContentIndex(thinkingBlock), ["delta"] = reasoningDelta }, Partial = (JsonObject)output.DeepClone() });
                 }
                 if (PiJson.Str(delta, "content") is { Length: > 0 } contentDelta)
                 {
@@ -298,10 +310,10 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                     {
                         textBlock = new JsonObject { ["type"] = "text", ["text"] = "" };
                         blocks.Add(textBlock);
-                        events.Add(new ProviderEvent { Type = "text_start", EventData = new JsonObject { ["type"] = "text_start", ["contentIndex"] = ContentIndex(textBlock) }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "text_start", EventData = new JsonObject { ["type"] = "text_start", ["contentIndex"] = ContentIndex(textBlock) }, Partial = (JsonObject)output.DeepClone() });
                     }
                     textBlock["text"] = (PiJson.Str(textBlock, "text") ?? "") + contentDelta;
-                    events.Add(new ProviderEvent { Type = "text_delta", EventData = new JsonObject { ["type"] = "text_delta", ["contentIndex"] = ContentIndex(textBlock), ["delta"] = contentDelta }, Partial = (JsonObject)output.DeepClone() });
+                    Write(new ProviderEvent { Type = "text_delta", EventData = new JsonObject { ["type"] = "text_delta", ["contentIndex"] = ContentIndex(textBlock), ["delta"] = contentDelta }, Partial = (JsonObject)output.DeepClone() });
                 }
                 if (delta["tool_calls"] is JsonArray toolCalls)
                 {
@@ -329,7 +341,7 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                             if (!string.IsNullOrEmpty(id)) toolBlocksById[id] = block;
                             toolArgsRaw[block] = "";
                             blocks.Add(block);
-                            events.Add(new ProviderEvent {
+                            Write(new ProviderEvent {
                                 Type = "toolcall_start",
                                 EventData = new JsonObject { ["type"] = "toolcall_start", ["contentIndex"] = ContentIndex(block), ["id"] = block["id"]?.DeepClone(), ["toolName"] = block["name"]?.DeepClone() },
                                 Partial = (JsonObject)output.DeepClone(),
@@ -347,7 +359,7 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                             toolArgsRaw[block] += argsDelta;
                             block["arguments"] = TryParsePartialObject(toolArgsRaw[block]);
                         }
-                        events.Add(new ProviderEvent {
+                        Write(new ProviderEvent {
                             Type = "toolcall_delta",
                             EventData = new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = ContentIndex(block), ["delta"] = argsDelta },
                             Partial = (JsonObject)output.DeepClone(),
@@ -356,14 +368,15 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                 }
             }
             // Finish blocks.
+            blocksFinished = true;
             for (var i = 0; i < blocks.Count; i++)
             {
                 if (blocks[i] is not JsonObject block) continue;
                 var type = PiJson.Str(block, "type");
                 if (type == "text")
-                    events.Add(new ProviderEvent { Type = "text_end", EventData = new JsonObject { ["type"] = "text_end", ["contentIndex"] = i, ["content"] = PiJson.Str(block, "text") ?? "" }, Partial = (JsonObject)output.DeepClone() });
+                    Write(new ProviderEvent { Type = "text_end", EventData = new JsonObject { ["type"] = "text_end", ["contentIndex"] = i, ["content"] = PiJson.Str(block, "text") ?? "" }, Partial = (JsonObject)output.DeepClone() });
                 else if (type == "thinking")
-                    events.Add(new ProviderEvent { Type = "thinking_end", EventData = new JsonObject { ["type"] = "thinking_end", ["contentIndex"] = i, ["content"] = PiJson.Str(block, "thinking") ?? "" }, Partial = (JsonObject)output.DeepClone() });
+                    Write(new ProviderEvent { Type = "thinking_end", EventData = new JsonObject { ["type"] = "thinking_end", ["contentIndex"] = i, ["content"] = PiJson.Str(block, "thinking") ?? "" }, Partial = (JsonObject)output.DeepClone() });
                 else if (type == "toolCall")
                 {
                     if (toolArgsRaw.TryGetValue(block, out var raw))
@@ -372,7 +385,7 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                         block["arguments"] = parsed.Arguments;
                         if (parsed.Error is not null) block["argumentsError"] = parsed.Error;
                     }
-                    events.Add(new ProviderEvent { Type = "toolcall_end", EventData = new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = i, ["toolCall"] = block.DeepClone() }, Partial = (JsonObject)output.DeepClone() });
+                    Write(new ProviderEvent { Type = "toolcall_end", EventData = new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = i, ["toolCall"] = block.DeepClone() }, Partial = (JsonObject)output.DeepClone() });
                 }
             }
             if (ct.IsCancellationRequested) throw new OperationCanceledException(ct);
@@ -383,7 +396,7 @@ public sealed class OpenAiCompletionsClient : ILlmClient
             if (PiJson.Str(output, "stopReason") == "error")
                 throw new InvalidOperationException(PiJson.Str(output, "errorMessage") ?? "Provider returned an error stop reason");
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
-            events.Add(new ProviderEvent {
+            Write(new ProviderEvent {
                 Type = "done",
                 EventData = new JsonObject { ["type"] = "done", ["reason"] = PiJson.Str(output, "stopReason") },
                 Partial = (JsonObject)output.DeepClone(),
@@ -392,11 +405,33 @@ public sealed class OpenAiCompletionsClient : ILlmClient
         }
         catch (Exception ex)
         {
+            if (!blocksFinished && output["content"] is JsonArray partialBlocks)
+            {
+                for (var i = 0; i < partialBlocks.Count; i++)
+                {
+                    if (partialBlocks[i] is not JsonObject block) continue;
+                    var btype = PiJson.Str(block, "type");
+                    if (btype == "text")
+                        Write(new ProviderEvent { Type = "text_end", EventData = new JsonObject { ["type"] = "text_end", ["contentIndex"] = i, ["content"] = PiJson.Str(block, "text") ?? "" }, Partial = (JsonObject)output.DeepClone() });
+                    else if (btype == "thinking")
+                        Write(new ProviderEvent { Type = "thinking_end", EventData = new JsonObject { ["type"] = "thinking_end", ["contentIndex"] = i, ["content"] = PiJson.Str(block, "thinking") ?? "" }, Partial = (JsonObject)output.DeepClone() });
+                    else if (btype == "toolCall")
+                    {
+                        if (toolArgsRaw.TryGetValue(block, out var raw))
+                        {
+                            var parsed = ParseToolCallArguments(raw);
+                            block["arguments"] = parsed.Arguments;
+                            if (parsed.Error is not null) block["argumentsError"] = parsed.Error;
+                        }
+                        Write(new ProviderEvent { Type = "toolcall_end", EventData = new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = i, ["toolCall"] = block.DeepClone() }, Partial = (JsonObject)output.DeepClone() });
+                    }
+                }
+            }
             var isAbort = ct.IsCancellationRequested || ex is OperationCanceledException;
             output["stopReason"] = isAbort ? "aborted" : "error";
             output["errorMessage"] = isAbort ? "Request was aborted" : (errorStatus > 0 ? errorText : ex.Message);
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
-            events.Add(new ProviderEvent {
+            Write(new ProviderEvent {
                 Type = "error",
                 EventData = new JsonObject { ["type"] = "error", ["reason"] = PiJson.Str(output, "stopReason") },
                 Partial = (JsonObject)output.DeepClone(),

@@ -415,56 +415,41 @@ public sealed partial class AgentSession
                     }
                     break;
                 }
+                bool DeliverQueued(Queue<(string Text, List<JsonObject>? Images)> queue, string mode)
+                {
+                    var delivered = false;
+                    while (queue.Count > 0)
+                    {
+                        var item = queue.Dequeue();
+                        EmitQueueUpdate();
+                        var msg = Transcript.CreateUserMessage(item.Text, item.Images);
+                        Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
+                        Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
+                        PersistMessage(msg);
+                        currentContext.Add(msg);
+                        runMessages.Add(msg);
+                        delivered = true;
+                        if (mode != "all") break;
+                    }
+                    return delivered;
+                }
                 var hasMoreToolCalls = toolResults.Count > 0 && !terminated;
                 if (hasMoreToolCalls)
                 {
                     Emit(new JsonObject { ["type"] = "turn_start" });
-                    var drain = DrainQueue(_steering, SteeringMode);
-                    if (drain.Count > 0)
-                    {
-                        foreach (var item in drain)
-                        {
-                            var msg = Transcript.CreateUserMessage(item.Text, item.Images);
-                            Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
-                            Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
-                            PersistMessage(msg);
-                            currentContext.Add(msg);
-                            runMessages.Add(msg);
-                        }
-                        EmitQueueUpdate();
-                    }
+                    DeliverQueued(_steering, SteeringMode);
                     continue;
                 }
-                var steer = DrainQueue(_steering, SteeringMode);
-                if (steer.Count > 0)
+                if (_steering.Count > 0)
                 {
                     Emit(new JsonObject { ["type"] = "turn_start" });
-                    foreach (var item in steer)
-                    {
-                        var msg = Transcript.CreateUserMessage(item.Text, item.Images);
-                        Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
-                        Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
-                        PersistMessage(msg);
-                        currentContext.Add(msg);
-                        runMessages.Add(msg);
-                    }
-                    EmitQueueUpdate();
+                    DeliverQueued(_steering, SteeringMode);
                     continue;
                 }
-                var follow = DrainQueue(_followUp, FollowUpMode);
-                if (follow.Count > 0)
+                if (_followUp.Count > 0)
                 {
                     Emit(new JsonObject { ["type"] = "turn_start" });
-                    foreach (var item in follow)
-                    {
-                        var msg = Transcript.CreateUserMessage(item.Text, item.Images);
-                        Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
-                        Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
-                        PersistMessage(msg);
-                        currentContext.Add(msg);
-                        runMessages.Add(msg);
-                    }
-                    EmitQueueUpdate();
+                    DeliverQueued(_followUp, FollowUpMode);
                     continue;
                 }
                 Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });

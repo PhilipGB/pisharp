@@ -1,0 +1,141 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "delay": 0.8,
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Fi"
+              },
+              "finish_reason": null
+            }
+          ]
+        },
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "content": "rst"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Second"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ],
+      "delay": 0.8
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "p1",
+        "type": "prompt",
+        "message": "Hi"
+      },
+      "until": {
+        "type": "response",
+        "id": "p1"
+      }
+    },
+    {
+      "until": {
+        "type": "message_start",
+        "message": {
+          "role": "assistant"
+        }
+      }
+    },
+    {
+      "send": {
+        "id": "s1",
+        "type": "steer",
+        "message": "Steer me"
+      },
+      "until": {
+        "type": "response",
+        "id": "s1"
+      }
+    },
+    {
+      "send": {
+        "id": "s2",
+        "type": "steer",
+        "message": "Steer two"
+      },
+      "until": {
+        "type": "response",
+        "id": "s2"
+      }
+    },
+    {
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "m1",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "m1"
+      }
+    }
+  ]
+}

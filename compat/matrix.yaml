@@ -264,8 +264,9 @@ rows:
     package: agent
     source: packages/agent/src/agent-loop.ts, packages/coding-agent/src/core/agent-session.ts
     spec: spec/agent-loop.md#queues
-    tests: conformance/tests/test_agent.py
-    status: Open
+    tests: conformance/fixtures/rpc_queue_steer
+    evidence: ['conformance/fixtures/rpc_queue_steer', 'conformance/fixtures/rpc_queue_followup', 'conformance/fixtures/rpc_queue_modes']
+    status: Verified
   - id: AGENT-004
     title: 'Abort handling during streams, tool execution, queued messages and retries'
     package: agent

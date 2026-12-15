@@ -1,4 +1,5 @@
 using System.Runtime.CompilerServices;
+using System.Threading.Channels;
 using System.Text;
 using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
@@ -74,13 +75,22 @@ public sealed class AnthropicMessagesClient : ILlmClient
 
     public async IAsyncEnumerable<ProviderEvent> StreamAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, [EnumeratorCancellation] CancellationToken ct)
     {
-        var events = new List<ProviderEvent>();
-        await StreamToEventsAsync(model, agentMessages, options, ct, events);
-        foreach (var ev in events) yield return ev;
+        var channel = Channel.CreateUnbounded<ProviderEvent>();
+        async Task ProduceAsync()
+        {
+            try { await StreamToEventsAsync(model, agentMessages, options, ct, channel.Writer); }
+            catch (Exception ex) { channel.Writer.TryComplete(ex); return; }
+            channel.Writer.TryComplete();
+        }
+        var producer = ProduceAsync();
+        await foreach (var ev in channel.Reader.ReadAllAsync(CancellationToken.None)) yield return ev;
+        await producer;
     }
 
-    private async Task StreamToEventsAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, CancellationToken ct, List<ProviderEvent> events)
+    private async Task StreamToEventsAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, CancellationToken ct, ChannelWriter<ProviderEvent> writer)
     {
+        void Write(ProviderEvent ev) => writer.TryWrite(ev);
+
         var compat = AnthropicCompat.Resolve(model);
         var started = System.Diagnostics.Stopwatch.StartNew();
         var output = Transcript.CreateAssistantMessage(model, "pending");
@@ -282,7 +292,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
                 errorText = bodyText;
                 throw new InvalidOperationException(errorText);
             }
-            events.Add(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
+            Write(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             var blocks = (JsonArray)output["content"]!;
             var openBlocks = new Dictionary<int, (int ContentIndex, JsonObject Block, StringBuilder? Args)>();
@@ -327,7 +337,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
                         blocks.Add(block);
                         var ci = blocks.Count - 1;
                         openBlocks[index] = (ci, block, null);
-                        events.Add(new ProviderEvent { Type = "text_start", EventData = new JsonObject { ["type"] = "text_start", ["contentIndex"] = ci }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "text_start", EventData = new JsonObject { ["type"] = "text_start", ["contentIndex"] = ci }, Partial = (JsonObject)output.DeepClone() });
                     }
                     else if (cbType == "thinking")
                     {
@@ -335,7 +345,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
                         blocks.Add(block);
                         var ci = blocks.Count - 1;
                         openBlocks[index] = (ci, block, null);
-                        events.Add(new ProviderEvent { Type = "thinking_start", EventData = new JsonObject { ["type"] = "thinking_start", ["contentIndex"] = ci }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "thinking_start", EventData = new JsonObject { ["type"] = "thinking_start", ["contentIndex"] = ci }, Partial = (JsonObject)output.DeepClone() });
                     }
                     else if (cbType == "redacted_thinking")
                     {
@@ -343,7 +353,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
                         blocks.Add(block);
                         var ci = blocks.Count - 1;
                         openBlocks[index] = (ci, block, null);
-                        events.Add(new ProviderEvent { Type = "thinking_start", EventData = new JsonObject { ["type"] = "thinking_start", ["contentIndex"] = ci }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "thinking_start", EventData = new JsonObject { ["type"] = "thinking_start", ["contentIndex"] = ci }, Partial = (JsonObject)output.DeepClone() });
                     }
                     else if (cbType == "tool_use")
                     {
@@ -358,7 +368,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
                         blocks.Add(block);
                         var ci = blocks.Count - 1;
                         openBlocks[index] = (ci, block, new StringBuilder());
-                        events.Add(new ProviderEvent
+                        Write(new ProviderEvent
                         {
                             Type = "toolcall_start",
                             EventData = new JsonObject { ["type"] = "toolcall_start", ["contentIndex"] = ci, ["id"] = block["id"]?.DeepClone(), ["toolName"] = block["name"]?.DeepClone() },
@@ -376,20 +386,20 @@ public sealed class AnthropicMessagesClient : ILlmClient
                     {
                         var text = PiJson.Str(delta, "text") ?? "";
                         open.Block["text"] = (PiJson.Str(open.Block, "text") ?? "") + text;
-                        events.Add(new ProviderEvent { Type = "text_delta", EventData = new JsonObject { ["type"] = "text_delta", ["contentIndex"] = open.ContentIndex, ["delta"] = text }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "text_delta", EventData = new JsonObject { ["type"] = "text_delta", ["contentIndex"] = open.ContentIndex, ["delta"] = text }, Partial = (JsonObject)output.DeepClone() });
                     }
                     else if (dtype == "thinking_delta" && PiJson.Str(open.Block, "type") == "thinking")
                     {
                         var thinking = PiJson.Str(delta, "thinking") ?? "";
                         open.Block["thinking"] = (PiJson.Str(open.Block, "thinking") ?? "") + thinking;
-                        events.Add(new ProviderEvent { Type = "thinking_delta", EventData = new JsonObject { ["type"] = "thinking_delta", ["contentIndex"] = open.ContentIndex, ["delta"] = thinking }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "thinking_delta", EventData = new JsonObject { ["type"] = "thinking_delta", ["contentIndex"] = open.ContentIndex, ["delta"] = thinking }, Partial = (JsonObject)output.DeepClone() });
                     }
                     else if (dtype == "input_json_delta" && PiJson.Str(open.Block, "type") == "toolCall" && open.Args is not null)
                     {
                         var partial = PiJson.Str(delta, "partial_json") ?? "";
                         open.Args.Append(partial);
                         if (partial.Length > 0) open.Block["arguments"] = TryParsePartial(open.Args.ToString());
-                        events.Add(new ProviderEvent { Type = "toolcall_delta", EventData = new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = open.ContentIndex, ["delta"] = partial }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "toolcall_delta", EventData = new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = open.ContentIndex, ["delta"] = partial }, Partial = (JsonObject)output.DeepClone() });
                     }
                     else if (dtype == "signature_delta" && PiJson.Str(open.Block, "type") == "thinking")
                     {
@@ -402,9 +412,9 @@ public sealed class AnthropicMessagesClient : ILlmClient
                     if (!openBlocks.Remove(index, out var open)) continue;
                     var btype = PiJson.Str(open.Block, "type");
                     if (btype == "text")
-                        events.Add(new ProviderEvent { Type = "text_end", EventData = new JsonObject { ["type"] = "text_end", ["contentIndex"] = open.ContentIndex, ["content"] = PiJson.Str(open.Block, "text") ?? "" }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "text_end", EventData = new JsonObject { ["type"] = "text_end", ["contentIndex"] = open.ContentIndex, ["content"] = PiJson.Str(open.Block, "text") ?? "" }, Partial = (JsonObject)output.DeepClone() });
                     else if (btype == "thinking")
-                        events.Add(new ProviderEvent { Type = "thinking_end", EventData = new JsonObject { ["type"] = "thinking_end", ["contentIndex"] = open.ContentIndex, ["content"] = PiJson.Str(open.Block, "thinking") ?? "" }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "thinking_end", EventData = new JsonObject { ["type"] = "thinking_end", ["contentIndex"] = open.ContentIndex, ["content"] = PiJson.Str(open.Block, "thinking") ?? "" }, Partial = (JsonObject)output.DeepClone() });
                     else if (btype == "toolCall" && open.Args is not null)
                     {
                         var raw = open.Args.ToString();
@@ -414,7 +424,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
                             open.Block["arguments"] = argsObj;
                             if (err is not null) open.Block["argumentsError"] = err;
                         }
-                        events.Add(new ProviderEvent { Type = "toolcall_end", EventData = new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = open.ContentIndex, ["toolCall"] = open.Block.DeepClone() }, Partial = (JsonObject)output.DeepClone() });
+                        Write(new ProviderEvent { Type = "toolcall_end", EventData = new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = open.ContentIndex, ["toolCall"] = open.Block.DeepClone() }, Partial = (JsonObject)output.DeepClone() });
                     }
                 }
                 else if (type == "message_delta")
@@ -448,7 +458,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
             if (stop is "aborted" or "error")
                 throw new InvalidOperationException(PiJson.Str(output, "errorMessage") ?? "An unknown error occurred");
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
-            events.Add(new ProviderEvent
+            Write(new ProviderEvent
             {
                 Type = "done",
                 EventData = new JsonObject { ["type"] = "done", ["reason"] = PiJson.Str(output, "stopReason") },
@@ -462,7 +472,7 @@ public sealed class AnthropicMessagesClient : ILlmClient
             output["stopReason"] = isAbort ? "aborted" : "error";
             output["errorMessage"] = isAbort ? "Request was aborted" : (errorStatus > 0 ? errorText : ex.Message);
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
-            events.Add(new ProviderEvent
+            Write(new ProviderEvent
             {
                 Type = "error",
                 EventData = new JsonObject { ["type"] = "error", ["reason"] = PiJson.Str(output, "stopReason") },

@@ -33,15 +33,15 @@
   Pi events/session persistence/retries/parallel tools, built-in read/write/edit/bash/grep/find/ls
   tools, JSONL session tree/migration/lifecycle, JSON/print/RPC basic modes, MAF `AIAgent` and
   `IChatClient` adapters, architecture tests.
-- Verified conformance fixtures (87): basic/print/json modes, CLI/help/version/list-models/stdin/
+- Verified conformance fixtures (91): basic/print/json modes, CLI/help/version/list-models/stdin/
   @files/errors, OpenAI streaming/reasoning/usage/errors/retries/multi-tools/unknown-tool/length,
   Anthropic basic/tool-use/thinking/cache/errors, read/edit/fuzzy/errors/bash/grep/find/ls tools,
   session persistence/migration/lifecycle, RPC basic command set plus manual compaction and
   clone/new_session/switch_session ops, threshold/pre-prompt/overflow auto-compaction, config
   resources/trust/prompts/skills, auth CLI check/print/logout/errors, OpenAI Responses basic/tools/reasoning/errors, Google Generative AI basic/thinking/tools/errors,
   Pi Messages basic/tools/errors, Mistral basic/tools/errors, session CLI flows/conflicts/dir, tool read/search/bash-edit edge cases, models.json extended/command auth and model
-  resolution/defaults, RPC bash/abort/retry abort/concurrent dispatch, CLI/RPC HTML session export.
-- Matrix: 39/130 rows Verified with fixture evidence; 91 Open.
+  resolution/defaults, RPC bash/abort/retry abort/concurrent dispatch, CLI/RPC HTML session export, live stream abort, queue modes/steering/follow-up.
+- Matrix: 40/130 rows Verified with fixture evidence; 90 Open.
 
 ## Outstanding work
 
