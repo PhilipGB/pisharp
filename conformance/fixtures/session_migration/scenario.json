@@ -1,0 +1,49 @@
+{
+  "category": "sessions",
+  "agent_files": {
+    "sessions/mig-v1.jsonl": "{\"type\": \"session\", \"id\": \"legacy-1\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"message\", \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"message\": {\"role\": \"user\", \"content\": \"Old question\", \"timestamp\": 1767225601000}}\n{\"type\": \"message\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Old answer\"}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 1, \"output\": 1, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 2, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"stop\", \"timestamp\": 1767225602000}}\n{\"type\": \"compaction\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"summary\": \"Earlier summary\", \"firstKeptEntryIndex\": 1, \"tokensBefore\": 100}\n"
+  },
+  "steps": [
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--session",
+        "{AGENT}/sessions/mig-v1.jsonl",
+        "--mode",
+        "json",
+        "Next"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "New reply"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

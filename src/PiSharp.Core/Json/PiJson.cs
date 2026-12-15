@@ -1,0 +1,193 @@
+using System.Globalization;
+using System.Text;
+using System.Text.Encodings.Web;
+using System.Text.Json;
+using System.Text.Json.Nodes;
+
+namespace PiSharp.Core.Json;
+
+/// <summary>JSON helpers that preserve Pi's loose, untagged wire format (JSON.stringify compatible where needed).</summary>
+public static class PiJson
+{
+    public static readonly JsonSerializerOptions CompactOptions = new()
+    {
+        WriteIndented = false,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    public static readonly JsonSerializerOptions IndentedOptions = new()
+    {
+        WriteIndented = true,
+        Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+    };
+
+    public static readonly JsonDocumentOptions DocumentOptions = new()
+    {
+        AllowTrailingCommas = false,
+        CommentHandling = JsonCommentHandling.Disallow,
+    };
+
+    public static string Stringify(JsonNode? node, bool indented = false) =>
+        node is null ? "null" : node.ToJsonString(indented ? IndentedOptions : CompactOptions);
+
+    public static string DescribeJsonParseError(string text, Exception fallback)
+    {
+        var inString = false;
+        var escape = false;
+        var line = 1;
+        var lineStart = 0;
+        var stack = new Stack<char>();
+        var expectProperty = false;
+        for (var i = 0; i < text.Length; i++)
+        {
+            var c = text[i];
+            if (inString)
+            {
+                if (escape) escape = false;
+                else if (c == '\\') escape = true;
+                else if (c == '"') inString = false;
+                if (c == '\n') { line++; lineStart = i + 1; }
+                continue;
+            }
+            if (c == '"') { inString = true; continue; }
+            if (c == '\n') { line++; lineStart = i + 1; continue; }
+            if (char.IsWhiteSpace(c)) continue;
+            if (stack.Count > 0 && stack.Peek() == '{' && expectProperty)
+            {
+                if (c == '}') { stack.Pop(); expectProperty = false; continue; }
+                if (c != '"')
+                    return $"Expected property name or '}}' in JSON at position {i} (line {line} column {i - lineStart + 1})";
+                expectProperty = false;
+                continue;
+            }
+            if (c == '{') { stack.Push('{'); expectProperty = true; continue; }
+            if (c == '[') { stack.Push('['); continue; }
+            if (c == '}' || c == ']') { if (stack.Count > 0) stack.Pop(); if (stack.Count > 0 && stack.Peek() == '{') expectProperty = false; continue; }
+            if (c == ',' && stack.Count > 0 && stack.Peek() == '{') { expectProperty = true; continue; }
+            if (c == ':' && stack.Count > 0 && stack.Peek() == '{') { expectProperty = false; continue; }
+        }
+        if (inString)
+        {
+            var pos = text.Length;
+            return $"Unterminated string in JSON at position {pos} (line {line} column {pos - lineStart + 1})";
+        }
+        if (stack.Count > 0 || text.TrimEnd().EndsWith(':') || text.TrimEnd().EndsWith(','))
+            return "Unexpected end of JSON input";
+        return fallback.Message;
+    }
+
+    public static JsonNode? Parse(string text)
+    {
+        using var doc = JsonDocument.Parse(text, DocumentOptions);
+        return JsonNode.Parse(doc.RootElement.GetRawText());
+    }
+
+    public static JsonObject RequireObject(JsonNode? node, string what)
+    {
+        if (node is JsonObject obj) return obj;
+        throw new InvalidOperationException($"{what} must be a JSON object");
+    }
+
+    public static JsonArray RequireArray(JsonNode? node, string what)
+    {
+        if (node is JsonArray arr) return arr;
+        throw new InvalidOperationException($"{what} must be a JSON array");
+    }
+
+    public static string? Str(JsonObject? obj, string name)
+    {
+        if (obj is null || !obj.TryGetPropertyValue(name, out var value) || value is null) return null;
+        if (value is JsonValue v && v.TryGetValue<string>(out var s)) return s;
+        return value.ToJsonString(CompactOptions).Trim('"');
+    }
+
+    public static bool? Bool(JsonObject? obj, string name)
+    {
+        if (obj is null || !obj.TryGetPropertyValue(name, out var value) || value is null) return null;
+        if (value is JsonValue v && v.TryGetValue<bool>(out var b)) return b;
+        return null;
+    }
+
+    public static long? Long(JsonObject? obj, string name)
+    {
+        if (obj is null || !obj.TryGetPropertyValue(name, out var value) || value is null) return null;
+        return ToLong(value);
+    }
+
+    public static double? Double(JsonObject? obj, string name)
+    {
+        if (obj is null || !obj.TryGetPropertyValue(name, out var value) || value is null) return null;
+        return ToDouble(value);
+    }
+
+    public static long? ToLong(JsonNode? node)
+    {
+        if (node is not JsonValue v) return null;
+        if (v.TryGetValue<long>(out var l)) return l;
+        if (v.TryGetValue<int>(out var i)) return i;
+        if (v.TryGetValue<double>(out var d)) return (long)d;
+        if (v.TryGetValue<decimal>(out var m)) return (long)m;
+        if (v.TryGetValue<string>(out var s) && long.TryParse(s, CultureInfo.InvariantCulture, out var parsed)) return parsed;
+        return null;
+    }
+
+    public static double? ToDouble(JsonNode? node)
+    {
+        if (node is not JsonValue v) return null;
+        if (v.TryGetValue<double>(out var d)) return d;
+        if (v.TryGetValue<long>(out var l)) return l;
+        if (v.TryGetValue<decimal>(out var m)) return (double)m;
+        if (v.TryGetValue<string>(out var s) && double.TryParse(s, CultureInfo.InvariantCulture, out var parsed)) return parsed;
+        return null;
+    }
+
+    public static JsonObject? Obj(JsonObject? obj, string name) =>
+        obj is not null && obj.TryGetPropertyValue(name, out var value) ? value as JsonObject : null;
+
+    public static JsonArray? Arr(JsonObject? obj, string name) =>
+        obj is not null && obj.TryGetPropertyValue(name, out var value) ? value as JsonArray : null;
+
+    public static JsonNode? Clone(JsonNode? node) => node?.DeepClone();
+
+    public static JsonObject CloneObject(JsonObject obj) => (JsonObject)obj.DeepClone();
+
+    public static string Base64(byte[] bytes) => Convert.ToBase64String(bytes);
+
+    /// <summary>Node's Buffer.byteLength(text, "utf-8").</summary>
+    public static int Utf8Bytes(string text) => Encoding.UTF8.GetByteCount(text);
+
+    public static int Utf16Length(string text) => text.Length;
+
+    public static JsonArray ToJsonArray(IEnumerable<JsonNode?> nodes)
+    {
+        var arr = new JsonArray();
+        foreach (var node in nodes) arr.Add(node);
+        return arr;
+    }
+
+    public static string TimestampIso(DateTime? utc = null)
+    {
+        var dt = utc ?? DateTime.UtcNow;
+        return dt.ToString("yyyy-MM-dd'T'HH:mm:ss.fff'Z'", CultureInfo.InvariantCulture);
+    }
+
+    public static long NowMs() => DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+
+    public static string RandomHex(int bytes) => Convert.ToHexString(System.Security.Cryptography.RandomNumberGenerator.GetBytes(bytes)).ToLowerInvariant();
+
+    public static string UuidV7()
+    {
+        var ms = DateTimeOffset.UtcNow.ToUnixTimeMilliseconds();
+        Span<byte> b = stackalloc byte[16];
+        System.Security.Cryptography.RandomNumberGenerator.Fill(b);
+        b[0] = (byte)(ms >> 40);
+        b[1] = (byte)(ms >> 32);
+        b[2] = (byte)(ms >> 24);
+        b[3] = (byte)(ms >> 16);
+        b[4] = (byte)(ms >> 8);
+        b[5] = (byte)ms;
+        b[6] = (byte)((b[6] & 0x0F) | 0x70);
+        b[8] = (byte)((b[8] & 0x3F) | 0x80);
+        return $"{b[0]:x2}{b[1]:x2}{b[2]:x2}{b[3]:x2}-{b[4]:x2}{b[5]:x2}-{b[6]:x2}{b[7]:x2}-{b[8]:x2}{b[9]:x2}-{b[10]:x2}{b[11]:x2}{b[12]:x2}{b[13]:x2}{b[14]:x2}{b[15]:x2}";
+    }
+}

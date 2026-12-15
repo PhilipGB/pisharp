@@ -1,0 +1,80 @@
+# PiSharp Port State
+
+## Reference (pinned, read-only)
+
+- Source: `reference/pi`
+- Commit SHA: `c5f7ea7d68395fff23c0504e9d4d39eda5f26a6e`
+- Version: `1.10.0` (git describe `v1.10.0-1186-gc5f7ea7d6`)
+- Commit date: `2026-12-14T23:33:21+01:00`
+- License: MIT (Copyright (c) 2026 Earendil Inc.)
+- Rule: never upgrade the reference mid-port. Oracle is built only from a copy of this checkout.
+
+## Toolchain
+
+- .NET SDK: `10.0.405` (target `net10.0`)
+- MAF: `Microsoft.Agents.AI` `1.28.0`, `Microsoft.Agents.AI.Abstractions` `1.28.0`,
+  `Microsoft.Extensions.AI` `10.11.0` (pinned in `Directory.Packages.props`)
+- Oracle runtime: Node `v24.21.0`, built from `.oracle/pi` (copy of pinned reference)
+- Vendored fixture tool: `tools/bin/fd` 10.2.0 (prepended to conformance PATH for find parity)
+
+## Phase
+
+- Current phase: **2 — Vertical slices** (Phase 0/1 artifacts exist; Phase 0 inventory still has
+  108 Open rows and Phase 1 spec skeleton is incomplete).
+- Approval status: no explicit gate approval recorded. No N/A or scope-reduction rows approved.
+- Phase 1 deliverable present: oracle build script, conformance harness with isolated
+  HOME/agent/workspace + localhost stub server, 38 oracle-generated fixtures, `./verify` and
+  `./verify --final` checks (`scripts/check-matrix-final.py`, `scripts/check-audit.py`).
+
+## Completed slices
+
+- Core walking skeleton: CLI args/modes/help/version/list-models/stdin/@files, models.json catalog
+  and resolution, OpenAI-compatible Chat Completions + Anthropic Messages clients, agent loop with
+  Pi events/session persistence/retries/parallel tools, built-in read/write/edit/bash/grep/find/ls
+  tools, JSONL session tree/migration/lifecycle, JSON/print/RPC basic modes, MAF `AIAgent` and
+  `IChatClient` adapters, architecture tests.
+- Verified conformance fixtures (38): basic/print/json modes, CLI/help/version/list-models/stdin/
+  @files/errors, OpenAI streaming/reasoning/usage/errors/retries/multi-tools/unknown-tool/length,
+  Anthropic basic/tool-use/thinking/cache/errors, read/edit/fuzzy/errors/bash/grep/find/ls tools,
+  session persistence/migration/lifecycle, RPC basic command set.
+- Matrix: 22/130 rows Verified with fixture evidence; 108 Open.
+
+## Outstanding work
+
+- Finish Phase 1 artifacts: expand specs for every matrix link (currently only README, cli, events,
+  messages, session, tools) with normative statements linked to fixtures; complete matrix statuses.
+- RPC full command set (switch_session/fork/clone/compact/export_html/bash abort etc.), extension
+  UI subprotocol.
+- CLI session resume/fork/list/export HTML/JSONL and session lifecycle edge cases.
+- Compaction/branch summaries/overflow recovery.
+- Config/resources: settings/trust/context/system prompt, skills/prompts/themes/keybindings,
+  virtual models, auth CLI/OAuth.
+- Remaining providers: OpenAI Responses/Azure/Codex, Google/Interactions, Bedrock, Mistral,
+  Pi Messages, deferred, faux, image/classifier models, caching/cache warming.
+- Extensions JavaScript host, MCP client/extension, codemode, packages, tool_search.
+- Interactive TUI, terminal capabilities, themes/keybindings, session export.
+- Separate packages: chord, durable, env, evals, telemetry, schema, tui.
+- Cold-read audit by fresh agent from `spec/` + `conformance/` only; record in
+  `docs/audits/cold-read.json`.
+- Replace all remaining stub markers (`OtherProviderStubs.cs`, `InteractiveMode.cs`, RPC
+  unimplemented commands, CLI export) before `./verify --final`.
+
+## Pending decisions (require user approval at gates)
+
+- Scope reduction approval has **not** been requested or granted. All unverified rows remain `Open`.
+- Phase gate approvals (Phase 0, Phase 1, each phase boundary) not recorded.
+
+## Blockers
+
+- None technical. Full DONE requires implementing the remaining 108 contract rows or an
+  explicit user-approved scope reduction/Blocked acceptance.
+
+## Last verification
+
+- `./verify` passes: build warnings-as-errors, dotnet tests, 38/38 conformance fixtures, fixture
+  discovery. `./verify --final` fails by design (remaining Open rows, stub markers, no audit).
+
+## Next action
+
+- Implement remaining RPC/CLI session commands and compaction slice with oracle fixtures; update
+  specs and matrix in the same commits.

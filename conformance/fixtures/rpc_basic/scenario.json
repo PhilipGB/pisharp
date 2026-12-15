@@ -1,0 +1,212 @@
+{
+  "category": "rpc",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Hello back"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "1",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "1"
+      }
+    },
+    {
+      "send": {
+        "id": "2",
+        "type": "get_available_models"
+      },
+      "until": {
+        "type": "response",
+        "id": "2"
+      }
+    },
+    {
+      "send": {
+        "id": "3",
+        "type": "get_available_thinking_levels"
+      },
+      "until": {
+        "type": "response",
+        "id": "3"
+      }
+    },
+    {
+      "send": {
+        "id": "4",
+        "type": "prompt",
+        "message": "Hello"
+      },
+      "until": {
+        "type": "agent_settled"
+      }
+    },
+    {
+      "send": {
+        "id": "5",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "5"
+      }
+    },
+    {
+      "send": {
+        "id": "6",
+        "type": "get_messages"
+      },
+      "until": {
+        "type": "response",
+        "id": "6"
+      }
+    },
+    {
+      "send": {
+        "id": "7",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "7"
+      }
+    },
+    {
+      "send": {
+        "id": "8",
+        "type": "get_tree"
+      },
+      "until": {
+        "type": "response",
+        "id": "8"
+      }
+    },
+    {
+      "send": {
+        "id": "9",
+        "type": "get_last_assistant_text"
+      },
+      "until": {
+        "type": "response",
+        "id": "9"
+      }
+    },
+    {
+      "send": {
+        "id": "10",
+        "type": "set_session_name",
+        "name": "My RPC"
+      },
+      "until": {
+        "type": "response",
+        "id": "10"
+      }
+    },
+    {
+      "send": {
+        "id": "11",
+        "type": "get_state"
+      },
+      "until": {
+        "type": "response",
+        "id": "11"
+      }
+    },
+    {
+      "send": {
+        "id": "12",
+        "type": "set_thinking_level",
+        "level": "high"
+      },
+      "until": {
+        "type": "response",
+        "id": "12"
+      }
+    },
+    {
+      "send": {
+        "id": "13",
+        "type": "set_auto_compaction",
+        "enabled": false
+      },
+      "until": {
+        "type": "response",
+        "id": "13"
+      }
+    },
+    {
+      "send": {
+        "id": "14",
+        "type": "get_session_stats"
+      },
+      "until": {
+        "type": "response",
+        "id": "14"
+      }
+    },
+    {
+      "send": {
+        "id": "15",
+        "type": "bogus"
+      },
+      "until": {
+        "type": "response",
+        "id": "15"
+      }
+    },
+    {
+      "send_raw": "{bad",
+      "until": {
+        "type": "response",
+        "command": "parse"
+      }
+    },
+    {
+      "send": {
+        "id": "17",
+        "type": "get_commands"
+      },
+      "until": {
+        "type": "response",
+        "id": "17"
+      }
+    }
+  ]
+}

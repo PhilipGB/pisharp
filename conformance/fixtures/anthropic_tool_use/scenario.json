@@ -1,0 +1,168 @@
+{
+  "category": "providers",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "claude-test",
+    "--no-session",
+    "--mode",
+    "json",
+    "Read it"
+  ],
+  "files": {
+    "a.txt": "hello\n"
+  },
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL_ROOT}",
+        "api": "anthropic-messages",
+        "apiKey": "sk-ant-test",
+        "models": [
+          {
+            "id": "claude-test",
+            "name": "Claude Test",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 3.0,
+              "output": 15.0,
+              "cacheRead": 0.3,
+              "cacheWrite": 3.75
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false}}"
+  },
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "type": "message_start",
+          "message": {
+            "id": "msg_1",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-test",
+            "content": [],
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 20,
+              "output_tokens": 1
+            }
+          }
+        },
+        {
+          "type": "content_block_start",
+          "index": 0,
+          "content_block": {
+            "type": "tool_use",
+            "id": "toolu_1",
+            "name": "read",
+            "input": {}
+          }
+        },
+        {
+          "type": "content_block_delta",
+          "index": 0,
+          "delta": {
+            "type": "input_json_delta",
+            "partial_json": "{\"path\""
+          }
+        },
+        {
+          "type": "content_block_delta",
+          "index": 0,
+          "delta": {
+            "type": "input_json_delta",
+            "partial_json": ":\"a.txt\"}"
+          }
+        },
+        {
+          "type": "content_block_stop",
+          "index": 0
+        },
+        {
+          "type": "message_delta",
+          "delta": {
+            "stop_reason": "tool_use",
+            "stop_sequence": null
+          },
+          "usage": {
+            "output_tokens": 12
+          }
+        },
+        {
+          "type": "message_stop"
+        }
+      ],
+      "sse_event_lines": true
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "type": "message_start",
+          "message": {
+            "id": "msg_t",
+            "type": "message",
+            "role": "assistant",
+            "model": "claude-test",
+            "content": [],
+            "stop_reason": null,
+            "stop_sequence": null,
+            "usage": {
+              "input_tokens": 10,
+              "output_tokens": 1
+            }
+          }
+        },
+        {
+          "type": "content_block_start",
+          "index": 0,
+          "content_block": {
+            "type": "text",
+            "text": ""
+          }
+        },
+        {
+          "type": "content_block_delta",
+          "index": 0,
+          "delta": {
+            "type": "text_delta",
+            "text": "It says hello."
+          }
+        },
+        {
+          "type": "content_block_stop",
+          "index": 0
+        },
+        {
+          "type": "message_delta",
+          "delta": {
+            "stop_reason": "end_turn",
+            "stop_sequence": null
+          },
+          "usage": {
+            "output_tokens": 3
+          }
+        },
+        {
+          "type": "message_stop"
+        }
+      ],
+      "sse_event_lines": true
+    }
+  ]
+}

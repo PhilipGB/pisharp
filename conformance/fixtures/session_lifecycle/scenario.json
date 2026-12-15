@@ -1,0 +1,232 @@
+{
+  "category": "sessions",
+  "steps": [
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--session-id",
+        "sess-1",
+        "--name",
+        "My Session",
+        "--mode",
+        "json",
+        "First"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Repl"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": "y one"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--continue",
+        "--mode",
+        "json",
+        "Second"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Repl"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": "y two"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--session",
+        "sess-1",
+        "--mode",
+        "json",
+        "Third"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Reply"
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": " three"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "stub",
+        "--model",
+        "test-model",
+        "--fork",
+        "sess-1",
+        "--session-id",
+        "forked-1",
+        "--mode",
+        "json",
+        "Forked"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Fork "
+                  },
+                  "finish_reason": null
+                }
+              ]
+            },
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "test-model",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "content": "reply"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 10,
+                "completion_tokens": 2,
+                "total_tokens": 12
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

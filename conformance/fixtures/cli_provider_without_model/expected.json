@@ -1,0 +1,8 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "Error: --provider requires --model (for example: --provider stub --model <pattern>)\n",
+  "stdout_text": ""
+}

@@ -4,3 +4,6 @@
 **/node_modules/
 .verify/
 *.user
+
+# Local pinned read-only reference checkout (not part of port source)
+/reference/

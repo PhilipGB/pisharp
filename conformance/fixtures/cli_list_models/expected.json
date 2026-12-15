@@ -1,0 +1,8 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "",
+  "stdout_text": "provider  model       context  max-out  thinking  images\nstub      test-model  32K      4.1K     no        no    \n"
+}

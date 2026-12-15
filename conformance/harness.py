@@ -1,0 +1,651 @@
+"""Portable conformance harness for PiSharp.
+
+Fixtures are generated only from the pinned oracle (built from reference/pi).
+The harness runs a scenario in isolated temporary HOME/agent/workspace with a
+scripted localhost OpenAI-compatible stub server, records requests and outputs,
+normalizes only genuinely nondeterministic values, and diffs against the
+oracle-generated expected fixture.
+"""
+from __future__ import annotations
+
+import base64
+import copy
+import hashlib
+import http.server
+import json
+import os
+import re
+import shutil
+import socket
+import subprocess
+import tempfile
+import threading
+import time
+import difflib
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parent.parent
+ORACLE_CLI = ROOT / ".oracle" / "pi" / "packages" / "coding-agent" / "dist" / "cli.js"
+PORT_DLL = ROOT / "src" / "PiSharp.Cli" / "bin" / "Debug" / "net10.0" / "pi.dll"
+PORT_PROJECT = ROOT / "src" / "PiSharp.Cli" / "PiSharp.Cli.csproj"
+PACKAGE_DIR = str(ROOT / ".verify" / "pi-package")
+FIXTURES = Path(__file__).resolve().parent / "fixtures"
+
+
+def ensure_package_dir() -> None:
+    pkg = Path(PACKAGE_DIR)
+    (pkg / "docs").mkdir(parents=True, exist_ok=True)
+    (pkg / "examples").mkdir(parents=True, exist_ok=True)
+    pj = pkg / "package.json"
+    if not pj.exists():
+        pj.write_text(json.dumps({"name": "@earendil-works/pi-coding-agent", "version": "1.10.0"}), encoding="utf-8")
+    readme = pkg / "README.md"
+    if not readme.exists():
+        readme.write_text("# pi\n", encoding="utf-8")
+
+
+ensure_package_dir()
+
+
+def build_port() -> None:
+    subprocess.run(["dotnet", "build", str(PORT_PROJECT), "-v", "q", "--nologo"], cwd=ROOT, check=True)
+
+
+class StubServer:
+    def __init__(self, responses: list[dict[str, Any]]):
+        self.responses = responses
+        self.requests: list[dict[str, Any]] = []
+        self.response_index = 0
+        outer = self
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            protocol_version = "HTTP/1.1"
+
+            def log_message(self, *args):
+                pass
+
+            def _record(self, body: bytes | None) -> dict[str, Any]:
+                parsed = None
+                if body:
+                    try:
+                        parsed = json.loads(body.decode("utf-8"))
+                    except Exception:
+                        parsed = {"__raw__": body.decode("utf-8", errors="replace")}
+                rec = {
+                    "method": self.command,
+                    "path": self.path,
+                    "headers": {k.lower(): v for k, v in self.headers.items()},
+                    "body": parsed,
+                }
+                outer.requests.append(rec)
+                return rec
+
+            def _next_response(self) -> dict[str, Any] | None:
+                if outer.response_index >= len(outer.responses):
+                    return None
+                resp = outer.responses[outer.response_index]
+                outer.response_index += 1
+                return resp
+
+            def do_POST(self):
+                length = int(self.headers.get("content-length", "0"))
+                body = self.rfile.read(length) if length else b""
+                self._record(body)
+                resp = self._next_response() or {"status": 500, "json": {"error": {"message": "no scripted response"}}}
+                if resp.get("type") == "sse":
+                    self.send_response(resp.get("status", 200))
+                    self.send_header("Content-Type", "text/event-stream")
+                    self.send_header("Cache-Control", "no-cache")
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    delay = resp.get("delay", 0.015)
+                    try:
+                        for chunk in resp.get("chunks", []):
+                            if delay:
+                                time.sleep(delay)
+                            data = chunk if isinstance(chunk, str) else json.dumps(chunk, ensure_ascii=False)
+                            if resp.get("sse_event_lines") and isinstance(chunk, dict) and "type" in chunk:
+                                self.wfile.write(f"event: {chunk['type']}\ndata: {data}\n\n".encode("utf-8"))
+                            else:
+                                self.wfile.write(f"data: {data}\n\n".encode("utf-8"))
+                            self.wfile.flush()
+                        if resp.get("done", True):
+                            self.wfile.write(b"data: [DONE]\n\n")
+                            self.wfile.flush()
+                    except (BrokenPipeError, ConnectionResetError):
+                        pass
+                    self.close_connection = True
+                else:
+                    status = resp.get("status", 200)
+                    payload = resp.get("json", {})
+                    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+                    self.send_response(status)
+                    self.send_header("Content-Type", resp.get("content_type", "application/json"))
+                    self.send_header("Content-Length", str(len(raw)))
+                    self.send_header("Connection", "close")
+                    self.end_headers()
+                    self.wfile.write(raw)
+                    self.close_connection = True
+
+            def do_GET(self):
+                self._record(None)
+                resp = self._next_response() or {"status": 404, "json": {"error": "not found"}}
+                raw = json.dumps(resp.get("json", {}), ensure_ascii=False).encode("utf-8")
+                self.send_response(resp.get("status", 404))
+                self.send_header("Content-Type", "application/json")
+                self.send_header("Content-Length", str(len(raw)))
+                self.end_headers()
+                self.wfile.write(raw)
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        self.port = self.server.server_address[1]
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+
+    def close(self):
+        self.server.shutdown()
+        self.server.server_close()
+
+
+def make_temp_dir(prefix: str) -> Path:
+    base = Path("/home/philip/.cache/tmp/opencode")
+    base.mkdir(parents=True, exist_ok=True)
+    return Path(tempfile.mkdtemp(prefix=prefix, dir=str(base)))
+
+
+def run_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
+    if scenario.get("rpc_script"):
+        return run_rpc_scenario(scenario, runner, request_delay)
+    if scenario.get("steps"):
+        return run_multistep_scenario(scenario, runner, request_delay)
+    return run_single_scenario(scenario, runner, request_delay)
+
+
+def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
+    import queue
+    tmp = make_temp_dir(f"pi-conformance-{runner}-")
+    server = None
+    try:
+        home = tmp / "home"; agent = tmp / "agent"; proj = tmp / "proj"
+        home.mkdir(); agent.mkdir(); proj.mkdir()
+        for rel, content in (scenario.get("files") or {}).items():
+            path = proj / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, dict) and "base64" in content: path.write_bytes(base64.b64decode(content["base64"]))
+            else: path.write_text(str(content), encoding="utf-8")
+        responses = copy.deepcopy(scenario.get("responses", []))
+        if request_delay is not None:
+            for r in responses:
+                if r.get("type") == "sse": r["delay"] = request_delay
+        server = StubServer(responses)
+        base_url = f"http://127.0.0.1:{server.port}/v1"
+        models_cfg = scenario.get("models_json") or {"providers": {"stub": {"baseUrl": "{BASE_URL}", "api": "openai-completions", "apiKey": "sk-test", "models": [{"id": "test-model", "name": "Test Model", "reasoning": False, "input": ["text"], "contextWindow": 32000, "maxTokens": 4096, "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}]}}}
+        (agent / "models.json").write_text(json.dumps(models_cfg).replace("{BASE_URL_ROOT}", f"http://127.0.0.1:{server.port}").replace("{BASE_URL}", base_url), encoding="utf-8")
+        for rel, content in (scenario.get("agent_files") or {}).items():
+            path = agent / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(str(content), encoding="utf-8")
+        def repl(x: Any) -> Any:
+            return str(x).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+        args = [repl(a) for a in scenario.get("args", [])]
+        env = {"PATH": str(ROOT / "tools" / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(home), "PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1", "PI_SKIP_VERSION_CHECK": "1", "PI_PACKAGE_DIR": PACKAGE_DIR, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC"}
+        if runner == "oracle": cmd = ["node", str(ORACLE_CLI)] + args
+        else: cmd = ["dotnet", str(PORT_DLL)] + args
+        err_path = tmp / "stderr.txt"
+        with open(err_path, "wb") as fe:
+            proc = subprocess.Popen(cmd, cwd=str(proj), env=env, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=fe)
+        lines_q: "queue.Queue[str | None]" = queue.Queue()
+        def reader():
+            assert proc.stdout is not None
+            buf = b""
+            while True:
+                chunk = proc.stdout.read(1)
+                if not chunk:
+                    if buf:
+                        lines_q.put(buf.decode("utf-8", errors="replace"))
+                    lines_q.put(None)
+                    break
+                if chunk == b"\n":
+                    lines_q.put(buf.decode("utf-8", errors="replace").rstrip("\r"))
+                    buf = b""
+                else:
+                    buf += chunk
+        threading.Thread(target=reader, daemon=True).start()
+        records: list[Any] = []
+        def matches(rec: Any, cond: Any) -> bool:
+            if isinstance(cond, list):
+                return any(matches(rec, c) for c in cond)
+            if not isinstance(rec, dict) or not isinstance(cond, dict):
+                return False
+            for k, v in cond.items():
+                if k not in rec: return False
+                if isinstance(v, dict):
+                    if not matches(rec[k], v): return False
+                elif rec[k] != v: return False
+            return True
+        for item in scenario["rpc_script"]:
+            if "send" in item:
+                assert proc.stdin is not None
+                proc.stdin.write((json.dumps(item["send"], ensure_ascii=False) + "\n").encode("utf-8"))
+                proc.stdin.flush()
+            elif "send_raw" in item:
+                assert proc.stdin is not None
+                proc.stdin.write((item["send_raw"] + "\n").encode("utf-8"))
+                proc.stdin.flush()
+            until = item.get("until")
+            if until is not None:
+                while True:
+                    try:
+                        line = lines_q.get(timeout=scenario.get("timeout", 30))
+                    except queue.Empty:
+                        raise RuntimeError(f"timed out waiting for {until}; got {records}")
+                    if line is None:
+                        raise RuntimeError(f"process exited waiting for {until}")
+                    try:
+                        parsed = json.loads(line)
+                    except Exception:
+                        parsed = {"__unparsed__": line}
+                    records.append(parsed)
+                    if matches(parsed, until):
+                        break
+        if proc.stdin is not None:
+            proc.stdin.close()
+        # Drain remaining stdout until EOF.
+        while True:
+            try:
+                line = lines_q.get(timeout=scenario.get("timeout", 30))
+            except queue.Empty:
+                break
+            if line is None: break
+            try: records.append(json.loads(line))
+            except Exception: records.append({"__unparsed__": line})
+        try:
+            proc.wait(timeout=scenario.get("timeout", 30))
+        except subprocess.TimeoutExpired:
+            proc.kill(); proc.wait()
+        out = {"exit_code": proc.returncode, "stdout": "\n".join(json.dumps(r, ensure_ascii=False) for r in records) + "\n", "stderr": err_path.read_text(encoding="utf-8", errors="replace"), "requests": server.requests, "session_files": {}, "files": {}}
+        sessions_dir = agent / "sessions"
+        if sessions_dir.exists():
+            for f in sorted(sessions_dir.rglob("*.jsonl")):
+                out["session_files"][str(f.relative_to(agent))] = f.read_text(encoding="utf-8")
+        for f in sorted(proj.rglob("*")):
+            if f.is_file():
+                rel = str(f.relative_to(proj))
+                try: out["files"][rel] = f.read_text(encoding="utf-8")
+                except UnicodeDecodeError: out["files"][rel] = {"base64": base64.b64encode(f.read_bytes()).decode()}
+        norm = normalize_run(out, {"args": ["--mode", "json"]}, str(tmp), str(proj), str(agent))
+        return norm
+    finally:
+        if server: server.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run_multistep_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
+    tmp = make_temp_dir(f"pi-conformance-{runner}-")
+    results = []
+    server = None
+    try:
+        home = tmp / "home"; agent = tmp / "agent"; proj = tmp / "proj"
+        home.mkdir(); agent.mkdir(); proj.mkdir()
+        for rel, content in (scenario.get("files") or {}).items():
+            path = proj / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, dict) and "base64" in content: path.write_bytes(base64.b64decode(content["base64"]))
+            else: path.write_text(str(content), encoding="utf-8")
+        for rel, content in (scenario.get("agent_files") or {}).items():
+            r = rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            path = agent / r; path.parent.mkdir(parents=True, exist_ok=True)
+            c = str(content).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) if isinstance(content, str) else json.dumps(content)
+            path.write_text(c, encoding="utf-8")
+        for rel, content in (scenario.get("project_pi_files") or {}).items():
+            path = proj / ".pi" / rel; path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(str(content), encoding="utf-8")
+        all_responses = []
+        for step in scenario["steps"]:
+            for r in copy.deepcopy(step.get("responses", [])):
+                if request_delay is not None and r.get("type") == "sse": r["delay"] = request_delay
+                all_responses.append(r)
+        server = StubServer(all_responses)
+        base_url = f"http://127.0.0.1:{server.port}/v1"
+        models_cfg = scenario.get("models_json")
+        if models_cfg is None:
+            models_cfg = {"providers": {"stub": {"baseUrl": "{BASE_URL}", "api": "openai-completions", "apiKey": "sk-test", "models": [{"id": "test-model", "name": "Test Model", "reasoning": False, "input": ["text"], "contextWindow": 32000, "maxTokens": 4096, "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0}}]}}}
+        (agent / "models.json").write_text(json.dumps(models_cfg).replace("{BASE_URL_ROOT}", f"http://127.0.0.1:{server.port}").replace("{BASE_URL}", base_url), encoding="utf-8")
+        for step in scenario["steps"]:
+            def repl(x: Any) -> Any:
+                return str(x).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            args = [repl(a) for a in step.get("args", [])]
+            env = {"PATH": str(ROOT / "tools" / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"), "HOME": str(home), "PI_CODING_AGENT_DIR": str(agent), "PI_OFFLINE": "1", "PI_SKIP_VERSION_CHECK": "1", "PI_PACKAGE_DIR": PACKAGE_DIR, "LANG": "C.UTF-8", "LC_ALL": "C.UTF-8", "TZ": "UTC"}
+            for k, v in (step.get("env") or {}).items(): env[k] = repl(v)
+            if runner == "oracle": cmd = ["node", str(ORACLE_CLI)] + args
+            else: cmd = ["dotnet", str(PORT_DLL)] + args
+            stdin_data = step.get("stdin")
+            out_path = tmp / f"stdout-{len(results)}.txt"; err_path = tmp / f"stderr-{len(results)}.txt"
+            kw: dict[str, Any] = {}
+            if stdin_data is not None: kw["input"] = stdin_data.encode() if isinstance(stdin_data, str) else stdin_data
+            req_start = len(server.requests)
+            with open(out_path, "wb") as fo, open(err_path, "wb") as fe:
+                p = subprocess.run(cmd, cwd=str(proj), env=env, stdout=fo, stderr=fe, timeout=scenario.get("timeout", 30), **kw)
+            out = {"exit_code": p.returncode, "stdout": out_path.read_text(encoding="utf-8", errors="replace"), "stderr": err_path.read_text(encoding="utf-8", errors="replace"), "requests": server.requests[req_start:], "session_files": {}, "files": {}}
+            sessions_dir = agent / "sessions"
+            if sessions_dir.exists():
+                for f in sorted(sessions_dir.rglob("*.jsonl")):
+                    out["session_files"][str(f.relative_to(agent))] = f.read_text(encoding="utf-8")
+            for f in sorted(proj.rglob("*")):
+                if f.is_file():
+                    rel = str(f.relative_to(proj))
+                    try: out["files"][rel] = f.read_text(encoding="utf-8")
+                    except UnicodeDecodeError: out["files"][rel] = {"base64": base64.b64encode(f.read_bytes()).decode()}
+            step_scenario = dict(scenario); step_scenario["args"] = step.get("args", [])
+            results.append(normalize_run(out, step_scenario, str(tmp), str(proj), str(agent)))
+        return {"steps": results}
+    finally:
+        if server: server.close()
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: float | None = None) -> dict[str, Any]:
+    tmp = make_temp_dir(f"pi-conformance-{runner}-")
+    try:
+        home = tmp / "home"
+        agent = tmp / "agent"
+        proj = tmp / "proj"
+        home.mkdir()
+        agent.mkdir()
+        proj.mkdir()
+        # Base setup: workspace files.
+        for rel, content in (scenario.get("files") or {}).items():
+            path = proj / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if isinstance(content, dict) and "base64" in content:
+                path.write_bytes(base64.b64decode(content["base64"]))
+            else:
+                path.write_text(str(content), encoding="utf-8")
+        # Agent files (settings, skills, prompts, auth etc).
+        for rel, content in (scenario.get("agent_files") or {}).items():
+            r = rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            path = agent / r
+            path.parent.mkdir(parents=True, exist_ok=True)
+            c = str(content).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) if isinstance(content, str) else json.dumps(content)
+            path.write_text(c, encoding="utf-8")
+        # Project .pi files.
+        for rel, content in (scenario.get("project_pi_files") or {}).items():
+            path = proj / ".pi" / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(str(content) if not isinstance(content, str) else content, encoding="utf-8")
+
+        responses = copy.deepcopy(scenario.get("responses", []))
+        if request_delay is not None:
+            for r in responses:
+                if r.get("type") == "sse":
+                    r["delay"] = request_delay
+        server = StubServer(responses)
+        try:
+            base_url = f"http://127.0.0.1:{server.port}/v1"
+            # models.json: provided verbatim (with {BASE_URL}) or default stub model.
+            models_cfg = scenario.get("models_json")
+            if models_cfg is None:
+                models_cfg = {
+                    "providers": {
+                        "stub": {
+                            "baseUrl": "{BASE_URL}",
+                            "api": "openai-completions",
+                            "apiKey": "sk-test",
+                            "models": [
+                                {
+                                    "id": "test-model",
+                                    "name": "Test Model",
+                                    "reasoning": False,
+                                    "input": ["text"],
+                                    "contextWindow": 32000,
+                                    "maxTokens": 4096,
+                                    "cost": {"input": 0, "output": 0, "cacheRead": 0, "cacheWrite": 0},
+                                }
+                            ],
+                        }
+                    }
+                }
+            models_json = json.dumps(models_cfg).replace("{BASE_URL_ROOT}", f"http://127.0.0.1:{server.port}").replace("{BASE_URL}", base_url)
+            (agent / "models.json").write_text(models_json, encoding="utf-8")
+
+            args = [str(a).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) for a in scenario.get("args", [])]
+            env = {
+                "PATH": str(ROOT / "tools" / "bin") + os.pathsep + os.environ.get("PATH", "/usr/bin:/bin"),
+                "HOME": str(home),
+                "PI_CODING_AGENT_DIR": str(agent),
+                "PI_OFFLINE": "1",
+                "PI_SKIP_VERSION_CHECK": "1",
+                "PI_PACKAGE_DIR": PACKAGE_DIR,
+                "LANG": "C.UTF-8",
+                "LC_ALL": "C.UTF-8",
+                "TZ": "UTC",
+            }
+            for k, v in (scenario.get("env") or {}).items():
+                env[k] = str(v).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+            if runner == "oracle":
+                cmd = ["node", str(ORACLE_CLI)] + args
+            else:
+                cmd = ["dotnet", str(PORT_DLL)] + args
+            stdin_data = scenario.get("stdin")
+            out_path = tmp / "stdout.txt"
+            err_path = tmp / "stderr.txt"
+            kw: dict[str, Any] = {}
+            if stdin_data is not None:
+                kw["input"] = stdin_data.encode() if isinstance(stdin_data, str) else stdin_data
+            with open(out_path, "wb") as fo, open(err_path, "wb") as fe:
+                p = subprocess.run(
+                    cmd,
+                    cwd=str(proj),
+                    env=env,
+                    stdout=fo,
+                    stderr=fe,
+                    timeout=scenario.get("timeout", 30),
+                    **kw,
+                )
+            out = {
+                "exit_code": p.returncode,
+                "stdout": out_path.read_text(encoding="utf-8", errors="replace"),
+                "stderr": err_path.read_text(encoding="utf-8", errors="replace"),
+                "requests": server.requests,
+                "session_files": {},
+                "files": {},
+            }
+            sessions_dir = agent / "sessions"
+            if sessions_dir.exists():
+                for f in sorted(sessions_dir.rglob("*.jsonl")):
+                    rel = str(f.relative_to(agent))
+                    out["session_files"][rel] = f.read_text(encoding="utf-8")
+            # Workspace file snapshot (non-.pi or original files).
+            for f in sorted(proj.rglob("*")):
+                if not f.is_file():
+                    continue
+                rel = str(f.relative_to(proj))
+                if rel.startswith(".pi/") and rel not in (scenario.get("project_pi_files") or {}):
+                    continue
+                try:
+                    out["files"][rel] = f.read_text(encoding="utf-8")
+                except UnicodeDecodeError:
+                    out["files"][rel] = {"base64": base64.b64encode(f.read_bytes()).decode()}
+            return normalize_run(out, scenario, str(tmp), str(proj), str(agent))
+        finally:
+            server.close()
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
+ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
+HEX8_RE = re.compile(r"^[0-9a-f]{8}$")
+UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
+
+
+def normalize_run(data: dict[str, Any], scenario: dict[str, Any], tmp: str, proj: str, agent: str) -> dict[str, Any]:
+    # Parse stdout JSONL when applicable and normalize iff JSON mode.
+    norm: dict[str, Any] = {"exit_code": data["exit_code"]}
+    json_mode = "--mode" in scenario.get("args", []) and scenario.get("args", [])[scenario.get("args", []).index("--mode") + 1] == "json"
+    if json_mode and data["stdout"].strip():
+        records = []
+        for line in data["stdout"].splitlines():
+            if not line.strip():
+                continue
+            try:
+                records.append(json.loads(line))
+            except Exception:
+                records.append({"__unparsed__": line})
+        norm["stdout_records"] = replace_paths(normalize_records(records, scenario), tmp, proj, agent)
+    else:
+        text = data["stdout"]
+        text = text.replace(proj, "<PROJ>").replace(agent, "<AGENT>").replace(tmp, "<TMP>")
+        text = re.sub(r"pi-bash-[0-9a-f]{16}\.log", "pi-bash-<RANDOM>.log", text)
+        norm["stdout_text"] = text
+    stderr = data["stderr"].replace(proj, "<PROJ>").replace(agent, "<AGENT>").replace(tmp, "<TMP>")
+    stderr = re.sub(r"pi-bash-[0-9a-f]{16}\.log", "pi-bash-<RANDOM>.log", stderr)
+    norm["stderr"] = stderr
+    norm["requests"] = [normalize_request(r, proj, agent, tmp) for r in data["requests"]]
+    sessions = {}
+    for idx, (rel, content) in enumerate(sorted(data["session_files"].items())):
+        # Normalize file name timestamp/session id deterministically by sorted creation order.
+        name = f"session-{idx}.jsonl"
+        lines = []
+        for line in content.splitlines():
+            if line.strip():
+                try:
+                    lines.append(json.loads(line))
+                except Exception:
+                    lines.append({"__unparsed__": line})
+        sessions["sessions/" + name] = replace_paths(normalize_records(lines, scenario), tmp, proj, agent)
+    norm["session_files"] = sessions
+    norm["files"] = {k: v for k, v in data["files"].items()}
+    return norm
+
+
+def normalize_request(req: dict[str, Any], proj: str, agent: str, tmp: str) -> dict[str, Any]:
+    ignored = {"host", "content-length", "connection", "accept-encoding", "accept-language", "sec-fetch-mode"}
+    headers = {}
+    for k, v in req.get("headers", {}).items():
+        if k in ignored or k.startswith("x-stainless-"):
+            continue
+        if k == "user-agent":
+            v = re.sub(r"^pi/1\.10\.0 \(([^;]+); [^;]+; ([^)]+)\)$", r"pi/1.10.0 (\1; <runtime>; \2)", v)
+        if k == "content-type":
+            v = v.split(";")[0].strip()
+        headers[k] = v
+    body = req.get("body")
+    if body is not None:
+        body = replace_paths(normalize_value(body, scenario=None), tmp, proj, agent)
+    return {"method": req["method"], "path": req["path"], "headers": headers, "body": body}
+
+
+def normalize_records(records: list[dict[str, Any]], scenario: dict[str, Any] | None) -> list[Any]:
+    # Normalize session entry ids consistently across a list, timestamps, durations, paths.
+    id_map: dict[str, str] = {}
+    session_id = None
+    out = []
+    for rec in records:
+        r = copy.deepcopy(rec)
+        if isinstance(r, dict) and r.get("type") == "session":
+            if "id" in r:
+                r["id"] = "<SESSION_ID>"
+            if "cwd" in r:
+                r["cwd"] = r["cwd"]
+        # Map 8-hex entry ids and parentIds deterministically (including nested entry records).
+        def remap_ids(v: Any, is_session_header: bool = False) -> Any:
+            if isinstance(v, dict):
+                out_d = {}
+                for k, val in v.items():
+                    if k in ("id", "parentId", "targetId", "firstKeptEntryId", "fromId", "leafId", "entryId") and isinstance(val, str) and HEX8_RE.match(val):
+                        if k == "id" and is_session_header:
+                            out_d[k] = val
+                        else:
+                            if val not in id_map:
+                                id_map[val] = f"<ID{len(id_map)+1}>"
+                            out_d[k] = id_map[val]
+                    else:
+                        out_d[k] = remap_ids(val)
+                return out_d
+            if isinstance(v, list):
+                return [remap_ids(x) for x in v]
+            return v
+        r = remap_ids(r, isinstance(r, dict) and r.get("type") == "session")
+        r = normalize_value(r, scenario)
+        out.append(r)
+    return out
+
+
+def normalize_value(v: Any, scenario: dict[str, Any] | None) -> Any:
+    if isinstance(v, dict):
+        out = {}
+        for k, val in v.items():
+            if k in ("timestamp",) and isinstance(val, int):
+                out[k] = "<TS>"
+                continue
+            if k in ("timestamp",) and isinstance(val, str) and ISO_RE.match(val):
+                out[k] = "<ISO>"
+                continue
+            if k in ("durationMs", "wall_time_seconds"):
+                out[k] = "<DURATION>"
+                continue
+            out[k] = normalize_value(val, scenario)
+        return out
+    if isinstance(v, list):
+        return [normalize_value(x, scenario) for x in v]
+    if isinstance(v, str):
+        s = v
+        s = re.sub(r"127\.0\.0\.1:\d+", "127.0.0.1:<PORT>", s)
+        if UUID_RE.match(s):
+            return "<SESSION_ID>"
+        s = re.sub(r"pi-bash-[0-9a-f]{16}\.log", "pi-bash-<RANDOM>.log", s)
+        s = re.sub(r"\d{4}-\d{2}-\d{2}T[\d-]+Z_[0-9a-f-]+\.jsonl", "<SESSION_FILE>.jsonl", s)
+        s = re.sub(r"/sessions/[^/\"]+/[^/\"]*\.jsonl", "/sessions/<SESSION_FILE>.jsonl", s)
+        if ISO_RE.match(s):
+            return "<ISO>"
+        return s
+    return v
+
+
+def replace_paths(v: Any, tmp: str, proj: str, agent: str) -> Any:
+    if isinstance(v, dict):
+        return {k: replace_paths(x, tmp, proj, agent) for k, x in v.items()}
+    if isinstance(v, list):
+        return [replace_paths(x, tmp, proj, agent) for x in v]
+    if isinstance(v, str):
+        return v.replace(proj, "<PROJ>").replace(agent, "<AGENT>").replace(tmp, "<TMP>")
+    return v
+
+
+def fixture_path(name: str) -> Path:
+    return FIXTURES / name / "expected.json"
+
+
+def load_scenario(name: str) -> dict[str, Any]:
+    path = FIXTURES / name / "scenario.json"
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def save_scenario(name: str, scenario: dict[str, Any]) -> None:
+    d = FIXTURES / name
+    d.mkdir(parents=True, exist_ok=True)
+    (d / "scenario.json").write_text(json.dumps(scenario, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+
+
+def generate_fixture(name: str) -> dict[str, Any]:
+    scenario = load_scenario(name)
+    expected = run_scenario(scenario, "oracle")
+    fixture_path(name).write_text(json.dumps(expected, indent=2, ensure_ascii=False, sort_keys=True) + "\n", encoding="utf-8")
+    return expected
+
+
+def compare_fixture(name: str) -> tuple[bool, str]:
+    expected = json.loads(fixture_path(name).read_text(encoding="utf-8"))
+    scenario = load_scenario(name)
+    actual = run_scenario(scenario, "port")
+    # JSON comparison after key sorting for deterministic diff.
+    e = json.dumps(expected, indent=2, sort_keys=True, ensure_ascii=False)
+    a = json.dumps(actual, indent=2, sort_keys=True, ensure_ascii=False)
+    if e == a:
+        return True, ""
+    diff = "\n".join(difflib.unified_diff(e.splitlines(), a.splitlines(), fromfile=f"expected/{name}", tofile=f"actual/{name}", lineterm=""))
+    return False, diff
+
+
+def list_fixtures() -> list[str]:
+    if not FIXTURES.exists():
+        return []
+    return sorted(p.name for p in FIXTURES.iterdir() if p.is_dir() and (p / "scenario.json").exists())

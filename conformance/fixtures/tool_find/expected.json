@@ -1,0 +1,1429 @@
+{
+  "exit_code": 0,
+  "files": {
+    ".gitignore": "ignored.txt\n",
+    "a.txt": "a",
+    "ignored.txt": "i",
+    "node_modules/x.txt": "x",
+    "src/b.txt": "b",
+    "src/c.md": "c"
+  },
+  "requests": [
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- find: Find files by glob pattern (respects .gitignore)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "Find",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "tools": [
+          {
+            "function": {
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+              "name": "find",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of results (default: 1000)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Directory to search in (default: current directory)",
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pattern"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-type": "application/json",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    },
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- find: Find files by glob pattern (respects .gitignore)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "Find",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": null,
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"pattern\":\"*.txt\"}",
+                  "name": "find"
+                },
+                "id": "call_1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "a.txt\nnode_modules/x.txt\nsrc/b.txt",
+            "role": "tool",
+            "tool_call_id": "call_1"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "tools": [
+          {
+            "function": {
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+              "name": "find",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of results (default: 1000)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Directory to search in (default: current directory)",
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pattern"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-type": "application/json",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    },
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.\n\n<tools>\n- read: Read file contents\n- find: Find files by glob pattern (respects .gitignore)\n\nAdditional tools may be available.\n</tools>\n\n<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>\n\n<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>\n\n<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>\n\n<cwd>\n<PROJ>\n</cwd>",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "Find",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          },
+          {
+            "content": null,
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"pattern\":\"*.txt\"}",
+                  "name": "find"
+                },
+                "id": "call_1",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "a.txt\nnode_modules/x.txt\nsrc/b.txt",
+            "role": "tool",
+            "tool_call_id": "call_1"
+          },
+          {
+            "content": null,
+            "role": "assistant",
+            "tool_calls": [
+              {
+                "function": {
+                  "arguments": "{\"pattern\":\"src/*.txt\",\"limit\":1}",
+                  "name": "find"
+                },
+                "id": "call_2",
+                "type": "function"
+              }
+            ]
+          },
+          {
+            "content": "src/b.txt",
+            "role": "tool",
+            "tool_call_id": "call_2"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        },
+        "tools": [
+          {
+            "function": {
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          },
+          {
+            "function": {
+              "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+              "name": "find",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of results (default: 1000)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Directory to search in (default: current directory)",
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pattern"
+                ],
+                "type": "object"
+              }
+            },
+            "type": "function"
+          }
+        ]
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-type": "application/json",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    }
+  ],
+  "session_files": {},
+  "stderr": "",
+  "stdout_records": [
+    {
+      "cwd": "<PROJ>",
+      "id": "<SESSION_ID>",
+      "timestamp": "<ISO>",
+      "type": "session",
+      "version": 3
+    },
+    {
+      "type": "agent_start"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "rules": "<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "tools": "<tools>\n- read: Read file contents\n- find: Find files by glob pattern (respects .gitignore)\n\nAdditional tools may be available.\n</tools>"
+        },
+        "timestamp": "<TS>",
+        "toolsAdded": [
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "name": "read",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of lines to read",
+                  "type": "number"
+                },
+                "offset": {
+                  "description": "Line number to start reading from (1-indexed)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Path to the file to read (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+            "name": "find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of results (default: 1000)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Directory to search in (default: current directory)",
+                  "type": "string"
+                },
+                "pattern": {
+                  "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pattern"
+              ],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": "",
+        "role": "system",
+        "sections": {
+          "cwd": "<cwd>\n<PROJ>\n</cwd>",
+          "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+          "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+          "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+          "rules": "<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+          "tools": "<tools>\n- read: Read file contents\n- find: Find files by glob pattern (respects .gitignore)\n\nAdditional tools may be available.\n</tools>"
+        },
+        "timestamp": "<TS>",
+        "toolsAdded": [
+          {
+            "constrainedSampling": {
+              "strict": "prefer",
+              "type": "json_schema"
+            },
+            "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+            "name": "read",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of lines to read",
+                  "type": "number"
+                },
+                "offset": {
+                  "description": "Line number to start reading from (1-indexed)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Path to the file to read (relative or absolute)",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "path"
+              ],
+              "type": "object"
+            }
+          },
+          {
+            "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+            "name": "find",
+            "parameters": {
+              "properties": {
+                "limit": {
+                  "description": "Maximum number of results (default: 1000)",
+                  "type": "number"
+                },
+                "path": {
+                  "description": "Directory to search in (default: current directory)",
+                  "type": "string"
+                },
+                "pattern": {
+                  "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth",
+                  "type": "string"
+                }
+              },
+              "required": [
+                "pattern"
+              ],
+              "type": "object"
+            }
+          }
+        ]
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Find",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "Find",
+            "type": "text"
+          }
+        ],
+        "role": "user",
+        "timestamp": "<TS>"
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [],
+        "model": "test-model",
+        "provider": "stub",
+        "role": "assistant",
+        "stopReason": "pending",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_start"
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "id": "call_1",
+        "toolName": "find",
+        "type": "toolcall_start"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "{\"pattern\":\"*.txt\"}",
+        "type": "toolcall_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "toolCall": {
+          "arguments": {
+            "pattern": "*.txt"
+          },
+          "id": "call_1",
+          "name": "find",
+          "type": "toolCall"
+        },
+        "type": "toolcall_end"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "arguments": {
+              "pattern": "*.txt"
+            },
+            "id": "call_1",
+            "name": "find",
+            "type": "toolCall"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "tool_calls",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "toolUse",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_end"
+    },
+    {
+      "args": {
+        "pattern": "*.txt"
+      },
+      "toolCallId": "call_1",
+      "toolName": "find",
+      "type": "tool_execution_start"
+    },
+    {
+      "durationMs": "<DURATION>",
+      "isError": false,
+      "result": {
+        "content": [
+          {
+            "text": "a.txt\nnode_modules/x.txt\nsrc/b.txt",
+            "type": "text"
+          }
+        ]
+      },
+      "toolCallId": "call_1",
+      "toolName": "find",
+      "type": "tool_execution_end"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "a.txt\nnode_modules/x.txt\nsrc/b.txt",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "isError": false,
+        "role": "toolResult",
+        "timestamp": "<TS>",
+        "toolCallId": "call_1",
+        "toolName": "find"
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "a.txt\nnode_modules/x.txt\nsrc/b.txt",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "isError": false,
+        "role": "toolResult",
+        "timestamp": "<TS>",
+        "toolCallId": "call_1",
+        "toolName": "find"
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "arguments": {
+              "pattern": "*.txt"
+            },
+            "id": "call_1",
+            "name": "find",
+            "type": "toolCall"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "tool_calls",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "toolUse",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "toolResults": [
+        {
+          "content": [
+            {
+              "text": "a.txt\nnode_modules/x.txt\nsrc/b.txt",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_1",
+          "toolName": "find"
+        }
+      ],
+      "type": "turn_end"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [],
+        "model": "test-model",
+        "provider": "stub",
+        "role": "assistant",
+        "stopReason": "pending",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_start"
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "id": "call_2",
+        "toolName": "find",
+        "type": "toolcall_start"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "{\"pattern\":\"src/*.txt\",\"limit\":1}",
+        "type": "toolcall_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "toolCall": {
+          "arguments": {
+            "limit": 1,
+            "pattern": "src/*.txt"
+          },
+          "id": "call_2",
+          "name": "find",
+          "type": "toolCall"
+        },
+        "type": "toolcall_end"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0
+        },
+        "input": 0,
+        "output": 0,
+        "totalTokens": 0
+      }
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "arguments": {
+              "limit": 1,
+              "pattern": "src/*.txt"
+            },
+            "id": "call_2",
+            "name": "find",
+            "type": "toolCall"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "tool_calls",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "toolUse",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_end"
+    },
+    {
+      "args": {
+        "limit": 1,
+        "pattern": "src/*.txt"
+      },
+      "toolCallId": "call_2",
+      "toolName": "find",
+      "type": "tool_execution_start"
+    },
+    {
+      "durationMs": "<DURATION>",
+      "isError": false,
+      "result": {
+        "content": [
+          {
+            "text": "src/b.txt",
+            "type": "text"
+          }
+        ]
+      },
+      "toolCallId": "call_2",
+      "toolName": "find",
+      "type": "tool_execution_end"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "src/b.txt",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "isError": false,
+        "role": "toolResult",
+        "timestamp": "<TS>",
+        "toolCallId": "call_2",
+        "toolName": "find"
+      },
+      "type": "message_start"
+    },
+    {
+      "message": {
+        "content": [
+          {
+            "text": "src/b.txt",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "isError": false,
+        "role": "toolResult",
+        "timestamp": "<TS>",
+        "toolCallId": "call_2",
+        "toolName": "find"
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "arguments": {
+              "limit": 1,
+              "pattern": "src/*.txt"
+            },
+            "id": "call_2",
+            "name": "find",
+            "type": "toolCall"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "tool_calls",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "toolUse",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "toolResults": [
+        {
+          "content": [
+            {
+              "text": "src/b.txt",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_2",
+          "toolName": "find"
+        }
+      ],
+      "type": "turn_end"
+    },
+    {
+      "type": "turn_start"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [],
+        "model": "test-model",
+        "provider": "stub",
+        "role": "assistant",
+        "stopReason": "pending",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0
+          },
+          "input": 0,
+          "output": 0,
+          "totalTokens": 0
+        }
+      },
+      "type": "message_start"
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "type": "text_start"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 10,
+        "output": 1,
+        "reasoning": 0,
+        "totalTokens": 11
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "contentIndex": 0,
+        "delta": "done",
+        "type": "text_delta"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 10,
+        "output": 1,
+        "reasoning": 0,
+        "totalTokens": 11
+      }
+    },
+    {
+      "assistantMessageEvent": {
+        "content": "done",
+        "contentIndex": 0,
+        "type": "text_end"
+      },
+      "type": "message_update",
+      "usage": {
+        "cacheRead": 0,
+        "cacheWrite": 0,
+        "cost": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "input": 0,
+          "output": 0,
+          "total": 0,
+          "totalFromProvider": false
+        },
+        "input": 10,
+        "output": 1,
+        "reasoning": 0,
+        "totalTokens": 11
+      }
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "done",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 10,
+          "output": 1,
+          "reasoning": 0,
+          "totalTokens": 11
+        }
+      },
+      "type": "message_end"
+    },
+    {
+      "message": {
+        "api": "openai-completions",
+        "content": [
+          {
+            "text": "done",
+            "type": "text"
+          }
+        ],
+        "durationMs": "<DURATION>",
+        "model": "test-model",
+        "provider": "stub",
+        "rawStopReason": "stop",
+        "responseId": "c1",
+        "role": "assistant",
+        "stopReason": "stop",
+        "thinkingLevel": "off",
+        "timestamp": "<TS>",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 10,
+          "output": 1,
+          "reasoning": 0,
+          "totalTokens": 11
+        }
+      },
+      "toolResults": [],
+      "type": "turn_end"
+    },
+    {
+      "messages": [
+        {
+          "content": "",
+          "role": "system",
+          "sections": {
+            "cwd": "<cwd>\n<PROJ>\n</cwd>",
+            "docs": "<docs>\nPi documentation (read only when the user asks about the harness itself, its SDK, extensions, themes, skills, or TUI):\n- Main documentation: /home/philip/Projects/PiSharp/.verify/pi-package/README.md\n- Additional docs: /home/philip/Projects/PiSharp/.verify/pi-package/docs\n- Examples: /home/philip/Projects/PiSharp/.verify/pi-package/examples (extensions, custom tools, SDK)\n- When reading pi docs or examples, resolve docs/... under Additional docs and examples/... under Examples, not the current working directory\n- When asked about: extensions (docs/extensions.md, examples/extensions/), themes (docs/themes.md), skills (docs/skills.md), prompt templates (docs/prompt-templates.md), TUI components (docs/tui.md), keybindings (docs/keybindings.md), SDK integrations (docs/sdk.md), custom providers (docs/custom-provider.md), adding models (docs/models.md), packages (docs/packages.md), environment variables (docs/environment-variables.md), MCP servers (docs/mcp.md), codemode scripts and non-LLM models such as classifiers and image models (docs/codemode.md)\n- Before implementing harness changes, read the relevant docs and examples in full, following related cross-references.\n</docs>",
+            "model": "<model>\nYou are powered by the model Test Model (id: test-model, provider: stub).\n</model>",
+            "preamble": "You are a coding assistant running inside pi, a coding agent harness. Help users inspect files, run commands, and modify code.",
+            "rules": "<rules>\n- Use read to examine files instead of cat or sed.\n- Be concise in your responses\n- Show file paths clearly when working with files\n</rules>",
+            "tools": "<tools>\n- read: Read file contents\n- find: Find files by glob pattern (respects .gitignore)\n\nAdditional tools may be available.\n</tools>"
+          },
+          "timestamp": "<TS>",
+          "toolsAdded": [
+            {
+              "constrainedSampling": {
+                "strict": "prefer",
+                "type": "json_schema"
+              },
+              "description": "Read the contents of a file. Supports text files and images (jpg, png, gif, webp, bmp). Images are sent as attachments. For text files, output is truncated to 2000 lines or 50KB (whichever is hit first). Use offset/limit for large files. When you need the full file, continue with offset until complete.",
+              "name": "read",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of lines to read",
+                    "type": "number"
+                  },
+                  "offset": {
+                    "description": "Line number to start reading from (1-indexed)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Path to the file to read (relative or absolute)",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path"
+                ],
+                "type": "object"
+              }
+            },
+            {
+              "description": "Search for files by glob pattern. Returns matching file paths relative to the search directory. Respects .gitignore. Output is truncated to 1000 results or 50KB (whichever is hit first).",
+              "name": "find",
+              "parameters": {
+                "properties": {
+                  "limit": {
+                    "description": "Maximum number of results (default: 1000)",
+                    "type": "number"
+                  },
+                  "path": {
+                    "description": "Directory to search in (default: current directory)",
+                    "type": "string"
+                  },
+                  "pattern": {
+                    "description": "Glob pattern relative to the search directory, e.g. 'src/**/*.ts'. Without '/', e.g. '*.ts', it matches file names at any depth",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "pattern"
+                ],
+                "type": "object"
+              }
+            }
+          ]
+        },
+        {
+          "content": [
+            {
+              "text": "Find",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        {
+          "api": "openai-completions",
+          "content": [
+            {
+              "arguments": {
+                "pattern": "*.txt"
+              },
+              "id": "call_1",
+              "name": "find",
+              "type": "toolCall"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "tool_calls",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 0,
+            "output": 0,
+            "totalTokens": 0
+          }
+        },
+        {
+          "content": [
+            {
+              "text": "a.txt\nnode_modules/x.txt\nsrc/b.txt",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_1",
+          "toolName": "find"
+        },
+        {
+          "api": "openai-completions",
+          "content": [
+            {
+              "arguments": {
+                "limit": 1,
+                "pattern": "src/*.txt"
+              },
+              "id": "call_2",
+              "name": "find",
+              "type": "toolCall"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "tool_calls",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 0,
+            "output": 0,
+            "totalTokens": 0
+          }
+        },
+        {
+          "content": [
+            {
+              "text": "src/b.txt",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_2",
+          "toolName": "find"
+        },
+        {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "durationMs": "<DURATION>",
+          "model": "test-model",
+          "provider": "stub",
+          "rawStopReason": "stop",
+          "responseId": "c1",
+          "role": "assistant",
+          "stopReason": "stop",
+          "thinkingLevel": "off",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0,
+              "totalFromProvider": false
+            },
+            "input": 10,
+            "output": 1,
+            "reasoning": 0,
+            "totalTokens": 11
+          }
+        }
+      ],
+      "type": "agent_end",
+      "willRetry": false
+    },
+    {
+      "aborted": false,
+      "type": "agent_settled"
+    }
+  ]
+}

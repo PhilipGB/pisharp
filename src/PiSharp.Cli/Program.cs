@@ -1,0 +1,609 @@
+using System.Text;
+using System.Text.Json.Nodes;
+using PiSharp.Cli.Cli;
+using PiSharp.Core;
+using PiSharp.Core.Config;
+using PiSharp.Core.Json;
+using PiSharp.Core.Models;
+using PiSharp.Core.Paths;
+using PiSharp.Core.Providers;
+using PiSharp.Core.Session;
+using PiSharp.Core.Tools;
+
+namespace PiSharp.Cli;
+
+public static class Program
+{
+    public static async Task<int> Main(string[] rawArgs)
+    {
+        Console.OutputEncoding = new UTF8Encoding(false);
+        Console.InputEncoding = new UTF8Encoding(false);
+        Environment.SetEnvironmentVariable("AI_AGENT", "pi");
+        Environment.SetEnvironmentVariable("PI_CODING_AGENT", "true");
+
+        try
+        {
+            return await RunAsync(rawArgs);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
+            return 1;
+        }
+    }
+
+    private static async Task<int> RunAsync(string[] rawArgs)
+    {
+        var (args, agentDirArg, agentDirError) = ArgsParser.ApplyAgentDirArg(rawArgs);
+        if (agentDirError is not null)
+        {
+            Console.Error.WriteLine($"Error: {agentDirError}");
+            return 1;
+        }
+        if (agentDirArg is not null)
+            Environment.SetEnvironmentVariable("PI_CODING_AGENT_DIR", PiPaths.ResolvePath(PiPaths.NormalizePath(agentDirArg)));
+
+        var offline = args.Contains("--offline") || IsTruthy(Environment.GetEnvironmentVariable("PI_OFFLINE"));
+        if (offline)
+        {
+            Environment.SetEnvironmentVariable("PI_OFFLINE", "1");
+            Environment.SetEnvironmentVariable("PI_SKIP_VERSION_CHECK", "1");
+        }
+
+        var parsed = ArgsParser.Parse(args);
+        foreach (var (type, message) in parsed.Diagnostics)
+            Console.Error.WriteLine($"{(type == "error" ? "Error" : "Warning")}: {message}");
+        if (parsed.Diagnostics.Any(d => d.Type == "error")) return 1;
+
+        var cwd = Directory.GetCurrentDirectory();
+        var agentDir = PiPaths.GetAgentDir();
+
+        if (parsed.Version)
+        {
+            Console.Out.WriteLine(VersionInfo.PiVersion);
+            return 0;
+        }
+
+        if (parsed.Help)
+        {
+            Console.Out.WriteLine(ArgsParser.HelpText());
+            return 0;
+        }
+
+        if (parsed.Export is not null)
+        {
+            Console.Error.WriteLine("Error: Session HTML export is not implemented in this slice");
+            return 1;
+        }
+
+        var isRpc = parsed.Mode == "rpc";
+        var isJson = parsed.Mode == "json";
+        var stdinTty = !Console.IsInputRedirected;
+        var stdoutTty = !Console.IsOutputRedirected;
+        var appMode = isRpc ? "rpc" : isJson ? "json" : (parsed.Print || !stdinTty || !stdoutTty) ? "print" : "interactive";
+        if (isRpc && parsed.FileArgs.Count > 0)
+        {
+            Console.Error.WriteLine("Error: @file arguments are not supported in RPC mode");
+            return 1;
+        }
+        if (parsed.Fork is not null)
+        {
+            var conflicts = new List<string>();
+            if (parsed.Session is not null) conflicts.Add("--session");
+            if (parsed.Continue) conflicts.Add("--continue");
+            if (parsed.Resume) conflicts.Add("--resume");
+            if (parsed.NoSession) conflicts.Add("--no-session");
+            if (conflicts.Count > 0)
+            {
+                Console.Error.WriteLine($"Error: --fork cannot be combined with {string.Join(", ", conflicts)}");
+                return 1;
+            }
+        }
+        if (parsed.SessionId is not null)
+        {
+            var conflicts = new List<string>();
+            if (parsed.Session is not null) conflicts.Add("--session");
+            if (parsed.Continue) conflicts.Add("--continue");
+            if (parsed.Resume) conflicts.Add("--resume");
+            if (conflicts.Count > 0)
+            {
+                Console.Error.WriteLine($"Error: --session-id cannot be combined with {string.Join(", ", conflicts)}");
+                return 1;
+            }
+            try { SessionManager.AssertValidSessionId(parsed.SessionId); }
+            catch (Exception ex) { Console.Error.WriteLine($"Error: {ex.Message}"); return 1; }
+        }
+
+        var settingsManager = SettingsManager.Create(cwd, agentDir);
+        var sessionDir = parsed.SessionDir is not null ? PiPaths.NormalizePath(parsed.SessionDir)
+            : Environment.GetEnvironmentVariable("PI_CODING_AGENT_SESSION_DIR") is { Length: > 0 } envSd ? PiPaths.NormalizePath(envSd)
+            : settingsManager.GetSessionDir();
+
+        SessionManager sessionManager;
+        try
+        {
+            sessionManager = await CreateSessionManagerAsync(parsed, cwd, sessionDir);
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine($"Error: {ex.Message}");
+            return 1;
+        }
+        if (parsed.Name is not null)
+        {
+            var name = parsed.Name.Trim();
+            if (name.Length == 0)
+            {
+                Console.Error.WriteLine("Error: --name requires a non-empty value");
+                return 1;
+            }
+            sessionManager.AppendSessionInfo(name);
+        }
+        var sessionCwd = sessionManager.Cwd;
+
+        if (parsed.Help)
+        {
+            Console.Out.WriteLine(ArgsParser.HelpText());
+            return 0;
+        }
+
+        // Model runtime & selection
+        var modelRuntime = ModelRuntime.Create(agentDir);
+        var startupDiagnostics = new List<(string Type, string Message)>();
+        if (modelRuntime.ModelsError is not null) startupDiagnostics.Add(("error", modelRuntime.ModelsError));
+        if (parsed.Provider is not null && parsed.Model is null)
+            startupDiagnostics.Add(("error", $"--provider requires --model (for example: --provider {parsed.Provider} --model <pattern>)"));
+        ModelInfo? selectedModel = null;
+        string? cliThinkingFromModel = null;
+        if (parsed.Model is not null)
+        {
+            var resolved = ModelResolver.ResolveCliModel(modelRuntime, parsed.Provider, parsed.Model, parsed.Thinking, parsed.ApiKey is not null);
+            if (resolved.Warning is not null) startupDiagnostics.Add(("warning", resolved.Warning));
+            if (resolved.Error is not null) startupDiagnostics.Add(("error", resolved.Error));
+            selectedModel = resolved.Model;
+            if (parsed.Thinking is null && resolved.ThinkingLevel is not null) cliThinkingFromModel = resolved.ThinkingLevel;
+        }
+        if (parsed.Models is { Count: > 0 })
+        {
+            var (scoped, scopeDiags) = ModelResolver.ResolveModelScope(parsed.Models, modelRuntime.GetAvailable());
+            foreach (var d in scopeDiags) startupDiagnostics.Add(("warning", d));
+            if (selectedModel is null && sessionManager.BuildSessionContext().Messages.Count == 0 && scoped.Count > 0)
+            {
+                var savedProvider = settingsManager.GetDefaultProvider();
+                var savedModelId = settingsManager.GetDefaultModel();
+                var saved = scoped.FirstOrDefault(s => s.Model.Provider == savedProvider && s.Model.Id == savedModelId);
+                selectedModel = saved?.Model ?? scoped[0].Model;
+                if (parsed.Thinking is null) cliThinkingFromModel = saved?.ThinkingLevel ?? scoped[0].ThinkingLevel;
+            }
+        }
+        if (selectedModel is null)
+        {
+            var ctxModel = sessionManager.BuildSessionContext().Model;
+            if (ctxModel is { } cm) selectedModel = modelRuntime.GetModel(cm.Item1, cm.Item2);
+            if (selectedModel is null)
+            {
+                var sp = settingsManager.GetDefaultProvider();
+                var sm = settingsManager.GetDefaultModel();
+                if (sp is not null && sm is not null) selectedModel = modelRuntime.GetModel(sp, sm);
+            }
+            if (selectedModel is null)
+            {
+                var available = modelRuntime.GetAvailable();
+                if (available.Count > 0) selectedModel = available[0];
+            }
+        }
+        if (parsed.ApiKey is not null)
+        {
+            if (selectedModel is null)
+                startupDiagnostics.Add(("error", "--api-key requires a model to be specified via --model, --provider/--model, or --models"));
+            else
+                modelRuntime.SetRuntimeApiKey(selectedModel.Provider, parsed.ApiKey);
+        }
+
+        if (parsed.ListModels is not null)
+        {
+            WriteDiagnostics(startupDiagnostics);
+            if (startupDiagnostics.Any(d => d.Type == "error")) return 1;
+            ListModels(modelRuntime, parsed.ListModels as string);
+            return 0;
+        }
+
+        // Resources
+        var resolvedSkills = ResolveCliPaths(sessionCwd, parsed.Skills);
+        var resolvedPrompts = ResolveCliPaths(sessionCwd, parsed.PromptTemplates);
+        var resourceLoader = new ResourceLoader(new ResourceLoaderOptions
+        {
+            Cwd = sessionCwd,
+            AgentDir = agentDir,
+            NoContextFiles = parsed.NoContextFiles,
+            NoSkills = parsed.NoSkills,
+            NoPromptTemplates = parsed.NoPromptTemplates,
+            ProjectTrusted = parsed.ProjectTrustOverride ?? true,
+            SystemPrompt = parsed.SystemPrompt,
+            AppendSystemPrompt = parsed.AppendSystemPrompt,
+            AdditionalSkillPaths = resolvedSkills,
+            AdditionalPromptPaths = resolvedPrompts,
+        });
+
+        // Tools selection
+        var toolNames = SelectToolNames(parsed, settingsManager);
+        var tools = BuildTools(toolNames);
+
+        var thinking = parsed.Thinking ?? cliThinkingFromModel ?? settingsManager.GetDefaultThinkingLevel();
+        if (selectedModel is not null) thinking = ThinkingLevels.Clamp(selectedModel, thinking);
+
+        WriteDiagnostics(startupDiagnostics);
+        if (startupDiagnostics.Any(d => d.Type == "error")) return 1;
+        if (selectedModel is null && appMode != "interactive")
+        {
+            Console.Error.WriteLine("No models available. Run '/login' to authenticate, or configure a provider in models.json.");
+            return 1;
+        }
+
+        var session = new AgentSession(new AgentSessionOptions
+        {
+            Cwd = sessionCwd,
+            AgentDir = agentDir,
+            ModelRuntime = modelRuntime,
+            SessionManager = sessionManager,
+            ResourceLoader = resourceLoader,
+            Model = selectedModel,
+            ThinkingLevel = thinking,
+            Tools = tools,
+            Settings = settingsManager.Settings,
+            AutoCompactionEnabled = settingsManager.GetCompactionEnabled(),
+            AutoRetryEnabled = settingsManager.GetRetryEnabled(),
+            RetryMaxRetries = settingsManager.GetRetryMaxRetries(),
+            RetryBaseDelayMs = settingsManager.GetRetryBaseDelayMs(),
+            SteeringMode = settingsManager.GetSteeringMode(),
+            FollowUpMode = settingsManager.GetFollowUpMode(),
+        });
+
+        // stdin and initial message
+        string? stdinContent = null;
+        if (appMode != "rpc")
+        {
+            if (!Console.IsInputRedirected) stdinContent = null;
+            else
+            {
+                var data = await Console.In.ReadToEndAsync();
+                stdinContent = data.Trim().Length > 0 ? data.Trim() : null;
+            }
+            if (stdinContent is not null && appMode == "interactive") appMode = "print";
+        }
+        string? fileText = null;
+        List<JsonObject>? initialImages = null;
+        if (parsed.FileArgs.Count > 0)
+        {
+            var processed = await ProcessFileArgumentsAsync(parsed.FileArgs, sessionCwd);
+            if (processed.Error is not null)
+            {
+                Console.Error.WriteLine($"Error: {processed.Error}");
+                return processed.ExitCode;
+            }
+            fileText = processed.Text;
+            if (processed.Images.Count > 0) initialImages = processed.Images;
+        }
+        var parts = new List<string>();
+        if (stdinContent is not null) parts.Add(stdinContent);
+        if (!string.IsNullOrEmpty(fileText)) parts.Add(fileText);
+        var remainingMessages = new List<string>(parsed.Messages);
+        if (remainingMessages.Count > 0)
+        {
+            parts.Add(remainingMessages[0]);
+            remainingMessages.RemoveAt(0);
+        }
+        var initialMessage = parts.Count > 0 ? string.Concat(parts) : null;
+        if (stdinContent is not null && appMode == "print" && initialMessage is null && remainingMessages.Count == 0)
+            initialMessage = stdinContent;
+
+        if (appMode == "rpc")
+        {
+            return await RpcMode.RunAsync(session, parsed, agentDir, cwd);
+        }
+        if (appMode == "interactive")
+        {
+            return InteractiveMode.Run(session, parsed, resourceLoader, settingsManager);
+        }
+        return await RunPrintModeAsync(session, appMode == "json", initialMessage, initialImages, remainingMessages);
+    }
+
+    private static bool IsTruthy(string? value) =>
+        !string.IsNullOrEmpty(value) && (value == "1" || value.Equals("true", StringComparison.OrdinalIgnoreCase) || value.Equals("yes", StringComparison.OrdinalIgnoreCase));
+
+    private static void WriteDiagnostics(List<(string Type, string Message)> diagnostics)
+    {
+        foreach (var (type, message) in diagnostics)
+            Console.Error.WriteLine($"{(type == "error" ? "Error" : "Warning")}: {message}");
+    }
+
+    private static async Task<SessionManager> CreateSessionManagerAsync(ParsedArgs parsed, string cwd, string? sessionDir)
+    {
+        if (parsed.NoSession || parsed.Help || parsed.ListModels is not null)
+            return SessionManager.InMemory(cwd, parsed.SessionId);
+        if (parsed.Fork is not null)
+        {
+            if (parsed.SessionId is not null && SessionManager.FindById(cwd, parsed.SessionId, sessionDir) is not null)
+                throw new InvalidOperationException($"Session already exists with id '{parsed.SessionId}'");
+            var path = await ResolveSessionPathAsync(parsed.Fork, cwd, sessionDir);
+            if (path is null) throw new InvalidOperationException($"No session found matching '{parsed.Fork}'");
+            return SessionManager.ForkFrom(path.Value.Path, cwd, sessionDir, parsed.SessionId);
+        }
+        if (parsed.Session is not null)
+        {
+            var resolved = await ResolveSessionPathAsync(parsed.Session, cwd, sessionDir);
+            if (resolved is null) throw new InvalidOperationException($"No session found matching '{parsed.Session}'");
+            if (resolved.Value.Global && !Console.IsInputRedirected)
+            {
+                Console.WriteLine($"Session found in different project: {resolved.Value.Cwd}");
+                Console.Write("Fork this session into current directory? [y/N] ");
+                var answer = Console.ReadLine();
+                if (answer is not null && (answer.Trim().Equals("y", StringComparison.OrdinalIgnoreCase) || answer.Trim().Equals("yes", StringComparison.OrdinalIgnoreCase)))
+                    return SessionManager.ForkFrom(resolved.Value.Path, cwd, sessionDir);
+                Console.WriteLine("Aborted.");
+                Environment.Exit(0);
+            }
+            if (resolved.Value.Global) throw new InvalidOperationException($"Session found in different project: {resolved.Value.Cwd}");
+            return SessionManager.Open(resolved.Value.Path, sessionDir);
+        }
+        if (parsed.Continue)
+            return SessionManager.ContinueRecent(cwd, sessionDir);
+        if (parsed.SessionId is not null)
+        {
+            var existing = SessionManager.FindById(cwd, parsed.SessionId, sessionDir);
+            if (existing is not null) return SessionManager.Open(existing, sessionDir);
+            Console.Error.WriteLine($"Warning: No project session found with id '{parsed.SessionId}'; creating a new session with that id.");
+        }
+        return SessionManager.Create(cwd, sessionDir, parsed.SessionId);
+    }
+
+    private static async Task<(string Path, string Cwd, bool Global)?> ResolveSessionPathAsync(string arg, string cwd, string? sessionDir)
+    {
+        if (arg.Contains('/') || arg.Contains('\\') || arg.EndsWith(".jsonl", StringComparison.Ordinal))
+            return (PiPaths.ResolvePath(arg, cwd), cwd, false);
+        var exact = SessionManager.FindById(cwd, arg, sessionDir);
+        if (exact is not null) return (exact, cwd, false);
+        var locals = SessionManager.List(cwd, sessionDir);
+        var localMatch = locals.FirstOrDefault(s => s.Id.StartsWith(arg, StringComparison.Ordinal));
+        if (localMatch is not null) return (localMatch.Path, cwd, false);
+        var all = SessionManager.ListAll(sessionDir);
+        var global = all.FirstOrDefault(s => s.Id == arg) ?? all.FirstOrDefault(s => s.Id.StartsWith(arg, StringComparison.Ordinal));
+        if (global is not null) return (global.Path, global.Cwd, true);
+        return null;
+    }
+
+    private static List<string> ResolveCliPaths(string cwd, List<string>? paths) =>
+        paths is null ? new() : paths.Select(p => PiPaths.IsLocalPath(p) ? PiPaths.ResolvePath(p, cwd) : p).ToList();
+
+    private static List<string> SelectToolNames(ParsedArgs parsed, SettingsManager settings)
+    {
+        var builtin = new List<string> { "read", "bash", "edit", "write", "grep", "find", "ls" };
+        if (OperatingSystem.IsWindows()) builtin.Add("powershell");
+        List<string> names;
+        if (parsed.NoTools) names = new();
+        else if (parsed.NoBuiltinTools) names = settings.GetDefaultTools().Where(t => !builtin.Contains(t)).ToList();
+        else names = settings.GetDefaultTools();
+        if (parsed.Tools is { Count: > 0 } cliTools)
+        {
+            var allModifiers = cliTools.All(t => t.StartsWith('+') || t.StartsWith('-'));
+            if (allModifiers)
+            {
+                names = SettingsManager.ApplyToolModifiers(names, cliTools);
+            }
+            else
+            {
+                var allKnown = builtin.ToList();
+                names = allKnown.Where(name => cliTools.Any(p => GlobMatch(name, p))).ToList();
+            }
+        }
+        if (parsed.ExcludeTools is { Count: > 0 } excludes)
+            names = names.Where(name => !excludes.Any(p => GlobMatch(name, p))).ToList();
+        return names.Distinct().ToList();
+    }
+
+    private static List<ITool> BuildTools(List<string> names)
+    {
+        var map = new Dictionary<string, Func<ITool>>(StringComparer.Ordinal)
+        {
+            ["read"] = () => new ReadTool(),
+            ["bash"] = () => new BashTool(),
+            ["edit"] = () => new EditTool(),
+            ["write"] = () => new WriteTool(),
+            ["grep"] = () => new GrepTool(),
+            ["find"] = () => new FindTool(),
+            ["ls"] = () => new LsTool(),
+        };
+        if (OperatingSystem.IsWindows()) map["powershell"] = () => new PowerShellTool();
+        return names.Where(map.ContainsKey).Select(n => map[n]()).ToList();
+    }
+
+    private static bool GlobMatch(string text, string pattern)
+    {
+        var regex = "^" + System.Text.RegularExpressions.Regex.Escape(pattern).Replace("\\*", ".*").Replace("\\?", ".") + "$";
+        return System.Text.RegularExpressions.Regex.IsMatch(text, regex);
+    }
+
+    private static void ListModels(ModelRuntime runtime, string? search)
+    {
+        var models = runtime.GetAvailable().ToList();
+        if (models.Count == 0)
+        {
+            Console.Out.WriteLine("No models available. Run '/login' to authenticate, or configure a provider in models.json.");
+            return;
+        }
+        if (!string.IsNullOrEmpty(search))
+        {
+            var q = search.ToLowerInvariant();
+            models = models.Where(m => (m.Provider + " " + m.Id + " " + m.Name).ToLowerInvariant().Contains(q)).ToList();
+            if (models.Count == 0)
+            {
+                Console.Out.WriteLine($"No models matching \"{search}\"");
+                return;
+            }
+        }
+        models = models.OrderBy(m => m.Provider, StringComparer.Ordinal).ThenBy(m => m.Id, StringComparer.Ordinal).ToList();
+        static string FormatTokens(int count)
+        {
+            if (count >= 1_000_000) { var m = count / 1_000_000.0; return m % 1 == 0 ? $"{m:0}M" : $"{m:0.0}M"; }
+            if (count >= 1_000) { var k = count / 1_000.0; return k % 1 == 0 ? $"{k:0}K" : $"{k:0.0}K"; }
+            return count.ToString();
+        }
+        var rows = models.Select(m => new
+        {
+            Provider = m.Provider,
+            Model = m.Id,
+            Context = FormatTokens(m.ContextWindow),
+            MaxOut = FormatTokens(m.MaxTokens),
+            Thinking = m.Reasoning ? "yes" : "no",
+            Images = m.Input.Contains("image") ? "yes" : "no",
+        }).ToList();
+        var headers = new { Provider = "provider", Model = "model", Context = "context", MaxOut = "max-out", Thinking = "thinking", Images = "images" };
+        var wProvider = Math.Max(headers.Provider.Length, rows.Max(r => r.Provider.Length));
+        var wModel = Math.Max(headers.Model.Length, rows.Max(r => r.Model.Length));
+        var wContext = Math.Max(headers.Context.Length, rows.Max(r => r.Context.Length));
+        var wMaxOut = Math.Max(headers.MaxOut.Length, rows.Max(r => r.MaxOut.Length));
+        var wThinking = Math.Max(headers.Thinking.Length, rows.Max(r => r.Thinking.Length));
+        var wImages = Math.Max(headers.Images.Length, rows.Max(r => r.Images.Length));
+        Console.Out.WriteLine($"{headers.Provider.PadRight(wProvider)}  {headers.Model.PadRight(wModel)}  {headers.Context.PadRight(wContext)}  {headers.MaxOut.PadRight(wMaxOut)}  {headers.Thinking.PadRight(wThinking)}  {headers.Images.PadRight(wImages)}");
+        foreach (var r in rows)
+            Console.Out.WriteLine($"{r.Provider.PadRight(wProvider)}  {r.Model.PadRight(wModel)}  {r.Context.PadRight(wContext)}  {r.MaxOut.PadRight(wMaxOut)}  {r.Thinking.PadRight(wThinking)}  {r.Images.PadRight(wImages)}");
+    }
+
+    private static async Task<(string Text, List<JsonObject> Images, string? Error, int ExitCode)> ProcessFileArgumentsAsync(List<string> fileArgs, string cwd)
+    {
+        var text = new StringBuilder();
+        var images = new List<JsonObject>();
+        foreach (var arg in fileArgs)
+        {
+            var candidates = PathCandidatesForCli.ReadCandidates(arg, cwd);
+            var abs = candidates.FirstOrDefault(c => File.Exists(c)) ?? candidates[0];
+            if (!File.Exists(abs))
+                return ("", images, $"File not found: {abs}", 1);
+            if (new FileInfo(abs).Length == 0) continue;
+            var mime = DetectImageMime(abs);
+            if (mime is not null)
+            {
+                var bytes = await File.ReadAllBytesAsync(abs);
+                images.Add(new JsonObject { ["type"] = "image", ["mimeType"] = mime, ["data"] = Convert.ToBase64String(bytes) });
+                text.Append($"<file name=\"{abs}\"></file>\n");
+            }
+            else
+            {
+                try
+                {
+                    var content = ModelConfig.StripBom(await File.ReadAllTextAsync(abs));
+                    text.Append($"<file name=\"{abs}\">\n{content}\n</file>\n");
+                }
+                catch (Exception ex)
+                {
+                    return ("", images, $"Could not read file {abs}: {ex.Message}", 1);
+                }
+            }
+        }
+        return (text.ToString(), images, null, 0);
+    }
+
+    private static string? DetectImageMime(string path) => Path.GetExtension(path).ToLowerInvariant() switch
+    {
+        ".jpg" or ".jpeg" => "image/jpeg",
+        ".png" => "image/png",
+        ".gif" => "image/gif",
+        ".webp" => "image/webp",
+        ".bmp" => "image/bmp",
+        _ => null,
+    };
+
+    private static async Task<int> RunPrintModeAsync(AgentSession session, bool jsonMode, string? initialMessage, List<JsonObject>? initialImages, List<string> messages)
+    {
+        var writeLock = new object();
+        void WriteLineRaw(string line)
+        {
+            lock (writeLock)
+            {
+                Console.Out.Write(line);
+                Console.Out.Write('\n');
+                Console.Out.Flush();
+            }
+        }
+        Action<JsonObject>? listener = null;
+        if (jsonMode)
+        {
+            var header = session.SessionManager.Header;
+            WriteLineRaw(PiJson.Stringify(header));
+            listener = ev => WriteLineRaw(PiJson.Stringify(JsonEvent.ToJson(ev)));
+            session.Subscribe(listener);
+        }
+        var exitCode = 0;
+        try
+        {
+            if (initialMessage is not null)
+                await session.PromptAsync(initialMessage, initialImages);
+            foreach (var message in messages)
+                await session.PromptAsync(message);
+            if (!jsonMode)
+            {
+                var last = session.LastAssistantMessage;
+                if (last is not null)
+                {
+                    var stop = PiJson.Str(last, "stopReason");
+                    if (stop is "error" or "aborted")
+                    {
+                        Console.Error.WriteLine(PiJson.Str(last, "errorMessage") ?? $"Request {stop}");
+                        exitCode = 1;
+                    }
+                    else
+                    {
+                        if (last["content"] is JsonArray content)
+                            foreach (var block in content.OfType<JsonObject>())
+                                if (PiJson.Str(block, "type") == "text")
+                                    WriteLineRaw(PiJson.Str(block, "text") ?? "");
+                        if (stop == "length")
+                        {
+                            Console.Error.WriteLine("Response was truncated: the model reached its output token limit.");
+                            exitCode = 1;
+                        }
+                    }
+                }
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.Error.WriteLine(ex.Message);
+            exitCode = 1;
+        }
+        finally
+        {
+            if (listener is not null) { /* subscription cleaned with session disposal */ }
+        }
+        return exitCode;
+    }
+}
+
+/// <summary>CLI-side path candidate resolution mirroring core readCandidates.</summary>
+public static class PathCandidatesForCli
+{
+    public static List<string> ReadCandidates(string filePath, string cwd)
+    {
+        var results = new List<string>();
+        var seen = new HashSet<string>();
+        var spaces = new System.Text.RegularExpressions.Regex(@"[\u00A0\u2000-\u200A\u202F\u205F\u3000]");
+        var variants = new List<string>();
+        void AddVariants(string p)
+        {
+            var decomposed = p.Normalize(NormalizationForm.FormD);
+            variants.Add(p);
+            variants.Add(System.Text.RegularExpressions.Regex.Replace(p, @" (AM|PM)\.", "\u202F$1.", System.Text.RegularExpressions.RegexOptions.IgnoreCase));
+            variants.Add(decomposed);
+            variants.Add(p.Replace('\'', '\u2019'));
+            variants.Add(decomposed.Replace('\'', '\u2019'));
+        }
+        AddVariants(filePath);
+        AddVariants(spaces.Replace(filePath, " "));
+        foreach (var v in variants)
+        {
+            var abs = PiPaths.ResolvePath(v, cwd);
+            if (seen.Add(abs)) results.Add(abs);
+        }
+        return results;
+    }
+}

@@ -1,0 +1,55 @@
+{
+  "category": "errors",
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "claude-test",
+    "--no-session",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL_ROOT}",
+        "api": "anthropic-messages",
+        "apiKey": "sk-ant-test",
+        "models": [
+          {
+            "id": "claude-test",
+            "name": "Claude Test",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 200000,
+            "maxTokens": 8192,
+            "cost": {
+              "input": 3.0,
+              "output": 15.0,
+              "cacheRead": 0.3,
+              "cacheWrite": 3.75
+            }
+          }
+        ]
+      }
+    }
+  },
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false}}"
+  },
+  "responses": [
+    {
+      "status": 400,
+      "json": {
+        "type": "error",
+        "error": {
+          "type": "invalid_request_error",
+          "message": "bad request"
+        }
+      }
+    }
+  ]
+}

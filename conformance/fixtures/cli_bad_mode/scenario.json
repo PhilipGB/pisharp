@@ -1,0 +1,9 @@
+{
+  "category": "cli_config",
+  "args": [
+    "--mode",
+    "bogus",
+    "Hello"
+  ],
+  "responses": []
+}

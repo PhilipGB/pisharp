@@ -1,0 +1,8 @@
+{
+  "category": "cli_config",
+  "args": [
+    "-z",
+    "Hello"
+  ],
+  "responses": []
+}

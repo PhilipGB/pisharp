@@ -1,0 +1,46 @@
+#!/usr/bin/env bash
+# Verification entry point. Default: implemented features + regressions.
+# --final additionally enforces every DONE criterion (matrix, specs, no TODO/FIXME/stubs,
+# architecture test, cold-read audit record, zero conformance diffs).
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+cd "$ROOT"
+FINAL=0
+for arg in "$@"; do
+  case "$arg" in
+    --final) FINAL=1 ;;
+    *) echo "unknown argument: $arg" >&2; exit 2 ;;
+  esac
+done
+
+fail() { echo "VERIFY FAILED: $*" >&2; exit 1; }
+
+[ -f reference/pi/package.json ] || fail "reference/pi missing"
+[ -d .oracle/pi/packages/coding-agent/dist ] || {
+  echo "oracle not built; running scripts/oracle-build.sh"
+  ./scripts/oracle-build.sh >/dev/null
+}
+
+echo "[verify] build (.NET, warnings as errors)"
+dotnet build PiSharp.slnx -v q --nologo -warnaserror >/dev/null
+
+echo "[verify] unit + architecture + conformance tests"
+dotnet test PiSharp.slnx --no-build --nologo -v q
+
+echo "[verify] python conformance fixtures (oracle-generated expectations)"
+python3 conformance/run.py
+
+echo "[verify] fixture discovery (no missing/skipped tests)"
+python3 -m unittest discover -s conformance/tests -p 'test_discovery.py' -v
+
+if [ "$FINAL" = "1" ]; then
+  echo "[verify] final: no TODO/FIXME/stub markers in production/tests/spec"
+  if grep -RInE 'TODO|FIXME|NotImplementedException|not implemented in this slice|is not implemented yet' src tests spec conformance 2>/dev/null; then
+    fail "TODO/FIXME/stub markers found"
+  fi
+  echo "[verify] final: matrix statuses"
+  python3 scripts/check-matrix-final.py
+  echo "[verify] final: cold-read audit record"
+  python3 scripts/check-audit.py
+fi
+if [ "$FINAL" = "1" ]; then echo "[verify] PASS (final)"; else echo "[verify] PASS"; fi

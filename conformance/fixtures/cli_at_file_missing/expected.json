@@ -1,0 +1,8 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {},
+  "stderr": "Error: File not found: <PROJ>/missing.txt\n",
+  "stdout_text": ""
+}

@@ -1,0 +1,1009 @@
+using System.Text.Json.Nodes;
+using PiSharp.Core.Config;
+using PiSharp.Core.Json;
+using PiSharp.Core.Messages;
+using PiSharp.Core.Models;
+using PiSharp.Core.Paths;
+using PiSharp.Core.Providers;
+using PiSharp.Core.Tools;
+
+namespace PiSharp.Core.Session;
+
+public sealed class AgentSessionOptions
+{
+    public required string Cwd { get; init; }
+    public required string AgentDir { get; init; }
+    public required ModelRuntime ModelRuntime { get; init; }
+    public required SessionManager SessionManager { get; init; }
+    public required ResourceLoader ResourceLoader { get; init; }
+    public ModelInfo? Model { get; set; }
+    public string ThinkingLevel { get; set; } = "medium";
+    public List<ITool> Tools { get; set; } = new();
+    public JsonObject Settings { get; set; } = new();
+    public bool AutoCompactionEnabled { get; set; } = true;
+    public bool AutoRetryEnabled { get; set; } = true;
+    public int RetryMaxRetries { get; set; } = 3;
+    public int RetryBaseDelayMs { get; set; } = 2000;
+    public string SteeringMode { get; set; } = "one-at-a-time";
+    public string FollowUpMode { get; set; } = "one-at-a-time";
+}
+
+public sealed class AgentSession
+{
+    public string Cwd { get; }
+    public string AgentDir { get; }
+    public ModelRuntime ModelRuntime { get; }
+    public SessionManager SessionManager { get; }
+    public ResourceLoader ResourceLoader { get; }
+    public ModelInfo? Model { get; set; }
+    public string ThinkingLevel { get; set; }
+    public List<ITool> Tools { get; }
+    public Dictionary<string, ITool> ToolsByName => Tools.ToDictionary(t => t.Name);
+    public JsonObject Settings { get; }
+    public bool AutoCompactionEnabled { get; set; }
+    public bool AutoRetryEnabled { get; set; }
+    public int RetryMaxRetries { get; set; }
+    public int RetryBaseDelayMs { get; set; }
+    public string SteeringMode { get; set; }
+    public string FollowUpMode { get; set; }
+    public bool IsStreaming { get; private set; }
+    public bool IsCompacting { get; private set; }
+    public string? RetryInProgress { get; private set; }
+
+    private readonly List<Action<JsonObject>> _listeners = new();
+    private readonly Queue<(string Text, List<JsonObject>? Images)> _steering = new();
+    private readonly Queue<(string Text, List<JsonObject>? Images)> _followUp = new();
+    private CancellationTokenSource? _runCts;
+    private List<JsonObject> _runMessages = new();
+    private readonly List<JsonObject> _transcript = new();
+    private bool _transcriptInitialized;
+    private int _retryAttempt;
+    private bool _aborted;
+    private string? _lastAssistantText;
+    private JsonObject? _lastAssistantMessage;
+    private string? _lastAssistantEntryId;
+
+    public AgentSession(AgentSessionOptions options)
+    {
+        Cwd = PiPaths.ResolvePath(options.Cwd);
+        AgentDir = PiPaths.ResolvePath(options.AgentDir);
+        ModelRuntime = options.ModelRuntime;
+        SessionManager = options.SessionManager;
+        ResourceLoader = options.ResourceLoader;
+        Model = options.Model;
+        ThinkingLevel = options.ThinkingLevel;
+        Tools = options.Tools;
+        Settings = options.Settings;
+        AutoCompactionEnabled = options.AutoCompactionEnabled;
+        AutoRetryEnabled = options.AutoRetryEnabled;
+        RetryMaxRetries = options.RetryMaxRetries;
+        RetryBaseDelayMs = options.RetryBaseDelayMs;
+        SteeringMode = options.SteeringMode;
+        FollowUpMode = options.FollowUpMode;
+        if (SessionManager.BuildSessionContext().Messages.Count > 0)
+        {
+            _transcript = SessionManager.BuildSessionContext().Messages;
+            _transcriptInitialized = true;
+        }
+        var context = SessionManager.BuildSessionContext();
+        var hasExisting = context.Messages.Count > 0;
+        var hasThinkingEntry = SessionManager.Entries.Any(e => PiJson.Str(e, "type") == "thinking_level_change");
+        if (context.Model is { } m)
+        {
+            var restored = ModelRuntime.GetModel(m.Item1, m.Item2);
+            if (restored is not null) Model = restored;
+        }
+        if (hasThinkingEntry || SessionManager.Entries.Any(e => PiJson.Str(e, "type") == "model_change"))
+            ThinkingLevel = context.ThinkingLevel;
+        if (hasExisting)
+        {
+            if (!hasThinkingEntry) SessionManager.AppendThinkingLevelChange(ThinkingLevel);
+        }
+        else
+        {
+            if (Model is not null) SessionManager.AppendModelChange(Model.Provider, Model.Id);
+            SessionManager.AppendThinkingLevelChange(ThinkingLevel);
+        }
+    }
+
+    public IReadOnlyList<JsonObject> Messages => _transcript;
+    public string SystemPrompt
+    {
+        get
+        {
+            var state = BuildSystemPromptState();
+            var msg = new JsonObject
+            {
+                ["role"] = "system",
+                ["content"] = state["content"]?.DeepClone(),
+                ["sections"] = state["sections"]?.DeepClone(),
+            };
+            return SystemPromptBuilder.GetSystemMessageText(msg);
+        }
+    }
+    public string? SessionName => SessionManager.GetSessionName();
+    public string[] GetActiveToolNames() => Tools.Select(t => t.Name).ToArray();
+    public string? LastAssistantText => _lastAssistantText;
+    public JsonObject? LastAssistantMessage => _lastAssistantMessage;
+    public int PendingMessageCount => _steering.Count + _followUp.Count;
+    public IReadOnlyList<string> GetSteeringMessages() => _steering.Select(s => s.Text).ToList();
+    public IReadOnlyList<string> GetFollowUpMessages() => _followUp.Select(s => s.Text).ToList();
+
+    public Func<JsonObject, Task<JsonObject?>>? BeforeToolCallHook { get; set; }
+    public Func<JsonObject, Task<JsonObject?>>? AfterToolCallHook { get; set; }
+    public Func<JsonObject, Task<JsonObject?>>? InputHook { get; set; }
+    public Func<JsonObject, Task>? ExtensionEventHook { get; set; }
+
+    public Action Subscribe(Action<JsonObject> listener)
+    {
+        _listeners.Add(listener);
+        return () => _listeners.Remove(listener);
+    }
+
+    private readonly object _emitLock = new();
+    private void Emit(JsonObject ev)
+    {
+        lock (_emitLock)
+        {
+            foreach (var l in _listeners.ToList()) l(ev);
+        }
+    }
+
+    private JsonObject BuildSystemPromptState()
+    {
+        var opts = new SystemPromptOptions
+        {
+            CustomPrompt = ResourceLoader.SystemPrompt,
+            SelectedTools = Tools.Select(t => t.Name).ToList(),
+            ToolSnippets = Tools.Where(t => t.PromptSnippet is not null).ToDictionary(t => t.Name, t => t.PromptSnippet!),
+            ToolGuidelines = Tools.ToDictionary(t => t.Name, t => t.PromptGuidelines.ToList()),
+            AppendSystemPrompt = string.Join("\n\n", ResourceLoader.AppendSystemPrompt),
+            Cwd = Cwd,
+            ContextFiles = ResourceLoader.ContextFiles,
+            Skills = ResourceLoader.Skills,
+            Model = Model is null ? null : new PromptModel(Model.Id, Model.Name, Model.Provider),
+        };
+        var state = SystemPromptBuilder.BuildState(opts);
+        return new JsonObject
+        {
+            ["content"] = state.Content,
+            ["sections"] = state.Sections?.DeepClone(),
+        };
+    }
+
+    private (JsonObject? SystemMessage, List<JsonObject> Messages) PrepareInitialPrompt(string text, List<JsonObject>? images, List<JsonObject> prompts)
+    {
+        var pending = new List<JsonObject>();
+        var current = _transcriptInitialized ? _transcript : SessionManager.BuildSessionContext().Messages;
+        if (!_transcriptInitialized)
+        {
+            _transcript.Clear();
+            _transcript.AddRange(current);
+            _transcriptInitialized = true;
+        }
+        var desired = BuildSystemPromptState();
+        var desiredContent = PiJson.Str(desired, "content") ?? "";
+        var desiredSections = desired["sections"] as JsonObject;
+        var hasSystem = current.Any(m => PiJson.Str(m, "role") == "system");
+        var prevSystem = Transcript.GetCurrentSystemMessage(current);
+        var prevContent = SystemPromptBuilder.ContentText(prevSystem["content"]);
+        var prevSections = new JsonObject();
+        foreach (var msg in current)
+        {
+            if (PiJson.Str(msg, "role") != "system" || msg["sections"] is not JsonObject sec) continue;
+            foreach (var (k, v) in sec)
+            {
+                if (v is null) prevSections.Remove(k);
+                else prevSections[k] = v?.DeepClone();
+            }
+        }
+        var prevTools = Transcript.GetCurrentTools(current);
+        var desiredTools = Tools.Select(t => t.Declaration).ToList();
+        var toolsAdded = new List<JsonObject>();
+        var toolsRemoved = new List<JsonObject>();
+        foreach (var t in desiredTools)
+        {
+            var name = PiJson.Str(t, "name")!;
+            var old = prevTools.FirstOrDefault(p => PiJson.Str(p, "name") == name);
+            if (old is null) toolsAdded.Add(t);
+            else if (PiJson.Stringify(old) != PiJson.Stringify(t))
+            {
+                toolsRemoved.Add(new JsonObject { ["name"] = name });
+                toolsAdded.Add(t);
+            }
+        }
+        foreach (var t in prevTools)
+        {
+            var name = PiJson.Str(t, "name")!;
+            if (!desiredTools.Any(d => PiJson.Str(d, "name") == name)) toolsRemoved.Add(new JsonObject { ["name"] = name });
+        }
+        JsonObject? systemMessage = null;
+        if (!hasSystem)
+        {
+            systemMessage = new JsonObject
+            {
+                ["role"] = "system",
+                ["content"] = desiredContent,
+                ["timestamp"] = PiJson.NowMs(),
+            };
+            if (desiredSections is not null && desiredSections.Count > 0) systemMessage["sections"] = desiredSections.DeepClone();
+            if (toolsAdded.Count > 0)
+            {
+                var arr = new JsonArray();
+                foreach (var t in toolsAdded) arr.Add(t.DeepClone());
+                systemMessage["toolsAdded"] = arr;
+            }
+        }
+        else
+        {
+            JsonObject? patch = null;
+            var contentChanged = desiredContent != prevContent;
+            if (desiredSections is not null)
+            {
+                var diff = SystemPromptBuilder.DiffSections(prevSections, desiredSections);
+                if (diff is not null) patch = diff;
+            }
+            if (contentChanged || (patch is not null && patch.Count > 0) || toolsAdded.Count > 0 || toolsRemoved.Count > 0)
+            {
+                systemMessage = new JsonObject
+                {
+                    ["role"] = "system",
+                    ["content"] = contentChanged ? desiredContent : "",
+                    ["timestamp"] = PiJson.NowMs(),
+                };
+                if (patch is not null && patch.Count > 0) systemMessage["sections"] = patch;
+                if (toolsAdded.Count > 0) systemMessage["toolsAdded"] = new JsonArray(toolsAdded.Select(t => (JsonNode?)t.DeepClone()).ToArray());
+                if (toolsRemoved.Count > 0) systemMessage["toolsRemoved"] = new JsonArray(toolsRemoved.Select(t => (JsonNode?)t.DeepClone()).ToArray());
+            }
+        }
+        if (systemMessage is not null) pending.Add(systemMessage);
+        pending.AddRange(prompts);
+        return (systemMessage, pending);
+    }
+
+    public async Task PromptAsync(string text, List<JsonObject>? images = null, bool expandTemplates = true, Action<string>? onPreflight = null, string? streamingBehavior = null)
+    {
+        var expanded = text;
+        if (expandTemplates)
+        {
+            expanded = ExpandSkillCommand(expanded);
+            expanded = ResourceLoader.ExpandPromptTemplate(expanded, ResourceLoader.PromptTemplates);
+        }
+        if (IsStreaming)
+        {
+            if (string.IsNullOrEmpty(streamingBehavior))
+                throw new InvalidOperationException("Agent is already processing. Specify streamingBehavior ('steer' or 'followUp') to queue the message.");
+            if (streamingBehavior == "followUp")
+            {
+                _followUp.Enqueue((expanded, images));
+                EmitQueueUpdate();
+            }
+            else
+            {
+                _steering.Enqueue((expanded, images));
+                EmitQueueUpdate();
+            }
+            onPreflight?.Invoke("queued");
+            await Task.CompletedTask;
+            return;
+        }
+        var userMessage = Transcript.CreateUserMessage(expanded, images);
+        // Validate model/auth before starting run, matching Pi's prompt preflight.
+        if (Model is null) throw new InvalidOperationException("No model selected. Run '/login' or pass --model.");
+        var auth = ModelRuntime.GetAuth(Model);
+        if (auth is null) throw new InvalidOperationException($"No API key found for provider \"{Model.Provider}\". Set the environment variable or run '/login {Model.Provider}'.");
+        onPreflight?.Invoke("started");
+        await StartRunAsync(userMessage);
+    }
+
+    private async Task StartRunAsync(JsonObject userMessage)
+    {
+        IsStreaming = true;
+        _aborted = false;
+        _retryAttempt = 0;
+        _runCts = new CancellationTokenSource();
+        var runMessages = new List<JsonObject>();
+        _runMessages = runMessages;
+        var agentEndEmitted = false;
+        try
+        {
+            var newPrompts = new List<JsonObject> { userMessage };
+            var (_, toEmit) = PrepareInitialPrompt("", null, newPrompts);
+            var currentContext = _transcript;
+            Emit(new JsonObject { ["type"] = "agent_start" });
+            Emit(new JsonObject { ["type"] = "turn_start" });
+            foreach (var msg in toEmit)
+            {
+                Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
+                Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
+                PersistMessage(msg);
+                currentContext.Add((JsonObject)msg.DeepClone());
+                runMessages.Add(msg);
+            }
+            var model = Model!;
+            var thinking = ThinkingLevel;
+            while (true)
+            {
+                var (assistantFinal, toolResults, terminated) = await RunTurnAsync(currentContext, runMessages, model, thinking, _runCts.Token);
+                if (assistantFinal is null)
+                {
+                    Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+                    agentEndEmitted = true;
+                    break;
+                }
+                var stopReason = PiJson.Str(assistantFinal, "stopReason");
+                if (stopReason is "error" or "aborted")
+                {
+                    var retryable = stopReason == "error" && AutoRetryEnabled && !_aborted && _retryAttempt < RetryMaxRetries &&
+                        IsRetryableError(PiJson.Str(assistantFinal, "errorMessage") ?? "");
+                    Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = retryable });
+                    agentEndEmitted = true;
+                    if (retryable)
+                    {
+                        _retryAttempt++;
+                        var delay = RetryBaseDelayMs * (int)Math.Pow(2, _retryAttempt - 1);
+                        Emit(new JsonObject
+                        {
+                            ["type"] = "auto_retry_start",
+                            ["attempt"] = _retryAttempt,
+                            ["maxAttempts"] = RetryMaxRetries,
+                            ["delayMs"] = delay,
+                            ["errorMessage"] = PiJson.Str(assistantFinal, "errorMessage") ?? "Unknown error",
+                        });
+                        OmitRecoveryAttempt(assistantFinal);
+                        try { await Task.Delay(delay, _runCts.Token); }
+                        catch (OperationCanceledException)
+                        {
+                            Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = false, ["attempt"] = _retryAttempt, ["finalError"] = "Retry cancelled" });
+                            _retryAttempt = 0;
+                            break;
+                        }
+                        // Rebuild canonical context (omitted failed attempt is not replayed).
+                        _transcript.Clear();
+                        _transcript.AddRange(SessionManager.BuildSessionContext().Messages);
+                        currentContext = _transcript;
+                        runMessages = new List<JsonObject>();
+                        _runMessages = runMessages;
+                        agentEndEmitted = false;
+                        Emit(new JsonObject { ["type"] = "agent_start" });
+                        Emit(new JsonObject { ["type"] = "turn_start" });
+                        continue;
+                    }
+                    if (stopReason == "error" && _retryAttempt > 0)
+                    {
+                        Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = false, ["attempt"] = _retryAttempt, ["finalError"] = PiJson.Str(assistantFinal, "errorMessage") ?? "" });
+                        _retryAttempt = 0;
+                    }
+                    break;
+                }
+                var hasMoreToolCalls = toolResults.Count > 0 && !terminated;
+                if (hasMoreToolCalls)
+                {
+                    Emit(new JsonObject { ["type"] = "turn_start" });
+                    var drain = DrainQueue(_steering, SteeringMode);
+                    if (drain.Count > 0)
+                    {
+                        foreach (var item in drain)
+                        {
+                            var msg = Transcript.CreateUserMessage(item.Text, item.Images);
+                            Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
+                            Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
+                            PersistMessage(msg);
+                            currentContext.Add(msg);
+                            runMessages.Add(msg);
+                        }
+                        EmitQueueUpdate();
+                    }
+                    continue;
+                }
+                var steer = DrainQueue(_steering, SteeringMode);
+                if (steer.Count > 0)
+                {
+                    Emit(new JsonObject { ["type"] = "turn_start" });
+                    foreach (var item in steer)
+                    {
+                        var msg = Transcript.CreateUserMessage(item.Text, item.Images);
+                        Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
+                        Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
+                        PersistMessage(msg);
+                        currentContext.Add(msg);
+                        runMessages.Add(msg);
+                    }
+                    EmitQueueUpdate();
+                    continue;
+                }
+                var follow = DrainQueue(_followUp, FollowUpMode);
+                if (follow.Count > 0)
+                {
+                    Emit(new JsonObject { ["type"] = "turn_start" });
+                    foreach (var item in follow)
+                    {
+                        var msg = Transcript.CreateUserMessage(item.Text, item.Images);
+                        Emit(new JsonObject { ["type"] = "message_start", ["message"] = msg.DeepClone() });
+                        Emit(new JsonObject { ["type"] = "message_end", ["message"] = msg.DeepClone() });
+                        PersistMessage(msg);
+                        currentContext.Add(msg);
+                        runMessages.Add(msg);
+                    }
+                    EmitQueueUpdate();
+                    continue;
+                }
+                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+                agentEndEmitted = true;
+                break;
+            }
+            if (!agentEndEmitted)
+                Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+        }
+        catch (Exception ex)
+        {
+            var errorMessage = ex is OperationCanceledException && _aborted ? "Request was aborted" : ex.Message;
+            var assistant = Transcript.CreateAssistantMessage(Model!, _aborted ? "aborted" : "error");
+            assistant["errorMessage"] = errorMessage;
+            assistant["thinkingLevel"] = ThinkingLevel;
+            Emit(new JsonObject { ["type"] = "message_start", ["message"] = assistant.DeepClone() });
+            Emit(new JsonObject { ["type"] = "message_end", ["message"] = assistant.DeepClone() });
+            Emit(new JsonObject { ["type"] = "turn_end", ["message"] = assistant.DeepClone(), ["toolResults"] = new JsonArray() });
+            Emit(new JsonObject { ["type"] = "agent_end", ["messages"] = new JsonArray(runMessages.Select(m => (JsonNode?)m.DeepClone()).ToArray()), ["willRetry"] = false });
+            Emit(new JsonObject { ["type"] = "agent_settled", ["aborted"] = _aborted });
+        }
+        finally
+        {
+            IsStreaming = false;
+            _runCts?.Dispose();
+            _runCts = null;
+        }
+    }
+
+    private void OmitRecoveryAttempt(JsonObject assistantMessage)
+    {
+        var targetId = _lastAssistantEntryId;
+        if (string.IsNullOrEmpty(targetId)) return;
+        var editId = SessionManager.AppendContextEdit(targetId!, null);
+        var entry = SessionManager.GetEntry(editId);
+        if (entry is not null)
+            Emit(new JsonObject { ["type"] = "entry_appended", ["entry"] = entry.DeepClone() });
+    }
+
+    private async Task<(JsonObject? Final, List<JsonObject> ToolResults, bool Terminated)> RunTurnAsync(List<JsonObject> context, List<JsonObject> runMessages, ModelInfo model, string thinkingLevel, CancellationToken ct)
+    {
+        var auth = ModelRuntime.GetAuth(model) ?? throw new InvalidOperationException($"No API key found for provider \"{model.Provider}\".");
+        var requestOptions = new LlmRequestOptions
+        {
+            ApiKey = auth.ApiKey,
+            Headers = ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env),
+            Env = auth.Env,
+            SessionId = SessionManager.SessionId,
+            Reasoning = thinkingLevel,
+            ThinkingEnabled = thinkingLevel is not ("off" or ""),
+            CacheRetention = Environment.GetEnvironmentVariable("PI_CACHE_RETENTION"),
+        };
+        var client = LlmClients.ForApi(model.Api);
+        JsonObject final = Transcript.CreateAssistantMessage(model, "pending");
+        var sawStart = false;
+        try
+        {
+            await foreach (var ev in client.StreamAsync(model, context, requestOptions, ct))
+            {
+                if (ev.Type == "start")
+                {
+                    sawStart = true;
+                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = ev.Partial.DeepClone() });
+                }
+                else if (ev.Type is "text_start" or "text_delta" or "text_end" or "thinking_start" or "thinking_delta" or "thinking_end" or "toolcall_start" or "toolcall_delta" or "toolcall_end")
+                {
+                    var assistantEvent = (JsonObject)ev.EventData.DeepClone();
+                    assistantEvent["partial"] = ev.Partial.DeepClone();
+                    var updateEvent = new JsonObject
+                    {
+                        ["type"] = "message_update",
+                        ["message"] = ev.Partial.DeepClone(),
+                        ["assistantMessageEvent"] = assistantEvent,
+                    };
+                    Emit(updateEvent);
+                }
+                else if (ev.Type is "done" or "error")
+                {
+                    final = (JsonObject)ev.Final!.DeepClone();
+                    final["thinkingLevel"] = thinkingLevel;
+                    if (!sawStart) Emit(new JsonObject { ["type"] = "message_start", ["message"] = final.DeepClone() });
+                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = final.DeepClone() });
+                    var finalEntryId = PersistMessage(final);
+                    if (PiJson.Str(final, "role") == "assistant")
+                    {
+                        _lastAssistantEntryId = finalEntryId;
+                        _lastAssistantText = ExtractAssistantText(final);
+                        _lastAssistantMessage = (JsonObject)final.DeepClone();
+                        var finalStop = PiJson.Str(final, "stopReason");
+                        if (_retryAttempt > 0 && finalStop is not ("error" or "length"))
+                        {
+                            Emit(new JsonObject { ["type"] = "auto_retry_end", ["success"] = true, ["attempt"] = _retryAttempt });
+                            _retryAttempt = 0;
+                        }
+                    }
+                    context.Add((JsonObject)final.DeepClone());
+                    runMessages.Add(final);
+                }
+            }
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            final["stopReason"] = "aborted";
+            final["errorMessage"] = "Request was aborted";
+            final["thinkingLevel"] = thinkingLevel;
+            Emit(new JsonObject { ["type"] = "message_start", ["message"] = final.DeepClone() });
+            Emit(new JsonObject { ["type"] = "message_end", ["message"] = final.DeepClone() });
+            PersistMessage(final);
+            context.Add((JsonObject)final.DeepClone());
+            runMessages.Add(final);
+        }
+
+        var toolCalls = (final["content"] as JsonArray ?? new JsonArray()).OfType<JsonObject>()
+            .Where(b => PiJson.Str(b, "type") == "toolCall").ToList();
+        var toolResults = new List<JsonObject>();
+        var terminated = false;
+        if (toolCalls.Count > 0)
+        {
+            if (PiJson.Str(final, "stopReason") == "length")
+            {
+                foreach (var tc in toolCalls)
+                {
+                    var toolCallId = PiJson.Str(tc, "id") ?? "";
+                    var toolName = PiJson.Str(tc, "name") ?? "";
+                    var args = PiJson.Obj(tc, "arguments") ?? new JsonObject();
+                    Emit(new JsonObject { ["type"] = "tool_execution_start", ["toolCallId"] = toolCallId, ["toolName"] = toolName, ["args"] = args.DeepClone() });
+                    var errorResult = new JsonObject
+                    {
+                        ["content"] = Transcript.TextContent($"Tool call \"{toolName}\" was not executed: the response hit the output token limit, so its arguments may be truncated. Re-issue the tool call with complete arguments."),
+                        ["details"] = new JsonObject(),
+                    };
+                    Emit(new JsonObject { ["type"] = "tool_execution_end", ["toolCallId"] = toolCallId, ["toolName"] = toolName, ["result"] = errorResult.DeepClone(), ["isError"] = true });
+                    var trMsg = Transcript.CreateToolResultMessage(toolCallId, toolName, new Transcript.ToolResultContent((JsonArray)errorResult["content"]!.DeepClone(), new JsonObject(), null), true);
+                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = trMsg.DeepClone() });
+                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = trMsg.DeepClone() });
+                    PersistMessage(trMsg);
+                    context.Add((JsonObject)trMsg.DeepClone());
+                    runMessages.Add(trMsg);
+                    toolResults.Add(trMsg);
+                }
+            }
+            else
+            {
+                var slots = new List<FinalizedToolCall?>();
+                var prepared = new List<(int Index, ITool Tool, JsonObject Tc, JsonObject Args)>();
+                foreach (var tc in toolCalls)
+                {
+                    var toolCallId = PiJson.Str(tc, "id") ?? "";
+                    var toolName = PiJson.Str(tc, "name") ?? "";
+                    var args = PiJson.Obj(tc, "arguments") ?? new JsonObject();
+                    Emit(new JsonObject { ["type"] = "tool_execution_start", ["toolCallId"] = toolCallId, ["toolName"] = toolName, ["args"] = args.DeepClone() });
+                    if (ct.IsCancellationRequested)
+                    {
+                        var immediate = MakeImmediateError(toolCallId, toolName, "Operation aborted", false);
+                        EmitToolEnd(immediate);
+                        slots.Add(immediate);
+                        continue;
+                    }
+                    var tool = Tools.FirstOrDefault(t => t.Name == toolName);
+                    if (tool is null)
+                    {
+                        var immediate = MakeImmediateError(toolCallId, toolName, $"Tool {toolName} not found", false);
+                        EmitToolEnd(immediate);
+                        slots.Add(immediate);
+                        continue;
+                    }
+                    try
+                    {
+                        if (PiJson.Str(tc, "argumentsError") is { } argErr)
+                            throw new ToolException($"Invalid arguments for tool \"{toolName}\": {argErr}");
+                        var prepArgs = tool is EditTool ? EditTool.PrepareArguments(args) : args;
+                        var validated = ToolSchemaValidator.PrepareAndValidate(tool, prepArgs, out _);
+                        var terminate = false;
+                        if (BeforeToolCallHook is not null)
+                        {
+                            var before = await BeforeToolCallHook(new JsonObject
+                            {
+                                ["assistantMessage"] = assistantForHooks(final),
+                                ["toolCall"] = tc.DeepClone(),
+                                ["args"] = validated.DeepClone(),
+                                ["context"] = new JsonObject { ["messages"] = new JsonArray(context.Select(m => (JsonNode?)m.DeepClone()).ToArray()) },
+                            });
+                            if (PiJson.Bool(before, "block") == true)
+                            {
+                                terminate = PiJson.Bool(before, "terminate") == true;
+                                var blocked = MakeImmediateError(toolCallId, toolName, PiJson.Str(before, "reason") ?? "Tool execution was blocked", terminate);
+                                EmitToolEnd(blocked);
+                                slots.Add(blocked);
+                                continue;
+                            }
+                        }
+                        slots.Add(null);
+                        prepared.Add((slots.Count - 1, tool, tc, validated));
+                    }
+                    catch (ToolException ex)
+                    {
+                        var immediate = MakeImmediateError(toolCallId, toolName, ex.Message, false);
+                        EmitToolEnd(immediate);
+                        slots.Add(immediate);
+                    }
+                }
+                var tasks = prepared.Select(p => Task.Run(() => RunPreparedToolAsync(p.Index, p.Tool, p.Tc, p.Args, final, ct))).ToList();
+                var results = await Task.WhenAll(tasks);
+                foreach (var (index, finalized) in results)
+                {
+                    slots[index] = finalized;
+                    EmitToolEnd(finalized);
+                }
+                var finalizedList = slots.Where(x => x is not null).Select(x => x!).ToList();
+                terminated = finalizedList.Count > 0 && finalizedList.All(f => f.Terminate);
+                foreach (var f in finalizedList)
+                {
+                    var trMsg = new JsonObject
+                    {
+                        ["role"] = "toolResult",
+                        ["toolCallId"] = f.ToolCallId,
+                        ["toolName"] = f.ToolName,
+                        ["content"] = f.Content.DeepClone(),
+                        ["isError"] = f.IsError,
+                        ["timestamp"] = PiJson.NowMs(),
+                    };
+                    if (f.Details is not null) trMsg["details"] = f.Details.DeepClone();
+                    if (f.Usage is not null) trMsg["usage"] = f.Usage.DeepClone();
+                    if (f.DurationMs is not null) trMsg["durationMs"] = f.DurationMs.Value;
+                    Emit(new JsonObject { ["type"] = "message_start", ["message"] = trMsg.DeepClone() });
+                    Emit(new JsonObject { ["type"] = "message_end", ["message"] = trMsg.DeepClone() });
+                    PersistMessage(trMsg);
+                    context.Add((JsonObject)trMsg.DeepClone());
+                    runMessages.Add(trMsg);
+                    toolResults.Add(trMsg);
+                }
+            }
+        }
+        Emit(new JsonObject
+        {
+            ["type"] = "turn_end",
+            ["message"] = final.DeepClone(),
+            ["toolResults"] = new JsonArray(toolResults.Select(t => (JsonNode?)t.DeepClone()).ToArray()),
+        });
+        return (final, toolResults, terminated);
+    }
+
+    private sealed record FinalizedToolCall(string ToolCallId, string ToolName, JsonArray Content, JsonNode? Details, JsonObject? Usage, bool IsError, bool Terminate, int? DurationMs, JsonNode? StructuredContent, bool ExplicitIsError = false);
+
+    private static JsonObject assistantForHooks(JsonObject assistant) => (JsonObject)assistant.DeepClone();
+
+    private static FinalizedToolCall MakeImmediateError(string toolCallId, string toolName, string message, bool terminate) =>
+        new(toolCallId, toolName, Transcript.TextContent(message), new JsonObject(), null, true, terminate, null, null);
+
+    private void EmitToolEnd(FinalizedToolCall f)
+    {
+        var resultJson = new JsonObject { ["content"] = f.Content.DeepClone() };
+        if (f.Details is not null) resultJson["details"] = f.Details.DeepClone();
+        if (f.Usage is not null) resultJson["usage"] = f.Usage.DeepClone();
+        if (f.StructuredContent is not null) resultJson["structuredContent"] = f.StructuredContent.DeepClone();
+        if (f.Terminate) resultJson["terminate"] = true;
+        if (f.ExplicitIsError) resultJson["isError"] = true;
+        var ev = new JsonObject
+        {
+            ["type"] = "tool_execution_end",
+            ["toolCallId"] = f.ToolCallId,
+            ["toolName"] = f.ToolName,
+            ["result"] = resultJson,
+            ["isError"] = f.IsError,
+        };
+        if (f.DurationMs is not null) ev["durationMs"] = f.DurationMs.Value;
+        Emit(ev);
+    }
+
+    private async Task<(int Index, FinalizedToolCall Final)> RunPreparedToolAsync(int index, ITool tool, JsonObject tc, JsonObject args, JsonObject assistant, CancellationToken ct)
+    {
+        var toolCallId = PiJson.Str(tc, "id") ?? "";
+        var toolName = PiJson.Str(tc, "name") ?? "";
+        if (ct.IsCancellationRequested)
+            return (index, new FinalizedToolCall(toolCallId, toolName, Transcript.TextContent("Operation aborted"), new JsonObject(), null, true, false, null, null));
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        ToolResult result;
+        bool isError;
+        try
+        {
+            var ctx = new ToolContext { Cwd = Cwd, Session = SessionManager, Model = Model, ThinkingLevel = ThinkingLevel, CancellationToken = ct };
+            result = await tool.ExecuteAsync(toolCallId, args, ctx, async partial =>
+            {
+                Emit(new JsonObject
+                {
+                    ["type"] = "tool_execution_update",
+                    ["toolCallId"] = toolCallId,
+                    ["toolName"] = toolName,
+                    ["args"] = (PiJson.Obj(tc, "arguments") ?? new JsonObject()).DeepClone(),
+                    ["partialResult"] = partial.DeepClone(),
+                });
+                await Task.CompletedTask;
+            }, ct);
+            isError = result.IsError;
+            if (AfterToolCallHook is not null)
+            {
+                var after = await AfterToolCallHook(new JsonObject
+                {
+                    ["assistantMessage"] = assistant.DeepClone(),
+                    ["toolCall"] = tc.DeepClone(),
+                    ["args"] = args.DeepClone(),
+                    ["result"] = result.ToJson(false),
+                    ["isError"] = result.IsError,
+                    ["context"] = new JsonObject(),
+                });
+                if (after is not null)
+                {
+                    if (after["content"] is JsonArray ac) result = new ToolResult { Content = (JsonArray)ac.DeepClone(), Details = after["details"]?.DeepClone() ?? result.Details, IsError = PiJson.Bool(after, "isError") ?? result.IsError, StructuredContent = after["structuredContent"]?.DeepClone(), Usage = after["usage"] as JsonObject, Terminate = PiJson.Bool(after, "terminate") ?? result.Terminate };
+                    else if (PiJson.Bool(after, "isError") is { } ie) result = new ToolResult { Content = result.Content, Details = after["details"]?.DeepClone() ?? result.Details, IsError = ie, StructuredContent = after["structuredContent"]?.DeepClone() ?? result.StructuredContent, Usage = after["usage"] as JsonObject ?? result.Usage, Terminate = PiJson.Bool(after, "terminate") ?? result.Terminate };
+                    else if (PiJson.Bool(after, "terminate") is { } term) result = new ToolResult { Content = result.Content, Details = result.Details, IsError = result.IsError, StructuredContent = result.StructuredContent, Usage = result.Usage, Terminate = term };
+                    isError = result.IsError;
+                }
+            }
+        }
+        catch (ToolException ex)
+        {
+            result = new ToolResult { Content = Transcript.TextContent(ex.Message), IsError = true, Details = new JsonObject() };
+            isError = true;
+        }
+        catch (OperationCanceledException)
+        {
+            result = new ToolResult { Content = Transcript.TextContent("Operation aborted"), IsError = true, Details = new JsonObject() };
+            isError = true;
+        }
+        catch (Exception ex)
+        {
+            result = new ToolResult { Content = Transcript.TextContent(ex.Message), IsError = true, Details = new JsonObject() };
+            isError = true;
+        }
+        var durationMs = (int)Math.Round(started.Elapsed.TotalMilliseconds);
+        return (index, new FinalizedToolCall(toolCallId, toolName, result.Content, result.Details, result.Usage, isError, result.Terminate, durationMs, result.StructuredContent, result.ExplicitIsError));
+    }
+
+    private static string ExtractAssistantText(JsonObject msg)
+    {
+        if (msg["content"] is not JsonArray arr) return "";
+        return string.Join("", arr.OfType<JsonObject>().Where(b => PiJson.Str(b, "type") == "text").Select(b => PiJson.Str(b, "text") ?? ""));
+    }
+
+    private string? PersistMessage(JsonObject message)
+    {
+        var role = PiJson.Str(message, "role");
+        if (role is "system" or "user" or "assistant" or "toolResult" or "custom" or "bashExecution")
+            return SessionManager.AppendMessage(message);
+        return null;
+    }
+
+    private string ExpandSkillCommand(string text)
+    {
+        if (!text.StartsWith("/skill:", StringComparison.Ordinal)) return text;
+        var space = text.IndexOf(' ');
+        var name = space == -1 ? text[7..] : text[7..space];
+        var args = space == -1 ? "" : text[(space + 1)..].Trim();
+        var skill = ResourceLoader.Skills.FirstOrDefault(s => s.Name == name);
+        if (skill is null) return text;
+        try
+        {
+            var content = File.ReadAllText(skill.FilePath);
+            var body = ResourceLoader.StripFrontmatter(content).Trim();
+            var skillBlock = $"<skill name=\"{skill.Name}\" location=\"{skill.FilePath}\">\nReferences are relative to {skill.BaseDir}.\n\n{body}\n</skill>";
+            return args.Length > 0 ? $"{skillBlock}\n\n{args}" : skillBlock;
+        }
+        catch { return text; }
+    }
+
+    private List<(string Text, List<JsonObject>? Images)> DrainQueue(Queue<(string Text, List<JsonObject>? Images)> queue, string mode)
+    {
+        var result = new List<(string, List<JsonObject>?)>();
+        if (mode == "all")
+        {
+            while (queue.Count > 0) result.Add(queue.Dequeue());
+        }
+        else if (queue.Count > 0) result.Add(queue.Dequeue());
+        return result;
+    }
+
+    private void EmitQueueUpdate()
+    {
+        Emit(new JsonObject
+        {
+            ["type"] = "queue_update",
+            ["steering"] = new JsonArray(_steering.Select(s => (JsonNode?)JsonValue.Create(s.Text)).ToArray()),
+            ["followUp"] = new JsonArray(_followUp.Select(s => (JsonNode?)JsonValue.Create(s.Text)).ToArray()),
+        });
+    }
+
+    public async Task<string> SteerAsync(string text, List<JsonObject>? images = null)
+    {
+        var expanded = ResourceLoader.ExpandPromptTemplate(ExpandSkillCommand(text), ResourceLoader.PromptTemplates);
+        _steering.Enqueue((expanded, images));
+        EmitQueueUpdate();
+        if (text.StartsWith('/')) { }
+        await Task.CompletedTask;
+        return IsStreaming ? "queued" : "queued";
+    }
+
+    public async Task<string> FollowUpAsync(string text, List<JsonObject>? images = null)
+    {
+        var expanded = ResourceLoader.ExpandPromptTemplate(ExpandSkillCommand(text), ResourceLoader.PromptTemplates);
+        _followUp.Enqueue((expanded, images));
+        EmitQueueUpdate();
+        await Task.CompletedTask;
+        return "queued";
+    }
+
+    public (List<string> Steering, List<string> FollowUp) ClearQueue()
+    {
+        var s = _steering.Select(x => x.Text).ToList();
+        var f = _followUp.Select(x => x.Text).ToList();
+        _steering.Clear();
+        _followUp.Clear();
+        EmitQueueUpdate();
+        return (s, f);
+    }
+
+    public async Task AbortAsync()
+    {
+        _aborted = true;
+        _runCts?.Cancel();
+        while (IsStreaming) await Task.Delay(5);
+    }
+
+    public void SetModel(ModelInfo model)
+    {
+        Model = model;
+        ThinkingLevel = ThinkingLevels.Clamp(model, ThinkingLevel);
+        SessionManager.AppendModelChange(model.Provider, model.Id);
+    }
+
+    public void SetThinkingLevel(string level)
+    {
+        if (Model is not null) level = ThinkingLevels.Clamp(Model, level);
+        if (level == ThinkingLevel) return;
+        ThinkingLevel = level;
+        SessionManager.AppendThinkingLevelChange(level);
+        Emit(new JsonObject { ["type"] = "thinking_level_changed", ["level"] = level });
+    }
+
+    public string[] GetAvailableThinkingLevels() => Model is null ? ["off"] : ThinkingLevels.Available(Model).ToArray();
+
+    public string? CycleThinkingLevel()
+    {
+        if (Model is null || !Model.Reasoning) return null;
+        var levels = ThinkingLevels.Available(Model);
+        var idx = levels.IndexOf(ThinkingLevel);
+        var next = levels[(idx + 1) % levels.Count];
+        SetThinkingLevel(next);
+        return next;
+    }
+
+    public void SetSessionName(string? name)
+    {
+        SessionManager.AppendSessionInfo(name);
+        Emit(new JsonObject { ["type"] = "session_info_changed", ["name"] = name });
+    }
+
+    public async Task<bool> WaitForIdleAsync()
+    {
+        while (IsStreaming) await Task.Delay(5);
+        return true;
+    }
+
+    public (ModelInfo Model, string ThinkingLevel, bool IsScoped)? CycleModel()
+    {
+        var available = ModelRuntime.GetAvailable();
+        if (available.Count <= 1 || Model is null) return null;
+        var idx = -1;
+        for (var i = 0; i < available.Count; i++)
+            if (available[i].Provider == Model.Provider && available[i].Id == Model.Id) { idx = i; break; }
+        var next = available[(idx + 1) % available.Count];
+        SetModel(next);
+        return (next, ThinkingLevel, false);
+    }
+
+    public JsonObject GetSessionStats()
+    {
+        var entries = SessionManager.Entries;
+        var messages = SessionManager.BuildSessionContext().Messages;
+        var userMessages = 0; var assistantMessages = 0; var toolCalls = 0; var toolResults = 0;
+        long input = 0, output = 0, cacheRead = 0, cacheWrite = 0;
+        double cost = 0;
+        void AddUsage(JsonObject? usage)
+        {
+            if (usage is null) return;
+            input += PiJson.Long(usage, "input") ?? 0;
+            output += PiJson.Long(usage, "output") ?? 0;
+            cacheRead += PiJson.Long(usage, "cacheRead") ?? 0;
+            cacheWrite += PiJson.Long(usage, "cacheWrite") ?? 0;
+            if (usage["cost"] is JsonObject c) cost += PiJson.Double(c, "total") ?? 0;
+        }
+        foreach (var entry in entries)
+        {
+            var type = PiJson.Str(entry, "type");
+            if (type == "usage") AddUsage(PiJson.Obj(entry, "usage"));
+            if (type == "compaction" || type == "branch_summary") AddUsage(PiJson.Obj(entry, "usage"));
+            if (type != "message") continue;
+            var msg = PiJson.Obj(entry, "message");
+            if (msg is null) continue;
+            var role = PiJson.Str(msg, "role");
+            switch (role)
+            {
+                case "user": userMessages++; break;
+                case "assistant":
+                    assistantMessages++;
+                    AddUsage(PiJson.Obj(msg, "usage"));
+                    if (msg["content"] is JsonArray ac) toolCalls += ac.OfType<JsonObject>().Count(b => PiJson.Str(b, "type") == "toolCall");
+                    break;
+                case "toolResult":
+                    toolResults++;
+                    AddUsage(PiJson.Obj(msg, "usage"));
+                    break;
+            }
+        }
+        var result = new JsonObject
+        {
+            ["sessionFile"] = SessionManager.SessionFile,
+            ["sessionId"] = SessionManager.SessionId,
+            ["userMessages"] = userMessages,
+            ["assistantMessages"] = assistantMessages,
+            ["toolCalls"] = toolCalls,
+            ["toolResults"] = toolResults,
+            ["totalMessages"] = entries.Count(e => PiJson.Str(e, "type") == "message"),
+            ["tokens"] = new JsonObject
+            {
+                ["input"] = input, ["output"] = output, ["cacheRead"] = cacheRead, ["cacheWrite"] = cacheWrite,
+                ["total"] = input + output + cacheRead + cacheWrite,
+            },
+            ["cost"] = cost,
+        };
+        if (SessionManager.SessionFile is null) result.Remove("sessionFile");
+        if (Model is not null && Model.ContextWindow > 0 && messages.Count > 0)
+        {
+            var estimate = Transcript.EstimateContextTokens(Transcript.ConvertToLlm(messages));
+            result["contextUsage"] = new JsonObject
+            {
+                ["tokens"] = estimate,
+                ["contextWindow"] = Model.ContextWindow,
+                ["percent"] = estimate * 100.0 / Model.ContextWindow,
+            };
+        }
+        return result;
+    }
+
+    public string? GetLastAssistantTextFromBranch()
+    {
+        foreach (var entry in SessionManager.GetBranch().AsEnumerable().Reverse())
+        {
+            if (PiJson.Str(entry, "type") != "message") continue;
+            var msg = PiJson.Obj(entry, "message");
+            if (msg is null || PiJson.Str(msg, "role") != "assistant") continue;
+            var stop = PiJson.Str(msg, "stopReason");
+            if (stop is "error" or "aborted") continue;
+            var text = ExtractAssistantText(msg);
+            if (!string.IsNullOrEmpty(text)) return text;
+        }
+        return null;
+    }
+
+    public List<JsonObject> GetUserMessagesForForking()
+    {
+        var result = new List<JsonObject>();
+        foreach (var entry in SessionManager.GetBranch())
+        {
+            if (PiJson.Str(entry, "type") != "message") continue;
+            var msg = PiJson.Obj(entry, "message");
+            if (msg is null || PiJson.Str(msg, "role") != "user") continue;
+            var text = SystemPromptBuilder.ContentText(msg["content"]);
+            result.Add(new JsonObject { ["entryId"] = PiJson.Str(entry, "id"), ["text"] = text });
+        }
+        return result;
+    }
+
+    private static bool IsRetryableError(string message)
+    {
+        var lower = message.ToLowerInvariant();
+        if (lower.Contains("429") || lower.Contains("rate limit") || lower.Contains("overloaded") || lower.Contains("529") || lower.Contains("500") || lower.Contains("502") || lower.Contains("503") || lower.Contains("504")) return true;
+        if (lower.Contains("timeout") || lower.Contains("econnreset") || lower.Contains("etimedout") || lower.Contains("temporary")) return true;
+        return false;
+    }
+}
