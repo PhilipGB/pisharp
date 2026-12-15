@@ -321,15 +321,17 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/model-resolver.ts
     spec: spec/providers.md#model-resolution
-    tests: conformance/tests/test_models.py
-    status: Open
+    tests: conformance/fixtures/cli_model_resolution
+    evidence: ['conformance/fixtures/cli_model_resolution', 'conformance/fixtures/cli_model_defaults']
+    status: Verified
   - id: AI-003
     title: 'models.json loading, env/command resolution, provider and model definitions, modelOverrides, compat'
     package: coding-agent
     source: packages/coding-agent/src/core/model-config.ts, packages/coding-agent/src/core/resolve-config-value.ts, docs/models-configuration.md
     spec: spec/providers.md#models-json
-    tests: conformance/tests/test_models.py
-    status: Open
+    tests: conformance/fixtures/config_models_extended
+    evidence: ['conformance/fixtures/config_models_extended', 'conformance/fixtures/config_models_command_auth']
+    status: Verified
   - id: AI-004
     title: 'Credential precedence runtime --api-key, auth.json, models.json apiKey, environment, ambient cloud; !command resolution'
     package: coding-agent

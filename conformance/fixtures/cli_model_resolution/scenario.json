@@ -1,0 +1,179 @@
+{
+  "category": "cli_config",
+  "models_json": {
+    "providers": {
+      "p1": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk1",
+        "models": [
+          {
+            "id": "shared",
+            "name": "Shared",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 1024,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          },
+          {
+            "id": "alpha-one",
+            "name": "Alpha One",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 1024,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      },
+      "p2": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk2",
+        "models": [
+          {
+            "id": "shared",
+            "name": "Shared",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 1024,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "steps": [
+    {
+      "args": [
+        "--model",
+        "alpha-one:high",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "alpha-one",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "One"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 1,
+                "completion_tokens": 1,
+                "total_tokens": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--provider",
+        "p2",
+        "--model",
+        "shared",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": [
+        {
+          "type": "sse",
+          "chunks": [
+            {
+              "id": "c1",
+              "object": "chat.completion.chunk",
+              "created": 1,
+              "model": "shared",
+              "choices": [
+                {
+                  "index": 0,
+                  "delta": {
+                    "role": "assistant",
+                    "content": "Two"
+                  },
+                  "finish_reason": "stop"
+                }
+              ],
+              "usage": {
+                "prompt_tokens": 1,
+                "completion_tokens": 1,
+                "total_tokens": 2
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "args": [
+        "--model",
+        "shared",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--model",
+        "alpha",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": []
+    },
+    {
+      "args": [
+        "--provider",
+        "p1",
+        "--model",
+        "nope",
+        "--mode",
+        "json",
+        "Hi"
+      ],
+      "responses": []
+    }
+  ]
+}

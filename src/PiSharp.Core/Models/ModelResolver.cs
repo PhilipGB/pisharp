@@ -284,15 +284,17 @@ public static class ModelResolver
                 var modelId = cliThinking is not null ? target.ModelText : target.ModelId;
                 var fallbackThinking = cliThinking is not null ? null : target.ThinkingLevel;
                 var baseModel = target.ProviderModels[0];
+                var requestedThinking = cliThinking ?? fallbackThinking;
                 var fallback = new ModelInfo
                 {
                     Id = modelId, Name = modelId, Api = baseModel.Api, Provider = baseModel.Provider, BaseUrl = baseModel.BaseUrl,
-                    Reasoning = baseModel.Reasoning, ThinkingLevelMap = baseModel.ThinkingLevelMap, Input = baseModel.Input,
+                    Reasoning = baseModel.Reasoning || (!string.IsNullOrEmpty(requestedThinking) && requestedThinking != "off"),
+                    ThinkingLevelMap = baseModel.ThinkingLevelMap, Input = baseModel.Input,
                     InputLimits = baseModel.InputLimits, Cost = baseModel.Cost, PromptCache = baseModel.PromptCache,
                     ContextWindow = baseModel.ContextWindow, MaxTokens = baseModel.MaxTokens, SamplingParams = baseModel.SamplingParams,
                     SamplingParamsByThinkingLevel = baseModel.SamplingParamsByThinkingLevel, Headers = baseModel.Headers, Compat = baseModel.Compat,
                 };
-                return new CliModelResolution(fallback, cliThinking ?? fallbackThinking, null, null);
+                return new CliModelResolution(fallback, fallbackThinking, $"Model \"{modelId}\" not found for provider \"{target.Provider}\". Using custom model id.", null);
         }
         return new CliModelResolution(null, null, null, $"Model \"{cliModel}\" not found. Use --list-models to see available models.");
     }
