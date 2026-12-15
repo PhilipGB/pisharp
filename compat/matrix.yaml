@@ -473,8 +473,9 @@ rows:
     title: 'Provider error normalization, retryable classification, abort and timeout behaviour'
     package: ai
     source: packages/ai/src/utils/retry.ts, packages/ai/src/utils/error.ts, packages/ai/src/utils/provider-retry.ts
-    spec: spec/providers.md#errors
-    tests: conformance/tests/test_retries.py
+    spec: spec/retries.md
+    tests: conformance/tests/test_errors.py
+    evidence: ['conformance/fixtures/provider_timeout_openai', 'conformance/fixtures/provider_timeout_anthropic', 'conformance/fixtures/provider_retry_internal', 'conformance/fixtures/provider_retry_success', 'conformance/fixtures/provider_retry_nonretryable']
     status: Open
   - id: AI-020
     title: 'Prompt cache retention, cache control markers, cache warming eligibility and usage entries'

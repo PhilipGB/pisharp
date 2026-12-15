@@ -99,6 +99,10 @@ public sealed class RpcServer
             SteeringMode = old.SteeringMode,
             FollowUpMode = old.FollowUpMode,
             CacheWarmingMode = old.CacheWarmingMode,
+            HttpIdleTimeoutMs = old.HttpIdleTimeoutMs,
+            ProviderRetryTimeoutMs = old.ProviderRetryTimeoutMs,
+            ProviderRetryMaxRetries = old.ProviderRetryMaxRetries,
+            ProviderRetryMaxRetryDelayMs = old.ProviderRetryMaxRetryDelayMs,
         });
         return session;
     }

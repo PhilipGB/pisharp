@@ -25,6 +25,7 @@ public sealed class LlmRequestOptions
     public string? Transport { get; init; }
     public int? TimeoutMs { get; init; }
     public int? MaxRetries { get; init; }
+    public int? MaxRetryDelayMs { get; init; }
     public bool DisableContinuation { get; init; }
     public JsonObject? Metadata { get; init; }
 }

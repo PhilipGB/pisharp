@@ -408,6 +408,7 @@ public sealed class CacheWarmer : IDisposable
         Transport = o.Transport,
         TimeoutMs = o.TimeoutMs,
         MaxRetries = 0,
+        MaxRetryDelayMs = o.MaxRetryDelayMs,
         DisableContinuation = true,
         Metadata = o.Metadata,
     };

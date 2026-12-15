@@ -198,23 +198,40 @@ public sealed class OpenAiCompletionsClient : ILlmClient
             if (isAzure) parameters["model"] = AzureOpenAiConfig.ResolveDeployment(model, options);
             var url = effectiveBaseUrl.TrimEnd('/') + "/chat/completions";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
-            foreach (var (k, v) in requestHeaders)
-            {
-                if (k.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)) continue;
-                request.Headers.TryAddWithoutValidation(k, v);
-            }
             var json = PiJson.Stringify(parameters);
-            var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
-            content.Headers.TryAddWithoutValidation("Content-Type", "application/json");
-            request.Content = content;
-            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            if (options.TimeoutMs is { } timeoutMs && timeoutMs > 0) timeoutCts.CancelAfter(timeoutMs);
-            response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token);
-            if (!response.IsSuccessStatusCode)
+            response = await ProviderRetry.SendAsync(async attemptCt =>
             {
-                var body = await response.Content.ReadAsStringAsync(timeoutCts.Token);
-                errorStatus = (int)response.StatusCode;
+                var req = new HttpRequestMessage(HttpMethod.Post, url);
+                foreach (var (k, v) in requestHeaders)
+                {
+                    if (k.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)) continue;
+                    req.Headers.TryAddWithoutValidation(k, v);
+                }
+                var bodyContent = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
+                bodyContent.Headers.TryAddWithoutValidation("Content-Type", "application/json");
+                req.Content = bodyContent;
+                using var headersCts = CancellationTokenSource.CreateLinkedTokenSource(attemptCt);
+                if (options.TimeoutMs is { } timeoutMs && timeoutMs > 0) headersCts.CancelAfter(timeoutMs);
+                try
+                {
+                    var sent = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, headersCts.Token);
+                    req.Dispose();
+                    return sent;
+                }
+                catch (OperationCanceledException) when (!attemptCt.IsCancellationRequested)
+                {
+                    req.Dispose();
+                    throw new ProviderTimeoutException("Request timed out.: This operation was aborted (20)");
+                }
+                catch
+                {
+                    req.Dispose();
+                    throw;
+                }
+            }, async (resp, failCt) =>
+            {
+                var body = await resp.Content.ReadAsStringAsync(failCt);
+                errorStatus = (int)resp.StatusCode;
                 string? bodyText = null;
                 if (!string.IsNullOrWhiteSpace(body))
                 {
@@ -230,8 +247,8 @@ public sealed class OpenAiCompletionsClient : ILlmClient
                     catch { bodyText = body.Trim(); }
                 }
                 errorText = bodyText is null ? $"{errorStatus} status code (no body)" : $"{errorStatus}: {bodyText}";
-                throw new InvalidOperationException(errorText);
-            }
+                return new ProviderHttpFailure(errorText) { Status = errorStatus, Headers = ProviderRetry.HeaderDict(resp), Body = body };
+            }, options, ct);
             Write(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             // Streaming state
@@ -247,7 +264,7 @@ public sealed class OpenAiCompletionsClient : ILlmClient
 
             int ContentIndex(JsonObject block) => blocks.IndexOf(block);
 
-            var sse = SseReader.ReadAsync(response.Content, timeoutCts.Token);
+            var sse = SseReader.ReadAsync(response.Content, ct);
             await foreach (var dataPayload in sse)
             {
                 if (dataPayload == "[DONE]") break;

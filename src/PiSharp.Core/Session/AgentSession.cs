@@ -28,6 +28,10 @@ public sealed partial class AgentSessionOptions
     public string SteeringMode { get; set; } = "one-at-a-time";
     public string FollowUpMode { get; set; } = "one-at-a-time";
     public string CacheWarmingMode { get; set; } = "idle";
+    public int HttpIdleTimeoutMs { get; set; } = 300_000;
+    public int? ProviderRetryTimeoutMs { get; set; }
+    public int? ProviderRetryMaxRetries { get; set; }
+    public int ProviderRetryMaxRetryDelayMs { get; set; } = 60_000;
 }
 
 public sealed partial class AgentSession
@@ -49,6 +53,10 @@ public sealed partial class AgentSession
     public string SteeringMode { get; set; }
     public string FollowUpMode { get; set; }
     public string CacheWarmingMode { get; set; }
+    public int HttpIdleTimeoutMs { get; set; }
+    public int? ProviderRetryTimeoutMs { get; set; }
+    public int? ProviderRetryMaxRetries { get; set; }
+    public int ProviderRetryMaxRetryDelayMs { get; set; }
     public bool IsStreaming { get; private set; }
     public bool IsCompacting { get; private set; }
     public string? RetryInProgress { get; private set; }
@@ -90,6 +98,10 @@ public sealed partial class AgentSession
         SteeringMode = options.SteeringMode;
         FollowUpMode = options.FollowUpMode;
         CacheWarmingMode = options.CacheWarmingMode;
+        HttpIdleTimeoutMs = options.HttpIdleTimeoutMs;
+        ProviderRetryTimeoutMs = options.ProviderRetryTimeoutMs;
+        ProviderRetryMaxRetries = options.ProviderRetryMaxRetries;
+        ProviderRetryMaxRetryDelayMs = options.ProviderRetryMaxRetryDelayMs;
         _cacheWarmer = new CacheWarmer(
             () => CacheWarmingMode,
             () => SessionManager.GetBranch(),
@@ -537,6 +549,9 @@ public sealed partial class AgentSession
             Reasoning = thinkingLevel,
             ThinkingEnabled = thinkingLevel is not ("off" or ""),
             CacheRetention = Environment.GetEnvironmentVariable("PI_CACHE_RETENTION"),
+            TimeoutMs = ProviderRetryTimeoutMs ?? (HttpIdleTimeoutMs == 0 ? 2147483647 : HttpIdleTimeoutMs),
+            MaxRetries = ProviderRetryMaxRetries,
+            MaxRetryDelayMs = ProviderRetryMaxRetryDelayMs,
         };
         var client = LlmClients.ForApi(model.Api);
         var requestRefs = context.ToArray();

@@ -1,0 +1,55 @@
+{
+  "category": "providers",
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false, \"maxRetries\": 0, \"provider\": {\"maxRetries\": 2, \"maxRetryDelayMs\": 60000}}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "status": 429,
+      "headers": {
+        "retry-after-ms": "0"
+      },
+      "json": {
+        "error": {
+          "message": "Rate limited"
+        }
+      }
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c2",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Recovered"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

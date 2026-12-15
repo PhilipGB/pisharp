@@ -170,6 +170,26 @@ public sealed class SettingsManager
     public int GetCompactionKeepRecentTokens() => (int)(PiJson.Long(PiJson.Obj(Settings, "compaction"), "keepRecentTokens") ?? 20000);
     public string GetSteeringMode() => PiJson.Str(Settings, "steeringMode") ?? "one-at-a-time";
     public string GetFollowUpMode() => PiJson.Str(Settings, "followUpMode") ?? "one-at-a-time";
+    public int GetHttpIdleTimeoutMs()
+    {
+        var node = Settings["httpIdleTimeoutMs"];
+        if (node is null) return 300_000;
+        if (node is JsonValue v && v.TryGetValue<string>(out var str))
+        {
+            var trimmed = str.Trim();
+            if (trimmed.Equals("disabled", StringComparison.OrdinalIgnoreCase)) return 0;
+            if (trimmed.Length == 0) return 300_000;
+            if (double.TryParse(trimmed, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out var num) && double.IsFinite(num) && num >= 0)
+                return (int)Math.Floor(num);
+            throw new InvalidOperationException($"Invalid httpIdleTimeoutMs setting: {str}");
+        }
+        if (node is JsonValue nv && nv.TryGetValue<double>(out var d) && double.IsFinite(d) && d >= 0) return (int)Math.Floor(d);
+        throw new InvalidOperationException($"Invalid httpIdleTimeoutMs setting: {PiJson.Stringify(node)}");
+    }
+
+    public int? GetProviderRetryTimeoutMs() => PiJson.Double(PiJson.Obj(Settings, "retry") is { } r ? PiJson.Obj(r, "provider") : null, "timeoutMs") is { } t ? (int)t : null;
+    public int? GetProviderRetryMaxRetries() => PiJson.Long(PiJson.Obj(Settings, "retry") is { } r ? PiJson.Obj(r, "provider") : null, "maxRetries") is { } n ? (int)n : null;
+    public int GetProviderRetryMaxRetryDelayMs() => PiJson.Double(PiJson.Obj(Settings, "retry") is { } r ? PiJson.Obj(r, "provider") : null, "maxRetryDelayMs") is { } d ? (int)d : 60_000;
     public string GetCacheWarmingMode()
     {
         var mode = PiJson.Str(Global, "cacheWarming");

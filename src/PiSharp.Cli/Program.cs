@@ -345,6 +345,10 @@ public static class Program
             SteeringMode = settingsManager.GetSteeringMode(),
             FollowUpMode = settingsManager.GetFollowUpMode(),
             CacheWarmingMode = settingsManager.GetCacheWarmingMode(),
+            HttpIdleTimeoutMs = settingsManager.GetHttpIdleTimeoutMs(),
+            ProviderRetryTimeoutMs = settingsManager.GetProviderRetryTimeoutMs(),
+            ProviderRetryMaxRetries = settingsManager.GetProviderRetryMaxRetries(),
+            ProviderRetryMaxRetryDelayMs = settingsManager.GetProviderRetryMaxRetryDelayMs(),
         });
 
         // stdin and initial message

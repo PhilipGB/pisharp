@@ -30,8 +30,8 @@ digit/word boundaries. Summarization calls use the same retry budget/backoff: re
 emit `summarization_retry_scheduled {attempt,maxAttempts,delayMs,errorMessage}`, sleep, emit
 `summarization_retry_attempt_start {source:"compaction",reason}`, retry, and emit
 `summarization_retry_finished` once when the loop ends; abort during sleep returns an aborted
-response and also emits `summarization_retry_finished`. Fixture `compaction_retry`. Retry policy
-customization via `retry.provider` / AgentError taxonomy and extension error hooks remain pending.
+response and also emits `summarization_retry_finished`. Fixture `compaction_retry`. Retry policy customization via `retry.provider` is specified below; extension error hooks remain
+pending.
 
 ## Provider error formatting
 
@@ -51,3 +51,28 @@ customization via `retry.provider` / AgentError taxonomy and extension error hoo
   `errorMessage:"Request was aborted"`; timeouts/cancellation preserve partial output where
   available. Network connection error detail normalization across runtimes remains a future
   parity refinement.
+
+## Provider request timeout and retry (`AI-019`)
+
+Request options built for a session request carry:
+- `timeoutMs = retry.provider.timeoutMs ?? (httpIdleTimeoutMs == 0 ? 2147483647 :
+  httpIdleTimeoutMs)`, where `httpIdleTimeoutMs` accepts a non-negative number or `"disabled"` and
+  defaults to 300000 ms (invalid values throw `Invalid httpIdleTimeoutMs setting: <value>`).
+- `maxRetries = retry.provider.maxRetries` (undefined means no provider retries; the outer agent
+  retry loop is separate).
+- `maxRetryDelayMs = retry.provider.maxRetryDelayMs ?? 60000` (0 disables the cap).
+
+The timeout applies to waiting for HTTP response headers on each attempt; after headers arrive the
+stream body is governed by cancellation (not by the timeout). A headers timeout produces an error
+assistant message with `stopReason:"error"`: OpenAI Chat Completions and Responses use
+`Request timed out.: This operation was aborted (20)`; Anthropic uses `Request timed out.`.
+Fixtures `provider_timeout_openai`, `provider_timeout_anthropic`.
+
+Provider-level retries wrap each HTTP attempt in `retryProviderRequest`: a failure is retried when
+status is 408, 409, 429, or >=500 (or `x-should-retry: true` overrides; `x-should-retry: false`
+disables), while remaining attempts > 0. Backoff delay uses `retry-after-ms`, then `retry-after`
+(seconds or HTTP date), else exponential `min(0.5 * 2^retryIndex, 8) * 1000` with 0-25% jitter.
+A server-requested delay greater than `maxRetryDelayMs` fails immediately with
+`Server requested <ceil(delay/1000)>s retry delay (max: <ceil(max/1000)>s). <provider error>`.
+Retries are invisible to session events; only the final success or error is emitted. Fixture
+`provider_retry_internal` (429 with `retry-after-ms: 0` then success, outer retries disabled).

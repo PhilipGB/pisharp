@@ -265,23 +265,40 @@ public sealed class AnthropicMessagesClient : ILlmClient
 
             var url = model.BaseUrl.TrimEnd('/') + "/v1/messages?beta=true";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            using var request = new HttpRequestMessage(HttpMethod.Post, url);
-            foreach (var (k, v) in headers)
-            {
-                if (k.Equals("content-type", StringComparison.OrdinalIgnoreCase)) continue;
-                request.Headers.TryAddWithoutValidation(k, v);
-            }
             var json = PiJson.Stringify(parameters);
-            var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
-            content.Headers.TryAddWithoutValidation("Content-Type", "application/json");
-            request.Content = content;
-            using var timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(ct);
-            if (options.TimeoutMs is { } timeoutMs && timeoutMs > 0) timeoutCts.CancelAfter(timeoutMs);
-            response = await client.SendAsync(request, HttpCompletionOption.ResponseHeadersRead, timeoutCts.Token);
-            if (!response.IsSuccessStatusCode)
+            response = await ProviderRetry.SendAsync(async attemptCt =>
             {
-                var body = await response.Content.ReadAsStringAsync(timeoutCts.Token);
-                errorStatus = (int)response.StatusCode;
+                var req = new HttpRequestMessage(HttpMethod.Post, url);
+                foreach (var (k, v) in headers)
+                {
+                    if (k.Equals("content-type", StringComparison.OrdinalIgnoreCase)) continue;
+                    req.Headers.TryAddWithoutValidation(k, v);
+                }
+                var bodyContent = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
+                bodyContent.Headers.TryAddWithoutValidation("Content-Type", "application/json");
+                req.Content = bodyContent;
+                using var headersCts = CancellationTokenSource.CreateLinkedTokenSource(attemptCt);
+                if (options.TimeoutMs is { } timeoutMs && timeoutMs > 0) headersCts.CancelAfter(timeoutMs);
+                try
+                {
+                    var sent = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, headersCts.Token);
+                    req.Dispose();
+                    return sent;
+                }
+                catch (OperationCanceledException) when (!attemptCt.IsCancellationRequested)
+                {
+                    req.Dispose();
+                    throw new ProviderTimeoutException("Request timed out.");
+                }
+                catch
+                {
+                    req.Dispose();
+                    throw;
+                }
+            }, async (resp, failCt) =>
+            {
+                var body = await resp.Content.ReadAsStringAsync(failCt);
+                errorStatus = (int)resp.StatusCode;
                 string bodyText;
                 if (string.IsNullOrWhiteSpace(body)) bodyText = $"{errorStatus} status code (no body)";
                 else
@@ -290,14 +307,14 @@ public sealed class AnthropicMessagesClient : ILlmClient
                     catch { bodyText = $"{errorStatus} {body.Trim()}"; }
                 }
                 errorText = bodyText;
-                throw new InvalidOperationException(errorText);
-            }
+                return new ProviderHttpFailure(bodyText) { Status = errorStatus, Headers = ProviderRetry.HeaderDict(resp), Body = body };
+            }, options, ct);
             Write(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             var blocks = (JsonArray)output["content"]!;
             var openBlocks = new Dictionary<int, (int ContentIndex, JsonObject Block, StringBuilder? Args)>();
             var stopReasonSet = false;
-            await foreach (var data in SseReader.ReadAsync(response.Content, timeoutCts.Token))
+            await foreach (var data in SseReader.ReadAsync(response.Content, ct))
             {
                 JsonObject? ev;
                 try { ev = PiJson.Parse(data) as JsonObject; } catch { continue; }

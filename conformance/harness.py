@@ -100,7 +100,12 @@ class StubServer:
                 self._record(body)
                 resp = self._next_response() or {"status": 500, "json": {"error": {"message": "no scripted response"}}}
                 if resp.get("type") == "sse":
+                    hd = resp.get("headers_delay", 0)
+                    if hd:
+                        time.sleep(hd)
                     self.send_response(resp.get("status", 200))
+                    for hk, hv in (resp.get("headers") or {}).items():
+                        self.send_header(hk, str(hv))
                     self.send_header("Content-Type", "text/event-stream")
                     self.send_header("Cache-Control", "no-cache")
                     self.send_header("Connection", "close")
@@ -123,10 +128,15 @@ class StubServer:
                         pass
                     self.close_connection = True
                 else:
+                    hd = resp.get("headers_delay", 0)
+                    if hd:
+                        time.sleep(hd)
                     status = resp.get("status", 200)
                     payload = resp.get("json", {})
                     raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
                     self.send_response(status)
+                    for hk, hv in (resp.get("headers") or {}).items():
+                        self.send_header(hk, str(hv))
                     self.send_header("Content-Type", resp.get("content_type", "application/json"))
                     self.send_header("Content-Length", str(len(raw)))
                     self.send_header("Connection", "close")

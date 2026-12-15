@@ -326,9 +326,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 ? $"{effectiveBaseUrl.TrimEnd('/')}/responses?api-version={Uri.EscapeDataString(azureApiVersion!)}"
                 : model.BaseUrl.TrimEnd('/') + "/responses";
             using var client = new HttpClient { Timeout = Timeout.InfiniteTimeSpan };
-            var maxRetries = options.MaxRetries ?? 0;
             var json = PiJson.Stringify(parameters);
-            response = await SendWithRetriesAsync(client, () =>
+            response = await ProviderRetry.SendAsync(async attemptCt =>
             {
                 var req = new HttpRequestMessage(HttpMethod.Post, url);
                 foreach (var (k, v) in headers)
@@ -336,15 +335,31 @@ public sealed class OpenAiResponsesClient : ILlmClient
                     if (k.Equals("Content-Type", StringComparison.OrdinalIgnoreCase)) continue;
                     req.Headers.TryAddWithoutValidation(k, v);
                 }
-                var content = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
-                content.Headers.TryAddWithoutValidation("Content-Type", "application/json");
-                req.Content = content;
-                return req;
-            }, maxRetries, ct);
-            if (!response.IsSuccessStatusCode)
+                var bodyContent = new ByteArrayContent(new UTF8Encoding(false).GetBytes(json));
+                bodyContent.Headers.TryAddWithoutValidation("Content-Type", "application/json");
+                req.Content = bodyContent;
+                using var headersCts = CancellationTokenSource.CreateLinkedTokenSource(attemptCt);
+                if (options.TimeoutMs is { } timeoutMs && timeoutMs > 0) headersCts.CancelAfter(timeoutMs);
+                try
+                {
+                    var sent = await client.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, headersCts.Token);
+                    req.Dispose();
+                    return sent;
+                }
+                catch (OperationCanceledException) when (!attemptCt.IsCancellationRequested)
+                {
+                    req.Dispose();
+                    throw new ProviderTimeoutException("Request timed out.: This operation was aborted (20)");
+                }
+                catch
+                {
+                    req.Dispose();
+                    throw;
+                }
+            }, async (resp, failCt) =>
             {
-                var body = await response.Content.ReadAsStringAsync(ct);
-                errorStatus = (int)response.StatusCode;
+                var body = await resp.Content.ReadAsStringAsync(failCt);
+                errorStatus = (int)resp.StatusCode;
                 string? bodyText = null;
                 if (!string.IsNullOrWhiteSpace(body))
                 {
@@ -359,8 +374,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                     if (bodyText is not null && bodyText.Length > 4000) bodyText = bodyText[..4000] + "... [truncated]";
                 }
                 errorText = bodyText is null ? $"{errorStatus} status code (no body)" : $"{errorStatus}: {bodyText}";
-                throw new InvalidOperationException(errorText);
-            }
+                return new ProviderHttpFailure(errorText) { Status = errorStatus, Headers = ProviderRetry.HeaderDict(resp), Body = body };
+            }, options, ct);
             events.Add(new ProviderEvent { Type = "start", EventData = new JsonObject { ["type"] = "start" }, Partial = (JsonObject)output.DeepClone() });
 
             var slots = new Dictionary<int, ResponseSlot>();

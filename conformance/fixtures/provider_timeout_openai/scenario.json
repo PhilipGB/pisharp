@@ -1,0 +1,46 @@
+{
+  "category": "providers",
+  "agent_files": {
+    "settings.json": "{\"retry\": {\"enabled\": false, \"provider\": {\"timeoutMs\": 100, \"maxRetries\": 0, \"maxRetryDelayMs\": 60000}}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "delay": 0.5,
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Late"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ],
+      "headers_delay": 0.5
+    }
+  ]
+}
