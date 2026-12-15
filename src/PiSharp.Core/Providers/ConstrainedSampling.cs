@@ -231,7 +231,9 @@ public static class ConstrainedSampling
         var config = PiJson.Obj(tool, "constrainedSampling");
         if (config is null || PiJson.Str(config, "type") != "grammar") return null;
         if (!supportsOpenAiGrammarTools) return null;
-        var variants = PiJson.Obj(config, "variants");
+        if (!config.TryGetPropertyValue("variants", out var variantsNode) || variantsNode is null)
+            throw new InvalidOperationException("Cannot read properties of undefined (reading 'openai_lark')");
+        var variants = variantsNode as JsonObject;
         var lark = PiJson.Str(variants, "openai_lark");
         var regex = PiJson.Str(variants, "openai_regex");
         var hasLark = !string.IsNullOrWhiteSpace(lark);

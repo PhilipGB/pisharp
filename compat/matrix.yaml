@@ -521,8 +521,8 @@ rows:
     source: packages/ai/src/api/constrained-sampling.ts, packages/ai/src/utils/tool-schema.ts
     spec: spec/providers.md#tools
     tests: conformance/tests/test_provider_tools.py
-    evidence: ['conformance/fixtures/openai_strict_tools', 'conformance/fixtures/anthropic_strict_tools', 'conformance/fixtures/openai_responses_strict_tools', 'conformance/fixtures/google_strict_tools', 'conformance/fixtures/mistral_strict_tools']
-    status: Open
+    evidence: ['conformance/fixtures/constrained_sampling_contracts', 'conformance/fixtures/openai_strict_tools', 'conformance/fixtures/anthropic_strict_tools', 'conformance/fixtures/openai_responses_strict_tools', 'conformance/fixtures/google_strict_tools', 'conformance/fixtures/mistral_strict_tools']
+    status: Verified
   - id: AI-026
     title: 'Faux test provider behaviour used by conformance/agent tests'
     package: ai

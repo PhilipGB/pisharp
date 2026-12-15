@@ -181,6 +181,53 @@ public sealed class OpenAiResponsesClient : ILlmClient
         return null;
     }
 
+    internal static JsonArray ConvertTools(
+        List<JsonObject> tools,
+        bool supportsStrictMode = true,
+        bool supportsOpenAIGrammarTools = false,
+        bool? defaultStrict = null,
+        bool toolSearchResult = false)
+    {
+        var strictDefault = defaultStrict ?? false;
+        var result = new JsonArray();
+        foreach (var tool in tools)
+        {
+            var grammar = ConstrainedSampling.ResolveGrammar(tool, supportsOpenAIGrammarTools);
+            if (grammar is not null)
+            {
+                var custom = new JsonObject
+                {
+                    ["type"] = "custom",
+                    ["name"] = PiJson.Str(tool, "name"),
+                    ["description"] = PiJson.Str(tool, "description"),
+                    ["format"] = new JsonObject
+                    {
+                        ["type"] = "grammar",
+                        ["syntax"] = grammar.Format,
+                        ["definition"] = grammar.Definition,
+                    },
+                };
+                if (toolSearchResult) custom["defer_loading"] = true;
+                result.Add(custom);
+                continue;
+            }
+            var constrainedStrict = ConstrainedSampling.ResolveJsonSchemaStrict(tool, supportsStrictMode);
+            var strict = constrainedStrict ?? strictDefault;
+            var parametersNode = ConstrainedSampling.GetJsonSchemaParameters(tool, strict);
+            var functionTool = new JsonObject
+            {
+                ["type"] = "function",
+                ["name"] = PiJson.Str(tool, "name"),
+                ["description"] = PiJson.Str(tool, "description"),
+                ["parameters"] = parametersNode,
+            };
+            if (toolSearchResult) functionTool["defer_loading"] = true;
+            if (supportsStrictMode) functionTool["strict"] = strict;
+            result.Add(functionTool);
+        }
+        return result;
+    }
+
     private async Task StreamToEventsAsync(ModelInfo model, List<JsonObject> agentMessages, LlmRequestOptions options, CancellationToken ct, List<ProviderEvent> events)
     {
         var started = System.Diagnostics.Stopwatch.StartNew();
@@ -222,8 +269,9 @@ public sealed class OpenAiResponsesClient : ILlmClient
             headers["Content-Type"] = "application/json";
             headers["Accept"] = "application/json";
 
-            var input = ConvertInput(model, collapsed, options, compat);
             var requestTools = Transcript.GetCurrentTools(collapsed);
+            var grammarInputProperties = ConstrainedSampling.GrammarInputProperties(requestTools, compat.SupportsOpenAIGrammarTools);
+            var input = ConvertInput(model, collapsed, options, compat, grammarInputProperties);
             var maxTokens = options.MaxTokens ?? model.MaxTokens;
             maxTokens = Math.Max(1, maxTokens);
             var parameters = new JsonObject
@@ -260,42 +308,7 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 parameters["max_output_tokens"] = Math.Max(16, maxTokens);
             if (options.Temperature is not null && !compat.OmitUnsupportedFields) parameters["temperature"] = options.Temperature.Value;
             if (requestTools.Count > 0)
-            {
-                var tools = new JsonArray();
-                foreach (var tool in requestTools)
-                {
-                    var grammar = ConstrainedSampling.ResolveGrammar(tool, compat.SupportsOpenAIGrammarTools);
-                    if (grammar is not null)
-                    {
-                        tools.Add(new JsonObject
-                        {
-                            ["type"] = "custom",
-                            ["name"] = PiJson.Str(tool, "name"),
-                            ["description"] = PiJson.Str(tool, "description"),
-                            ["format"] = new JsonObject
-                            {
-                                ["type"] = "grammar",
-                                ["syntax"] = grammar.Format,
-                                ["definition"] = grammar.Definition,
-                            },
-                        });
-                        continue;
-                    }
-                    var constrainedStrict = ConstrainedSampling.ResolveJsonSchemaStrict(tool, compat.SupportsStrictMode);
-                    var strict = constrainedStrict ?? false;
-                    var parametersNode = ConstrainedSampling.GetJsonSchemaParameters(tool, strict);
-                    var t = new JsonObject
-                    {
-                        ["type"] = "function",
-                        ["name"] = PiJson.Str(tool, "name"),
-                        ["description"] = PiJson.Str(tool, "description"),
-                        ["parameters"] = parametersNode,
-                    };
-                    if (compat.SupportsStrictMode) t["strict"] = strict;
-                    tools.Add(t);
-                }
-                parameters["tools"] = tools;
-            }
+                parameters["tools"] = ConvertTools(requestTools, compat.SupportsStrictMode, compat.SupportsOpenAIGrammarTools);
             if (!string.IsNullOrEmpty(options.ToolChoice)) parameters["tool_choice"] = options.ToolChoice;
             var reasoningEffort = options.Reasoning == "off" ? null : options.Reasoning;
             if (model.Reasoning && reasoningEffort is not null)
@@ -430,18 +443,27 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 }
                 if (itemType == "custom_tool_call")
                 {
-                    var inputProp = "input";
+                    var name = PiJson.Str(item, "name") ?? "";
+                    var inputProp = grammarInputProperties.TryGetValue(name, out var gp) ? gp : "input";
                     var initial = PiJson.Str(item, "input") ?? "";
                     var block = new JsonObject
                     {
                         ["type"] = "toolCall",
                         ["id"] = $"{PiJson.Str(item, "call_id") ?? ""}|{PiJson.Str(item, "id") ?? ""}",
-                        ["name"] = PiJson.Str(item, "name") ?? "",
+                        ["name"] = name,
                         ["arguments"] = new JsonObject { [inputProp] = initial },
                     };
                     if (item["namespace"] is not null) block["namespace"] = item["namespace"]!.DeepClone();
                     blocks.Add(block);
-                    var slot = new ResponseSlot("toolCall", outputIndex, blocks.Count - 1, block) { IsCustom = true, CustomProperty = inputProp, CustomInput = initial, CustomUnsent = initial.Length > 0 ? $"{{\"{inputProp}\":\"{JsonEscape(initial)}\"}}" : "" };
+                    var customBuffer = new GrammarToolInputJsonBuffer();
+                    var unsent = ConstrainedSampling.AppendGrammarInputDelta(customBuffer, inputProp, initial) ?? "";
+                    var slot = new ResponseSlot("toolCall", outputIndex, blocks.Count - 1, block)
+                    {
+                        IsCustom = true,
+                        CustomProperty = inputProp,
+                        CustomBuffer = customBuffer,
+                        CustomUnsent = unsent,
+                    };
                     slots[outputIndex] = slot;
                     pendingToolCalls.Add(block);
                     Push("toolcall_start", new JsonObject { ["type"] = "toolcall_start", ["contentIndex"] = slot.ContentIndex });
@@ -526,15 +548,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                     if (slots.TryGetValue(idx, out var slot) && slot.Kind == "toolCall" && slot.IsCustom)
                     {
                         var delta = PiJson.Str(ev, "delta") ?? "";
-                        var prop = slot.CustomProperty ?? "input";
-                        var hadStarted = slot.CustomStarted;
-                        var piece = hadStarted ? JsonEscape(delta) : $"{{\"{prop}\":\"{JsonEscape(delta)}";
-                        if (!hadStarted) slot.CustomStarted = true;
-                        slot.CustomInput += delta;
-                        slot.Block!["arguments"] = new JsonObject { [prop] = slot.CustomInput };
-                        var send = slot.CustomUnsent + piece;
-                        slot.CustomUnsent = "";
-                        Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = send });
+                        var send = AppendCustomInput(slot.Block!, slot, delta);
+                        if (send is not null) Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = send });
                     }
                 }
                 else if (type == "response.custom_tool_call_input.done")
@@ -542,19 +557,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                     var idx = (int)(PiJson.Long(ev, "output_index") ?? 0);
                     if (slots.TryGetValue(idx, out var slot) && slot.Kind == "toolCall" && slot.IsCustom)
                     {
-                        var finalInput = PiJson.Str(ev, "input");
-                        var prop = slot.CustomProperty ?? "input";
-                        string? piece = null;
-                        if (!slot.CustomClosed)
-                        {
-                            var rest = finalInput is not null && finalInput.StartsWith(slot.CustomInput, StringComparison.Ordinal) ? finalInput[slot.CustomInput.Length..] : "";
-                            if (finalInput is not null) slot.CustomInput = finalInput;
-                            slot.CustomClosed = true;
-                            piece = $"{(!slot.CustomStarted ? $"{{\"{prop}\":\"" : "")}{JsonEscape(rest)}\"}}";
-                            slot.Block!["arguments"] = new JsonObject { [prop] = slot.CustomInput };
-                        }
-                        if (slot.CustomUnsent.Length > 0) { piece = slot.CustomUnsent + piece; slot.CustomUnsent = ""; }
-                        if (!string.IsNullOrEmpty(piece)) Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = piece });
+                        var send = CloseCustomInput(slot.Block!, slot, PiJson.Str(ev, "input"));
+                        if (send is not null) Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = send });
                     }
                 }
                 else if (type == "response.output_item.done" && PiJson.Obj(ev, "item") is { } doneItem)
@@ -598,6 +602,8 @@ public sealed class OpenAiResponsesClient : ILlmClient
                         }
                         else if (itemType == "custom_tool_call" && slot.Kind == "toolCall" && slot.IsCustom)
                         {
+                            var send = CloseCustomInput(slot.Block!, slot, PiJson.Str(doneItem, "input"));
+                            if (send is not null) Push("toolcall_delta", new JsonObject { ["type"] = "toolcall_delta", ["contentIndex"] = slot.ContentIndex, ["delta"] = send });
                             if (doneItem["namespace"] is not null) slot.Block!["namespace"] = doneItem["namespace"]!.DeepClone();
                             pendingToolCalls.Remove(slot.Block!);
                             Push("toolcall_end", new JsonObject { ["type"] = "toolcall_end", ["contentIndex"] = slot.ContentIndex, ["toolCall"] = slot.Block!.DeepClone() });
@@ -727,13 +733,35 @@ public sealed class OpenAiResponsesClient : ILlmClient
         public bool IsJson { get; init; }
         public bool IsCustom { get; init; }
         public string? CustomProperty { get; init; }
-        public string CustomInput { get; set; } = "";
+        public GrammarToolInputJsonBuffer? CustomBuffer { get; init; }
         public string CustomUnsent { get; set; } = "";
-        public bool CustomStarted { get; set; }
-        public bool CustomClosed { get; set; }
     }
 
     private static string JsonEscape(string s) => PiJson.Stringify(JsonValue.Create(s)!).Trim('"');
+
+    private static string? AppendCustomInput(JsonObject block, ResponseSlot slot, string delta)
+    {
+        var buffer = slot.CustomBuffer!;
+        var prop = slot.CustomProperty ?? "input";
+        var jsonDelta = ConstrainedSampling.AppendGrammarInputDelta(buffer, prop, delta);
+        block["arguments"] = new JsonObject { [prop] = buffer.Input };
+        if (slot.CustomUnsent.Length == 0) return jsonDelta;
+        var sent = slot.CustomUnsent + (jsonDelta ?? "");
+        slot.CustomUnsent = "";
+        return sent;
+    }
+
+    private static string? CloseCustomInput(JsonObject block, ResponseSlot slot, string? finalInput)
+    {
+        var buffer = slot.CustomBuffer!;
+        var prop = slot.CustomProperty ?? "input";
+        var jsonDelta = ConstrainedSampling.CloseGrammarInputJson(buffer, prop, finalInput);
+        block["arguments"] = new JsonObject { [prop] = buffer.Input };
+        if (slot.CustomUnsent.Length == 0) return jsonDelta;
+        var sent = slot.CustomUnsent + (jsonDelta ?? "");
+        slot.CustomUnsent = "";
+        return sent;
+    }
 
     private static JsonObject TryParsePartialObject(string raw)
     {
@@ -784,7 +812,7 @@ public sealed class OpenAiResponsesClient : ILlmClient
         return output;
     }
 
-    private static JsonArray ConvertInput(ModelInfo model, List<JsonObject> messages, LlmRequestOptions options, ResponsesCompat compat)
+    internal static JsonArray ConvertInput(ModelInfo model, List<JsonObject> messages, LlmRequestOptions options, ResponsesCompat compat, Dictionary<string, string>? grammarInputProperties = null)
     {
         var transformed = Transcript.TransformMessages(messages, model, id =>
         {
@@ -902,18 +930,31 @@ public sealed class OpenAiResponsesClient : ILlmClient
                         var id = PiJson.Str(block, "id") ?? "";
                         var sep = id.IndexOf('|');
                         var callId = sep >= 0 ? id[..sep] : id;
-                        var itemId = sep >= 0 ? id[(sep + 1)..] : null;
-                        if (differentModel || itemId is null || !itemId.StartsWith("fc_", StringComparison.Ordinal)) itemId = null;
+                        var toolName = PiJson.Str(block, "name") ?? "";
+                        string? customInputProperty = null;
+                        if (grammarInputProperties is not null && grammarInputProperties.TryGetValue(toolName, out var gp)) customInputProperty = gp;
+                        var rawItemId = sep >= 0 ? id[(sep + 1)..] : null;
+                        var itemIdPrefix = customInputProperty is null ? "fc_" : "ctc_";
+                        var itemId = differentModel || rawItemId is null || !rawItemId.StartsWith(itemIdPrefix, StringComparison.Ordinal) ? null : rawItemId;
                         var call = new JsonObject
                         {
                             ["call_id"] = callId,
-                            ["name"] = PiJson.Str(block, "name") ?? "",
+                            ["name"] = toolName,
                             ["status"] = "completed",
-                            ["type"] = "function_call",
-                            ["arguments"] = PiJson.Stringify(block["arguments"] ?? new JsonObject()),
                         };
                         if (itemId is not null) call["id"] = itemId;
                         if (sameModel && block["namespace"] is not null) call["namespace"] = block["namespace"]!.DeepClone();
+                        if (customInputProperty is not null)
+                        {
+                            var argsObj = PiJson.Obj(block, "arguments") ?? new JsonObject();
+                            call["type"] = "custom_tool_call";
+                            call["input"] = SanitizeSurrogates(ConstrainedSampling.GetGrammarToolInput(toolName, argsObj, customInputProperty));
+                        }
+                        else
+                        {
+                            call["type"] = "function_call";
+                            call["arguments"] = PiJson.Stringify(block["arguments"] ?? new JsonObject());
+                        }
                         output.Add(call);
                     }
                 }
@@ -924,9 +965,11 @@ public sealed class OpenAiResponsesClient : ILlmClient
                 var toolCallId = PiJson.Str(msg, "toolCallId") ?? "";
                 var sep = toolCallId.IndexOf('|');
                 var callId = sep >= 0 ? toolCallId[..sep] : toolCallId;
+                var toolName = PiJson.Str(msg, "toolName");
+                var isCustomOutput = grammarInputProperties is not null && toolName is not null && grammarInputProperties.ContainsKey(toolName);
                 input.Add(new JsonObject
                 {
-                    ["type"] = "function_call_output",
+                    ["type"] = isCustomOutput ? "custom_tool_call_output" : "function_call_output",
                     ["call_id"] = callId,
                     ["output"] = ConvertToolResultOutput(model, msg["content"]),
                 });

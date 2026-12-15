@@ -2,6 +2,8 @@ using System.Text;
 using System.Text.Json.Nodes;
 using PiSharp.Core.Config;
 using PiSharp.Core.Json;
+using PiSharp.Core.Messages;
+using PiSharp.Core.Models;
 using PiSharp.Core.Paths;
 using PiSharp.Core.Providers;
 using PiSharp.Core.Session;
@@ -525,6 +527,178 @@ try
                 ["cancelledState"] = new JsonArray(cancelledP.State.CancelledDeferred.Select(h => (JsonNode?)h.DeepClone()).ToArray()),
             };
             result = results;
+            break;
+        }
+        case "constrained-sampling":
+        {
+            static JsonObject CaseRun(Func<JsonObject> fn)
+            {
+                try { return fn(); }
+                catch (Exception ex) { return new JsonObject { ["error"] = ex.Message }; }
+            }
+            var outObj = new JsonObject();
+            foreach (var c in (PiJson.Arr(input, "cases") ?? new JsonArray()).OfType<JsonObject>())
+            {
+                var op = PiJson.Str(c, "op") ?? "";
+                JsonObject item;
+                if (op == "makeStrict")
+                {
+                    var unsupportedKeys = (PiJson.Arr(c, "unsupportedKeys") ?? new JsonArray())
+                        .OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).Where(s => s is not null).Cast<string>().ToHashSet();
+                    Func<string, JsonNode?, bool>? pred = c.ContainsKey("unsupportedKeys") ? (k, _) => unsupportedKeys.Contains(k) : null;
+                    item = CaseRun(() => new JsonObject { ["schema"] = ConstrainedSampling.MakeStrictSchema(c["schema"], pred) });
+                }
+                else if (op == "prefers")
+                {
+                    item = new JsonObject { ["value"] = ConstrainedSampling.PrefersStrict(PiJson.Obj(c, "tool")!) };
+                }
+                else if (op == "getParams")
+                {
+                    var strict = c["strict"] is JsonValue sv && sv.TryGetValue<bool>(out var sb) ? (bool?)sb : null;
+                    item = CaseRun(() => new JsonObject { ["schema"] = ConstrainedSampling.GetJsonSchemaParameters(PiJson.Obj(c, "tool")!, strict)?.DeepClone() });
+                }
+                else if (op == "resolveStrict")
+                {
+                    var unsupportedKeys = (PiJson.Arr(c, "unsupportedKeys") ?? new JsonArray())
+                        .OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null).Where(s => s is not null).Cast<string>().ToHashSet();
+                    Func<string, JsonNode?, bool>? pred = c.ContainsKey("unsupportedKeys") ? (k, _) => unsupportedKeys.Contains(k) : null;
+                    var supports = c["supports"] is JsonValue bv && bv.TryGetValue<bool>(out var b) && b;
+                    item = CaseRun(() =>
+                    {
+                        var value = ConstrainedSampling.ResolveJsonSchemaStrict(PiJson.Obj(c, "tool")!, supports, pred);
+                        return new JsonObject { ["value"] = value is null ? null : JsonValue.Create(value.Value) };
+                    });
+                }
+                else if (op == "resolveGrammar")
+                {
+                    var supports = c["supports"] is JsonValue bv && bv.TryGetValue<bool>(out var b) && b;
+                    item = CaseRun(() =>
+                    {
+                        var grammar = ConstrainedSampling.ResolveGrammar(PiJson.Obj(c, "tool")!, supports);
+                        return new JsonObject
+                        {
+                            ["value"] = grammar is null ? null : new JsonObject
+                            {
+                                ["format"] = grammar.Format,
+                                ["definition"] = grammar.Definition,
+                                ["inputProperty"] = grammar.InputProperty,
+                            },
+                        };
+                    });
+                }
+                else if (op == "grammarProperties")
+                {
+                    var supports = c["supports"] is JsonValue bv && bv.TryGetValue<bool>(out var b) && b;
+                    var tools = (PiJson.Arr(c, "tools") ?? new JsonArray()).OfType<JsonObject>().ToList();
+                    item = CaseRun(() =>
+                    {
+                        var map = new JsonObject();
+                        foreach (var (k, v) in ConstrainedSampling.GrammarInputProperties(tools, supports)) map[k] = v;
+                        return new JsonObject { ["value"] = map };
+                    });
+                }
+                else if (op == "grammarInput")
+                {
+                    item = CaseRun(() =>
+                    {
+                        var value = ConstrainedSampling.GetGrammarToolInput(
+                            PiJson.Str(c, "toolName") ?? "",
+                            PiJson.Obj(c, "arguments") ?? new JsonObject(),
+                            PiJson.Str(c, "prop") ?? "");
+                        return new JsonObject { ["value"] = value };
+                    });
+                }
+                else if (op == "responsesTools")
+                {
+                    var options = PiJson.Obj(c, "options") ?? new JsonObject();
+                    bool? defaultStrict = options["strict"] is JsonValue sv2 && sv2.TryGetValue<bool>(out var sb2) ? sb2 : null;
+                    var supportsStrict = PiJson.Bool(options, "supportsStrictMode") ?? true;
+                    var supportsGrammar = PiJson.Bool(options, "supportsOpenAIGrammarTools") ?? false;
+                    var toolSearchResult = PiJson.Bool(options, "toolSearchResult") ?? false;
+                    var tools = (PiJson.Arr(c, "tools") ?? new JsonArray()).OfType<JsonObject>().ToList();
+                    item = CaseRun(() => new JsonObject
+                    {
+                        ["value"] = OpenAiResponsesClient.ConvertTools(tools, supportsStrict, supportsGrammar, defaultStrict, toolSearchResult),
+                    });
+                }
+                else if (op == "responsesMessages")
+                {
+                    var modelObj = PiJson.Obj(c, "model") ?? new JsonObject();
+                    var model = new ModelInfo
+                    {
+                        Id = PiJson.Str(modelObj, "id") ?? "gpt-test",
+                        Name = PiJson.Str(modelObj, "name") ?? "GPT Test",
+                        Api = PiJson.Str(modelObj, "api") ?? "openai-responses",
+                        Provider = PiJson.Str(modelObj, "provider") ?? "openai",
+                        BaseUrl = PiJson.Str(modelObj, "baseUrl") ?? "https://api.openai.com/v1",
+                        Reasoning = PiJson.Bool(modelObj, "reasoning") ?? false,
+                        Input = (PiJson.Arr(modelObj, "input") ?? new JsonArray()).OfType<JsonValue>()
+                            .Select(v => v.TryGetValue<string>(out var s) ? s : null).Where(s => s is not null).Cast<string>().ToList(),
+                    };
+                    var messages = (PiJson.Arr(c, "messages") ?? new JsonArray()).OfType<JsonObject>()
+                        .Select(m => (JsonObject)m.DeepClone()).ToList();
+                    var compat = new ResponsesCompat
+                    {
+                        SupportsDeveloperRole = true,
+                        SupportsMidConvoSystemMessages = PiJson.Bool(c, "supportsMidConvoSystemMessages") ?? false,
+                    };
+                    var grammarMap = new Dictionary<string, string>();
+                    if (PiJson.Obj(c, "grammarToolInputProperties") is { } gm)
+                        foreach (var (k, v) in gm)
+                            if (v is JsonValue vv && vv.TryGetValue<string>(out var vs)) grammarMap[k] = vs;
+                    item = CaseRun(() => new JsonObject
+                    {
+                        ["value"] = OpenAiResponsesClient.ConvertInput(model, messages, new LlmRequestOptions(), compat, grammarMap),
+                    });
+                }
+                else if (op == "grammarStream")
+                {
+                    var buffer = new GrammarToolInputJsonBuffer();
+                    var prop = PiJson.Str(c, "prop") ?? "";
+                    var results = new JsonArray();
+                    foreach (var step in (PiJson.Arr(c, "steps") ?? new JsonArray()).OfType<JsonObject>())
+                    {
+                        var stepOp = PiJson.Str(step, "op") ?? "";
+                        JsonObject r;
+                        try
+                        {
+                            if (stepOp == "append")
+                            {
+                                var value = ConstrainedSampling.AppendGrammarInputDelta(buffer, prop, PiJson.Str(step, "delta") ?? "");
+                                r = new JsonObject { ["value"] = value };
+                            }
+                            else
+                            {
+                                var hasFinal = step.ContainsKey("final");
+                                var final = hasFinal && step["final"] is JsonValue fv && fv.TryGetValue<string>(out var fs) ? fs : null;
+                                var value = ConstrainedSampling.CloseGrammarInputJson(buffer, prop, hasFinal ? final : null);
+                                r = new JsonObject { ["value"] = value };
+                            }
+                        }
+                        catch (Exception ex)
+                        {
+                            r = new JsonObject { ["error"] = ex.Message };
+                        }
+                        results.Add(r);
+                    }
+                    item = new JsonObject
+                    {
+                        ["results"] = results,
+                        ["state"] = new JsonObject
+                        {
+                            ["input"] = buffer.Input,
+                            ["started"] = buffer.Started,
+                            ["closed"] = buffer.Closed,
+                        },
+                    };
+                }
+                else
+                {
+                    throw new InvalidOperationException($"unknown constrained-sampling op: {op}");
+                }
+                outObj[PiJson.Str(c, "name") ?? ""] = item;
+            }
+            result = outObj;
             break;
         }
         default:

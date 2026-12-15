@@ -58,6 +58,70 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "constrained-sampling") {
+    const cs = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/constrained-sampling.js")).href);
+    const run = (fn) => {
+      try {
+        return { value: fn() };
+      } catch (error) {
+        return { error: error instanceof Error ? error.message : String(error) };
+      }
+    };
+    const out = {};
+    const attempt = (fn) => {
+      try { return fn(); }
+      catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
+    };
+    for (const c of input.cases ?? []) {
+      let item;
+      if (c.op === "makeStrict") {
+        const pred = c.unsupportedKeys ? (key) => c.unsupportedKeys.includes(key) : undefined;
+        item = attempt(() => ({ schema: cs.makeStrictJsonSchema(c.schema, pred) }));
+      } else if (c.op === "prefers") {
+        item = { value: cs.prefersJsonSchemaStrictSampling(c.tool) };
+      } else if (c.op === "getParams") {
+        item = attempt(() => ({ schema: cs.getJsonSchemaToolParameters(c.tool, c.strict) }));
+      } else if (c.op === "resolveStrict") {
+        const pred = c.unsupportedKeys ? (key) => c.unsupportedKeys.includes(key) : undefined;
+        item = attempt(() => ({ value: cs.resolveJsonSchemaStrictSampling(c.tool, c.supports, pred) ?? null }));
+      } else if (c.op === "resolveGrammar") {
+        item = attempt(() => ({ value: cs.resolveGrammarConstrainedSampling(c.tool, c.supports) ?? null }));
+      } else if (c.op === "grammarProperties") {
+        item = attempt(() => ({ value: Object.fromEntries(cs.createGrammarToolInputProperties(c.tools, c.supports)) }));
+      } else if (c.op === "grammarInput") {
+        item = attempt(() => ({ value: cs.getGrammarToolInput(c.toolName, c.arguments, c.prop) }));
+      } else if (c.op === "responsesTools") {
+        const rs = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/openai-responses-shared.js")).href);
+        item = attempt(() => ({ value: rs.convertResponsesTools(c.tools, c.options) }));
+      } else if (c.op === "responsesMessages") {
+        const rs = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/api/openai-responses-shared.js")).href);
+        const model = c.model;
+        const options = {};
+        if (c.grammarToolInputProperties) options.grammarToolInputProperties = new Map(Object.entries(c.grammarToolInputProperties));
+        if (c.supportsMidConvoSystemMessages !== undefined) options.supportsMidConvoSystemMessages = c.supportsMidConvoSystemMessages;
+        if (c.supportsAdditionalTools !== undefined) options.supportsAdditionalTools = c.supportsAdditionalTools;
+        if (c.supportsToolSearch !== undefined) options.supportsToolSearch = c.supportsToolSearch;
+        const context = { messages: c.messages };
+        const allowed = new Set(c.allowedToolCallProviders ?? ["openai"]);
+        item = attempt(() => ({ value: rs.convertResponsesMessages(model, context, allowed, options) }));
+      } else if (c.op === "grammarStream") {
+        const buffer = { input: "", started: false, closed: false };
+        const results = [];
+        for (const step of c.steps ?? []) {
+          if (step.op === "append") {
+            results.push(attempt(() => ({ value: cs.appendGrammarToolInputJsonDelta(buffer, c.prop, step.delta) ?? null })));
+          } else {
+            const hasFinal = Object.prototype.hasOwnProperty.call(step, "final");
+            results.push(attempt(() => ({ value: cs.closeGrammarToolInputJson(buffer, c.prop, hasFinal ? step.final : undefined) ?? null })));
+          }
+        }
+        item = { results, state: { input: buffer.input, started: buffer.started, closed: buffer.closed } };
+      } else {
+        throw new Error(`unknown constrained-sampling op: ${c.op}`);
+      }
+      out[c.name] = item;
+    }
+    result = out;
   } else if (probe === "faux") {
     const compat = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/ai/dist/compat.js")).href);
     const { registerFauxProvider, fauxAssistantMessage, fauxText, fauxThinking, fauxToolCall, stream, complete } = compat;

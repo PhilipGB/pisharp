@@ -118,10 +118,40 @@ Provider application:
 - Mistral applies strict resolution from `compat.supportsStrictMode`, emits transformed parameters
   and `strict: strict ?? false`.
 
+Strict schema conversion preserves input schemas untouched (clones only for strict output),
+accepts bare `enum` nodes, rejects bare `const` nodes as untyped, detects nullable properties via
+`type` string/array, `const:null`, `enum` containing null, or recursive `anyOf`, and checks custom
+provider keyword predicates after the built-in unsupported list (error
+`<keyword>: <JSON value> is unsupported`). Grammar resolution prefers a non-blank `openai_lark`
+definition over `openai_regex`, treats whitespace-only variants as absent, requires an object
+parameter schema with exactly one required string property, wraps schema errors as
+`Tool "<name>" cannot use grammar constrained sampling: <detail>.`, and reports
+`Tool "<name>" cannot use grammar constrained sampling: no supported grammar variant was provided.`
+when no variant is available; a grammar tool with a missing `variants` object throws the native
+property-read error before that validation. Grammar streaming buffers start with no JSON text until
+a non-empty delta arrives or the buffer is closed; `appendGrammarInputJsonDelta` emits the opening
+`{"<property>":"` once and JSON-escaped content chunks, `closeGrammarToolInputJson` emits the
+remaining escaped suffix plus `"}`, returns null for a repeated close with no final input or the same
+final input, rejects a changed final input after close, and rejects a final input that does not
+extend the streamed prefix. OpenAI Responses tool conversion defaults `supportsStrictMode` to true
+and `supportsOpenAIGrammarTools` to false; `strict` defaults false, `defer_loading` is set only for
+tool-search results, function tools omit `strict` when strict mode is unsupported, and grammar
+support converts tools to `custom` with format `{type:"grammar",syntax,definition}`. Responses
+message conversion replays grammar tool calls as `custom_tool_call` items (with `ctc_`-prefixed ids
+only when the item id matches and the message is from the same model; foreign/different-model calls
+drop the id), reads the grammar input from the tool's single string property (error
+`Grammar tool call "<name>" requires argument "<property>" to be a string.`), emits
+`custom_tool_call_output` for grammar tool results, and emits `function_call` /
+`function_call_output` for non-grammar tools with `fc_` ids. Streaming custom tool input events
+update `arguments` to the accumulated `{<property>: input}` object, coalesce the initial item input
+with the first delta, close on `response.custom_tool_call_input.done` / `output_item.done`, and emit
+`toolcall_delta` only for non-null JSON pieces.
+
 Fixtures `openai_strict_tools`, `anthropic_strict_tools`, `openai_responses_strict_tools`,
-`google_strict_tools`, `mistral_strict_tools`, `azure_responses_basic`,
-`openai_responses_tool_roundtrip`, `google_tools`, `google_vertex_tools`, `mistral_tools`,
-`anthropic_tool_use`. (`AI-025`)
+`google_strict_tools`, `mistral_strict_tools`, `constrained_sampling_contracts` (all strict/
+grammar resolution, streaming buffer and Responses conversion/replay edge cases),
+`azure_responses_basic`, `openai_responses_tool_roundtrip`, `google_tools`,
+`google_vertex_tools`, `mistral_tools`, `anthropic_tool_use`. (`AI-025`)
 
 ## Usage and cost {#usage-cost} (`AI-018`)
 
