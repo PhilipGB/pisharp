@@ -30,8 +30,8 @@ ignored. Declared `SKILL.md` with missing/empty description is not loaded with a
 lowercase a-z0-9 hyphen only, no leading/trailing/double hyphens, >1024 description) do not stop
 loading.
 
-Skills render into the `skills` system section using the XML block in reference `skills.ts`
-(`<available_skills>` with `<name>`, `<description>`, `<location>`), preceded by
+Skills render into the `skills` system section using the XML block
+`<available_skills>` with `<name>`, `<description>`, `<location>` entries, preceded by
 "The following skills provide specialized instructions for specific tasks." and tool guidance
 (`read`, `bash`, or indirect). Only included when at least one visible skill exists and a read or
 bash tool is available (or indirect when one is selected). `disable-model-invocation` skills are

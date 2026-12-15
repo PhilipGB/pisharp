@@ -14,8 +14,7 @@ Matrix: CLI-001..CLI-008, PLAT-011. Fixtures: `basic_json_stream`, `basic_print`
 2. `--mode` accepts exactly `text`, `json`, `rpc`. Missing/flag-like value:
    `Error: --mode requires text, json, or rpc`. Other value:
    `Error: Invalid mode "<v>". Valid values: text, json, rpc`. Errors exit 1 before any run. (`CLI-001`)
-3. Supported options and aliases are exactly those in `Args.parseArgs` (reference
-   `packages/coding-agent/src/cli/args.ts`): `-p/--print` (consumes one following message unless it
+3. Supported options and aliases are exactly: `-p/--print` (consumes one following message unless it
    starts with `-` or `@`, except `---`), `--mode`, `-c/--continue`, `-r/--resume`,
    `--provider/--model/--api-key`, `--system-prompt`, repeatable `--append-system-prompt`, `--name/-n`
    (missing value is an error), `--no-session`, `--session`, `--session-id`, `--fork`,
@@ -62,6 +61,8 @@ Matrix: CLI-001..CLI-008, PLAT-011. Fixtures: `basic_json_stream`, `basic_print`
   only thrown invocation errors exit non-zero. Non-TTY stdin/stdout without `--print`/`--mode`
   falls back to print mode and emits only final assistant text on stdout. Fixture
   `cli_non_tty_fallback`. (`PLAT-011`, `CLI-006`)
+### Print mode {#print} (`CLI-005`)
+
 - Print mode prints final assistant text only: each `text` content block followed by LF. If final
   assistant `stopReason` is `error`/`aborted`, its `errorMessage` (or `Request <stopReason>`) goes
   to stderr and exit code is 1. `stopReason == "length"` prints partial text, writes
@@ -70,7 +71,7 @@ Matrix: CLI-001..CLI-008, PLAT-011. Fixtures: `basic_json_stream`, `basic_print`
 
 ## Help {#help}
 
-`--help`/`-h` prints the reference help text (without ANSI colour when stdout is not a TTY) and
+`--help`/`-h` prints the fixture-locked help text (without ANSI colour when stdout is not a TTY) and
 exits 0. `--version`/`-v` prints `1.10.0` followed by LF and exits 0. Both work without models or
 credentials. (`CLI-003`)
 

@@ -149,7 +149,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5415",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -319,7 +321,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5710",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -508,7 +512,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5980",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -716,7 +722,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "6251",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -943,7 +951,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "6523",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -1189,7 +1199,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "6825",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -1454,7 +1466,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "7127",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -1738,7 +1752,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "7415",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",

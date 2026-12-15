@@ -1,13 +1,13 @@
 # Session export
 
 Matrix: CLI-008, SESS-009, CLI-010 (`export_html`). Fixtures: `cli_export_html`,
-`rpc_export_html`. JSONL branch export utility remains pending.
+`rpc_export_html`, `session_export_jsonl_branch`.
 
 ## HTML export generation
 
-Pi exports the standalone viewer HTML from the bundled `template.html`, `template.css`,
+PiSharp Core embeds the MIT-licensed standalone viewer assets `template.html`, `template.css`,
 `template.js` and vendored `marked.min.js`, `marked-cjk-friendly.min.js`, `highlight.min.js`.
-The template assets are embedded in PiSharp Core (copied from the pinned MIT reference). Placeholders
+Placeholders
 are replaced literally (no regex replacement expansion):
 `{{THEME_VARS}}`, `{{BODY_BG}}`, `{{CONTAINER_BG}}`, `{{INFO_BG}}` in CSS, then
 `{{CSS}}`, `{{JS}}`, `{{SESSION_DATA}}`, `{{MARKED_JS}}`, `{{MARKED_CJK_FRIENDLY_JS}}`,
@@ -28,7 +28,7 @@ theme with no terminal colors reported — ANSI palette index colors for family 
 (`accent` etc. indices 5/4/2/1/3/13), neutral foreground `#e5e5e7`, background `#000000`,
 dimmed neutral tokens mixed toward background (`#727273`), and export backgrounds derived from
 `userMessageBg` (`#000000`): page/card `rgb(0, 0, 0)`, info `rgb(20, 15, 0)`. CSS custom
-property order and placeholders match the reference output byte-for-byte.
+property order and placeholders are byte-for-byte fixture-locked.
 
 ## CLI `--export <file> [output]` (`CLI-008`)
 
@@ -46,8 +46,8 @@ property order and placeholders match the reference output byte-for-byte.
 `Cannot export in-memory session to HTML` (no session file) or
 `Nothing to export yet - start a conversation first` (file not yet created). Output default is
 `pi-session-<session file basename>.html`; explicit `outputPath` is normalized (tilde expanded)
-without resolving against cwd. Live export `sessionData` includes `systemPrompt` (reference
-AgentSession state system prompt, empty string for loaded sessions) and `tools` entries
+without resolving against cwd. Live export `sessionData` includes `systemPrompt` (the active
+session system prompt, empty string for loaded sessions) and `tools` entries
 `{name, description, parameters}` in active tool order. Response data `{path}` matches written
 path. Fixture `rpc_export_html` covers explicit output paths and exact HTML bytes (modulo base64
 embedded temp cwd normalization).

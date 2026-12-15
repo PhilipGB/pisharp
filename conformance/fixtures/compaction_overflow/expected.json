@@ -147,7 +147,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5412",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -181,7 +183,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "1252",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -332,7 +336,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5591",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -704,7 +710,7 @@
           ]
         },
         "timestamp": "<ISO>",
-        "tokensBefore": 1332,
+        "tokensBefore": 1325,
         "type": "compaction",
         "usage": {
           "cacheRead": 0,
@@ -1367,10 +1373,10 @@
           "modifiedFiles": [],
           "readFiles": []
         },
-        "estimatedTokensAfter": 1347,
+        "estimatedTokensAfter": 1340,
         "firstKeptEntryId": "<ID2>",
         "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\n## Goal\nHi",
-        "tokensBefore": 1332,
+        "tokensBefore": 1325,
         "usage": {
           "cacheRead": 0,
           "cacheWrite": 0,

@@ -100,8 +100,9 @@
       "agent_files": {
         "settings.json": "{\n  \"packages\": []\n}"
       },
-      "exit_code": 1,
+      "exit_code": 0,
       "files": {
+        ".pi/settings.json": "{\n  \"packages\": [\n    \"../pkg\"\n  ]\n}",
         "pkg/extra-prompts/demo.md": "---\ndescription: Demo prompt\n---\nPrompt body",
         "pkg/extra-skills/demo/SKILL.md": "---\nname: demo-skill\ndescription: Demo package skill\n---\nDo demo things.",
         "pkg/package.json": "{\"name\": \"demo-pkg\", \"version\": \"1.0.0\", \"pi\": {\"skills\": [\"./extra-skills\"], \"prompts\": [\"./extra-prompts/*.md\"]}}",
@@ -109,8 +110,8 @@
       },
       "requests": [],
       "session_files": {},
-      "stderr": "Project is not trusted. Use --approve to modify local package config.\n",
-      "stdout_text": ""
+      "stderr": "",
+      "stdout_text": "Installing ./pkg...\nInstalled ./pkg\n"
     },
     {
       "agent_files": {

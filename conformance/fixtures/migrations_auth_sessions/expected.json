@@ -169,7 +169,9 @@
           "headers": {
             "accept": "application/json",
             "authorization": "Bearer sk-migrated",
+            "content-length": "5521",
             "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
             "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
           },
           "method": "POST",
@@ -180,7 +182,7 @@
         "sessions/session-0.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "legacy-session",
             "timestamp": "<ISO>",
             "type": "session",
             "version": 3
@@ -452,7 +454,7 @@
       "stdout_records": [
         {
           "cwd": "<PROJ>",
-          "id": "<SESSION_ID>",
+          "id": "legacy-session",
           "timestamp": "<ISO>",
           "type": "session",
           "version": 3
@@ -1140,7 +1142,7 @@
         "sessions/session-0.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "legacy-session",
             "timestamp": "<ISO>",
             "type": "session",
             "version": 3
@@ -1567,7 +1569,9 @@
           "headers": {
             "accept": "application/json",
             "authorization": "Bearer sk-migrated",
+            "content-length": "5420",
             "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
             "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
           },
           "method": "POST",
@@ -1578,7 +1582,7 @@
         "sessions/session-0.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "legacy-session",
             "timestamp": "<ISO>",
             "type": "session",
             "version": 3

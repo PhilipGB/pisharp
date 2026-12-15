@@ -148,7 +148,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-custom",
+        "content-length": "5439",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)",
         "x-test": "v-envval"
       },

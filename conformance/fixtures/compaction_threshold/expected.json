@@ -147,7 +147,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5412",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -181,7 +183,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "1252",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -1257,7 +1261,7 @@
           "modifiedFiles": [],
           "readFiles": []
         },
-        "estimatedTokensAfter": 1348,
+        "estimatedTokensAfter": 1341,
         "firstKeptEntryId": "<ID1>",
         "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\n## Goal\nHi",
         "tokensBefore": 215,

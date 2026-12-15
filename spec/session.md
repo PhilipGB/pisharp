@@ -1,8 +1,6 @@
 # Session format and management
 
-Matrix: SESS-001..SESS-009, CLI-006. Reference:
-`packages/coding-agent/src/core/session-manager.ts`, `docs/session-format.md`.
-Fixtures: `session_persist_multi`, `session_resume`, `session_migration`.
+Matrix: SESS-001..SESS-009, CLI-006. Fixtures: `session_persist_multi`, `session_resume`, `session_migration`.
 
 ## Files {#files}
 
@@ -64,6 +62,17 @@ created time). `--session` accepts path, exact id, or prefix; an id from another
 fork confirmation in interactive mode (non-interactive: error). `--fork` copies source entries
 into new session file with new id/cwd/parentSession. `--session-id` opens existing local session
 with that id or creates it (warning to stderr if newly created).
+
+## CLI session options {#cli} (`SESS-006`)
+
+`--continue`/`-c`, `--resume`/`-r`, `--session <path-or-id>`, `--session-id <id>`,
+`--fork <id-or-path>`, `--session-dir <dir>`, `--no-session` and `--name`/`-n` follow the CLI
+argument rules in `spec/cli.md#arguments`. Conflicting options fail with exit 1 before running;
+`--name` requires a non-empty normalized name and saves the session info entry. Non-interactive
+fork confirmation is an error; `--fork` copies source entries up to the target and records
+`parentSession` on the new header. Missing `--session` files report the missing path unless the
+value names a discoverable id/prefix. Fixtures `session_lifecycle`, `session_cli_conflicts`,
+`session_cli_flow`.
 
 ## Missing session cwd handling {#missing-cwd} (`SESS-007`)
 

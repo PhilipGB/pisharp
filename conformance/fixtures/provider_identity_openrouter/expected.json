@@ -147,7 +147,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5418",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "http-referer": "https://pi.dev",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)",
         "x-openrouter-categories": "cli-agent",

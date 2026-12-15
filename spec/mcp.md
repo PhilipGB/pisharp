@@ -3,11 +3,11 @@
 Matrix: `CLI-013`, `MCP-001`, `MCP-002`, `MCP-003`. Fixtures: `mcp_cli_commands`, `mcp_cli_logout`,
 `mcp_config_validation`, `mcp_direct_tool`, `mcp_resource_tools`.
 
-Pi's MCP support has three layers: the standalone `@earendil-works/pi-mcp` client (`MCP-001`,
-`MCP-002`), the coding-agent MCP extension (`MCP-003`), and the `pi mcp` CLI (`CLI-013`). The core
-C# runtime implements stdio and Streamable HTTP transports, MCP tool/resource exposure, and the CLI
-configuration/listing/logout flows; interactive OAuth sign-in and codemode/deferred exposure
-activation remain tracked by the open matrix rows.
+Pi's MCP support has three layers: the standalone MCP client (`MCP-001`, `MCP-002`), the
+coding-agent MCP extension (`MCP-003`), and the `pi mcp` CLI (`CLI-013`). Partial C# scaffolding
+exists for stdio/Streamable HTTP transports, tool/resource exposure and CLI config/listing/logout,
+but all four matrix rows remain **Open** pending full protocol/OAuth/protocol-version/exposure
+contract coverage; no scope reduction is approved.
 
 ## Client {#client}
 

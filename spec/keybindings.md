@@ -24,7 +24,7 @@ up to four) joined with `+`, followed by a base key: lowercase `a-z`, digit `0-9
 ## Defaults and platform variations
 
 The default map contains all `tui.*` editor/input/select/alt-screen actions followed by all
-`app.*` actions in the reference `KEYBINDINGS` order. `tui.editor.undo` is `ctrl+-` (Linux/macOS),
+`app.*` actions in the canonical fixed default order (fixture `keybindings_platform_defaults`). `tui.editor.undo` is `ctrl+-` (Linux/macOS),
 `ctrl+z` on native Windows, and `alt+z` on WSL; `app.suspend` is `[]` on native Windows and
 `ctrl+z` otherwise. Windows/WSL keybindings are selected by `useWindowsKeybindings`:
 `platform === "win32"` or WSL (`WSL_DISTRO_NAME`, `WSL_INTEROP`, `WSLENV` set on Linux, or

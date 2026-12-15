@@ -5,7 +5,7 @@ Matrix: `TELEM-001`. Fixture: `telemetry_contracts`.
 pi-telemetry provides vendor-neutral context/span contracts, a no-op implementation, an in-memory
 recorder/probability store, metrics instruments, typed schema helpers and trace rendering. C# port
 API lives in `PiSharp.Core.Telemetry`; fixture `telemetry_contracts` exercises the same operations
-against the pinned reference `@earendil-works/pi-telemetry` package via the conformance probe.
+against the oracle fixture `telemetry_contracts` via the conformance probe.
 
 ## Contracts
 

@@ -6,7 +6,7 @@
     "sessions/session-0.jsonl": [
       {
         "cwd": "<PROJ>/missing-dir",
-        "id": "<SESSION_ID>",
+        "id": "miss-1",
         "timestamp": "<ISO>",
         "type": "session",
         "version": 3

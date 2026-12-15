@@ -8,7 +8,7 @@
     "sessions/session-0.jsonl": [
       {
         "cwd": "<PROJ>",
-        "id": "<SESSION_ID>",
+        "id": "export-session",
         "timestamp": "<ISO>",
         "type": "session",
         "version": 3

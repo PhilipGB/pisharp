@@ -2,7 +2,7 @@
 
 Matrix: AI-005..AI-009. Fixtures: provider_* (completions), `openai_responses_basic`,
 `openai_responses_tool_roundtrip`, `openai_responses_reasoning`, `openai_responses_error`.
-Azure OpenAI (AI-008) and Codex transport (AI-009) remain pending.
+Azure OpenAI (`AI-008`) is Verified; Codex Responses transport (`AI-009`) is **Open**.
 
 ## Chat Completions request {#completions-request}
 
@@ -86,7 +86,7 @@ to toolUse when tool calls exist. `response.failed`/`error` events throw provide
 stream without terminal event or with unfinished tool call fails; HTTP error status uses
 `<Provider> API error (<status>): <body>` (provider "openai" displays "OpenAI"). (`AI-007`)
 
-## Azure OpenAI (`AI-008`)
+## Azure OpenAI {#azure} (`AI-008`)
 
 Azure models resolve per request because one resource serves all models. Base URL precedence:
 `AZURE_OPENAI_BASE_URL` (trimmed) > `AZURE_OPENAI_RESOURCE_NAME` ->
@@ -113,6 +113,6 @@ Deployment name precedence: explicit option > `AZURE_OPENAI_DEPLOYMENT_NAME_MAP`
   fails before starting a stream with `No API key found for azure.` and login guidance using
   `<packageDir>/docs/providers.md` and `models.md` (`azure_missing_key`).
 
-## Codex Responses (`AI-009`)
+## Codex Responses {#codex} (`AI-009`)
 
-Pending implementation: Codex Responses transport (SSE/WebSocket/cached, auth headers).
+Implementation status: **Open** (`AI-009`). Codex Responses transport (SSE/WebSocket/cached, auth headers) is pending implementation and verification; no scope reduction is approved.

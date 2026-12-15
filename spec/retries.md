@@ -7,8 +7,9 @@ Matrix: AGENT-008, AI-019. Fixtures: `provider_retry_success`, `provider_retry_n
 ## Retry classification and backoff
 
 Settings `retry`: `{enabled=true, maxRetries=3, baseDelayMs=2000}`. A retryable provider error
-message classification includes overload/rate-limit/5xx classes from reference
-`isRetryableAssistantError` (529/429/5xx and transient messages). When an assistant message ends
+message classification includes overloaded/rate-limit/5xx/transient-network/stream-interruption
+classes (HTTP 429/529/5xx and matching text) while non-retryable quota/billing/limit errors are
+excluded. When an assistant message ends
 with `stopReason:"error"` and auto-retry is enabled, the run emits
 `agent_end {willRetry:true}`, `auto_retry_start {attempt,maxAttempts,delayMs,errorMessage}`, omits
 the failed attempt persistently via a `context_edit {targetId:<failed assistant entry>,
@@ -23,10 +24,11 @@ before `agent_settled`, and ends with `agent_end willRetry:true`.
 `rpc_retry_abort` fixture covers delay 5000ms cancellation after attempt 1; `provider_retry_success`
 covers 529 then success with baseDelayMs 1. `provider_retry_nonretryable` covers 429
 `insufficient_quota`/billing errors classified as terminal (one request, error result, no retry).
-The retryable classifier uses the reference patterns: non-retryable limit patterns (usage/quota/
-billing exclusions, Z.ai code 1308, Google AI Ultra allowance) are checked first, then transient
-HTTP/status, overload, rate-limit, network, stream-interruption and explicit-retry patterns with
-digit/word boundaries. Summarization calls use the same retry budget/backoff: retryable errors
+The retryable classifier checks non-retryable limit patterns (usage/quota/
+billing exclusions, provider code 1308, monthly allowance) first, then transient HTTP/status,
+overload, rate-limit, network, stream-interruption and explicit-retry patterns with digit/word
+boundaries. Exact accepted/rejected messages are fixture-locked (`provider_retry_*`,
+`compaction_retry`, `rpc_retry_abort`). Summarization calls use the same retry budget/backoff: retryable errors
 emit `summarization_retry_scheduled {attempt,maxAttempts,delayMs,errorMessage}`, sleep, emit
 `summarization_retry_attempt_start {source:"compaction",reason}`, retry, and emit
 `summarization_retry_finished` once when the loop ends; abort during sleep returns an aborted

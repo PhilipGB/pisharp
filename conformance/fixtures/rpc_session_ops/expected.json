@@ -147,7 +147,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5415",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -311,7 +313,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5512",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -819,7 +823,7 @@
     "sessions/session-2.jsonl": [
       {
         "cwd": "<PROJ>",
-        "id": "<SESSION_ID>",
+        "id": "pre-session-1",
         "timestamp": "<ISO>",
         "type": "session",
         "version": 3

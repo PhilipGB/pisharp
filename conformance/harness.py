@@ -85,6 +85,7 @@ class StubServer:
                     "path": self.path,
                     "headers": {k.lower(): v for k, v in self.headers.items()},
                     "body": parsed,
+                    "_raw_body": body,
                 }
                 outer.requests.append(rec)
                 return rec
@@ -167,7 +168,7 @@ class StubServer:
 
 
 def make_temp_dir(prefix: str) -> Path:
-    base = Path("/home/philip/.cache/tmp/opencode")
+    base = Path(os.environ.get("PI_CONFORMANCE_TMP_ROOT", "/tmp"))
     base.mkdir(parents=True, exist_ok=True)
     return Path(tempfile.mkdtemp(prefix=prefix, dir=str(base)))
 
@@ -182,15 +183,25 @@ def run_scenario(scenario: dict[str, Any], runner: str, request_delay: float | N
     return run_single_scenario(scenario, runner, request_delay)
 
 
+# --- Normalisation policy -------------------------------------------------
+# Only values that are genuinely produced by a process clock, a random
+# generator, a temporary path, an ephemeral localhost port, or the runtime
+# transport/SDK itself may be rewritten.  Any deterministic field (body,
+# message, status, tool output, user-authored header, stack trace, fixed id,
+# content-type parameter, content-length, etc.) is compared byte-for-byte.
+# Regression tests for every rule live in conformance/tests/test_normalization.py.
+
 _FAUX_API_RE = re.compile(r"^faux:[0-9]+:[a-z0-9]+$")
-_FAUX_ID_RE = re.compile(r"(deferred|tool):[0-9]+:[a-z0-9]+")
+_FAUX_ID_RE = re.compile(r"(?:deferred|tool):[0-9]+:[a-z0-9]+")
+
 def normalize_faux_probe(value: Any) -> Any:
+    """The faux provider generates api/ids containing Date.now() and random suffix."""
     if isinstance(value, dict):
         out = {}
         for k, v in value.items():
             if k == "api" and isinstance(v, str) and _FAUX_API_RE.match(v):
                 out[k] = "<FAUX_API>"
-            elif k == "id" and isinstance(v, str) and (v.startswith("deferred:") or v.startswith("tool:")):
+            elif k == "id" and isinstance(v, str) and _FAUX_ID_RE.fullmatch(v):
                 out[k] = v.split(":", 1)[0] + ":<ID>"
             else:
                 out[k] = normalize_faux_probe(v)
@@ -199,16 +210,18 @@ def normalize_faux_probe(value: Any) -> Any:
         return [normalize_faux_probe(v) for v in value]
     if isinstance(value, str):
         if _FAUX_API_RE.match(value): return "<FAUX_API>"
-        return _FAUX_ID_RE.sub(lambda m: f"{m.group(1)}:<ID>", value)
+        return _FAUX_ID_RE.sub(lambda m: m.group(0).split(":", 1)[0] + ":<ID>", value)
     return value
 
 _PROBE_UUID_RE = re.compile(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
+_TELEMETRY_TIME_KEYS = {"startedMs", "endedMs", "timeMs", "intervalMs"}
 
 def normalize_telemetry_probe(value: Any) -> Any:
+    """Telemetry uses monotonic/wall timestamps and random trace/span UUIDs."""
     if isinstance(value, dict):
         out = {}
         for k, v in value.items():
-            if k in ("startedMs", "endedMs", "timeMs", "intervalMs"):
+            if k in _TELEMETRY_TIME_KEYS and isinstance(v, (int, float)) and not isinstance(v, bool):
                 out[k] = "<TIME>"
             else:
                 out[k] = normalize_telemetry_probe(v)
@@ -618,6 +631,40 @@ ISO_RE = re.compile(r"^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{3}Z$")
 HEX8_RE = re.compile(r"^[0-9a-f]{8}$")
 UUID_RE = re.compile(r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 
+# Fields that carry runtime-generated clocks/ids.  ISO timestamp text and UUID
+# values outside these fields are deterministic data and must remain comparable.
+TIMESTAMP_KEYS = {"timestamp", "timestampMs", "labelTimestamp"}
+DURATION_KEYS = {"durationMs", "wall_time_seconds"}
+SESSION_ID_KEYS = {"sessionId", "session_id", "prompt_cache_key", "pi-memory-scope"}
+SESSION_ID_HEADER_NAMES = {
+    "session-id", "session_id", "x-client-request-id", "x-affinity",
+    "x-session-affinity", "x-session-id", "x-opencode-session",
+}
+# Headers injected by Node's fetch/undici or vendor HTTP SDKs (not authored by Pi).
+# They vary by runtime/SDK build; Pi-authored headers (including host, content-length,
+# content-type with parameters and custom headers) are compared exactly.
+RUNTIME_IGNORED_HEADERS = {
+    "connection", "accept-encoding", "accept-language", "sec-fetch-mode",
+    "x-stainless-arch", "x-stainless-lang", "x-stainless-os",
+    "x-stainless-package-version", "x-stainless-retry-count",
+    "x-stainless-runtime", "x-stainless-runtime-version", "x-stainless-timeout",
+}
+# Session entry ids are randomly generated 8-hex ids.  Only ids on recognised
+# session-entry/reference fields are canonicalised by encounter order; an
+# arbitrary nested "id" is never rewritten.
+SESSION_ENTRY_TYPES = {
+    "session", "message", "model_change", "thinking_level_change", "usage",
+    "compaction", "branch_summary", "custom", "custom_message", "context_edit",
+    "label", "session_info",
+}
+SESSION_ID_REF_KEYS = {"parentId", "targetId", "firstKeptEntryId", "fromId", "leafId", "entryId"}
+
+STACK_TRACE_RE = re.compile(r"(?:^|\n)\s*at\s+\S+\s*\(?")
+
+def _looks_like_stack_trace(value: str) -> bool:
+    """Only runtime stack traces (Node/V8 frame lines) are runtime-specific; arbitrary user data in a field named stack is kept."""
+    return bool(STACK_TRACE_RE.search(value))
+
 
 def normalize_run(data: dict[str, Any], scenario: dict[str, Any], tmp: str, proj: str, agent: str) -> dict[str, Any]:
     # Parse stdout JSONL when applicable and normalize iff JSON mode.
@@ -676,91 +723,120 @@ def normalize_file_content(name: str, content: Any, tmp: str, proj: str, agent: 
 
 
 def normalize_request(req: dict[str, Any], proj: str, agent: str, tmp: str) -> dict[str, Any]:
-    ignored = {"host", "content-length", "connection", "accept-encoding", "accept-language", "sec-fetch-mode"}
     headers = {}
     for k, v in req.get("headers", {}).items():
-        if k in ignored or k.startswith("x-stainless-"):
+        if k in RUNTIME_IGNORED_HEADERS:
             continue
-        if k == "user-agent":
+        if k == "host" and isinstance(v, str):
+            v = re.sub(r"127\.0\.0\.1:\d+", "127.0.0.1:<PORT>", v)
+        elif k == "user-agent" and isinstance(v, str):
             v = re.sub(r"^pi/1\.10\.0 \(([^;]+); [^;]+; ([^)]+)\)$", r"pi/1.10.0 (\1; <runtime>; \2)", v)
-        if k == "x-goog-api-client":
-            v = re.sub(r"^(google-genai-sdk/\S+) \S+$", r"\1 <runtime>", v)
-        if k == "content-type":
-            v = v.split(";")[0].strip()
-        if isinstance(v, str):
-            v = re.sub(r"[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}", "<SESSION_ID>", v)
+        elif k == "x-goog-api-client" and isinstance(v, str):
+            v = re.sub(r"^(google-genai-sdk/\S+) gl-\S+$", r"\1 <runtime>", v)
+        elif k in SESSION_ID_HEADER_NAMES and isinstance(v, str):
+            v = UUID_RE.sub("<SESSION_ID>", v)
         headers[k] = v
+    raw_body = req.get("_raw_body")
+    content_length_valid = False
+    if isinstance(raw_body, bytes) and "content-length" in headers:
+        declared = headers["content-length"]
+        if str(len(raw_body)) != str(declared).strip():
+            headers["content-length"] = f"INVALID:{declared}!={len(raw_body)}"
+        else:
+            content_length_valid = True
     body = req.get("body")
     if body is not None:
         body = replace_paths(normalize_value(body, scenario=None), tmp, proj, agent)
+        if content_length_valid:
+            canonical = json.dumps(body, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            headers["content-length"] = str(len(canonical.encode("utf-8")))
     return {"method": req["method"], "path": req["path"], "headers": headers, "body": body}
 
 
 def normalize_records(records: list[dict[str, Any]], scenario: dict[str, Any] | None) -> list[Any]:
-    # Normalize session entry ids consistently across a list, timestamps, durations, paths.
+    # Normalize generated session UUIDs/entry ids consistently across a list.
     id_map: dict[str, str] = {}
-    session_id = None
     out = []
     for rec in records:
         r = copy.deepcopy(rec)
         if isinstance(r, dict) and r.get("type") == "session":
-            if "id" in r:
+            # Random UUIDv7 session ids are normalised; explicit/custom ids are deterministic.
+            if isinstance(r.get("id"), str) and UUID_RE.match(r["id"]):
                 r["id"] = "<SESSION_ID>"
-            if "cwd" in r:
-                r["cwd"] = r["cwd"]
-        # Map 8-hex entry ids and parentIds deterministically (including nested entry records).
-        def remap_ids(v: Any, is_session_header: bool = False) -> Any:
+        def remap_ids(v: Any) -> Any:
             if isinstance(v, dict):
                 out_d = {}
+                entry_like = v.get("type") in SESSION_ENTRY_TYPES
                 for k, val in v.items():
-                    if k in ("id", "parentId", "targetId", "firstKeptEntryId", "fromId", "leafId", "entryId") and isinstance(val, str) and HEX8_RE.match(val):
-                        if k == "id" and is_session_header:
-                            out_d[k] = val
-                        else:
-                            if val not in id_map:
-                                id_map[val] = f"<ID{len(id_map)+1}>"
-                            out_d[k] = id_map[val]
+                    is_ref = (k == "id" and entry_like) or k in SESSION_ID_REF_KEYS
+                    if is_ref and isinstance(val, str) and HEX8_RE.match(val):
+                        if val not in id_map:
+                            id_map[val] = f"<ID{len(id_map)+1}>"
+                        out_d[k] = id_map[val]
                     else:
                         out_d[k] = remap_ids(val)
                 return out_d
             if isinstance(v, list):
                 return [remap_ids(x) for x in v]
             return v
-        r = remap_ids(r, isinstance(r, dict) and r.get("type") == "session")
+        r = remap_ids(r)
         r = normalize_value(r, scenario)
         out.append(r)
-    return out
+    return _collapse_tool_execution_updates(out)
 
 
-def normalize_value(v: Any, scenario: dict[str, Any] | None) -> Any:
+def _collapse_tool_execution_updates(records: list[Any]) -> list[Any]:
+    """Streaming tool output chunk boundaries depend on OS pipe timing.
+
+    Keep the first and last tool_execution_update per toolCallId (preserving
+    presence/order of the initial empty update and the final partial snapshot),
+    but drop intermediate chunk updates. First/last content and final tool
+    results remain compared exactly.
+    """
+    update_indices: dict[str, list[int]] = {}
+    for idx, rec in enumerate(records):
+        if isinstance(rec, dict) and rec.get("type") == "tool_execution_update":
+            key = str(rec.get("toolCallId", ""))
+            update_indices.setdefault(key, []).append(idx)
+    drop: set[int] = set()
+    for indices in update_indices.values():
+        if len(indices) > 2:
+            drop.update(indices[1:-1])
+    if not drop:
+        return records
+    return [rec for idx, rec in enumerate(records) if idx not in drop]
+
+
+def normalize_value(v: Any, scenario: dict[str, Any] | None, field: str | None = None) -> Any:
     if isinstance(v, dict):
         out = {}
         for k, val in v.items():
-            if k == "stack" and isinstance(val, str):
+            if k == "stack" and isinstance(val, str) and _looks_like_stack_trace(val):
+                # Error.stack on Node includes runtime paths/line numbers; generated error
+                # diagnostics serialize it. Non-stack deterministic data under "stack" is kept.
                 continue
-            if k in ("timestamp", "timestampMs") and isinstance(val, int):
-                out[k] = "<TS>"
-                continue
-            if k in ("timestamp",) and isinstance(val, str) and ISO_RE.match(val):
-                out[k] = "<ISO>"
-                continue
-            if k in ("durationMs", "wall_time_seconds"):
+            if k in TIMESTAMP_KEYS:
+                if isinstance(val, int) and not isinstance(val, bool):
+                    out[k] = "<TS>"
+                    continue
+                if isinstance(val, str) and ISO_RE.match(val):
+                    out[k] = "<ISO>"
+                    continue
+            if k in DURATION_KEYS and isinstance(val, (int, float)) and not isinstance(val, bool):
                 out[k] = "<DURATION>"
                 continue
-            out[k] = normalize_value(val, scenario)
+            out[k] = normalize_value(val, scenario, k)
         return out
     if isinstance(v, list):
-        return [normalize_value(x, scenario) for x in v]
+        return [normalize_value(x, scenario, field) for x in v]
     if isinstance(v, str):
         s = v
-        s = re.sub(r"127\.0\.0\.1:\d+", "127.0.0.1:<PORT>", s)
-        if UUID_RE.match(s):
+        if field in SESSION_ID_KEYS and UUID_RE.match(s):
             return "<SESSION_ID>"
+        s = re.sub(r"127\.0\.0\.1:\d+", "127.0.0.1:<PORT>", s)
         s = re.sub(r"pi-bash-[0-9a-f]{16}\.log", "pi-bash-<RANDOM>.log", s)
         s = re.sub(r"\d{4}-\d{2}-\d{2}T[\d-]+Z_[0-9a-f-]+\.jsonl", "<SESSION_FILE>.jsonl", s)
         s = re.sub(r"/sessions/[^/\"]+/[^/\"]*\.jsonl", "/sessions/<SESSION_FILE>.jsonl", s)
-        if ISO_RE.match(s):
-            return "<ISO>"
         return s
     return v
 

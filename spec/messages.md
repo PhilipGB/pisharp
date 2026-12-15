@@ -1,8 +1,6 @@
 # Messages and content
 
-Matrix: MSG-001..MSG-005. Reference: `packages/ai/src/types.ts`,
-`packages/coding-agent/src/core/messages.ts`, `packages/ai/src/utils/text.ts`,
-`packages/ai/src/utils/transcript.ts`. Fixtures: `basic_json_stream`, `messages_extension_roles`, `messages_system_sections`.
+Matrix: MSG-001..MSG-005. Fixtures: `basic_json_stream`, `messages_extension_roles`, `messages_system_sections`.
 
 ## Content blocks {#content-blocks}
 

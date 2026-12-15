@@ -1,8 +1,90 @@
 # Extensions
 
-Matrix: `EXT-001..EXT-006`, `CODE-003`. Fixture: `tool_search_contracts` (`CODE-003`).
-The JavaScript extension host contract is tracked by `EXT-001..EXT-006`; this document covers the
-`tool_search` discovery tool and the BM25 ranking/catalog behavior it shares with codemode.
+Matrix: `EXT-001..EXT-006` (all **Open** — JavaScript extension host pending implementation and
+conformance fixtures; no scope reduction is approved), `CODE-003` (**Verified**). Fixture:
+`tool_search_contracts` (`CODE-003`). This document states the extension-host target contract
+and the verified `tool_search` discovery tool and BM25 ranking/catalog behavior it shares with
+codemode.
+
+## Extension loading {#loading} (`EXT-001`)
+
+- Extensions are TypeScript/JavaScript modules discovered one level deep from trusted
+  `<agent-dir>/extensions/*.ts|js`, `<agent-dir>/extensions/*/index.ts|js`, subdirectories with a
+  `package.json` `pi.extensions` manifest, and trusted `<cwd>/.pi/extensions` equivalents; plus
+  explicit `-e/--extension` paths/directories and package-provided extensions. Nested resources
+  follow package manifests/filters (`spec/packages.md`).
+- A module exports a default factory function (`export default function(pi: ExtensionAPI)`) that
+  may be synchronous or asynchronous. The factory is awaited before startup events
+  (`session_start`, `resources_discover`) and before provider registrations flush. An invalid or
+  missing factory reports `Extension does not export a valid factory function: <path>`.
+  TypeScript is loaded without requiring a prebuild; host package imports
+  (`@earendil-works/pi-coding-agent`, `@earendil-works/pi-agent-core`, `@earendil-works/pi-ai`,
+  `/models`, `/oauth`, `/providers/all`, `@earendil-works/pi-tui`, `typebox`, and legacy aliases)
+  resolve to the port's shared module instances; relative and package dependencies resolve from
+  the extension directory. Module loading is cached and cleared for reload.
+- Extension locations/config are trusted-only project resources; extension errors are isolated
+  to the extension and reported without crashing the host.
+
+## Extension events {#events} (`EXT-002`)
+
+- `pi.on(event, handler)` registers handlers; handlers compose in registration order with
+  per-event result-merging rules. Event families: startup/lifecycle (`session_start`,
+  `resources_discover`, `session_shutdown`), session events (`session_before_switch/fork/compact`,
+  `session_compact`, `session_compact_failed`, `session_before_tree`, `session_tree`), input events
+  (`input` can transform/handle), agent/turn events (`before_agent_start`, `agent_start`,
+  `agent_end`, `turn_start`, `turn_end`, `message_*`, `prepare_request`, `finish_turn`,
+  `prepare_next_turn`), model events (`model_select`, `thinking_level_select`), tool events
+  (`tool_call` with block/modify result, `tool_result`, `tool_execution_*`), and user-bash events
+  (`user_bash`). Cancellation returns a disposer; handler exceptions emit `extension_error` and
+  follow mode-specific error rules.
+- Hook results merge per contract (for example last non-empty block/cancel reason, mutations in
+  order, compaction cancellation/failure events as in `spec/compaction.md#hooks`).
+
+## ExtensionAPI methods {#api} (`EXT-003`)
+
+- `registerTool(definition)`, `registerCommand(name, {description, handler})`,
+  `registerShortcut(key, handler)`, `registerFlag(name, {description, type, default})`,
+  `getFlag(name)`, `registerProvider(provider)`, `registerEntryRenderer(type, renderer)`,
+  `registerMessageRenderer`, `registerMarkdownTransformer`, `on`, `sendMessage`, `appendEntry`,
+  `appendUsage`, `setSessionName`, `getSessionName`, `setActiveTools`, `getActiveTools`,
+  `shutdown`, and event-bus helpers. Registrations made during or after load apply to the live
+  session; async provider registrations queue until session activation.
+- Extension flags appear as CLI flags and unknown `--flag` options are accepted when registered
+  (see `spec/cli.md#arguments`).
+
+## ExtensionContext {#context} (`EXT-004`)
+
+- Handler and tool `ctx` carries `ui`, `mode` (`tui`/`rpc`/`print`/`json`), `hasUI`, `cwd`,
+  `sessionManager`, active `model`, `thinkingLevel`, `getSystemPrompt`, `waitForIdle`,
+  `newSession`, `switchSession`, `fork`, `reload`, and command-context helpers (dialogs,
+  notifications/status/widgets, custom components, theme/keybindings access). UI calls follow the
+  mode contract: terminal dialogs/components in TUI mode, RPC request/response subprotocol
+  (`spec/rpc.md#extension-ui`), and documented no-op/fallback degradation in headless modes.
+  Session replacement APIs honour trust, persistence and cancellation rules from
+  `spec/session.md`.
+
+## Custom tools and exposure {#tools} (`EXT-005`)
+
+- `registerTool` definitions include `name`, `label`, `description`, JSON Schema `parameters`,
+  optional `promptSnippet`/`promptGuidelines`, `exposure` (`direct` default, `codemode`,
+  `deferred`, `model-only`, `hidden`), `defaultActive`, `reachesTools`, `constrainedSampling`,
+  and `execute(toolCallId, params, signal, onUpdate, ctx)`. Arguments are coerced/validated with
+  pi-schema before execution; errors format per `spec/tools.md`; result shape `{content, details?,
+  structuredContent?, isError?, terminate?}`.
+- Exposure modes determine model declaration/codemode/tool_search visibility: `direct` tools are
+  declared, `model-only` tools are declared when active but not callable from codemode,
+  `codemode`/`deferred` tools are reachable via codemode or `tool_search`, and `hidden` tools are
+  not exposed. Dynamic activation uses the shared active-tool set and session tool-change
+  recording. MCP server registrations and tool naming follow `spec/mcp.md#extension`.
+
+## Errors, modes and reload {#errors} (`EXT-006`)
+
+- Extension discovery/factory/handler/tool errors are reported as diagnostics/`extension_error`
+  records (RPC event shape per `spec/json.md`) and do not corrupt session state; print/JSON modes
+  have no interactive UI degradation beyond documented context behavior. A failed extension load
+  skips that extension while continuing startup. Hot reload clears module caches and re-runs
+  factories, disposing old subscriptions/registrations and reapplying new ones; shutdown runs
+  disposers in reverse order. Extension output/logging never contaminates protocol stdout.
 
 ## Tool discovery and ranking (`CODE-003`) {#tool-search}
 

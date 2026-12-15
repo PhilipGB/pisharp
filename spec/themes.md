@@ -1,9 +1,6 @@
 # Themes
 
 Matrix row: **CFG-008**. Fixtures: `themes_contracts`, `themes_lifecycle`, `themes_settings`.
-Source: `packages/coding-agent/src/modes/interactive/theme/`, `packages/tui/src/colors.ts`,
-`packages/tui/src/oklab.ts`, `packages/tui/src/terminal-colors.ts`,
-`docs/themes.md`.
 
 ## Color model {#colors}
 
@@ -64,7 +61,7 @@ OKHSL lightness conversion uses `K1=0.206`, `K2=0.03`, `K3=(1+K1)/(1+K2)`:
 `oklabToOkhslLightness(x) = 0.5*(K3*x-K1 + sqrt((K3*x-K1)^2 + 4*K2*K3*x))`,
 `okhslToOklabLightness(x) = (x*x + K1*x)/(K3*(x+K2))`.
 OKHSL->sRGB uses the cusp/max-chroma/max-saturation approximation and chroma stop
-interpolation from `oklab.ts` (saturation `< 0.8` and `>= 0.8` branches); sRGB->OKHSL
+interpolation (saturation `< 0.8` and `>= 0.8` branches); sRGB->OKHSL
 returns hue `0` and saturation `0` when chroma `< 1e-9` or lightness is 0/1.
 `saturation` clamps to `0..1`; hue is normalized modulo 360.
 

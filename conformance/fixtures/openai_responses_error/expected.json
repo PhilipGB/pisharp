@@ -144,7 +144,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5447",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "session-id": "<SESSION_ID>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)",
         "x-client-request-id": "<SESSION_ID>"

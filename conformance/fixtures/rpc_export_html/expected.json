@@ -9,7 +9,7 @@
     "sessions/session-0.jsonl": [
       {
         "cwd": "<PROJ>",
-        "id": "<SESSION_ID>",
+        "id": "export-rpc",
         "timestamp": "<ISO>",
         "type": "session",
         "version": 3

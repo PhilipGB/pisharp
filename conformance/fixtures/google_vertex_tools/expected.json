@@ -143,7 +143,9 @@
       },
       "headers": {
         "accept": "*/*",
+        "content-length": "5370",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)",
         "x-goog-api-client": "google-genai-sdk/3.6.1 <runtime>",
         "x-goog-api-key": "sk-test"
@@ -316,7 +318,9 @@
       },
       "headers": {
         "accept": "*/*",
+        "content-length": "5550",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)",
         "x-goog-api-client": "google-genai-sdk/3.6.1 <runtime>",
         "x-goog-api-key": "sk-test"

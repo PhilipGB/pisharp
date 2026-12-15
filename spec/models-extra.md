@@ -1,13 +1,7 @@
 # Additional models: images and classifiers
 
 Matrix row: **AI-023**. Fixtures: `models_extra_catalog`, `models_extra_images`,
-`models_extra_classifiers`. Source: `packages/ai/src/images.ts`,
-`packages/ai/src/image-models.ts`, `packages/ai/src/api/typesafe-system-one.ts`,
-`packages/ai/src/api/openai-decisions.ts`, `packages/ai/src/api/pi-decision.ts`,
-`packages/ai/src/api/cloudflare-workers-ai-system-one.ts`, `packages/ai/src/api/llama-cpp-classify.ts`,
-`packages/ai/src/api/openrouter-images.ts`, `packages/ai/src/api/openrouter-chat-images.ts`,
-`packages/ai/src/api/pi-image.ts`, `packages/ai/src/api/json-request.ts`,
-`packages/ai/src/models.ts`, `packages/ai/src/providers/all.ts`.
+`models_extra_classifiers`.
 
 ## Model discriminants and catalogs
 

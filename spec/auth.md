@@ -40,7 +40,7 @@ Matrix: `CLI-012`.
 `pi auth` dispatch happens before normal argument parsing, after `--agent-dir` and `--offline`
 preprocessing.
 - `pi auth`, `pi auth help`, or any auth command with `--help`/`-h` prints the auth help text
-  (reference `printAuthCommandHelp`) and exits 0.
+  and exits 0.
 - Unknown auth command: stderr
   `Error: Unknown auth command "<name>". Use "pi auth login", "pi auth logout", "pi auth print-api-key", "pi auth print-bearer-token", or "pi auth check".`, exit 1.
 - `pi auth check --provider <p>|--model <m> [--json] [--credentials] [--no-refresh]`:
@@ -77,7 +77,8 @@ preprocessing.
   `"pi auth login <provider> [--api-key] [--no-browser]" requires an interactive terminal`
   (exit 1). Full browser/device OAuth login is pending.
 
-## OAuth (`AI-021`)
+## OAuth {#oauth} (`AI-021`)
 
-Pending implementation: browser/device login, token refresh, expiry validation and logout
-synchronization with the provider catalog.
+Implementation status: **Open** (`AI-021`). Browser/device login, token refresh, expiry
+validation and logout synchronization with the provider catalog are pending; no scope reduction
+is approved.

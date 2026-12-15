@@ -63,7 +63,6 @@ rows:
     spec: spec/tools.md#session-environment
     tests: conformance/fixtures/platform_process_markers
     evidence: ['conformance/fixtures/platform_process_markers', 'conformance/fixtures/tool_bash_cases']
-    evidence: ['conformance/fixtures/tool_bash_cases']
     status: Verified
   - id: PLAT-008
     title: 'Process markers AI_AGENT=pi and PI_CODING_AGENT=true on CLI/RPC entrypoints'
@@ -169,7 +168,6 @@ rows:
     spec: spec/rpc.md
     tests: conformance/fixtures/rpc_basic
     evidence: ['conformance/fixtures/rpc_basic', 'conformance/fixtures/rpc_compact', 'conformance/fixtures/rpc_session_ops', 'conformance/fixtures/rpc_bash_cases', 'conformance/fixtures/rpc_bash_abort', 'conformance/fixtures/rpc_retry_abort']
-    evidence: ['conformance/fixtures/rpc_basic']
     status: Verified
   - id: CLI-010
     title: 'RPC full command set (prompt/steer/follow_up/abort/clear_queue/new_session/get_state/get_messages/model/thinking/queue modes/compact/retry/bash/session/tree/commands)'
@@ -194,7 +192,6 @@ rows:
     spec: spec/auth.md#cli
     tests: conformance/fixtures/cli_auth_help
     evidence: ['conformance/fixtures/cli_auth_help', 'conformance/fixtures/cli_auth_check_ready', 'conformance/fixtures/cli_auth_check_missing', 'conformance/fixtures/cli_auth_check_credentials', 'conformance/fixtures/cli_auth_print_api_key', 'conformance/fixtures/cli_auth_print_bearer_token', 'conformance/fixtures/cli_auth_print_bearer_error', 'conformance/fixtures/cli_auth_logout', 'conformance/fixtures/cli_auth_errors']
-    evidence: ['conformance/fixtures/cli_auth_help', 'conformance/fixtures/cli_auth_check_ready', 'conformance/fixtures/cli_auth_check_missing', 'conformance/fixtures/cli_auth_check_credentials', 'conformance/fixtures/cli_auth_print_api_key', 'conformance/fixtures/cli_auth_print_bearer_token', 'conformance/fixtures/cli_auth_print_bearer_error', 'conformance/fixtures/cli_auth_logout', 'conformance/fixtures/cli_auth_errors']
     status: Verified
   - id: CLI-013
     title: 'MCP CLI commands (add/remove/list/login/logout)'
@@ -217,7 +214,7 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/modes/interactive/interactive-mode.ts, docs/usage.md, docs/keybindings.md
     spec: spec/tui.md
-    tests: conformance/tests/test_tui.py
+    tests: []
     status: Open
 
   # --- Messages and events ---
@@ -406,7 +403,7 @@ rows:
     package: ai
     source: packages/ai/src/api/openai-codex-responses.ts
     spec: spec/providers-openai.md#codex
-    tests: conformance/tests/test_provider_openai.py
+    tests: conformance/tests/test_providers.py
     status: Open
   - id: AI-010
     title: 'Anthropic Messages request construction (system, tools, thinking, cache_control, beta headers, message transforms)'
@@ -445,7 +442,7 @@ rows:
     package: ai
     source: packages/ai/src/api/bedrock-converse-stream.ts
     spec: spec/providers-other.md#bedrock
-    tests: conformance/tests/test_provider_other.py
+    tests: conformance/tests/test_providers.py
     status: Open
   - id: AI-015
     title: 'Mistral Conversations requests/streaming'
@@ -575,7 +572,6 @@ rows:
     spec: spec/tools.md#edit
     tests: conformance/fixtures/tool_edit_errors
     evidence: ['conformance/fixtures/tool_edit_errors', 'conformance/fixtures/tool_edit_fuzzy_bom', 'conformance/fixtures/tool_edit_extra', 'conformance/fixtures/tool_bash_edges']
-    evidence: ['conformance/fixtures/tool_edit_errors', 'conformance/fixtures/tool_edit_fuzzy_bom', 'conformance/fixtures/tool_bash_edges']
     status: Verified
   - id: TOOL-005
     title: 'write tool file creation, overwrite, parent directory creation'
@@ -646,7 +642,7 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/renderers/
     spec: spec/tui.md#tool-rendering
-    tests: conformance/tests/test_tui.py
+    tests: []
     status: Open
 
   # --- Session persistence ---
@@ -934,14 +930,14 @@ rows:
     package: codemode
     source: packages/codemode/src/, docs/codemode.md
     spec: spec/codemode.md#sandbox
-    tests: conformance/tests/test_codemode.py
+    tests: []
     status: Open
   - id: CODE-002
     title: 'Codemode worker admission, memory/time limits, nested tool calls and model catalog helpers (classify/generateImages)'
     package: coding-agent
     source: packages/coding-agent/src/extensions/codemode/, docs/codemode.md
     spec: spec/codemode.md#tool
-    tests: conformance/tests/test_codemode.py
+    tests: []
     status: Open
   - id: CODE-003
     title: 'tool_search deferred tool loading and ranking'
@@ -973,14 +969,14 @@ rows:
     package: tui
     source: packages/tui/src/
     spec: spec/tui.md#framework
-    tests: conformance/tests/test_tui_framework.py
+    tests: []
     status: Open
   - id: TUI-002
     title: 'pi-tui built-in components (Text, Editor, Markdown, Loader, SelectList, SettingsList, ScrollView, Box, Image etc.)'
     package: tui
     source: packages/tui/src/components/
     spec: spec/tui.md#components
-    tests: conformance/tests/test_tui_framework.py
+    tests: []
     status: Open
   - id: SCHEMA-001
     title: 'pi-schema JSON Schema drafts 2020-12 and 7 validation, builders, references and formats'
@@ -1011,40 +1007,40 @@ rows:
     package: durable
     source: packages/durable/src/
     spec: spec/durable.md
-    tests: conformance/tests/test_durable.py
+    tests: []
     status: Open
   - id: ENV-001
     title: 'pi-env SSH connection, host-key scanning, daemon deployment/protocol and RemoteExecutionEnv semantics'
     package: env
     source: packages/env/src/, packages/env/daemon/, docs/protocol.md, docs/semantics.md
     spec: spec/env.md
-    tests: conformance/tests/test_env.py
+    tests: []
     status: Open
   - id: CHORD-001
     title: 'Chord object runtime contracts, facets/hosts, documents/store transactions, derives, jobs, links and principals'
     package: chord
     source: packages/chord/src/
     spec: spec/chord.md
-    tests: conformance/tests/test_chord.py
+    tests: []
     status: Open
   - id: CHORD-002
     title: 'Chord HTTP/workers/plugins/surfaces/web/tui/context/delta/watch/output/sqlite/sync/react features'
     package: chord
     source: packages/chord/src/
     spec: spec/chord.md#surfaces
-    tests: conformance/tests/test_chord.py
+    tests: []
     status: Open
   - id: EVALS-001
     title: 'pi-evals behavioral evaluation runner and documentation-lift harness'
     package: evals
     source: packages/evals/src/
     spec: spec/evals.md
-    tests: conformance/tests/test_evals.py
+    tests: []
     status: Open
   - id: APP-001
-    title: 'Monorepo apps (p2, p4, p2-mac, p4-mac) out-of-scope appendix tracking'
+    title: 'Monorepo apps (p2, p4, p2-mac, p4-mac, p4-windows) behavioural contracts (in scope)'
     package: apps
-    source: apps/
+    source: apps/p2, apps/p4, apps/p2-mac, apps/p4-mac, apps/p4-windows
     spec: spec/apps.md
-    tests: conformance/tests/test_apps.py
+    tests: []
     status: Open

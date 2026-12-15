@@ -244,7 +244,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "7769",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -282,7 +284,7 @@
             ]
           },
           {
-            "content": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "content": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "role": "tool",
             "tool_call_id": "call_grep_0"
           }
@@ -504,7 +506,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "8205",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -542,7 +546,7 @@
             ]
           },
           {
-            "content": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "content": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "role": "tool",
             "tool_call_id": "call_grep_0"
           },
@@ -783,7 +787,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "8460",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -821,7 +827,7 @@
             ]
           },
           {
-            "content": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "content": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "role": "tool",
             "tool_call_id": "call_grep_0"
           },
@@ -1081,7 +1087,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "60324",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -1119,7 +1127,7 @@
             ]
           },
           {
-            "content": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "content": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "role": "tool",
             "tool_call_id": "call_grep_0"
           },
@@ -1398,7 +1406,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "60603",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -1436,7 +1446,7 @@
             ]
           },
           {
-            "content": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "content": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "role": "tool",
             "tool_call_id": "call_grep_0"
           },
@@ -1734,7 +1744,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "60868",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -2392,7 +2404,7 @@
       "result": {
         "content": [
           {
-            "text": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "text": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "type": "text"
           }
         ],
@@ -2408,7 +2420,7 @@
       "message": {
         "content": [
           {
-            "text": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "text": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "type": "text"
           }
         ],
@@ -2428,7 +2440,7 @@
       "message": {
         "content": [
           {
-            "text": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+            "text": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
             "type": "text"
           }
         ],
@@ -2491,7 +2503,7 @@
         {
           "content": [
             {
-              "text": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+              "text": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
               "type": "text"
             }
           ],
@@ -4099,7 +4111,7 @@
         {
           "content": [
             {
-              "text": "sub/c.ts-1- before\nsub/c.ts:2: foo nested\nsub/c.ts-3- after\na.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
+              "text": "a.ts-1- line0\na.ts:2: foo one\na.ts-3- context after\na.ts:4: foo two\na.ts-5- foo three\n\n[2 matches limit reached. Use limit=4 for more, or refine pattern]",
               "type": "text"
             }
           ],

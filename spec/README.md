@@ -1,9 +1,8 @@
 # PiSharp specifications
 
-These documents are language-agnostic specifications of the behaviour ported from the pinned Pi
-reference (`reference/pi` at commit `c5f7ea7d68395fff23c0504e9d4d39eda5f26a6e`, version 1.10.0).
-They are written so that a clean-room implementation can be built from `spec/` and
-`conformance/` alone.
+These documents are language-agnostic specifications of the pinned Pi 1.10.0 behaviour
+(reference commit recorded in `STATE.md`). They are written so that a clean-room implementation
+can be built from `spec/` and `conformance/` alone.
 
 Normative words: **MUST** is required for behavioural parity, **MUST NOT** is forbidden,
 **SHOULD** documents a default that can be configured. Every normative statement is tied to a

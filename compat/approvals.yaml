@@ -1,0 +1,43 @@
+# User approval registry. No approval has been granted by default.
+#
+# Record an approved scope reduction / Blocked or N/A row only with an explicit
+# user decision:
+#   approvals:
+#     - id: <approval-id>
+#       approved: true
+#       approver: <user identity>
+#       date: YYYY-MM-DD
+#       reason: <approved scope/exception>
+#       rows: [MATRIX-ROW, ...]
+#
+# Verified rows require passing test/fixture evidence and never use this file.
+version: 1
+approvals: []
+pending:
+  - id: CHECKPOINT-2026-12-15
+    type: checkpoint
+    requested: 2026-12-15
+    description: >-
+      Verification integrity checkpoint: oracle reproducibility, normalization audit,
+      strict YAML/matrix evidence, complete specs, isolation, audit checks, full vs
+      partial final verification, APP-001 in-scope review, MAF capability map statuses,
+      and ADRs 0002/0003 for extension host and TUI. Approval requested before further
+      feature slices.
+    granted: false
+  - id: ADR-0002
+    type: architecture-decision
+    requested: 2026-12-15
+    description: Node.js extension-host sidecar architecture (see docs/decisions/0002-extension-host.md)
+    granted: false
+  - id: ADR-0003
+    type: architecture-decision
+    requested: 2026-12-15
+    description: Native C# TUI library and interactive-mode architecture (see docs/decisions/0003-tui-architecture.md)
+    granted: false
+  - id: PHASE-GATES-0-1-2
+    type: phase-gate
+    requested: 2026-12-15
+    description: >-
+      Phase 0/1 deliverables and Phase 2 checkpoint review; no phase gate or scope
+      reduction has been previously approved. APP-001 remains in scope; no reduction granted.
+    granted: false

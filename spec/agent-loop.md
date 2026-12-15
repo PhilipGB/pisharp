@@ -8,7 +8,7 @@ Fixture `agent_hooks_contracts` covers turn hooks and explicit `continue()` entr
 with `agent_tool_runner_contracts` for tool hooks; see also `spec/extensions.md` for extension
 surfaces.
 
-## Prompt lifecycle (`AGENT-001`)
+## Prompt lifecycle {#prompt} (`AGENT-001`)
 
 A prompt run emits, in order: `agent_start`, `turn_start`, pending system/user/tool messages via
 `message_start`/`message_end` (persisted when finalized), assistant streaming `message_start`/
@@ -20,7 +20,7 @@ overflow-compaction continuation runs). The system prompt/tool loadout is captur
 message at the start of a run when absent/changed (sections/toolsAdded/toolsRemoved patch format;
 see `spec/messages.md`).
 
-## Tool execution (`AGENT-002`)
+## Tool execution {#tools} (`AGENT-002`)
 
 - Assistant tool calls execute in parallel (unless a tool specifies sequential execution) with
   preflight validation/hooks in source order; `tool_execution_start` is emitted in source order,
@@ -40,7 +40,7 @@ see `spec/messages.md`).
   is requested. Tool results with `terminate:true` include `terminate:true` in the execution result
   JSON.
 
-## Queues (`AGENT-003`)
+## Queues {#queues} (`AGENT-003`)
 
 Steering messages (`steer`) and follow-up messages (`follow_up`) are queued while streaming and
 emit `queue_update {steering:[text],followUp:[text]}` on every enqueue/dequeue/clear. On delivery,
@@ -54,7 +54,7 @@ without further tool calls. `clear_queue` returns and clears both queues (`{stee
 and emits `queue_update`. Fixtures cover steering default one-at-a-time, follow-up `all`,
 steering `all` + follow-up one-at-a-time, and queue clearing.
 
-## Abort (`AGENT-004`)
+## Abort {#abort} (`AGENT-004`)
 
 `abort` cancels an in-flight model stream/tool run, waits for idle, and returns after
 `agent_settled`. Provider clients stream events live (not buffered until request completion) so
@@ -67,7 +67,7 @@ emitted; `turn_end` and `agent_end {willRetry:false}` follow, `agent_settled` ha
 tool execution, queued messages, and retry are covered by the same cancellation token; dedicated
 oracle fixtures for hook-triggered aborts remain pending.
 
-## Tool hooks / validation (`AGENT-005`)
+## Tool hooks / validation {#tool-hooks} (`AGENT-005`)
 
 Tool arguments pass through prepareArguments (edit conversion as in `spec/tools.md#edit`),
 then pi-schema coercion/validation. `argumentsError` fails immediately with
@@ -109,7 +109,7 @@ content, both, details, unfail, terminate, throwing after-hook) and batch termin
 Fixtures `tool_validation`, `provider_length_tool_calls`, `provider_multi_tools` cover schema
 validation through the CLI, truncated length tool calls and parallel tool batching.
 
-## Turn hooks / continuation (`AGENT-006`, `AGENT-007`)
+## Turn hooks / continuation {#hooks} (`AGENT-006`, `AGENT-007`)
 
 Fixture `agent_hooks_contracts` exercises these contracts. All hook callbacks receive the active
 run signal (abort token/`AbortSignal`).
@@ -175,7 +175,7 @@ prepareNextTurn skipped), `finish_continue_context_only` (one extra request),
 `prepare_next_turn_steering` (steering queued during prepareNextTurn) and
 `prepare_next_turn_signal_legacy` (signal-only hook). (`AGENT-006`)
 
-### Explicit continuation (`AGENT-007`)
+### Explicit continuation {#continue} (`AGENT-007`)
 
 `continue()` (C# `ContinueAsync()`) resumes the current transcript:
 
@@ -215,7 +215,7 @@ error even when finishTurn requests continuation). (`AGENT-007`)
 
 See `spec/retries.md`.
 
-## Streaming updates (`AGENT-009`)
+## Streaming updates {#streaming} (`AGENT-009`)
 
 Provider events are converted to `message_update` with cumulative partial message in-process;
 JSON/RPC wire transforms strip `partial` and expose only `usage` + `assistantMessageEvent`.

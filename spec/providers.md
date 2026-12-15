@@ -6,15 +6,15 @@ Matrix: AI-001..AI-004, AI-017..AI-026. Fixtures: `cli_list_models`, `cli_list_m
 
 ## Registry and catalog {#models-registry} (`AI-001`)
 
-The embedded catalog ships provider/model definitions generated from the pinned reference
-(`src/PiSharp.Core/Resources/models.json`, 43 providers / 1888 models). `models.json` overlays
+The embedded catalog ships provider/model definitions in
+`src/PiSharp.Core/Resources/models.json` (43 providers / 1888 models). `models.json` overlays
 providers/models by `(provider, id)`, replacing built-in definitions and applying
 `modelOverrides` per model. `getAvailable()` lists models whose provider has configured
 credentials (runtime key, auth.json, models.json key/env/command, provider env variable, documented
 cloud ambient vars). Providers and model lists are ordered deterministically; `--list-models`
 output columns and sorting are specified in `spec/cli.md`.
 
-## CLI model resolution (`AI-002`)
+## CLI model resolution {#model-resolution} (`AI-002`)
 
 Patterns support `provider/model`, `model:<thinking>`, exact id/name (case-insensitive), and fuzzy
 substring matches with rank/alias preference (alias = id without `-YYYYMMDD` suffix, preferring
@@ -38,7 +38,7 @@ default instead.`. Settings `defaultProvider`/`defaultModel`/`defaultThinkingLev
 no CLI model or existing session model is selected; default thinking is clamped to the model's
 supported levels (non-reasoning => `off`). Fixtures `cli_model_resolution`, `cli_model_defaults`.
 
-## models.json (`AI-003`)
+## models.json {#models-json} (`AI-003`)
 
 `<agent-dir>/models.json` accepts comments (`//`, `/* */`) and BOM; root requires `providers`
 object. Each provider supports `baseUrl`, `api`, `apiKey` (literal, `$VAR`/`${VAR}` interpolation,
@@ -248,9 +248,8 @@ stops, usage estimation with system prompt/tools/images/prior assistant/tool res
 prefix caching and retention none, fixed-size event ordering, abort before/mid stream, and the
 deferred responses above.
 
-## Other pending provider areas
+## Related provider areas
 
 Provider error normalization, retry classification and timeout/abort handling are specified along
 with fixtures in `spec/retries.md`. Cache retention markers, warming policy and usage entries are
-specified in `spec/caching.md`. Image/classifier models (`AI-023`) remain tracked by their open
-matrix row.
+specified in `spec/caching.md`. Image/classifier models (`AI-023`) are specified in `spec/models-extra.md`.

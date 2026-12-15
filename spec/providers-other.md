@@ -5,9 +5,9 @@ Matrix: AI-012..AI-016. Fixtures: `google_basic`, `google_thinking`, `google_too
 `google_vertex_error`, `google_vertex_baseurl` (Google Vertex); `google_interactions_basic`,
 `google_interactions_tools`, `google_interactions_error` (Google Interactions);
 `pi_messages_basic`, `pi_messages_tools`, `pi_messages_error`; `mistral_basic`,
-`mistral_tools`, `mistral_error`. Bedrock remains pending.
+`mistral_tools`, `mistral_error`; Amazon Bedrock (`AI-014`) is **Open** and pending verification.
 
-## Google Generative AI (`AI-012`)
+## Google Generative AI {#google} (`AI-012`)
 
 `api: "google-generative-ai"` posts JSON to
 `<baseUrl>/models/<modelId>:streamGenerateContent?alt=sse` with headers: user-agent identity,
@@ -45,9 +45,9 @@ reasoning=thoughts, totalTokens; local cost calculated. Usage updates apply befo
 chunk (event partial snapshots reflect the chunk's usage). Missing finish reason throws
 `Google stream ended without a finish reason after receiving N chunk(s)` or prompt block error;
 provider error finish throws `Provider stopped with: <reason>`; HTTP error message is compact JSON
-body (or raw body). (`AI-012` covers Google Generative AI; Vertex pending.)
+body (or raw body). (`AI-012` covers Google Generative AI and Google Vertex.)
 
-## Pi Messages (`AI-016`)
+## Pi Messages {#pi-messages} (`AI-016`)
 
 `api: "pi-messages"` posts JSON to `<baseUrl>/messages` with headers user-agent identity,
 `authorization: Bearer <key>`, `accept: text/event-stream`, `content-type: application/json`
@@ -68,7 +68,7 @@ corresponding message updates; done/error finalize stopReason/usage/metadata and
 statusText, parsed error or truncated raw body, timestampMs) and error name
 `PiMessagesResponseError`. Fixtures cover text, thinking/tool roundtrip and diagnostics.
 
-## Mistral Conversations (`AI-015`)
+## Mistral Conversations {#mistral} (`AI-015`)
 
 `api: "mistral-conversations"` posts wire payload to
 `<baseUrl pathname trimmed>/v1/chat/completions` (e.g. baseUrl `.../v1` -> `/v1/v1/chat/completions`)
@@ -122,7 +122,7 @@ Generative AI: prompt-block errors use `Google Vertex prompt blocked: ...`, miss
 use `Google Vertex stream ended without a finish reason after receiving N chunk(s)`. Fixtures cover
 basic thinking streaming, tool roundtrip, HTTP error, and base URL path (`google_vertex_*`).
 
-## Google Interactions (`AI-013`)
+## Google Interactions {#google-interactions} (`AI-013`)
 
 `api: "google-interactions"` requires an `Authorization` header in resolved request headers (else
 `No credentials for provider: <provider>`), then posts the built request JSON to
@@ -168,6 +168,10 @@ other 429 is retryable; 402/403 hint upgrade at `https://ai.dev/ultra`; 403 serv
 client hint plan unavailable. Fixtures cover basic thinking/text streaming, tool roundtrip, and 401
 error (`google_interactions_*`).
 
-## Amazon Bedrock (`AI-014`)
+## Amazon Bedrock {#bedrock} (`AI-014`)
 
-Pending implementation.
+Implementation status: **Open** (matrix `AI-014`). The native Bedrock Converse Stream adapter
+and its conformance fixture are not yet verified; no scope reduction is approved. The targeted
+contract follows the other provider sections: AWS eventstream framing, SigV4 bearer/profile/region
+endpoint resolution, Converse request conversion, streaming text/thinking/tool-use parsing,
+usage/cache accounting, and Bedrock error diagnostics.

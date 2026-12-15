@@ -53,7 +53,7 @@ are sorted into `readFiles`, written/edited into `modifiedFiles`.
 ## Summarization {#summary} (`COMP-002`)
 
 Summarization uses a standalone request with system prompt
-`SUMMARIZATION_SYSTEM_PROMPT` (reference `compaction/utils.ts`), `cacheRetention:"none"`, fresh
+the fixed summarization system/instructions prompt, `cacheRetention:"none"`, fresh
 session routing id, model reasoning level when supported and not `off`.
 
 - Initial prompt wraps `serializeConversation(convertToLlm(messages))` in
@@ -79,7 +79,7 @@ session routing id, model reasoning level when supported and not `off`.
   operations, previous summary selects update instructions, split-turn runs both summary calls
   and combined usage/file lists. (`COMP-002`)
 
-## Manual compaction (`COMP-003`)
+## Manual compaction {#entry} (`COMP-003`)
 
 `compact(customInstructions)` aborts any active run first, emits `compaction_start {reason:"manual"}`,
 prepares, summarizes, appends a `compaction` entry with:
@@ -101,7 +101,7 @@ for the RPC `compact` response. Failures emit `compaction_end` with no `result`,
 no projected assistant with valid usage exists after the latest compaction entry, `tokens` and
 `percent` are `null`. Compaction `usage` contributes to session token/cost totals.
 
-## Auto-compaction and recovery (`COMP-004`)
+## Auto-compaction and recovery {#recovery} (`COMP-004`)
 
 Auto-compaction is checked (a) before a prompt against the last assistant on the branch/persisted
 transcript with `skipAbortedCheck=false`, and (b) after each run once the final assistant message
@@ -112,8 +112,14 @@ therefore follow `agent_end`: `compaction_start`, optional summary request, `com
 
 Checks are skipped when compaction is disabled. A message older than or equal to the latest
 compaction entry timestamp, or produced by another model, skips overflow checks. Overflow is
-detected from provider error text patterns (reference `ai/src/utils/overflow.ts`, excluding
-throttling/rate-limit patterns), silent `stop` overflow when
+detected from provider error text patterns (prompt too long / exceeds context / request_too_large /
+decoded body exceeds N bytes / exceeds maximum context length / input token count exceeds the
+maximum / maximum prompt length / reduce the length of the messages / context window exceeded /
+exceeds limit of N / exceeds available context size / greater than context length / exceeded
+model token limit / too large for model with N maximum context length / model_context_window_exceeded /
+prompt too long exceeded context / range of input length should be / context length exceeded /
+too many tokens / token limit exceeded / HTTP 413; throttling and rate-limit messages are
+excluded), silent `stop` overflow when
 `input + cacheRead > contextWindow`, and length-stop overflow when `output == 0` and
 `input + cacheRead >= 0.99 * contextWindow`. Recoverable length is `stopReason=="length"` with
 `model.maxTokens > 0` and `usage.output < model.maxTokens`.

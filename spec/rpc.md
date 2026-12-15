@@ -27,7 +27,7 @@ Matrix: CLI-009..CLI-011. Fixtures: `rpc_basic`, `rpc_compact`, `rpc_session_ops
   preflight succeeds (`data:{disposition:"started"|"queued"}`) or errors before starting; run
   continues asynchronously.
 
-## Commands (`CLI-010`)
+## Commands {#commands} (`CLI-010`)
 
 - Prompt/queues: `prompt {message, images?, streamingBehavior?}`, `steer {message,images?}`,
   `follow_up {message,images?}` (response `disposition`), `abort`, `clear_queue` (data
@@ -172,4 +172,4 @@ responses and session events. Input lines with `type:"extension_ui_response"` ar
 `HandleResponse` before command dispatch and are not counted as active commands. Fixture
 `rpc_extension_ui_contracts` verifies every request shape, response/fallback/cancel/timeout/abort
 behavior, fire-and-forget omission rules, and all limitations against an oracle child process
-running the reference RPC mode with a scripted session.
+running a scripted session.

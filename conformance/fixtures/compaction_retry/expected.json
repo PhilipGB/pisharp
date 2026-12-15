@@ -147,7 +147,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5415",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -181,7 +183,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "1255",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -215,7 +219,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "1255",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -927,7 +933,7 @@
           "modifiedFiles": [],
           "readFiles": []
         },
-        "estimatedTokensAfter": 1352,
+        "estimatedTokensAfter": 1345,
         "firstKeptEntryId": "<ID1>",
         "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\nSummary after retry",
         "tokensBefore": 15,
@@ -958,7 +964,7 @@
           "modifiedFiles": [],
           "readFiles": []
         },
-        "estimatedTokensAfter": 1352,
+        "estimatedTokensAfter": 1345,
         "firstKeptEntryId": "<ID1>",
         "summary": "No prior history.\n\n---\n\n**Turn Context (split turn):**\n\nSummary after retry",
         "tokensBefore": 15,

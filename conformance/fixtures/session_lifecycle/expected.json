@@ -149,7 +149,9 @@
           "headers": {
             "accept": "application/json",
             "authorization": "Bearer sk-test",
+            "content-length": "5415",
             "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
             "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
           },
           "method": "POST",
@@ -160,7 +162,7 @@
         "sessions/session-0.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "sess-1",
             "timestamp": "<ISO>",
             "type": "session",
             "version": 3
@@ -389,7 +391,7 @@
       "stdout_records": [
         {
           "cwd": "<PROJ>",
-          "id": "<SESSION_ID>",
+          "id": "sess-1",
           "timestamp": "<ISO>",
           "type": "session",
           "version": 3
@@ -1244,7 +1246,9 @@
           "headers": {
             "accept": "application/json",
             "authorization": "Bearer sk-test",
+            "content-length": "5518",
             "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
             "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
           },
           "method": "POST",
@@ -1255,7 +1259,7 @@
         "sessions/session-0.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "sess-1",
             "timestamp": "<ISO>",
             "type": "session",
             "version": 3
@@ -1540,7 +1544,7 @@
       "stdout_records": [
         {
           "cwd": "<PROJ>",
-          "id": "<SESSION_ID>",
+          "id": "sess-1",
           "timestamp": "<ISO>",
           "type": "session",
           "version": 3
@@ -2000,7 +2004,9 @@
           "headers": {
             "accept": "application/json",
             "authorization": "Bearer sk-test",
+            "content-length": "5620",
             "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
             "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
           },
           "method": "POST",
@@ -2011,7 +2017,7 @@
         "sessions/session-0.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "sess-1",
             "timestamp": "<ISO>",
             "type": "session",
             "version": 3
@@ -2352,7 +2358,7 @@
       "stdout_records": [
         {
           "cwd": "<PROJ>",
-          "id": "<SESSION_ID>",
+          "id": "sess-1",
           "timestamp": "<ISO>",
           "type": "session",
           "version": 3
@@ -2825,7 +2831,9 @@
           "headers": {
             "accept": "application/json",
             "authorization": "Bearer sk-test",
+            "content-length": "5725",
             "content-type": "application/json",
+            "host": "127.0.0.1:<PORT>",
             "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
           },
           "method": "POST",
@@ -2836,7 +2844,7 @@
         "sessions/session-0.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "sess-1",
             "timestamp": "<ISO>",
             "type": "session",
             "version": 3
@@ -3175,7 +3183,7 @@
         "sessions/session-1.jsonl": [
           {
             "cwd": "<PROJ>",
-            "id": "<SESSION_ID>",
+            "id": "forked-1",
             "parentSession": "<AGENT>/sessions/<SESSION_FILE>.jsonl",
             "timestamp": "<ISO>",
             "type": "session",
@@ -3573,7 +3581,7 @@
       "stdout_records": [
         {
           "cwd": "<PROJ>",
-          "id": "<SESSION_ID>",
+          "id": "forked-1",
           "parentSession": "<AGENT>/sessions/<SESSION_FILE>.jsonl",
           "timestamp": "<ISO>",
           "type": "session",

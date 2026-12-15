@@ -9,11 +9,18 @@ Common rules:
   dropped) then JSON-Schema validates. Failure throws:
   `Validation failed for tool "<name>":\n  - <dotted path>: <message>\n\nReceived arguments:\n<indented JSON>`.
   Messages include `missing`, `unknown field`, `expected <type>, got <type>`. (`TOOL-009`)
-- Tool descriptions, parameter schemas, prompt snippets and guidelines are exact strings from
-  `packages/coding-agent/src/core/tools/*.ts`. The tools read, bash, edit, write also carry
-  `constrainedSampling: {type:"json_schema", strict:"prefer"}`.
+- Tool descriptions, parameter schemas, prompt snippets and guidelines are exact fixture-locked
+  strings (`tool_validation`, `basic_json_stream`, and the tool fixtures). The tools read, bash,
+  edit, write also carry `constrainedSampling: {type:"json_schema", strict:"prefer"}`.
 - Result shape `{content: (Text|Image)[], details?, isError?}`. Thrown errors become error results
   with a text block of the message and `details: {}`.
+
+## Tool definitions {#definitions} (`TOOL-009`)
+
+Each tool definition carries a stable `name`, `label`, model-facing `description`, parameter
+JSON Schema, optional `promptSnippet` and `promptGuidelines`, exposure metadata, and constrained
+sampling declaration where supported. Schema descriptions and prompt snippets are exact strings
+verified by fixtures; tool results use `{content, details?, isError?}` with text/image blocks.
 
 ## Path candidates {#paths}
 
@@ -122,7 +129,7 @@ candidates and requires read+write access; failure:
 `Could not edit file: <shown>. Error code: ENOENT.`. Strip BOM, normalize CRLF/CR to LF; match all
 edits against original content, exact first then fuzzy-normalized (NFKC, trimEnd per line, smart
 quotes -> ASCII, dashes -> `-`, special spaces -> space). Empty oldText, not found, duplicate
-count >1, overlapping ranges, and no-op each have the exact messages in reference `edit-diff.ts`.
+count >1, overlapping ranges, and no-op each have exact messages locked by `tool_edit_errors` and `tool_edit_extra`.
 On fuzzy match, widen replacements to touched lines and keep untouched original lines/line endings.
 BOM and untouched CRLF are preserved. Details `{diff, patch, firstChangedLine?}` where diff lines
 are `+<newLine> text` / `-<oldLine> text` / ` <oldLine> text` with 4 context lines and ` ...`
@@ -189,7 +196,7 @@ Fixtures: `tool_read_edges`, `tool_search_edges`, `tool_bash_edges`.
 - **find**: a missing search path is not prechecked; it is passed to `fd`, whose stderr becomes
   the tool error (for example `[fd error]: Search path '<abs>' is not a directory.\n[fd error]:
   No valid search paths given.`). Results preserve `fd` output order; smart-case and path-relative
-  glob behavior follow reference `find.ts`.
+  glob behavior follow the find contract and fixtures `tool_find`, `tool_find_edges`.
 - **grep**: a missing path reports `Path not found: <abs>`; matching is delegated to `rg --json`
   with the documented flags; context lines follow matches and limit notices appear after the
   last allowed match/context window.

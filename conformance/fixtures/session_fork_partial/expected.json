@@ -160,7 +160,9 @@
       "headers": {
         "accept": "application/json",
         "authorization": "Bearer sk-test",
+        "content-length": "5523",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
       },
       "method": "POST",
@@ -171,7 +173,7 @@
     "sessions/session-0.jsonl": [
       {
         "cwd": "<PROJ>",
-        "id": "<SESSION_ID>",
+        "id": "forked-1",
         "parentSession": "<AGENT>/sessions/pre.jsonl",
         "timestamp": "<ISO>",
         "type": "session",
@@ -442,7 +444,7 @@
     "sessions/session-1.jsonl": [
       {
         "cwd": "<PROJ>",
-        "id": "<SESSION_ID>",
+        "id": "abc-def-123",
         "timestamp": "<ISO>",
         "type": "session",
         "version": 3
@@ -518,7 +520,7 @@
   "stdout_records": [
     {
       "cwd": "<PROJ>",
-      "id": "<SESSION_ID>",
+      "id": "forked-1",
       "parentSession": "<AGENT>/sessions/pre.jsonl",
       "timestamp": "<ISO>",
       "type": "session",

@@ -149,7 +149,9 @@
         "accept": "application/json",
         "anthropic-dangerous-direct-browser-access": "true",
         "anthropic-version": "2023-06-01",
+        "content-length": "5472",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)",
         "x-api-key": "sk-ant-test"
       },
@@ -325,7 +327,9 @@
         "accept": "application/json",
         "anthropic-dangerous-direct-browser-access": "true",
         "anthropic-version": "2023-06-01",
+        "content-length": "5691",
         "content-type": "application/json",
+        "host": "127.0.0.1:<PORT>",
         "user-agent": "pi/1.10.0 (linux; <runtime>; x64)",
         "x-api-key": "sk-ant-test"
       },
