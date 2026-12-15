@@ -11,7 +11,7 @@ public static class Transcript
     public static readonly string CompactionSummaryPrefix = "The conversation history before this point was compacted into the following summary:\n\n<summary>\n";
     public static readonly string CompactionSummarySuffix = "\n</summary>";
     public static readonly string BranchSummaryPrefix = "The following is a summary of a branch that this conversation came back from:\n\n<summary>\n";
-    public static readonly string BranchSummarySuffix = "\n</summary>";
+    public static readonly string BranchSummarySuffix = "</summary>";
 
     public static JsonObject CreateEmptyUsage() => new()
     {
@@ -542,7 +542,7 @@ public static class Transcript
         var longWrite = cacheWrite1h;
         var shortWrite = cacheWrite - longWrite;
         var imageRate = model.Cost.ImageOutput;
-        var imageTokens = imageRate is null ? 0 : Math.Min(output, imageOutput);
+        var imageTokens = imageRate is null ? 0 : Math.Min(output, imageOutput > 0 ? imageOutput : output);
         var costInput = (inputRate / 1000000.0) * input;
         var costOutput = ((outputRate * (output - imageTokens)) + (imageRate ?? 0) * imageTokens) / 1000000.0;
         var costCacheRead = (cacheReadRate / 1000000.0) * cacheRead;

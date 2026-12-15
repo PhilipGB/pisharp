@@ -2,7 +2,7 @@
 
 Matrix: MSG-001..MSG-005. Reference: `packages/ai/src/types.ts`,
 `packages/coding-agent/src/core/messages.ts`, `packages/ai/src/utils/text.ts`,
-`packages/ai/src/utils/transcript.ts`. Fixtures: `basic_json_stream`, `events_system_replay`.
+`packages/ai/src/utils/transcript.ts`. Fixtures: `basic_json_stream`, `messages_extension_roles`, `messages_system_sections`.
 
 ## Content blocks {#content-blocks}
 
@@ -45,7 +45,7 @@ the `cacheWrite1h` subset. Tiers: the tier with highest `inputTokensAbove` stric
   `\n\nCommand exited with code N`, plus `\n\n[Output truncated...]` note.
 - `custom`: `{role, customType, content, display, details?, timestamp}` -> user message.
 - `branchSummary`: summary wrapped in
-  `The following is a summary of a branch that this conversation came back from:\n\n<summary>\n...\n</summary>`.
+  `The following is a summary of a branch that this conversation came back from:\n\n<summary>\n...` + `</summary>` (no newline before the closing tag).
 - `compactionSummary`: summary wrapped in
   `The conversation history before this point was compacted into the following summary:\n\n<summary>\n...\n</summary>`.
 
@@ -60,6 +60,13 @@ rules, docs, addendum (if any), project_context (if any), skills (if any), model
 then custom sections. `cwd` replaces `\` with `/`.
 
 Tool declaration persisted in `toolsAdded`: `{name, description, parameters, constrainedSampling?}`.
+On session resume with default tool selection (no plain `--tools` allowlist), the active tool
+loadout is restored from all system messages on the branch: `toolsRemoved` deletes names,
+`toolsAdded` inserts or replaces by name, preserving order, then `+name`/`-name` CLI modifiers are
+applied; restored names not registered as built-ins are ignored. Existing session turns replay
+previous system messages through the provider's system-collapse rules (a changed prompt produces
+a new full-content system message, while unchanged sections/tools omit redundant declarations).
+Fixtures `messages_system_sections`, `messages_extension_roles`. (`MSG-005`)
 
 ## Message conversion {#convert-to-llm}
 

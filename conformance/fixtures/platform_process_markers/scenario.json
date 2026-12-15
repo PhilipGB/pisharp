@@ -1,0 +1,117 @@
+{
+  "category": "modes",
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": true,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "env": {
+    "AI_AGENT": "old",
+    "PI_CODING_AGENT": "old",
+    "PI_SESSION_ID": "stale-session",
+    "PI_SESSION_FILE": "/stale/file",
+    "PI_PROVIDER": "stale-provider",
+    "PI_MODEL": "stale-model",
+    "PI_REASONING_LEVEL": "stale-level"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--session-id",
+    "fixed-session",
+    "--thinking",
+    "high",
+    "--mode",
+    "json",
+    "Env"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "tool_calls": [
+                  {
+                    "index": 0,
+                    "id": "call_1",
+                    "type": "function",
+                    "function": {
+                      "name": "bash",
+                      "arguments": "{\"command\":\"printf \\\"AI_AGENT=%s PI_CODING_AGENT=%s SID=%s FILE=%s PROVIDER=%s MODEL=%s LEVEL=%s\\\\n\\\" \\\"$AI_AGENT\\\" \\\"$PI_CODING_AGENT\\\" \\\"$PI_SESSION_ID\\\" \\\"$PI_SESSION_FILE\\\" \\\"$PI_PROVIDER\\\" \\\"$PI_MODEL\\\" \\\"$PI_REASONING_LEVEL\\\"\"}"
+                    }
+                  }
+                ]
+              },
+              "finish_reason": "tool_calls"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 1,
+            "total_tokens": 11
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

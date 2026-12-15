@@ -140,6 +140,7 @@ public static class PiJson
         var lineStart = 0;
         var stack = new Stack<char>();
         var expectProperty = false;
+        var commaDepth = -1;
         for (var i = 0; i < text.Length; i++)
         {
             var c = text[i];
@@ -151,22 +152,31 @@ public static class PiJson
                 if (c == '\n') { line++; lineStart = i + 1; }
                 continue;
             }
-            if (c == '"') { inString = true; continue; }
             if (c == '\n') { line++; lineStart = i + 1; continue; }
             if (char.IsWhiteSpace(c)) continue;
             if (stack.Count > 0 && stack.Peek() == '{' && expectProperty)
             {
-                if (c == '}') { stack.Pop(); expectProperty = false; continue; }
+                if (c == '}')
+                {
+                    if (commaDepth == stack.Count)
+                        return $"Expected double-quoted property name in JSON at position {i} (line {line} column {i - lineStart + 1})";
+                    stack.Pop(); expectProperty = false; commaDepth = -1; continue;
+                }
                 if (c != '"')
-                    return $"Expected property name or '}}' in JSON at position {i} (line {line} column {i - lineStart + 1})";
+                {
+                    var message = commaDepth == stack.Count ? "Expected double-quoted property name" : "Expected property name or '}'";
+                    return $"{message} in JSON at position {i} (line {line} column {i - lineStart + 1})";
+                }
                 expectProperty = false;
+                inString = true;
                 continue;
             }
-            if (c == '{') { stack.Push('{'); expectProperty = true; continue; }
-            if (c == '[') { stack.Push('['); continue; }
-            if (c == '}' || c == ']') { if (stack.Count > 0) stack.Pop(); if (stack.Count > 0 && stack.Peek() == '{') expectProperty = false; continue; }
-            if (c == ',' && stack.Count > 0 && stack.Peek() == '{') { expectProperty = true; continue; }
-            if (c == ':' && stack.Count > 0 && stack.Peek() == '{') { expectProperty = false; continue; }
+            if (c == '"') { inString = true; continue; }
+            if (c == '{') { stack.Push('{'); expectProperty = true; commaDepth = -1; continue; }
+            if (c == '[') { stack.Push('['); expectProperty = false; commaDepth = -1; continue; }
+            if (c == '}' || c == ']') { if (stack.Count > 0) stack.Pop(); expectProperty = stack.Count > 0 && stack.Peek() == '{' ? false : false; commaDepth = -1; continue; }
+            if (c == ',' && stack.Count > 0 && stack.Peek() == '{') { expectProperty = true; commaDepth = stack.Count; continue; }
+            if (c == ':' && stack.Count > 0 && stack.Peek() == '{') { expectProperty = false; commaDepth = -1; continue; }
         }
         if (inString)
         {

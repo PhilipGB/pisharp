@@ -1,0 +1,47 @@
+{
+  "category": "cli_config",
+  "agent_files": {
+    "settings.json": "{\"defaultProvider\": \"stub\", \"defaultModel\": \"test-model\", \"defaultThinkingLevel\": \"off\", \"defaultTools\": [\"read\", \"bash\", \"edit\", \"write\"], \"steeringMode\": \"one-at-a-time\", \"compaction\": {\"enabled\": true, \"reserveTokens\": 1000, \"keepRecentTokens\": 500}}"
+  },
+  "project_pi_files": {
+    "settings.json": "{\"defaultThinkingLevel\": \"low\", \"steeringMode\": \"all\", \"followUpMode\": \"all\", \"defaultTools\": [\"+grep\", \"-bash\"], \"compaction\": {\"reserveTokens\": 2000}, \"shellCommandPrefix\": \"export MERGED=1\"}"
+  },
+  "args": [
+    "--approve",
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

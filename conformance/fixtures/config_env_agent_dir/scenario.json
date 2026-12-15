@@ -1,0 +1,71 @@
+{
+  "category": "cli_config",
+  "agent_files": {
+    "custom-agent/models.json": {
+      "providers": {
+        "custom": {
+          "baseUrl": "{BASE_URL}",
+          "api": "openai-completions",
+          "apiKey": "sk-custom",
+          "models": [
+            {
+              "id": "test-model",
+              "name": "Test Model",
+              "reasoning": false,
+              "input": [
+                "text"
+              ],
+              "contextWindow": 32000,
+              "maxTokens": 4096,
+              "cost": {
+                "input": 0,
+                "output": 0,
+                "cacheRead": 0,
+                "cacheWrite": 0
+              }
+            }
+          ]
+        }
+      }
+    },
+    "custom-agent/settings.json": "{\"defaultProvider\": \"custom\", \"defaultModel\": \"test-model\", \"defaultThinkingLevel\": \"off\"}",
+    "custom-agent/skills/envskill/SKILL.md": "---\nname: envskill\ndescription: Env agent skill\n---\nEnv body\n"
+  },
+  "env": {
+    "PI_CODING_AGENT_DIR": "{AGENT}/custom-agent",
+    "PI_CODING_AGENT_SESSION_DIR": "{AGENT}/env-sessions"
+  },
+  "args": [
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

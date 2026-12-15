@@ -1,7 +1,9 @@
 # Configuration, settings, resources and trust
 
-Matrix: CFG-001..CFG-005, CFG-011. Fixtures: `config_resources`, `config_untrusted`,
-`config_trust_store`, `config_flags`, `config_prompt_args`, `config_skill_command`.
+Matrix: CFG-001..CFG-006, CFG-011. Fixtures: `config_resources`, `config_untrusted`,
+`config_trust_store`, `config_flags`, `config_prompt_args`, `config_skill_command`,
+`config_agent_dir`, `config_env_agent_dir`, `config_settings_merge`, `config_settings_invalid`,
+`config_skills_edges`.
 
 ## Agent directory {#agent-dir}
 
@@ -18,7 +20,23 @@ arrays with `+name`/`-name` modifiers merge against the base array. Defaults inc
 `defaultTools ["read","bash","edit","write"]`, `defaultThinkingLevel "medium"`, `steeringMode` and
 `followUpMode "one-at-a-time"`, `retry.enabled=true`, `maxRetries=3`, `baseDelayMs=2000`,
 `compaction.enabled=true`, `reserveTokens=16384`, `keepRecentTokens=20000`,
-`defaultProjectTrust="ask"`, `transport="auto"`. (`CFG-002`)
+`defaultProjectTrust="ask"`, `transport="auto"`. `defaultTools` entries resolve as: plain names
+replace defaults, then `+name` adds and `-name` removes in list order. Each loaded file is migrated:
+`queueMode` -> `steeringMode`, legacy `websockets` bool -> `transport`, `showCacheMissNotices` ->
+`notices` defaults, legacy skills object -> `enableSkillCommands`/`skills` array,
+`retry.maxDelayMs` -> `retry.provider.maxRetryDelayMs`. Invalid JSON in a settings file yields a
+warning diagnostic `Invalid settings file <abs>: <parse error>` and that file is treated as empty.
+Fixtures `config_settings_merge`, `config_settings_invalid`. (`CFG-002`)
+
+## Environment variables {#env}
+
+`PI_CODING_AGENT_DIR` selects the agent directory and is overridden by `--agent-dir`;
+`PI_CODING_AGENT_SESSION_DIR` selects the session directory and is overridden by `--session-dir`;
+`sessionDir` in settings is the final fallback. `PI_CACHE_RETENTION` (`short` default, `long`,
+`none`) controls provider cache retention. `PI_OFFLINE=1|true|yes` (or `--offline`) disables startup
+network operations and sets `PI_SKIP_VERSION_CHECK=1`. `PI_PACKAGE_DIR` overrides package asset
+lookup. Provider/credential variables and model `apiKey` command interpolation follow
+`spec/auth.md`. Fixtures `config_env_agent_dir`, `config_flags`, `anthropic_cache_long`. (`CFG-011`)
 
 ## Project trust {#trust}
 

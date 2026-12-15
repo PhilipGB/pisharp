@@ -1,14 +1,21 @@
 # Skills
 
-Matrix: CFG-006. Fixtures: `config_resources`, `config_trust_store`, `config_skill_command`.
+Matrix: CFG-006. Fixtures: `config_resources`, `config_trust_store`, `config_skill_command`, `config_skills_edges`.
 
 Skills load from: `<agent-dir>/skills`, `~/.agents/skills` (user); when project is trusted,
 `<cwd>/.pi/skills` and `.agents/skills` in cwd and ancestors up to the git repo root (excluding
 the user `~/.agents/skills`). Explicit `--skill` paths/files are loaded additionally. Unless
 `--no-skills`.
 
-Discovery per directory: if a direct `SKILL.md` exists, load it and do not recurse; otherwise
-recurse into subdirectories, skipping dot entries and `node_modules`. For `.pi/skills` and
+Discovery per directory (entries sorted lexicographically like Node `readdirSync`): if a direct
+`SKILL.md` exists, load it and do not recurse (unless ignored); otherwise recurse into
+subdirectories, skipping dot entries and `node_modules`. Scan order for auto-discovered skills:
+trusted project `.pi/skills`, trusted project ancestor `.agents/skills` (cwd upward to git root),
+user `<agent-dir>/skills`, user `~/.agents/skills`, then explicit `--skill` paths in argument
+order. Ignore files `.gitignore`, `.ignore`, `.fdignore` in scanned directories filter entries
+and are inherited into subdirectories (negations supported). Name collisions: first loaded skill
+wins and a diagnostic is recorded; symlink duplicates are skipped. Fixture
+`config_skills_edges`. For `.pi/skills` and
 `.agents/skills` explicit modes, direct root `.md` files are also standalone skills; for explicit
 `--skill` paths direct `.md` files at root or a single file are accepted. Ignore files
 `.gitignore`, `.ignore`, `.fdignore` in scanned directories filter entries and are inherited
@@ -41,4 +48,5 @@ References are relative to <baseDir>.
 ```
 
 followed by `\n\n<args trimmed>` when args are non-empty (otherwise unchanged). Unknown skills
-pass through unchanged. Fixture `config_skill_command`.
+pass through unchanged. Fixtures `config_skill_command`, `config_skills_edges` (disable-model-invocation skill still
+resolves via `/skill:` command).

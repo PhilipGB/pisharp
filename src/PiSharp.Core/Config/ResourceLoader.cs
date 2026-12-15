@@ -133,42 +133,57 @@ public sealed class ResourceLoader
 
     private void LoadSkills(List<string> additionalPaths)
     {
+        var ordered = new List<SkillInfo>();
         var byName = new Dictionary<string, SkillInfo>();
         var real = new HashSet<string>();
         void Add(List<SkillInfo> skills)
         {
             foreach (var skill in skills)
             {
-                var key = Path.GetFullPath(skill.FilePath);
+                var key = PiPaths.ComparisonKey(skill.FilePath);
                 if (!real.Add(key)) continue;
-                byName.TryAdd(skill.Name, skill);
+                if (byName.ContainsKey(skill.Name))
+                {
+                    Diagnostics.Add($"warning: name \"{skill.Name}\" collision at {skill.FilePath}");
+                    continue;
+                }
+                byName[skill.Name] = skill;
+                ordered.Add(skill);
             }
         }
-        Add(LoadSkillsFromDir(Path.Combine(AgentDir, "skills"), "user"));
-        var home = Environment.GetEnvironmentVariable("HOME") ?? PiPaths.HomeDirectory;
-        if (!string.IsNullOrEmpty(home)) Add(LoadSkillsFromDir(Path.Combine(home, ".agents", "skills"), "user"));
         if (ProjectTrusted)
         {
-            Add(LoadSkillsFromDir(Path.Combine(Cwd, ".pi", "skills"), "project"));
+            Add(LoadSkillsFromDirInternal(Path.Combine(Cwd, ".pi", "skills"), "project", true, null, null, Diagnostics));
             var gitRoot = FindGitRepoRoot(Cwd);
             var current = Cwd;
             while (true)
             {
-                Add(LoadSkillsFromDir(Path.Combine(current, ".agents", "skills"), "project"));
+                Add(LoadSkillsFromDirInternal(Path.Combine(current, ".agents", "skills"), "project", false, null, null, Diagnostics));
                 if (gitRoot is not null && PiPaths.PathsEqual(current, gitRoot)) break;
                 var parent = Path.GetDirectoryName(current);
                 if (string.IsNullOrEmpty(parent) || parent == current) break;
                 current = parent;
             }
         }
+        Add(LoadSkillsFromDirInternal(Path.Combine(AgentDir, "skills"), "user", true, null, null, Diagnostics));
+        var home = Environment.GetEnvironmentVariable("HOME") ?? PiPaths.HomeDirectory;
+        if (!string.IsNullOrEmpty(home)) Add(LoadSkillsFromDirInternal(Path.Combine(home, ".agents", "skills"), "user", false, null, null, Diagnostics));
         foreach (var raw in additionalPaths)
         {
             var path = PiPaths.ResolvePath(raw, Cwd);
-            if (File.Exists(path)) { if (LoadSkillFile(path) is { } sk) Add([sk]); }
-            else if (Directory.Exists(path)) Add(LoadSkillsFromDir(path, "path"));
-            else Diagnostics.Add($"skill path does not exist: {path}");
+            if (File.Exists(path))
+            {
+                if (path.EndsWith(".md", StringComparison.Ordinal))
+                {
+                    var loaded = LoadSkillFile(path, "path", Diagnostics);
+                    if (loaded is not null) Add([loaded]);
+                }
+                else Diagnostics.Add($"warning: skill path is not a markdown file at {path}");
+            }
+            else if (Directory.Exists(path)) Add(LoadSkillsFromDirInternal(path, "path", true, null, null, Diagnostics));
+            else Diagnostics.Add($"warning: skill path does not exist at {path}");
         }
-        Skills.AddRange(byName.Values.OrderBy(s => s.Name));
+        Skills.AddRange(ordered);
     }
 
     private static string? FindGitRepoRoot(string startDir)
@@ -183,33 +198,43 @@ public sealed class ResourceLoader
         }
     }
 
-    public static List<SkillInfo> LoadSkillsFromDir(string dir, string source) => LoadSkillsFromDirInternal(dir, source, true);
+    public static List<SkillInfo> LoadSkillsFromDir(string dir, string source) => LoadSkillsFromDirInternal(dir, source, true, null, null, new List<string>());
 
-    private static List<SkillInfo> LoadSkillsFromDirInternal(string dir, string source, bool includeRootFiles)
+    private static List<SkillInfo> LoadSkillsFromDirInternal(string dir, string source, bool includeRootFiles, List<IgnoreRule>? inheritedRules, string? rootDir, List<string> diagnostics)
     {
         var skills = new List<SkillInfo>();
         if (!Directory.Exists(dir)) return skills;
+        rootDir ??= dir;
+        var rules = inheritedRules is null ? new List<IgnoreRule>() : new List<IgnoreRule>(inheritedRules);
+        LoadIgnoreRules(dir, rootDir, rules);
         try
         {
-            var entries = Directory.GetFileSystemEntries(dir).Select(p => (Full: p, Name: Path.GetFileName(p)!)).ToList();
+            var entries = Directory.GetFileSystemEntries(dir).Select(p => (Full: p, Name: Path.GetFileName(p)!)).OrderBy(e => e.Name, StringComparer.Ordinal).ToList();
             var skillMd = entries.FirstOrDefault(e => e.Name == "SKILL.md");
             if (skillMd.Full is not null && File.Exists(skillMd.Full))
             {
-                var skill = LoadSkillFile(skillMd.Full);
-                if (skill is not null) skills.Add(skill);
-                return skills;
+                var rel = RelPosix(rootDir, skillMd.Full);
+                if (!IsIgnored(rel, false, rules))
+                {
+                    var skill = LoadSkillFile(skillMd.Full, source, diagnostics);
+                    if (skill is not null) skills.Add(skill);
+                    return skills;
+                }
             }
-            foreach (var entry in entries.OrderBy(e => e.Name))
+            foreach (var entry in entries)
             {
                 if (entry.Name.StartsWith('.')) continue;
                 if (entry.Name == "node_modules") continue;
-                if (Directory.Exists(entry.Full))
+                var isDir = Directory.Exists(entry.Full);
+                var rel = RelPosix(rootDir, entry.Full);
+                if (IsIgnored(rel, isDir, rules)) continue;
+                if (isDir)
                 {
-                    skills.AddRange(LoadSkillsFromDirInternal(entry.Full, source, false));
+                    skills.AddRange(LoadSkillsFromDirInternal(entry.Full, source, false, rules, rootDir, diagnostics));
                 }
-                else if (includeRootFiles && entry.Name.EndsWith(".md", StringComparison.Ordinal))
+                else if (includeRootFiles && entry.Name.EndsWith(".md", StringComparison.Ordinal) && !string.Equals(entry.Name, "SKILL.md", StringComparison.Ordinal))
                 {
-                    var skill = LoadSkillFile(entry.Full);
+                    var skill = LoadSkillFile(entry.Full, source, diagnostics);
                     if (skill is not null) skills.Add(skill);
                 }
             }
@@ -218,55 +243,157 @@ public sealed class ResourceLoader
         return skills;
     }
 
-    private static SkillInfo? LoadSkillFile(string filePath)
+    private static string RelPosix(string root, string full)
+    {
+        var rel = Path.GetRelativePath(root, full);
+        return rel.Replace('\\', '/');
+    }
+
+    private sealed record IgnoreRule(string Pattern, bool Negated, bool DirOnly);
+
+    private static void LoadIgnoreRules(string dir, string rootDir, List<IgnoreRule> rules)
+    {
+        var relativeDir = Path.GetRelativePath(rootDir, dir);
+        var prefix = relativeDir == "." || relativeDir.Length == 0 ? "" : relativeDir.Replace('\\', '/') + "/";
+        foreach (var filename in new[] { ".gitignore", ".ignore", ".fdignore" })
+        {
+            var ignorePath = Path.Combine(dir, filename);
+            if (!File.Exists(ignorePath)) continue;
+            try
+            {
+                foreach (var rawLine in File.ReadAllLines(ignorePath))
+                {
+                    var line = rawLine;
+                    var trimmed = line.Trim();
+                    if (trimmed.Length == 0) continue;
+                    if (trimmed.StartsWith('#') && !trimmed.StartsWith("\\#")) continue;
+                    var negated = false;
+                    if (line.StartsWith('!')) { negated = true; line = line[1..]; }
+                    else if (line.StartsWith("\\!")) line = line[1..];
+                    if (line.StartsWith('/')) line = line[1..];
+                    var dirOnly = line.EndsWith('/');
+                    if (dirOnly) line = line[..^1];
+                    if (line.Length == 0) continue;
+                    rules.Add(new IgnoreRule(prefix + line, negated, dirOnly));
+                }
+            }
+            catch { }
+        }
+    }
+
+    private static bool IsIgnored(string relPath, bool isDir, List<IgnoreRule> rules)
+    {
+        if (rules.Count == 0) return false;
+        var ignored = false;
+        foreach (var rule in rules)
+        {
+            if (rule.DirOnly && !isDir && !PatternMatchesDirectory(relPath, rule.Pattern)) continue;
+            if (WildcardMatch(relPath, rule.Pattern, ignoreCase: false) ||
+                (!rule.Pattern.Contains('/') && WildcardMatch(Path.GetFileName(relPath), rule.Pattern, false)))
+                ignored = !rule.Negated;
+        }
+        return ignored;
+    }
+
+    private static bool PatternMatchesDirectory(string relPath, string pattern)
+    {
+        var parts = relPath.Split('/');
+        for (var i = 0; i < parts.Length - 1; i++)
+        {
+            var prefix = string.Join("/", parts.Take(i + 1));
+            if (WildcardMatch(prefix, pattern, false)) return true;
+        }
+        return false;
+    }
+
+    private static bool WildcardMatch(string text, string pattern, bool ignoreCase)
+    {
+        var regex = "^" + Regex.Escape(pattern)
+            .Replace("\\*\\*", ".*")
+            .Replace("\\*", "[^/]*")
+            .Replace("\\?", "[^/]") + "$";
+        if (pattern.StartsWith("**/", StringComparison.Ordinal))
+            regex = "^" + Regex.Escape(pattern[3..]).Replace("\\*\\*", ".*").Replace("\\*", "[^/]*").Replace("\\?", "[^/]");
+        return Regex.IsMatch(text, regex, ignoreCase ? RegexOptions.IgnoreCase : RegexOptions.None);
+    }
+
+    private static SkillInfo? LoadSkillFile(string filePath, string source, List<string> diagnostics)
     {
         try
         {
             var raw = File.ReadAllText(filePath);
             var (frontmatter, body) = ParseFrontmatter(raw);
             var isDeclared = Path.GetFileName(filePath) == "SKILL.md";
-            var description = frontmatter.TryGetValue("description", out var d) && d is string ds ? ds : "";
-            if (string.IsNullOrWhiteSpace(description)) return null;
+            var description = frontmatter.TryGetValue("description", out var d) && d is string ds ? ds : null;
+            var hasDescription = !string.IsNullOrWhiteSpace(description);
+            if (!isDeclared && !hasDescription) return null;
+            if (isDeclared && !hasDescription)
+                diagnostics.Add($"warning: description is required at {filePath}");
+            if (hasDescription && description!.Length > 1024)
+                diagnostics.Add($"warning: description exceeds 1024 characters ({description.Length}) at {filePath}");
             var dir = Path.GetDirectoryName(filePath) ?? "";
             var name = frontmatter.TryGetValue("name", out var n) && n is string ns && !string.IsNullOrEmpty(ns) ? ns : Path.GetFileName(dir);
+            ValidateSkillName(name, filePath, diagnostics);
+            if (!hasDescription) return null;
             var disable = frontmatter.TryGetValue("disable-model-invocation", out var dis) && dis is bool b && b;
-            return new SkillInfo(name, description, filePath, dir, disable);
+            return new SkillInfo(name, description!, filePath, dir, disable);
         }
-        catch { return null; }
+        catch
+        {
+            if (Path.GetFileName(filePath) == "SKILL.md") diagnostics.Add($"warning: failed to parse skill file at {filePath}");
+            return null;
+        }
+    }
+
+    private static void ValidateSkillName(string name, string filePath, List<string> diagnostics)
+    {
+        if (name.Length > 64) diagnostics.Add($"warning: name exceeds 64 characters ({name.Length}) at {filePath}");
+        if (!Regex.IsMatch(name, "^[a-z0-9-]+$")) diagnostics.Add($"warning: name contains invalid characters (must be lowercase a-z, 0-9, hyphens only) at {filePath}");
+        if (name.StartsWith('-') || name.EndsWith('-')) diagnostics.Add($"warning: name must not start or end with a hyphen at {filePath}");
+        if (name.Contains("--")) diagnostics.Add($"warning: name must not contain consecutive hyphens at {filePath}");
     }
 
     private void LoadPromptTemplates(List<string> additionalPaths)
     {
+        var ordered = new List<PromptTemplateInfo>();
         var byName = new Dictionary<string, PromptTemplateInfo>();
+        void Add(PromptTemplateInfo tpl)
+        {
+            if (byName.ContainsKey(tpl.Name)) return;
+            byName[tpl.Name] = tpl;
+            ordered.Add(tpl);
+        }
+        void AddFile(string file)
+        {
+            try
+            {
+                var raw = ModelConfig.StripBom(File.ReadAllText(file));
+                var (fm, body) = ParseFrontmatter(raw);
+                var name = Path.GetFileName(file)[..^3];
+                var desc = fm.TryGetValue("description", out var d) && d is string ds ? ds : "";
+                if (string.IsNullOrEmpty(desc))
+                {
+                    var first = body.Split('\n').FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim() ?? "";
+                    desc = first.Length > 60 ? first[..60] + "..." : first;
+                }
+                var hint = fm.TryGetValue("argument-hint", out var h) && h is string hs ? hs : null;
+                Add(new PromptTemplateInfo
+                {
+                    Name = name,
+                    Description = desc,
+                    ArgumentHint = hint,
+                    Content = body,
+                    FilePath = file,
+                    BaseDir = Path.GetDirectoryName(file) ?? "",
+                });
+            }
+            catch { }
+        }
         void AddFromDir(string dir)
         {
             if (!Directory.Exists(dir)) return;
-            foreach (var file in Directory.EnumerateFiles(dir, "*.md"))
-            {
-                try
-                {
-                    var raw = ModelConfig.StripBom(File.ReadAllText(file));
-                    var (fm, body) = ParseFrontmatter(raw);
-                    var name = Path.GetFileName(file)[..^3];
-                    var desc = fm.TryGetValue("description", out var d) && d is string ds ? ds : "";
-                    if (string.IsNullOrEmpty(desc))
-                    {
-                        var first = body.Split('\n').FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim() ?? "";
-                        desc = first.Length > 60 ? first[..60] + "..." : first;
-                    }
-                    var hint = fm.TryGetValue("argument-hint", out var h) && h is string hs ? hs : null;
-                    byName.TryAdd(name, new PromptTemplateInfo
-                    {
-                        Name = name,
-                        Description = desc,
-                        ArgumentHint = hint,
-                        Content = body,
-                        FilePath = file,
-                        BaseDir = Path.GetDirectoryName(file) ?? "",
-                    });
-                }
-                catch { }
-            }
+            foreach (var file in Directory.EnumerateFiles(dir, "*.md").OrderBy(f => f, StringComparer.Ordinal))
+                AddFile(file);
         }
         AddFromDir(Path.Combine(AgentDir, "prompts"));
         if (ProjectTrusted) AddFromDir(Path.Combine(Cwd, ".pi", "prompts"));
@@ -275,23 +402,11 @@ public sealed class ResourceLoader
             var path = PiPaths.ResolvePath(raw, Cwd);
             if (File.Exists(path))
             {
-                var name = Path.GetFileName(path);
-                if (name.EndsWith(".md", StringComparison.Ordinal))
-                {
-                    try
-                    {
-                        var (fm, body) = ParseFrontmatter(ModelConfig.StripBom(File.ReadAllText(path)));
-                        var pname = name[..^3];
-                        var desc = fm.TryGetValue("description", out var d) && d is string ds ? ds
-                            : (body.Split('\n').FirstOrDefault(l => !string.IsNullOrWhiteSpace(l))?.Trim() ?? "");
-                        byName.TryAdd(pname, new PromptTemplateInfo { Name = pname, Description = desc, Content = body, FilePath = path, BaseDir = Path.GetDirectoryName(path) ?? "" });
-                    }
-                    catch { }
-                }
+                if (path.EndsWith(".md", StringComparison.Ordinal)) AddFile(path);
             }
             else if (Directory.Exists(path)) AddFromDir(path);
         }
-        PromptTemplates.AddRange(byName.Values.OrderBy(p => p.Name));
+        PromptTemplates.AddRange(ordered);
     }
 
     public static (Dictionary<string, object?> Frontmatter, string Body) ParseFrontmatter(string content)

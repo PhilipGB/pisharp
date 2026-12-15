@@ -1,0 +1,47 @@
+{
+  "category": "cli_config",
+  "agent_files": {
+    "settings.json": "{\"queueMode\": \"all\",}"
+  },
+  "project_pi_files": {
+    "settings.json": "{'defaultTools': ['read']}"
+  },
+  "args": [
+    "--approve",
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

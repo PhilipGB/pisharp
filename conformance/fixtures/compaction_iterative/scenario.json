@@ -1,0 +1,94 @@
+{
+  "category": "rpc",
+  "agent_files": {
+    "sessions/pre.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"comp-iter\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"model_change\", \"id\": \"a0000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n{\"type\": \"thinking_level_change\", \"id\": \"a0000002\", \"parentId\": \"a0000001\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"thinkingLevel\": \"off\"}\n{\"type\": \"message\", \"id\": \"a0000003\", \"parentId\": \"a0000002\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Old task message with some words to summarize\"}], \"timestamp\": 1767225603000}}\n{\"type\": \"message\", \"id\": \"a0000004\", \"parentId\": \"a0000003\", \"timestamp\": \"2026-01-01T00:00:04.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Old answer message with details\"}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 10, \"output\": 2, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 12, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"stop\", \"timestamp\": 1767225604000}}\n{\"type\": \"compaction\", \"id\": \"a0000005\", \"parentId\": \"a0000004\", \"timestamp\": \"2026-01-01T00:00:05.000Z\", \"summary\": \"Old summary\", \"firstKeptEntryId\": \"a0000003\", \"tokensBefore\": 100, \"details\": {\"readFiles\": [\"old-read.txt\"], \"modifiedFiles\": [\"old-mod.txt\"]}}\n{\"type\": \"message\", \"id\": \"a0000006\", \"parentId\": \"a0000005\", \"timestamp\": \"2026-01-01T00:00:06.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"New task read and edit files\"}], \"timestamp\": 1767225606000}}\n{\"type\": \"message\", \"id\": \"a0000007\", \"parentId\": \"a0000006\", \"timestamp\": \"2026-01-01T00:00:07.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"toolCall\", \"id\": \"call_r\", \"name\": \"read\", \"arguments\": {\"path\": \"new-read.txt\"}}, {\"type\": \"toolCall\", \"id\": \"call_e\", \"name\": \"edit\", \"arguments\": {\"path\": \"new-edit.txt\"}}, {\"type\": \"toolCall\", \"id\": \"call_w\", \"name\": \"write\", \"arguments\": {\"path\": \"new-write.txt\"}}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 10, \"output\": 2, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 12, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"toolUse\", \"timestamp\": 1767225607000}}\n{\"type\": \"message\", \"id\": \"a0000008\", \"parentId\": \"a0000007\", \"timestamp\": \"2026-01-01T00:00:08.000Z\", \"message\": {\"role\": \"toolResult\", \"toolCallId\": \"call_r\", \"toolName\": \"read\", \"content\": [{\"type\": \"text\", \"text\": \"contents of new-read.txt\"}], \"isError\": false, \"timestamp\": 1767225608000}}\n{\"type\": \"message\", \"id\": \"a0000009\", \"parentId\": \"a0000008\", \"timestamp\": \"2026-01-01T00:00:09.000Z\", \"message\": {\"role\": \"toolResult\", \"toolCallId\": \"call_e\", \"toolName\": \"edit\", \"content\": [{\"type\": \"text\", \"text\": \"edited\"}], \"isError\": false, \"timestamp\": 1767225609000}}\n{\"type\": \"message\", \"id\": \"a000000a\", \"parentId\": \"a0000009\", \"timestamp\": \"2026-01-01T00:00:10.000Z\", \"message\": {\"role\": \"toolResult\", \"toolCallId\": \"call_w\", \"toolName\": \"write\", \"content\": [{\"type\": \"text\", \"text\": \"written\"}], \"isError\": false, \"timestamp\": 1767225610000}}\n{\"type\": \"message\", \"id\": \"a000000b\", \"parentId\": \"a000000a\", \"timestamp\": \"2026-01-01T00:00:11.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Done new task\"}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 10, \"output\": 2, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 12, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"stop\", \"timestamp\": 1767225611000}}\n",
+    "settings.json": "{\"compaction\":{\"enabled\":true,\"reserveTokens\":100,\"keepRecentTokens\":10}}"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--session",
+    "{AGENT}/sessions/pre.jsonl",
+    "--mode",
+    "rpc"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Updated summary"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 20,
+            "completion_tokens": 5,
+            "total_tokens": 25
+          }
+        }
+      ]
+    },
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Turn prefix summary"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 20,
+            "completion_tokens": 5,
+            "total_tokens": 25
+          }
+        }
+      ]
+    }
+  ],
+  "rpc_script": [
+    {
+      "send": {
+        "id": "c1",
+        "type": "compact",
+        "customInstructions": "Focus on file changes"
+      },
+      "until": {
+        "type": "response",
+        "id": "c1"
+      }
+    },
+    {
+      "send": {
+        "id": "e1",
+        "type": "get_entries"
+      },
+      "until": {
+        "type": "response",
+        "id": "e1"
+      }
+    }
+  ]
+}

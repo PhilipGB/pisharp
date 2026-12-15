@@ -1,0 +1,51 @@
+{
+  "category": "cli_config",
+  "files": {
+    "file.txt": "File content\n"
+  },
+  "args": [
+    "--quiet-unknown",
+    "value",
+    "--thinking",
+    "bogus",
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--no-session",
+    "--mode",
+    "json",
+    "--print",
+    "--",
+    "-dash message",
+    "@file.txt"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

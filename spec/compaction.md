@@ -1,7 +1,8 @@
 # Compaction and branch summaries
 
-Matrix: COMP-001..COMP-006. Fixtures: `rpc_compact` (manual split-turn compaction, entry format,
-usage and rebuilt context). Automatic threshold/overflow and branch-summary fixtures are pending.
+Matrix: COMP-001..COMP-006. Fixtures: `rpc_compact`, `compaction_iterative`, `compaction_threshold`,
+`compaction_pre_prompt`, `compaction_overflow` (manual/iterative split-turn compaction, entry
+format, usage, rebuilt context, automatic threshold/overflow). Branch-summary fixtures are pending.
 
 ## Settings
 
@@ -48,7 +49,7 @@ File operations from assistant read/write/edit tool calls, tool-result `nestedCa
 previous pi-generated compaction details (`fromHook` false) are tracked; read files not modified
 are sorted into `readFiles`, written/edited into `modifiedFiles`.
 
-## Summarization (`COMP-002`)
+## Summarization {#summary} (`COMP-002`)
 
 Summarization uses a standalone request with system prompt
 `SUMMARIZATION_SYSTEM_PROMPT` (reference `compaction/utils.ts`), `cacheRetention:"none"`, fresh
@@ -73,6 +74,9 @@ session routing id, model reasoning level when supported and not `off`.
   turns (cost `totalFromProvider` true only if both sides are true).
 - Append file lists: `\n\n<read-files>\n...\n</read-files>` and
   `\n\n<modified-files>\n...\n</modified-files>` when non-empty.
+- Fixture `compaction_iterative`: previous pi-generated compaction details carry forward file
+  operations, previous summary selects update instructions, split-turn runs both summary calls
+  and combined usage/file lists. (`COMP-002`)
 
 ## Manual compaction (`COMP-003`)
 

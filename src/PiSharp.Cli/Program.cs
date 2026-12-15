@@ -142,6 +142,7 @@ public static class Program
             return 1;
         }
         var settingsManager = SettingsManager.Create(cwd, agentDir, projectTrusted);
+        var settingsWarnings = settingsManager.Diagnostics;
         var sessionDir = parsed.SessionDir is not null ? PiPaths.NormalizePath(parsed.SessionDir)
             : Environment.GetEnvironmentVariable("PI_CODING_AGENT_SESSION_DIR") is { Length: > 0 } envSd ? PiPaths.NormalizePath(envSd)
             : settingsManager.GetSessionDir();
@@ -159,6 +160,11 @@ public static class Program
                 Console.Error.WriteLine(message);
             else
                 Console.Error.WriteLine($"Error: {message}");
+            return 1;
+        }
+        if (sessionManager.SessionFile is not null && !Directory.Exists(sessionManager.Cwd))
+        {
+            Console.Error.WriteLine($"Stored session working directory does not exist: {sessionManager.Cwd}\nSession file: {sessionManager.SessionFile}\nCurrent working directory: {cwd}");
             return 1;
         }
         if (parsed.Name is not null)
@@ -183,6 +189,12 @@ public static class Program
         var modelRuntime = ModelRuntime.Create(agentDir);
         var startupDiagnostics = new List<(string Type, string Message)>();
         if (modelRuntime.ModelsError is not null) startupDiagnostics.Add(("error", modelRuntime.ModelsError));
+        if (parsed.UnknownFlags.Count > 0)
+        {
+            var names = parsed.UnknownFlags.Keys.Select(k => "--" + k).ToList();
+            startupDiagnostics.Add(("error", $"Unknown option{(names.Count == 1 ? "" : "s")}: {string.Join(", ", names)}"));
+        }
+        foreach (var warning in settingsWarnings) startupDiagnostics.Add(("warning", warning));
         if (parsed.Provider is not null && parsed.Model is null)
             startupDiagnostics.Add(("error", $"--provider requires --model (for example: --provider {parsed.Provider} --model <pattern>)"));
         ModelInfo? selectedModel = null;
@@ -259,6 +271,25 @@ public static class Program
 
         // Tools selection
         var toolNames = SelectToolNames(parsed, settingsManager);
+        var usesDefaultTools = !parsed.NoTools && (parsed.Tools is null || parsed.Tools.All(t => t.StartsWith('+') || t.StartsWith('-')));
+        if (usesDefaultTools)
+        {
+            var systemMessages = sessionManager.GetBranchEntries()
+                .Where(e => PiJson.Str(e, "type") == "message" && PiJson.Obj(e, "message") is { } m && PiJson.Str(m, "role") == "system")
+                .Select(e => (JsonObject)PiJson.Obj(e, "message")!)
+                .ToList();
+            if (systemMessages.Count > 0)
+            {
+                var modifiers = parsed.Tools?.Where(t => t.StartsWith('+') || t.StartsWith('-')).ToList() ?? new List<string>();
+                var recorded = PiSharp.Core.Messages.Transcript.GetCurrentTools(systemMessages).Select(t => PiJson.Str(t, "name") ?? "").Where(n => n.Length > 0).ToList();
+                var restored = SettingsManager.ApplyToolModifiers(recorded, modifiers);
+                var builtin = new List<string> { "read", "bash", "edit", "write", "grep", "find", "ls" };
+                if (OperatingSystem.IsWindows()) builtin.Add("powershell");
+                if (parsed.ExcludeTools is { Count: > 0 } excludes)
+                    restored = restored.Where(name => !excludes.Any(p => GlobMatch(name, p))).ToList();
+                toolNames = restored.Where(builtin.Contains).Distinct().ToList();
+            }
+        }
         var tools = BuildTools(toolNames);
 
         var thinking = parsed.Thinking ?? cliThinkingFromModel ?? settingsManager.GetDefaultThinkingLevel();

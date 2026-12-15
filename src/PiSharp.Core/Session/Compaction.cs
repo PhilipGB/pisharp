@@ -594,7 +594,7 @@ public static class Compaction
         return new LlmRequestOptions
         {
             ApiKey = apiKey,
-            Headers = headers,
+            Headers = PiSharp.Core.Providers.IdentityHeaders.WithOpenCodeSession(model.Provider, model.BaseUrl, sessionId, headers),
             Env = env,
             SessionId = sessionId ?? PiJson.UuidV7(),
             CacheRetention = "none",

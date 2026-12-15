@@ -1,0 +1,14 @@
+{
+  "category": "sessions",
+  "agent_files": {
+    "sessions/miss.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"miss-1\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}/missing-dir\"}\n{\"type\": \"model_change\", \"id\": \"cc000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n"
+  },
+  "args": [
+    "--session",
+    "{AGENT}/sessions/miss.jsonl",
+    "--mode",
+    "json",
+    "Hi"
+  ],
+  "responses": []
+}

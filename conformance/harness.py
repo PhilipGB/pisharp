@@ -373,26 +373,6 @@ def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: fl
         home.mkdir()
         agent.mkdir()
         proj.mkdir()
-        # Base setup: workspace files.
-        for rel, content in (scenario.get("files") or {}).items():
-            path = proj / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            if isinstance(content, dict) and "base64" in content:
-                path.write_bytes(base64.b64decode(content["base64"]))
-            else:
-                path.write_text(str(content), encoding="utf-8")
-        # Agent files (settings, skills, prompts, auth etc).
-        for rel, content in (scenario.get("agent_files") or {}).items():
-            r = rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
-            path = agent / r
-            path.parent.mkdir(parents=True, exist_ok=True)
-            c = str(content).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) if isinstance(content, str) else json.dumps(content)
-            path.write_text(c, encoding="utf-8")
-        # Project .pi files.
-        for rel, content in (scenario.get("project_pi_files") or {}).items():
-            path = proj / ".pi" / rel
-            path.parent.mkdir(parents=True, exist_ok=True)
-            path.write_text(str(content) if not isinstance(content, str) else content, encoding="utf-8")
 
         responses = copy.deepcopy(scenario.get("responses", []))
         if request_delay is not None:
@@ -402,6 +382,33 @@ def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: fl
         server = StubServer(responses)
         try:
             base_url = f"http://127.0.0.1:{server.port}/v1"
+            base_root = f"http://127.0.0.1:{server.port}"
+            def _repl(value):
+                if isinstance(value, dict): return {k: _repl(v) for k, v in value.items()}
+                if isinstance(value, list): return [_repl(v) for v in value]
+                if isinstance(value, str):
+                    return value.replace("{BASE_URL_ROOT}", base_root).replace("{BASE_URL}", base_url).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+                return value
+            # Base setup: workspace files.
+            for rel, content in (scenario.get("files") or {}).items():
+                path = proj / rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+                path.parent.mkdir(parents=True, exist_ok=True)
+                if isinstance(content, dict) and "base64" in content:
+                    path.write_bytes(base64.b64decode(content["base64"]))
+                else:
+                    path.write_text(_repl(str(content)), encoding="utf-8")
+            # Agent files (settings, skills, prompts, auth etc).
+            for rel, content in (scenario.get("agent_files") or {}).items():
+                r = rel.replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
+                path = agent / r
+                path.parent.mkdir(parents=True, exist_ok=True)
+                c = _repl(content if isinstance(content, str) else json.dumps(content))
+                path.write_text(c, encoding="utf-8")
+            # Project .pi files.
+            for rel, content in (scenario.get("project_pi_files") or {}).items():
+                path = proj / ".pi" / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(_repl(str(content)), encoding="utf-8")
             # models.json: provided verbatim (with {BASE_URL}) or default stub model.
             models_cfg = scenario.get("models_json")
             if models_cfg is None:
@@ -428,11 +435,6 @@ def run_single_scenario(scenario: dict[str, Any], runner: str, request_delay: fl
             models_json = json.dumps(models_cfg).replace("{BASE_URL_ROOT}", f"http://127.0.0.1:{server.port}").replace("{BASE_URL}", base_url)
             (agent / "models.json").write_text(models_json, encoding="utf-8")
 
-            def _repl(value):
-                if isinstance(value, dict): return {k: _repl(v) for k, v in value.items()}
-                if isinstance(value, list): return [_repl(v) for v in value]
-                if isinstance(value, str): return value.replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent))
-                return value
             server.responses = _repl(server.responses)
             args = [str(a).replace("{PORT}", str(server.port)).replace("{PROJ}", str(proj)).replace("{AGENT}", str(agent)) for a in scenario.get("args", [])]
             env = {

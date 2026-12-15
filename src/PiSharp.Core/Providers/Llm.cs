@@ -82,6 +82,17 @@ public static class IdentityHeaders
             headers["x-opencode-client"] = "pi";
         return headers;
     }
+
+    public static Dictionary<string, string>? WithOpenCodeSession(string provider, string baseUrl, string? sessionId, Dictionary<string, string>? headers)
+    {
+        if (string.IsNullOrEmpty(sessionId)) return headers;
+        var isOpenCode = provider is "opencode" or "opencode-go" || baseUrl.Contains("opencode.ai");
+        if (!isOpenCode) return headers;
+        if (headers is not null && headers.Keys.Any(k => k.Equals("x-opencode-session", StringComparison.OrdinalIgnoreCase))) return headers;
+        var result = headers is null ? new Dictionary<string, string>() : new Dictionary<string, string>(headers);
+        result["x-opencode-session"] = sessionId;
+        return result;
+    }
 }
 
 public sealed class UnsupportedApiClient : ILlmClient

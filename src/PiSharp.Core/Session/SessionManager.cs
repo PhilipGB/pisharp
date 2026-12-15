@@ -633,6 +633,12 @@ public sealed class SessionManager
         return path;
     }
 
+    public List<JsonObject> GetBranchEntries()
+    {
+        var all = _fileEntries.Where(e => PiJson.Str(e, "type") != "session").ToList();
+        return BuildSessionPath(all, _leafId, _byId);
+    }
+
     public SessionProjection BuildSessionProjection()
     {
         var all = _fileEntries.Where(e => PiJson.Str(e, "type") != "session").ToList();
@@ -987,7 +993,7 @@ public sealed class SessionManager
                 var messageCount = 0;
                 var firstMessage = "";
                 var texts = new List<string>();
-                DateTime? lastActivity = null;
+                long? lastActivityMs = null;
                 foreach (var entry in allEntries.Skip(1))
                 {
                     var type = PiJson.Str(entry, "type");
@@ -1000,14 +1006,14 @@ public sealed class SessionManager
                     if (role is not ("user" or "assistant")) continue;
                     long? activity = PiJson.Long(msg, "timestamp");
                     if (activity is null && DateTimeOffset.TryParse(PiJson.Str(entry, "timestamp"), out var eto)) activity = eto.ToUnixTimeMilliseconds();
-                    if (activity is not null) lastActivity = lastActivity is null ? DateTimeOffset.FromUnixTimeMilliseconds(activity.Value).UtcDateTime : DateTimeOffset.FromUnixTimeMilliseconds(Math.Max(lastActivity.Value.Ticks, activity.Value)).UtcDateTime;
+                    if (activity is not null) lastActivityMs = lastActivityMs is null ? activity.Value : Math.Max(lastActivityMs.Value, activity.Value);
                     var text = ExtractTextContent(msg);
                     if (string.IsNullOrEmpty(text)) continue;
                     texts.Add(text);
                     if (string.IsNullOrEmpty(firstMessage) && role == "user") firstMessage = text;
                 }
                 DateTime created = DateTimeOffset.TryParse(PiJson.Str(h, "timestamp"), out var cto) ? cto.UtcDateTime : File.GetCreationTimeUtc(file);
-                var modified = lastActivity ?? (DateTimeOffset.TryParse(PiJson.Str(h, "timestamp"), out var mto) ? mto.UtcDateTime : File.GetLastWriteTimeUtc(file));
+                var modified = lastActivityMs is not null ? DateTimeOffset.FromUnixTimeMilliseconds(lastActivityMs.Value).UtcDateTime : (DateTimeOffset.TryParse(PiJson.Str(h, "timestamp"), out var mto) ? mto.UtcDateTime : File.GetLastWriteTimeUtc(file));
                 result.Add(new SessionInfo
                 {
                     Path = file,

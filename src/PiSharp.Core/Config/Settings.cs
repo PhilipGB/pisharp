@@ -20,20 +20,76 @@ public sealed class SettingsManager
 
     public static SettingsManager Create(string cwd, string agentDir, bool projectTrusted = true)
     {
-        var global = ReadSettings(Path.Combine(agentDir, "settings.json"));
-        var project = projectTrusted ? ReadSettings(Path.Combine(cwd, ".pi", "settings.json")) : new JsonObject();
-        return new SettingsManager(global, project);
+        var diagnostics = new List<string>();
+        var global = ReadSettings(Path.Combine(agentDir, "settings.json"), diagnostics);
+        var project = projectTrusted ? ReadSettings(Path.Combine(PiPaths.ResolvePath(cwd), ".pi", "settings.json"), diagnostics) : new JsonObject();
+        var manager = new SettingsManager(global, project);
+        manager.Diagnostics.AddRange(diagnostics);
+        return manager;
     }
 
-    public static JsonObject ReadSettings(string path)
+    public static JsonObject ReadSettings(string path, List<string>? diagnostics = null)
     {
         if (!File.Exists(path)) return new JsonObject();
         try
         {
-            var stripped = ModelConfig.StripJsonComments(ModelConfig.StripBom(File.ReadAllText(path)));
-            return PiJson.Parse(stripped) as JsonObject ?? new JsonObject();
+            var raw = File.ReadAllText(path);
+            var stripped = ModelConfig.StripJsonComments(ModelConfig.StripBom(raw));
+            var parsed = PiJson.Parse(stripped) as JsonObject ?? new JsonObject();
+            return MigrateSettings((JsonObject)parsed.DeepClone());
         }
-        catch { return new JsonObject(); }
+        catch (Exception ex)
+        {
+            var msg = PiJson.DescribeJsonParseError(ModelConfig.StripBom(File.ReadAllText(path)), ex);
+            diagnostics?.Add($"Invalid settings file {PiPaths.ResolvePath(path)}: {msg}");
+            return new JsonObject();
+        }
+    }
+
+    public static JsonObject MigrateSettings(JsonObject settings)
+    {
+        if (settings.TryGetPropertyValue("queueMode", out var qm) && !settings.ContainsKey("steeringMode") && qm is not null)
+        {
+            settings["steeringMode"] = qm.DeepClone();
+            settings.Remove("queueMode");
+        }
+        if (!settings.ContainsKey("transport") && PiJson.Bool(settings, "websockets") is { } ws)
+        {
+            settings["transport"] = ws ? "websocket" : "sse";
+            settings.Remove("websockets");
+        }
+        if (PiJson.Bool(settings, "showCacheMissNotices") is { } shown)
+        {
+            var existingNotices = settings["notices"] as JsonObject;
+            var notices = new JsonObject
+            {
+                ["cacheMisses"] = shown,
+                ["cacheWarming"] = shown,
+                ["compactionCosts"] = shown,
+                ["reasoningDrops"] = shown,
+            };
+            if (existingNotices is not null)
+                foreach (var (k, v) in existingNotices) notices[k] = v?.DeepClone();
+            settings["notices"] = notices;
+            settings.Remove("showCacheMissNotices");
+        }
+        if (settings["skills"] is JsonObject skillsObj && settings["skills"] is not JsonArray)
+        {
+            if (skillsObj.ContainsKey("enableSkillCommands") && !settings.ContainsKey("enableSkillCommands"))
+                settings["enableSkillCommands"] = skillsObj["enableSkillCommands"]?.DeepClone();
+            if (skillsObj["customDirectories"] is JsonArray dirs && dirs.Count > 0)
+                settings["skills"] = dirs.DeepClone();
+            else settings.Remove("skills");
+        }
+        if (settings["retry"] is JsonObject retry && PiJson.Double(retry, "maxDelayMs") is { } maxDelay)
+        {
+            var provider = retry["provider"] as JsonObject;
+            if (provider is null) { provider = new JsonObject(); retry["provider"] = provider; }
+            if (!provider.ContainsKey("maxRetryDelayMs") || provider["maxRetryDelayMs"] is null)
+                provider["maxRetryDelayMs"] = maxDelay;
+            retry.Remove("maxDelayMs");
+        }
+        return settings;
     }
 
     public static JsonObject DeepMerge(JsonObject baseObj, JsonObject overrides)

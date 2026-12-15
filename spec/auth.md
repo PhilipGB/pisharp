@@ -3,16 +3,22 @@
 Matrix: CLI-012, AI-004, AI-021. Fixtures: `cli_auth_help`, `cli_auth_check_ready`,
 `cli_auth_check_missing`, `cli_auth_check_credentials`, `cli_auth_print_api_key`,
 `cli_auth_print_bearer_token`, `cli_auth_print_bearer_error`, `cli_auth_logout`, `cli_auth_errors`.
-OAuth login/refresh flows (AI-021) remain pending implementation.
+OAuth interactive login/refresh flows (AI-021) remain pending implementation; non-interactive `pi auth login` reports the interactive terminal requirement (`cli_auth_errors`).
 
 ## Credential precedence (`AI-004`)
 
 For a provider, resolved credentials come from: runtime `--api-key` > stored `auth.json` >
 `models.json` provider `apiKey` (literal, env interpolation `$VAR`/`${VAR}`, or `!command`) >
 provider environment variable (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `OPENROUTER_API_KEY`, etc.) >
-documented ambient cloud credentials. Anthropic also accepts `ANTHROPIC_OAUTH_TOKEN` and
-`ANTHROPIC_AUTH_TOKEN`. Provider `headers` values resolve `$VAR`/`!command`; missing env values
-omit headers; command values trim stdout and require exit 0 with non-empty output.
+documented ambient cloud credentials. A stored `auth.json` entry owns the provider: if it cannot
+produce a key/headers, ambient/env fallback is not consulted. Anthropic also accepts
+`ANTHROPIC_OAUTH_TOKEN` and `ANTHROPIC_AUTH_TOKEN`. Provider `headers` values resolve
+`$VAR`/`!command`; missing env values omit headers; command values trim stdout and require exit 0
+with non-empty output. Provider `authHeader: true` requires a resolved API key and injects
+`Authorization: Bearer <key>` (overriding any existing header); model-level headers merge after
+provider headers and can override them. Fixtures `auth_precedence_authjson`,
+`auth_precedence_runtime`, `auth_precedence_env`, `auth_header_models_json`,
+`config_models_command_auth`. (`AI-004`)
 
 When no credential resolves for a selected model at prompt preflight, the CLI fails with
 `No API key found for <provider>.` followed by a blank line and login guidance:
@@ -27,7 +33,9 @@ Invalid JSON, non-object file, non-object credential, invalid env map, or oauth 
 access/refresh/finite expires is an invalid auth state. File writes are JSON with two-space
 indentation, mode 0600, no trailing newline.
 
-## Auth CLI (`CLI-012`)
+## Auth CLI {#cli}
+
+Matrix: `CLI-012`.
 
 `pi auth` dispatch happens before normal argument parsing, after `--agent-dir` and `--offline`
 preprocessing.

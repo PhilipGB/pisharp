@@ -1,0 +1,83 @@
+{
+  "exit_code": 1,
+  "files": {},
+  "requests": [],
+  "session_files": {
+    "sessions/session-0.jsonl": [
+      {
+        "cwd": "<PROJ>",
+        "id": "<SESSION_ID>",
+        "timestamp": "<ISO>",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "<ISO>",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "<ISO>",
+        "type": "thinking_level_change"
+      },
+      {
+        "id": "<ID3>",
+        "message": {
+          "content": [
+            {
+              "text": "Old prompt",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID4>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Old reply",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 1,
+            "output": 1,
+            "totalTokens": 2
+          }
+        },
+        "parentId": "<ID3>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      }
+    ]
+  },
+  "stderr": "No session found matching 'def-123'\n",
+  "stdout_text": ""
+}

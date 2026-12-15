@@ -1,0 +1,741 @@
+{
+  "exit_code": 0,
+  "files": {},
+  "requests": [
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "<conversation>\n[User]: Old task message with some words to summarize\n\n[Assistant]: Old answer message with details\n</conversation>\n\n<previous-summary>\nOld summary\n</previous-summary>\n\nThe messages above are NEW conversation messages to incorporate into the existing summary provided in <previous-summary> tags.\n\nUpdate the existing structured summary with new information. RULES:\n- PRESERVE all existing information from the previous summary\n- ADD new progress, decisions, and context from the new messages\n- UPDATE the Progress section: move items from \"In Progress\" to \"Done\" when completed\n- UPDATE \"Next Steps\" based on what was accomplished\n- PRESERVE exact file paths, function names, and error messages\n- If something is no longer relevant, you may remove it\n\nUse this EXACT format:\n\n## Goal\n[Preserve existing goals, add new ones if the task expanded]\n\n## Constraints & Preferences\n- [Preserve existing, add new ones discovered]\n\n## Progress\n### Done\n- [x] [Include previously done items AND newly completed items]\n\n### In Progress\n- [ ] [Current work - update based on progress]\n\n### Blocked\n- [Current blockers - remove if resolved]\n\n## Key Decisions\n- **[Decision]**: [Brief rationale] (preserve all previous, add new)\n\n## Next Steps\n1. [Update based on current state]\n\n## Critical Context\n- [Preserve important context, add new if needed]\n\nKeep each section concise. Preserve exact file paths, function names, and error messages.\n\nAdditional focus: Focus on file changes",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-type": "application/json",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    },
+    {
+      "body": {
+        "max_completion_tokens": 4096,
+        "messages": [
+          {
+            "content": "You are a context summarization assistant. Your task is to read a conversation between a user and an AI assistant, then produce a structured summary following the exact format specified.\n\nDo NOT continue the conversation. Do NOT respond to any questions in the conversation. ONLY output the structured summary.",
+            "role": "system"
+          },
+          {
+            "content": [
+              {
+                "text": "# Conversation\n[User]: New task read and edit files\n\n[Assistant tool calls]: read(path=\"new-read.txt\"); edit(path=\"new-edit.txt\"); write(path=\"new-write.txt\")\n\n[Tool result]: contents of new-read.txt\n\n[Tool result]: edited\n\n[Tool result]: written\n\n# Instructions\nThe messages above are earlier context from an ongoing conversation. Later messages are stored separately and do not need to be reconstructed.\n\nCreate a concise checkpoint of the user's request and the progress shown above. This checkpoint will be placed before the later messages so the conversation can continue with the necessary context.\n\n## Original Request\n[What did the user ask for?]\n\n## Progress So Far\n- [Key decisions and work completed in these messages]\n\n## Context Needed to Continue\n- [Information from these messages needed to understand the later work]\n\nOnly summarize information explicitly present above. Do not infer or recreate later messages.\n\nAdditional focus: Focus on file changes",
+                "type": "text"
+              }
+            ],
+            "role": "user"
+          }
+        ],
+        "model": "test-model",
+        "store": false,
+        "stream": true,
+        "stream_options": {
+          "include_usage": true
+        }
+      },
+      "headers": {
+        "accept": "application/json",
+        "authorization": "Bearer sk-test",
+        "content-type": "application/json",
+        "user-agent": "pi/1.10.0 (linux; <runtime>; x64)"
+      },
+      "method": "POST",
+      "path": "/v1/chat/completions"
+    }
+  ],
+  "session_files": {
+    "sessions/session-0.jsonl": [
+      {
+        "cwd": "<PROJ>",
+        "id": "<SESSION_ID>",
+        "timestamp": "<ISO>",
+        "type": "session",
+        "version": 3
+      },
+      {
+        "id": "<ID1>",
+        "modelId": "test-model",
+        "parentId": null,
+        "provider": "stub",
+        "timestamp": "<ISO>",
+        "type": "model_change"
+      },
+      {
+        "id": "<ID2>",
+        "parentId": "<ID1>",
+        "thinkingLevel": "off",
+        "timestamp": "<ISO>",
+        "type": "thinking_level_change"
+      },
+      {
+        "id": "<ID3>",
+        "message": {
+          "content": [
+            {
+              "text": "Old task message with some words to summarize",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID2>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID4>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Old answer message with details",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 10,
+            "output": 2,
+            "totalTokens": 12
+          }
+        },
+        "parentId": "<ID3>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "details": {
+          "modifiedFiles": [
+            "old-mod.txt"
+          ],
+          "readFiles": [
+            "old-read.txt"
+          ]
+        },
+        "firstKeptEntryId": "<ID3>",
+        "id": "<ID5>",
+        "parentId": "<ID4>",
+        "summary": "Old summary",
+        "timestamp": "<ISO>",
+        "tokensBefore": 100,
+        "type": "compaction"
+      },
+      {
+        "id": "<ID6>",
+        "message": {
+          "content": [
+            {
+              "text": "New task read and edit files",
+              "type": "text"
+            }
+          ],
+          "role": "user",
+          "timestamp": "<TS>"
+        },
+        "parentId": "<ID5>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID7>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "arguments": {
+                "path": "new-read.txt"
+              },
+              "id": "call_r",
+              "name": "read",
+              "type": "toolCall"
+            },
+            {
+              "arguments": {
+                "path": "new-edit.txt"
+              },
+              "id": "call_e",
+              "name": "edit",
+              "type": "toolCall"
+            },
+            {
+              "arguments": {
+                "path": "new-write.txt"
+              },
+              "id": "call_w",
+              "name": "write",
+              "type": "toolCall"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "toolUse",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 10,
+            "output": 2,
+            "totalTokens": 12
+          }
+        },
+        "parentId": "<ID6>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID8>",
+        "message": {
+          "content": [
+            {
+              "text": "contents of new-read.txt",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_r",
+          "toolName": "read"
+        },
+        "parentId": "<ID7>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID9>",
+        "message": {
+          "content": [
+            {
+              "text": "edited",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_e",
+          "toolName": "edit"
+        },
+        "parentId": "<ID8>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID10>",
+        "message": {
+          "content": [
+            {
+              "text": "written",
+              "type": "text"
+            }
+          ],
+          "isError": false,
+          "role": "toolResult",
+          "timestamp": "<TS>",
+          "toolCallId": "call_w",
+          "toolName": "write"
+        },
+        "parentId": "<ID9>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "id": "<ID11>",
+        "message": {
+          "api": "openai-completions",
+          "content": [
+            {
+              "text": "Done new task",
+              "type": "text"
+            }
+          ],
+          "model": "test-model",
+          "provider": "stub",
+          "role": "assistant",
+          "stopReason": "stop",
+          "timestamp": "<TS>",
+          "usage": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "cost": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "input": 0,
+              "output": 0,
+              "total": 0
+            },
+            "input": 10,
+            "output": 2,
+            "totalTokens": 12
+          }
+        },
+        "parentId": "<ID10>",
+        "timestamp": "<ISO>",
+        "type": "message"
+      },
+      {
+        "details": {
+          "modifiedFiles": [
+            "new-edit.txt",
+            "new-write.txt",
+            "old-mod.txt"
+          ],
+          "readFiles": [
+            "new-read.txt",
+            "old-read.txt"
+          ]
+        },
+        "firstKeptEntryId": "<ID11>",
+        "fromHook": false,
+        "id": "<ID12>",
+        "parentId": "<ID11>",
+        "summary": "Updated summary\n\n---\n\n**Turn Context (split turn):**\n\nTurn prefix summary\n\n<read-files>\nnew-read.txt\nold-read.txt\n</read-files>\n\n<modified-files>\nnew-edit.txt\nnew-write.txt\nold-mod.txt\n</modified-files>",
+        "timestamp": "<ISO>",
+        "tokensBefore": 12,
+        "type": "compaction",
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 40,
+          "output": 10,
+          "reasoning": 0,
+          "totalTokens": 50
+        }
+      }
+    ]
+  },
+  "stderr": "",
+  "stdout_records": [
+    {
+      "reason": "manual",
+      "type": "compaction_start"
+    },
+    {
+      "aborted": false,
+      "reason": "manual",
+      "result": {
+        "details": {
+          "modifiedFiles": [
+            "new-edit.txt",
+            "new-write.txt",
+            "old-mod.txt"
+          ],
+          "readFiles": [
+            "new-read.txt",
+            "old-read.txt"
+          ]
+        },
+        "estimatedTokensAfter": 55,
+        "firstKeptEntryId": "<ID1>",
+        "summary": "Updated summary\n\n---\n\n**Turn Context (split turn):**\n\nTurn prefix summary\n\n<read-files>\nnew-read.txt\nold-read.txt\n</read-files>\n\n<modified-files>\nnew-edit.txt\nnew-write.txt\nold-mod.txt\n</modified-files>",
+        "tokensBefore": 12,
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 40,
+          "output": 10,
+          "reasoning": 0,
+          "totalTokens": 50
+        }
+      },
+      "type": "compaction_end",
+      "willRetry": false
+    },
+    {
+      "command": "compact",
+      "data": {
+        "details": {
+          "modifiedFiles": [
+            "new-edit.txt",
+            "new-write.txt",
+            "old-mod.txt"
+          ],
+          "readFiles": [
+            "new-read.txt",
+            "old-read.txt"
+          ]
+        },
+        "estimatedTokensAfter": 55,
+        "firstKeptEntryId": "<ID1>",
+        "summary": "Updated summary\n\n---\n\n**Turn Context (split turn):**\n\nTurn prefix summary\n\n<read-files>\nnew-read.txt\nold-read.txt\n</read-files>\n\n<modified-files>\nnew-edit.txt\nnew-write.txt\nold-mod.txt\n</modified-files>",
+        "tokensBefore": 12,
+        "usage": {
+          "cacheRead": 0,
+          "cacheWrite": 0,
+          "cost": {
+            "cacheRead": 0,
+            "cacheWrite": 0,
+            "input": 0,
+            "output": 0,
+            "total": 0,
+            "totalFromProvider": false
+          },
+          "input": 40,
+          "output": 10,
+          "reasoning": 0,
+          "totalTokens": 50
+        }
+      },
+      "id": "c1",
+      "success": true,
+      "type": "response"
+    },
+    {
+      "command": "get_entries",
+      "data": {
+        "entries": [
+          {
+            "id": "<ID2>",
+            "modelId": "test-model",
+            "parentId": null,
+            "provider": "stub",
+            "timestamp": "<ISO>",
+            "type": "model_change"
+          },
+          {
+            "id": "<ID3>",
+            "parentId": "<ID2>",
+            "thinkingLevel": "off",
+            "timestamp": "<ISO>",
+            "type": "thinking_level_change"
+          },
+          {
+            "id": "<ID4>",
+            "message": {
+              "content": [
+                {
+                  "text": "Old task message with some words to summarize",
+                  "type": "text"
+                }
+              ],
+              "role": "user",
+              "timestamp": "<TS>"
+            },
+            "parentId": "<ID3>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "id": "<ID5>",
+            "message": {
+              "api": "openai-completions",
+              "content": [
+                {
+                  "text": "Old answer message with details",
+                  "type": "text"
+                }
+              ],
+              "model": "test-model",
+              "provider": "stub",
+              "role": "assistant",
+              "stopReason": "stop",
+              "timestamp": "<TS>",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 10,
+                "output": 2,
+                "totalTokens": 12
+              }
+            },
+            "parentId": "<ID4>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "details": {
+              "modifiedFiles": [
+                "old-mod.txt"
+              ],
+              "readFiles": [
+                "old-read.txt"
+              ]
+            },
+            "firstKeptEntryId": "<ID4>",
+            "id": "<ID6>",
+            "parentId": "<ID5>",
+            "summary": "Old summary",
+            "timestamp": "<ISO>",
+            "tokensBefore": 100,
+            "type": "compaction"
+          },
+          {
+            "id": "<ID7>",
+            "message": {
+              "content": [
+                {
+                  "text": "New task read and edit files",
+                  "type": "text"
+                }
+              ],
+              "role": "user",
+              "timestamp": "<TS>"
+            },
+            "parentId": "<ID6>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "id": "<ID8>",
+            "message": {
+              "api": "openai-completions",
+              "content": [
+                {
+                  "arguments": {
+                    "path": "new-read.txt"
+                  },
+                  "id": "call_r",
+                  "name": "read",
+                  "type": "toolCall"
+                },
+                {
+                  "arguments": {
+                    "path": "new-edit.txt"
+                  },
+                  "id": "call_e",
+                  "name": "edit",
+                  "type": "toolCall"
+                },
+                {
+                  "arguments": {
+                    "path": "new-write.txt"
+                  },
+                  "id": "call_w",
+                  "name": "write",
+                  "type": "toolCall"
+                }
+              ],
+              "model": "test-model",
+              "provider": "stub",
+              "role": "assistant",
+              "stopReason": "toolUse",
+              "timestamp": "<TS>",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 10,
+                "output": 2,
+                "totalTokens": 12
+              }
+            },
+            "parentId": "<ID7>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "id": "<ID9>",
+            "message": {
+              "content": [
+                {
+                  "text": "contents of new-read.txt",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "role": "toolResult",
+              "timestamp": "<TS>",
+              "toolCallId": "call_r",
+              "toolName": "read"
+            },
+            "parentId": "<ID8>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "id": "<ID10>",
+            "message": {
+              "content": [
+                {
+                  "text": "edited",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "role": "toolResult",
+              "timestamp": "<TS>",
+              "toolCallId": "call_e",
+              "toolName": "edit"
+            },
+            "parentId": "<ID9>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "id": "<ID11>",
+            "message": {
+              "content": [
+                {
+                  "text": "written",
+                  "type": "text"
+                }
+              ],
+              "isError": false,
+              "role": "toolResult",
+              "timestamp": "<TS>",
+              "toolCallId": "call_w",
+              "toolName": "write"
+            },
+            "parentId": "<ID10>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "id": "<ID1>",
+            "message": {
+              "api": "openai-completions",
+              "content": [
+                {
+                  "text": "Done new task",
+                  "type": "text"
+                }
+              ],
+              "model": "test-model",
+              "provider": "stub",
+              "role": "assistant",
+              "stopReason": "stop",
+              "timestamp": "<TS>",
+              "usage": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "cost": {
+                  "cacheRead": 0,
+                  "cacheWrite": 0,
+                  "input": 0,
+                  "output": 0,
+                  "total": 0
+                },
+                "input": 10,
+                "output": 2,
+                "totalTokens": 12
+              }
+            },
+            "parentId": "<ID11>",
+            "timestamp": "<ISO>",
+            "type": "message"
+          },
+          {
+            "details": {
+              "modifiedFiles": [
+                "new-edit.txt",
+                "new-write.txt",
+                "old-mod.txt"
+              ],
+              "readFiles": [
+                "new-read.txt",
+                "old-read.txt"
+              ]
+            },
+            "firstKeptEntryId": "<ID1>",
+            "fromHook": false,
+            "id": "<ID12>",
+            "parentId": "<ID1>",
+            "summary": "Updated summary\n\n---\n\n**Turn Context (split turn):**\n\nTurn prefix summary\n\n<read-files>\nnew-read.txt\nold-read.txt\n</read-files>\n\n<modified-files>\nnew-edit.txt\nnew-write.txt\nold-mod.txt\n</modified-files>",
+            "timestamp": "<ISO>",
+            "tokensBefore": 12,
+            "type": "compaction",
+            "usage": {
+              "cacheRead": 0,
+              "cacheWrite": 0,
+              "cost": {
+                "cacheRead": 0,
+                "cacheWrite": 0,
+                "input": 0,
+                "output": 0,
+                "total": 0,
+                "totalFromProvider": false
+              },
+              "input": 40,
+              "output": 10,
+              "reasoning": 0,
+              "totalTokens": 50
+            }
+          }
+        ],
+        "leafId": "<ID12>"
+      },
+      "id": "e1",
+      "success": true,
+      "type": "response"
+    }
+  ]
+}

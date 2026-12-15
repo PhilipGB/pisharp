@@ -519,7 +519,7 @@ public sealed partial class AgentSession
         var requestOptions = new LlmRequestOptions
         {
             ApiKey = auth.ApiKey,
-            Headers = ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env),
+            Headers = IdentityHeaders.WithOpenCodeSession(model.Provider, model.BaseUrl, SessionManager.SessionId, ConfigValueBridge.ResolveHeaders(auth.Headers, auth.Env)),
             Env = auth.Env,
             SessionId = SessionManager.SessionId,
             Reasoning = thinkingLevel,

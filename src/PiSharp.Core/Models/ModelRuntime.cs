@@ -315,65 +315,94 @@ public sealed class ModelRuntime
 
     public AuthResult? GetAuthForProvider(string provider)
     {
-        if (_runtimeKeys.TryGetValue(provider, out var runtimeKey)) return runtimeKey;
-        if (_configured.TryGetValue(provider, out var stored))
+        AuthResult? baseAuth = null;
+        if (_runtimeKeys.TryGetValue(provider, out var runtimeKey)) baseAuth = runtimeKey;
+        else if (_configured.TryGetValue(provider, out var stored))
         {
+            // A stored credential owns the provider: never fall through to env/models after a stored entry.
             var resolvedKey = stored.ApiKey;
             if (resolvedKey is not null && resolvedKey.StartsWith('!')) resolvedKey = ConfigValue.Resolve(resolvedKey);
             if (!string.IsNullOrEmpty(resolvedKey) || (stored.Headers?.Count ?? 0) > 0)
-                return new AuthResult { ApiKey = resolvedKey, Headers = stored.Headers, Env = stored.Env, Source = "stored", Type = stored.Type ?? "api_key" };
+                baseAuth = new AuthResult { ApiKey = resolvedKey, Headers = stored.Headers, Env = stored.Env, Source = "stored", Type = stored.Type ?? "api_key" };
+            else return null;
         }
-        if (Config.Providers.TryGetValue(provider, out var pc))
+        else if (Config.Providers.TryGetValue(provider, out var pc) && !string.IsNullOrEmpty(pc.ApiKey))
         {
-            Dictionary<string, string>? headers = null;
-            try { headers = ConfigValueBridge.ResolveHeaders(pc.Headers); } catch { }
-            if (!string.IsNullOrEmpty(pc.ApiKey))
+            var isCommand = pc.ApiKey.StartsWith('!');
+            var resolved = ConfigValue.Resolve(pc.ApiKey);
+            if (!string.IsNullOrEmpty(resolved))
+                baseAuth = new AuthResult { ApiKey = resolved, Source = isCommand ? "models_json_command" : "models_json_key", Type = "api_key" };
+            else return null;
+        }
+        if (baseAuth is null)
+        {
+            if (_providerEnvVars.TryGetValue(provider, out var envVar))
             {
-                var isCommand = pc.ApiKey.StartsWith('!');
-                var resolved = ConfigValue.Resolve(pc.ApiKey);
-                if (!string.IsNullOrEmpty(resolved))
+                var env = Environment.GetEnvironmentVariable(envVar);
+                if (!string.IsNullOrEmpty(env)) baseAuth = new AuthResult { ApiKey = env, Source = "environment", Type = "api_key" };
+                else if (provider == "anthropic")
                 {
-                    return new AuthResult
+                    foreach (var alt in new[] { "ANTHROPIC_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN" })
                     {
-                        ApiKey = resolved,
-                        Headers = headers,
-                        Source = isCommand ? "models_json_command" : "models_json_key",
-                        Type = "api_key",
-                    };
-                }
-                if (isCommand)
-                {
-                    // Configured command that did not resolve leaves provider unconfigured.
-                    return null;
+                        var v = Environment.GetEnvironmentVariable(alt);
+                        if (!string.IsNullOrEmpty(v)) { baseAuth = new AuthResult { ApiKey = v, Source = "environment", Type = "api_key" }; break; }
+                    }
                 }
             }
-            if (headers is { Count: > 0 } && !string.IsNullOrEmpty(pc.ApiKey))
-                return new AuthResult { Headers = headers, Source = "models_json_key", Type = "api_key" };
         }
-        if (_providerEnvVars.TryGetValue(provider, out var envVar))
+        if (baseAuth is null)
         {
-            var env = Environment.GetEnvironmentVariable(envVar);
-            if (!string.IsNullOrEmpty(env)) return new AuthResult { ApiKey = env, Source = "environment", Type = "api_key" };
-            if (provider == "anthropic")
-            {
-                foreach (var alt in new[] { "ANTHROPIC_OAUTH_TOKEN", "ANTHROPIC_AUTH_TOKEN" })
-                {
-                    var v = Environment.GetEnvironmentVariable(alt);
-                    if (!string.IsNullOrEmpty(v)) return new AuthResult { ApiKey = v, Source = "environment", Type = "api_key" };
-                }
-            }
+            if (provider == "amazon-bedrock" && (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_BEARER_TOKEN_BEDROCK")) ||
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID")) ||
+                !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_PROFILE"))))
+                baseAuth = new AuthResult { ApiKey = "ambient", Source = "environment", Type = "api_key" };
+            else if (provider == "google-vertex" && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS")))
+                baseAuth = new AuthResult { ApiKey = "ambient", Source = "environment", Type = "api_key" };
         }
-        // Built-in cloud ambient credentials are treated as configured when their standard env vars exist.
-        if (provider == "amazon-bedrock" && (!string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_BEARER_TOKEN_BEDROCK")) ||
-            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_ACCESS_KEY_ID")) ||
-            !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("AWS_PROFILE"))))
-            return new AuthResult { ApiKey = "ambient", Source = "environment", Type = "api_key" };
-        if (provider == "google-vertex" && !string.IsNullOrEmpty(Environment.GetEnvironmentVariable("GOOGLE_APPLICATION_CREDENTIALS")))
-            return new AuthResult { ApiKey = "ambient", Source = "environment", Type = "api_key" };
-        return null;
+        if (baseAuth is null) return null;
+        // Apply configured provider headers and authHeader compatibility behavior.
+        var headers = new Dictionary<string, string>();
+        if (baseAuth.Headers is not null) foreach (var kv in baseAuth.Headers) headers[kv.Key] = kv.Value;
+        bool authHeader = false;
+        if (Config.Providers.TryGetValue(provider, out var providerConfig))
+        {
+            authHeader = providerConfig.AuthHeader;
+            var resolvedHeaders = ConfigValueBridge.ResolveHeaders(providerConfig.Headers, baseAuth.Env);
+            if (resolvedHeaders is not null) foreach (var kv in resolvedHeaders) headers[kv.Key] = kv.Value;
+        }
+        if (authHeader)
+        {
+            if (string.IsNullOrEmpty(baseAuth.ApiKey)) return null;
+            headers["Authorization"] = $"Bearer {baseAuth.ApiKey}";
+        }
+        if (headers.Count == 0) headers = null;
+        return new AuthResult
+        {
+            ApiKey = baseAuth.ApiKey,
+            Headers = headers,
+            BaseUrl = baseAuth.BaseUrl,
+            Env = baseAuth.Env,
+            Source = baseAuth.Source,
+            Type = baseAuth.Type,
+        };
     }
 
-    public AuthResult? GetAuth(ModelInfo model) => GetAuthForProvider(model.Provider);
+    public AuthResult? GetAuth(ModelInfo model)
+    {
+        var result = GetAuthForProvider(model.Provider);
+        if (result is null || model.Headers is null || model.Headers.Count == 0) return result;
+        var headers = result.Headers is null ? new Dictionary<string, string>() : new Dictionary<string, string>(result.Headers);
+        foreach (var kv in model.Headers) headers[kv.Key] = kv.Value;
+        return new AuthResult
+        {
+            ApiKey = result.ApiKey,
+            Headers = headers,
+            BaseUrl = result.BaseUrl,
+            Env = result.Env,
+            Source = result.Source,
+            Type = result.Type,
+        };
+    }
 
     public bool IsUsingOAuth(string provider) => GetAuthForProvider(provider)?.Type == "oauth";
 }

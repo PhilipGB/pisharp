@@ -56,7 +56,8 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/bash.ts, docs/environment-variables.md
     spec: spec/tools.md#session-environment
-    tests: conformance/fixtures/tool_bash_cases
+    tests: conformance/fixtures/platform_process_markers
+    evidence: ['conformance/fixtures/platform_process_markers', 'conformance/fixtures/tool_bash_cases']
     evidence: ['conformance/fixtures/tool_bash_cases']
     status: Verified
   - id: PLAT-008
@@ -64,8 +65,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/cli.ts, packages/coding-agent/src/rpc-entry.ts, docs/environment-variables.md
     spec: spec/platform.md#process-markers
-    tests: conformance/tests/test_cli_startup.py
-    status: Open
+    tests: conformance/fixtures/platform_process_markers
+    evidence: ['conformance/fixtures/platform_process_markers']
+    status: Verified
   - id: PLAT-009
     title: 'Terminal capability detection (truecolor, hyperlinks, inline images kitty/iterm2, keyboard protocol) and overrides'
     package: tui
@@ -85,8 +87,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/main.ts, docs/cli.md, docs/cli-integration.md
     spec: spec/cli.md#modes
-    tests: conformance/tests/test_modes.py
-    status: Open
+    tests: conformance/fixtures/cli_non_tty_fallback
+    evidence: ['conformance/fixtures/cli_non_tty_fallback', 'conformance/fixtures/basic_print', 'conformance/fixtures/basic_json_stream', 'conformance/fixtures/cli_stdin_prompt']
+    status: Verified
 
   # --- CLI and modes ---
   - id: CLI-001
@@ -94,8 +97,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/cli/args.ts
     spec: spec/cli.md#arguments
-    tests: conformance/tests/test_cli_args.py
-    status: Open
+    tests: conformance/fixtures/cli_args_errors
+    evidence: ['conformance/fixtures/cli_args_errors', 'conformance/fixtures/cli_args_separator', 'conformance/fixtures/cli_bad_mode', 'conformance/fixtures/cli_unknown_short', 'conformance/fixtures/cli_provider_without_model', 'conformance/fixtures/cli_name_whitespace']
+    status: Verified
   - id: CLI-002
     title: '--agent-dir preprocessing and precedence over PI_CODING_AGENT_DIR'
     package: coding-agent
@@ -180,8 +184,10 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/cli/auth-command.ts, packages/coding-agent/src/cli/auth-check.ts, packages/coding-agent/src/cli/credential-print.ts
     spec: spec/auth.md#cli
-    tests: conformance/tests/test_auth.py
-    status: Open
+    tests: conformance/fixtures/cli_auth_help
+    evidence: ['conformance/fixtures/cli_auth_help', 'conformance/fixtures/cli_auth_check_ready', 'conformance/fixtures/cli_auth_check_missing', 'conformance/fixtures/cli_auth_check_credentials', 'conformance/fixtures/cli_auth_print_api_key', 'conformance/fixtures/cli_auth_print_bearer_token', 'conformance/fixtures/cli_auth_print_bearer_error', 'conformance/fixtures/cli_auth_logout', 'conformance/fixtures/cli_auth_errors']
+    evidence: ['conformance/fixtures/cli_auth_help', 'conformance/fixtures/cli_auth_check_ready', 'conformance/fixtures/cli_auth_check_missing', 'conformance/fixtures/cli_auth_check_credentials', 'conformance/fixtures/cli_auth_print_api_key', 'conformance/fixtures/cli_auth_print_bearer_token', 'conformance/fixtures/cli_auth_print_bearer_error', 'conformance/fixtures/cli_auth_logout', 'conformance/fixtures/cli_auth_errors']
+    status: Verified
   - id: CLI-013
     title: 'MCP CLI commands (add/remove/list/login/logout)'
     package: coding-agent
@@ -226,8 +232,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/messages.ts, docs/message-types.md
     spec: spec/messages.md#coding-agent-messages
-    tests: conformance/tests/test_messages.py
-    status: Open
+    tests: conformance/fixtures/messages_extension_roles
+    evidence: ['conformance/fixtures/messages_extension_roles']
+    status: Verified
   - id: MSG-004
     title: 'Session-level AgentSessionEvent shapes and ordering (agent/turn/message/tool/queue/compaction/retry)'
     package: coding-agent
@@ -241,8 +248,9 @@ rows:
     package: ai
     source: packages/ai/src/utils/text.ts, packages/ai/src/utils/transcript.ts, docs/session-format.md
     spec: spec/messages.md#system-messages
-    tests: conformance/tests/test_messages.py
-    status: Open
+    tests: conformance/fixtures/messages_system_sections
+    evidence: ['conformance/fixtures/messages_system_sections', 'conformance/fixtures/messages_extension_roles']
+    status: Verified
 
   # --- Agent core ---
   - id: AGENT-001
@@ -321,8 +329,9 @@ rows:
     package: ai
     source: packages/ai/src/models.ts, packages/ai/src/models-store.ts, packages/ai/src/model-catalog.ts
     spec: spec/providers.md#models-registry
-    tests: conformance/tests/test_models.py
-    status: Open
+    tests: conformance/fixtures/cli_list_models
+    evidence: ['conformance/fixtures/cli_list_models', 'conformance/fixtures/cli_list_models_search', 'conformance/fixtures/config_models_extended', 'conformance/fixtures/cli_model_defaults', 'conformance/fixtures/cli_model_resolution']
+    status: Verified
   - id: AI-002
     title: 'Model resolution patterns (exact, provider prefix, thinking suffix, fuzzy, ambiguity, defaults)'
     package: coding-agent
@@ -344,8 +353,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/auth-storage.ts, packages/coding-agent/src/core/model-runtime.ts, docs/models.md#authenticate
     spec: spec/auth.md
-    tests: conformance/tests/test_auth.py
-    status: Open
+    tests: conformance/fixtures/auth_precedence_authjson
+    evidence: ['conformance/fixtures/auth_precedence_authjson', 'conformance/fixtures/auth_precedence_runtime', 'conformance/fixtures/auth_precedence_env', 'conformance/fixtures/auth_header_models_json', 'conformance/fixtures/config_models_command_auth', 'conformance/fixtures/azure_missing_key']
+    status: Verified
   - id: AI-005
     title: 'OpenAI-compatible Chat Completions request construction (messages, tools, sampling, reasoning, compat fields, headers)'
     package: ai
@@ -445,15 +455,17 @@ rows:
     package: ai
     source: packages/ai/src/api/transform-messages.ts, packages/ai/src/api/openai-completions-reasoning.ts
     spec: spec/providers.md#transform-messages
-    tests: conformance/tests/test_provider_transform.py
-    status: Open
+    tests: conformance/fixtures/provider_cross_replay
+    evidence: ['conformance/fixtures/provider_cross_replay', 'conformance/fixtures/openai_responses_tool_roundtrip', 'conformance/fixtures/anthropic_tool_use', 'conformance/fixtures/google_tools', 'conformance/fixtures/mistral_tools', 'conformance/fixtures/pi_messages_tools']
+    status: Verified
   - id: AI-018
     title: 'Usage accounting and cost calculation including cache read/write, tiers and image tokens'
     package: ai
     source: packages/ai/src/models.ts, packages/ai/src/api/openai-completions.ts, packages/ai/src/api/anthropic-messages.ts
     spec: spec/providers.md#usage-cost
-    tests: conformance/tests/test_usage.py
-    status: Open
+    tests: conformance/fixtures/provider_usage_tiers
+    evidence: ['conformance/fixtures/provider_usage_tiers', 'conformance/fixtures/provider_reasoning_usage', 'conformance/fixtures/config_models_extended', 'conformance/fixtures/anthropic_basic', 'conformance/fixtures/anthropic_cache_long', 'conformance/fixtures/openai_responses_basic']
+    status: Verified
   - id: AI-019
     title: 'Provider error normalization, retryable classification, abort and timeout behaviour'
     package: ai
@@ -494,8 +506,9 @@ rows:
     package: ai
     source: packages/ai/src/utils/identity.ts
     spec: spec/providers.md#identity
-    tests: conformance/tests/test_provider_headers.py
-    status: Open
+    tests: conformance/fixtures/provider_identity_openrouter
+    evidence: ['conformance/fixtures/provider_identity_openrouter', 'conformance/fixtures/provider_identity_nvidia', 'conformance/fixtures/provider_identity_opencode', 'conformance/fixtures/basic_json_stream']
+    status: Verified
   - id: AI-025
     title: 'Tool schema conversion, strict/grammar constrained sampling and tool choice'
     package: ai
@@ -622,15 +635,17 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/session-manager.ts, docs/session-format.md
     spec: spec/session.md#files
-    tests: conformance/tests/test_sessions.py
-    status: Open
+    tests: conformance/fixtures/session_persist_multi
+    evidence: ['conformance/fixtures/session_persist_multi', 'conformance/fixtures/session_cli_flow', 'conformance/fixtures/session_dir_setting', 'conformance/fixtures/config_env_agent_dir']
+    status: Verified
   - id: SESS-002
     title: 'Session entry types and tree id/parentId semantics, labels and session info'
     package: coding-agent
     source: packages/coding-agent/src/core/session-manager.ts, docs/session-format.md
     spec: spec/session.md#entries
-    tests: conformance/tests/test_sessions.py
-    status: Open
+    tests: conformance/fixtures/session_labels_tree
+    evidence: ['conformance/fixtures/session_labels_tree', 'conformance/fixtures/rpc_basic', 'conformance/fixtures/rpc_session_ops', 'conformance/fixtures/session_migration']
+    status: Verified
   - id: SESS-003
     title: 'Session v1 to v2 to v3 migration and malformed line handling'
     package: coding-agent
@@ -652,8 +667,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/session-manager.ts, packages/coding-agent/src/main.ts
     spec: spec/session.md#discovery
-    tests: conformance/tests/test_sessions.py
-    status: Open
+    tests: conformance/fixtures/session_open_prefix
+    evidence: ['conformance/fixtures/session_open_prefix', 'conformance/fixtures/session_open_partial', 'conformance/fixtures/session_cli_flow', 'conformance/fixtures/session_fork_partial', 'conformance/fixtures/session_cli_conflicts', 'conformance/fixtures/rpc_session_ops']
+    status: Verified
   - id: SESS-006
     title: 'CLI session options (--continue/--resume/--session/--session-id/--fork/--session-dir/--no-session/--name) and conflicts'
     package: coding-agent
@@ -699,8 +715,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/compaction/compaction.ts, packages/coding-agent/src/core/compaction/utils.ts
     spec: spec/compaction.md#summary
-    tests: conformance/tests/test_compaction.py
-    status: Open
+    tests: conformance/fixtures/compaction_iterative
+    evidence: ['conformance/fixtures/compaction_iterative', 'conformance/fixtures/rpc_compact', 'conformance/fixtures/compaction_threshold', 'conformance/fixtures/compaction_overflow']
+    status: Verified
   - id: COMP-003
     title: 'Compaction entry persistence, usage accounting and rebuilt context'
     package: coding-agent
@@ -738,15 +755,17 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/config.ts, docs/configuration.md
     spec: spec/config.md#agent-dir
-    tests: conformance/tests/test_config.py
-    status: Open
+    tests: conformance/fixtures/config_agent_dir
+    evidence: ['conformance/fixtures/config_agent_dir', 'conformance/fixtures/config_env_agent_dir', 'conformance/fixtures/session_dir_setting', 'conformance/fixtures/config_resources']
+    status: Verified
   - id: CFG-002
     title: 'Settings JSON schema, defaults, user/project merge, resource lists and trust gating'
     package: coding-agent
     source: packages/coding-agent/src/core/settings-manager.ts, packages/coding-agent/src/core/settings-defaults.ts, docs/settings.md
     spec: spec/config.md#settings
-    tests: conformance/tests/test_config.py
-    status: Open
+    tests: conformance/fixtures/config_settings_merge
+    evidence: ['conformance/fixtures/config_settings_merge', 'conformance/fixtures/config_settings_invalid', 'conformance/fixtures/config_resources', 'conformance/fixtures/config_trust_store', 'conformance/fixtures/config_untrusted', 'conformance/fixtures/config_flags']
+    status: Verified
   - id: CFG-003
     title: 'Project trust store, prompt/override/never/always behaviour and environment secret handling'
     package: coding-agent
@@ -776,8 +795,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/skills.ts, docs/skills.md
     spec: spec/skills.md
-    tests: conformance/tests/test_skills.py
-    status: Open
+    tests: conformance/fixtures/config_skills_edges
+    evidence: ['conformance/fixtures/config_skills_edges', 'conformance/fixtures/config_skill_command', 'conformance/fixtures/config_resources']
+    status: Verified
   - id: CFG-007
     title: 'Prompt templates discovery, frontmatter, argument expansion and /name commands'
     package: coding-agent
@@ -812,8 +832,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/config.ts, docs/environment-variables.md
     spec: spec/config.md#env
-    tests: conformance/tests/test_config.py
-    status: Open
+    tests: conformance/fixtures/config_env_agent_dir
+    evidence: ['conformance/fixtures/config_env_agent_dir', 'conformance/fixtures/config_flags', 'conformance/fixtures/anthropic_cache_long', 'conformance/fixtures/config_models_extended']
+    status: Verified
 
   # --- Extensions / MCP / codemode / packages ---
   - id: EXT-001

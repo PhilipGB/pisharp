@@ -27,7 +27,11 @@ Matrix: CLI-001..CLI-008, PLAT-011. Fixtures: `basic_json_stream`, `basic_print`
    `-a/--approve`, `-na/--no-approve`, `-h/--help`, `-v/--version`.
 4. Unknown long options are recorded as extension flags: `--flag=value` stores string value;
    `--flag value` consumes a following non-flag, non-`@` token; otherwise stores boolean true.
-   Unknown short options are errors: `Error: Unknown option: -x` (exit 1). (`CLI-001`)
+   After resource/extension loading, any unknown extension flag is an error diagnostic
+   `Unknown option[ s]: --a, --b` (exit 1) unless a loaded extension registers it; unknown short
+   options are parse errors: `Error: Unknown option: -x` (exit 1). The `--` separator treats all
+   remaining arguments as messages (unless prefixed `@`, then file arguments). Fixtures
+   `cli_args_errors`, `cli_args_separator`. (`CLI-001`)
 5. `--thinking` values: `off, minimal, low, medium, high, xhigh, max`. Invalid value is a warning
    (`Warning: Invalid thinking level "<v>". Valid values: ...`), not an error. (`CLI-001`)
 6. `--tools` validates the list: plain names and `+name`/`-name` entries cannot be mixed; modifiers
@@ -55,7 +59,9 @@ Matrix: CLI-001..CLI-008, PLAT-011. Fixtures: `basic_json_stream`, `basic_print`
 - Otherwise if `--print` is set, or stdin is not a TTY, or stdout is not a TTY, print mode is used.
 - Otherwise interactive TUI mode is used. Piped stdin in interactive mode switches to print mode.
 - A successful JSON mode run exits 0 even if the assistant response has `stopReason` error/aborted;
-  only thrown invocation errors exit non-zero. (`PLAT-011`, `CLI-006`)
+  only thrown invocation errors exit non-zero. Non-TTY stdin/stdout without `--print`/`--mode`
+  falls back to print mode and emits only final assistant text on stdout. Fixture
+  `cli_non_tty_fallback`. (`PLAT-011`, `CLI-006`)
 - Print mode prints final assistant text only: each `text` content block followed by LF. If final
   assistant `stopReason` is `error`/`aborted`, its `errorMessage` (or `Request <stopReason>`) goes
   to stderr and exit code is 1. `stopReason == "length"` prints partial text, writes

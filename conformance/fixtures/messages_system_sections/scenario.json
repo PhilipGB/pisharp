@@ -1,0 +1,45 @@
+{
+  "category": "sessions",
+  "agent_files": {
+    "sessions/pre.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"sys-session\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"model_change\", \"id\": \"bb000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n{\"type\": \"thinking_level_change\", \"id\": \"bb000002\", \"parentId\": \"bb000001\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"thinkingLevel\": \"off\"}\n{\"type\": \"message\", \"id\": \"bb000003\", \"parentId\": \"bb000002\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"First\"}], \"timestamp\": 1767225603000}}\n{\"type\": \"message\", \"id\": \"bb000004\", \"parentId\": \"bb000003\", \"timestamp\": \"2026-01-01T00:00:04.000Z\", \"message\": {\"role\": \"system\", \"content\": \"\", \"sections\": {\"preamble\": \"P1\", \"rules\": \"R1\", \"custom\": \"C1\"}, \"toolsAdded\": [{\"name\": \"read\", \"description\": \"Read file\", \"parameters\": {\"type\": \"object\", \"properties\": {\"path\": {\"type\": \"string\"}}, \"required\": [\"path\"]}}, {\"name\": \"bash\", \"description\": \"Bash\", \"parameters\": {\"type\": \"object\", \"properties\": {\"command\": {\"type\": \"string\"}}, \"required\": [\"command\"]}}], \"timestamp\": 1767225604000}}\n{\"type\": \"message\", \"id\": \"bb000005\", \"parentId\": \"bb000004\", \"timestamp\": \"2026-01-01T00:00:05.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Answer\"}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 1, \"output\": 1, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 2, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"stop\", \"timestamp\": 1767225605000}}\n{\"type\": \"message\", \"id\": \"bb000006\", \"parentId\": \"bb000005\", \"timestamp\": \"2026-01-01T00:00:06.000Z\", \"message\": {\"role\": \"system\", \"content\": \"\", \"sections\": {\"custom\": \"C2\", \"extra\": \"E1\"}, \"toolsRemoved\": [{\"name\": \"bash\"}], \"toolsAdded\": [{\"name\": \"write\", \"description\": \"Write file\", \"parameters\": {\"type\": \"object\"}}], \"timestamp\": 1767225606000}}\n{\"type\": \"message\", \"id\": \"bb000007\", \"parentId\": \"bb000006\", \"timestamp\": \"2026-01-01T00:00:07.000Z\", \"message\": {\"role\": \"compactionSummary\", \"summary\": \"Old summary\", \"tokensBefore\": 1000, \"timestamp\": 1767225607000}}\n{\"type\": \"message\", \"id\": \"bb000008\", \"parentId\": \"bb000007\", \"timestamp\": \"2026-01-01T00:00:08.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"After summary\"}], \"timestamp\": 1767225608000}}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--session",
+    "{AGENT}/sessions/pre.jsonl",
+    "--mode",
+    "json",
+    "Next"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}

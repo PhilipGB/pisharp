@@ -1,0 +1,72 @@
+{
+  "category": "sessions",
+  "agent_files": {
+    "sessions/pre.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"cross-replay\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"model_change\", \"id\": \"ff000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n{\"type\": \"thinking_level_change\", \"id\": \"ff000002\", \"parentId\": \"ff000001\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"thinkingLevel\": \"off\"}\n{\"type\": \"message\", \"id\": \"ff000003\", \"parentId\": \"ff000002\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Look\"}, {\"type\": \"image\", \"data\": \"aGVsbG8=\", \"mimeType\": \"image/png\"}], \"timestamp\": 1767225603000}}\n{\"type\": \"message\", \"id\": \"ff000004\", \"parentId\": \"ff000003\", \"timestamp\": \"2026-01-01T00:00:04.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"thinking\", \"thinking\": \"foreign thought\"}, {\"type\": \"thinking\", \"thinking\": \"signed foreign\", \"thinkingSignature\": \"sig\"}, {\"type\": \"text\", \"text\": \"Foreign reply\", \"textSignature\": \"sig\"}, {\"type\": \"toolCall\", \"id\": \"call_abc|fc_item123\", \"name\": \"read\", \"arguments\": {\"path\": \"a.txt\"}, \"thoughtSignature\": \"ts\"}], \"api\": \"openai-responses\", \"provider\": \"other\", \"model\": \"other-model\", \"usage\": {\"input\": 1, \"output\": 1, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 2, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"toolUse\", \"timestamp\": 1767225604000}}\n{\"type\": \"message\", \"id\": \"ff000005\", \"parentId\": \"ff000004\", \"timestamp\": \"2026-01-01T00:00:05.000Z\", \"message\": {\"role\": \"toolResult\", \"toolCallId\": \"call_abc|fc_item123\", \"toolName\": \"read\", \"content\": [{\"type\": \"text\", \"text\": \"file data\"}, {\"type\": \"image\", \"data\": \"aGVsbG8=\", \"mimeType\": \"image/png\"}], \"isError\": false, \"timestamp\": 1767225605000}}\n{\"type\": \"message\", \"id\": \"ff000006\", \"parentId\": \"ff000005\", \"timestamp\": \"2026-01-01T00:00:06.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"partial\"}], \"api\": \"openai-responses\", \"provider\": \"other\", \"model\": \"other-model\", \"usage\": {\"input\": 1, \"output\": 1, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 2, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"error\", \"errorMessage\": \"boom\", \"timestamp\": 1767225606000}}\n{\"type\": \"message\", \"id\": \"ff000007\", \"parentId\": \"ff000006\", \"timestamp\": \"2026-01-01T00:00:07.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"toolCall\", \"id\": \"orphan_call_1\", \"name\": \"read\", \"arguments\": {\"path\": \"b.txt\"}}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 1, \"output\": 1, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 2, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"toolUse\", \"timestamp\": 1767225607000}}\n{\"type\": \"message\", \"id\": \"ff000008\", \"parentId\": \"ff000007\", \"timestamp\": \"2026-01-01T00:00:08.000Z\", \"message\": {\"role\": \"system\", \"content\": \"\", \"sections\": {\"extra\": \"Mid system\"}, \"timestamp\": 1767225608000}}\n{\"type\": \"message\", \"id\": \"ff000009\", \"parentId\": \"ff000008\", \"timestamp\": \"2026-01-01T00:00:09.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Next\"}], \"timestamp\": 1767225609000}}\n"
+  },
+  "models_json": {
+    "providers": {
+      "stub": {
+        "baseUrl": "{BASE_URL}",
+        "api": "openai-completions",
+        "apiKey": "sk-test",
+        "models": [
+          {
+            "id": "test-model",
+            "name": "Test Model",
+            "reasoning": false,
+            "input": [
+              "text"
+            ],
+            "contextWindow": 32000,
+            "maxTokens": 4096,
+            "cost": {
+              "input": 0,
+              "output": 0,
+              "cacheRead": 0,
+              "cacheWrite": 0
+            }
+          }
+        ]
+      }
+    }
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--session",
+    "{AGENT}/sessions/pre.jsonl",
+    "--mode",
+    "json",
+    "Go"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1,
+            "completion_tokens": 1,
+            "total_tokens": 2
+          }
+        }
+      ]
+    }
+  ]
+}

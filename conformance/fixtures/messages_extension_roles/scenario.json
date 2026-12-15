@@ -1,0 +1,45 @@
+{
+  "category": "sessions",
+  "agent_files": {
+    "sessions/pre.jsonl": "{\"type\": \"session\", \"version\": 3, \"id\": \"roles-session\", \"timestamp\": \"2026-01-01T00:00:00.000Z\", \"cwd\": \"{PROJ}\"}\n{\"type\": \"model_change\", \"id\": \"aa000001\", \"parentId\": null, \"timestamp\": \"2026-01-01T00:00:01.000Z\", \"provider\": \"stub\", \"modelId\": \"test-model\"}\n{\"type\": \"thinking_level_change\", \"id\": \"aa000002\", \"parentId\": \"aa000001\", \"timestamp\": \"2026-01-01T00:00:02.000Z\", \"thinkingLevel\": \"off\"}\n{\"type\": \"message\", \"id\": \"aa000003\", \"parentId\": \"aa000002\", \"timestamp\": \"2026-01-01T00:00:03.000Z\", \"message\": {\"role\": \"user\", \"content\": [{\"type\": \"text\", \"text\": \"Hello\"}], \"timestamp\": 1767225603000}}\n{\"type\": \"message\", \"id\": \"aa000004\", \"parentId\": \"aa000003\", \"timestamp\": \"2026-01-01T00:00:04.000Z\", \"message\": {\"role\": \"assistant\", \"content\": [{\"type\": \"text\", \"text\": \"Hi\"}], \"api\": \"openai-completions\", \"provider\": \"stub\", \"model\": \"test-model\", \"usage\": {\"input\": 10, \"output\": 2, \"cacheRead\": 0, \"cacheWrite\": 0, \"totalTokens\": 12, \"cost\": {\"input\": 0, \"output\": 0, \"cacheRead\": 0, \"cacheWrite\": 0, \"total\": 0}}, \"stopReason\": \"stop\", \"timestamp\": 1767225604000}}\n{\"type\": \"message\", \"id\": \"aa000005\", \"parentId\": \"aa000004\", \"timestamp\": \"2026-01-01T00:00:05.000Z\", \"message\": {\"role\": \"bashExecution\", \"command\": \"echo hi\", \"output\": \"hi\\n\", \"exitCode\": 0, \"cancelled\": false, \"truncated\": false, \"timestamp\": 1767225605000}}\n{\"type\": \"message\", \"id\": \"aa000006\", \"parentId\": \"aa000005\", \"timestamp\": \"2026-01-01T00:00:06.000Z\", \"message\": {\"role\": \"bashExecution\", \"command\": \"echo secret\", \"output\": \"secret\", \"exitCode\": 0, \"cancelled\": false, \"truncated\": false, \"excludeFromContext\": true, \"timestamp\": 1767225606000}}\n{\"type\": \"message\", \"id\": \"aa000007\", \"parentId\": \"aa000006\", \"timestamp\": \"2026-01-01T00:00:07.000Z\", \"message\": {\"role\": \"bashExecution\", \"command\": \"failing\", \"output\": \"\", \"exitCode\": 3, \"cancelled\": true, \"truncated\": true, \"fullOutputError\": \"disk full\", \"timestamp\": 1767225607000}}\n{\"type\": \"message\", \"id\": \"aa000008\", \"parentId\": \"aa000007\", \"timestamp\": \"2026-01-01T00:00:08.000Z\", \"message\": {\"role\": \"custom\", \"customType\": \"note\", \"content\": \"Custom text\", \"display\": true, \"timestamp\": 1767225608000}}\n{\"type\": \"message\", \"id\": \"aa000009\", \"parentId\": \"aa000008\", \"timestamp\": \"2026-01-01T00:00:09.000Z\", \"message\": {\"role\": \"custom\", \"customType\": \"rich\", \"content\": [{\"type\": \"text\", \"text\": \"Rich custom\"}], \"display\": false, \"details\": {\"x\": 1}, \"timestamp\": 1767225609000}}\n{\"type\": \"message\", \"id\": \"aa00000a\", \"parentId\": \"aa000009\", \"timestamp\": \"2026-01-01T00:00:10.000Z\", \"message\": {\"role\": \"branchSummary\", \"summary\": \"Branch summary body\", \"fromId\": \"aa000004\", \"timestamp\": 1767225610000}}\n{\"type\": \"message\", \"id\": \"aa00000b\", \"parentId\": \"aa00000a\", \"timestamp\": \"2026-01-01T00:00:11.000Z\", \"message\": {\"role\": \"compactionSummary\", \"summary\": \"Compaction summary body\", \"tokensBefore\": 500, \"timestamp\": 1767225611000}}\n"
+  },
+  "args": [
+    "--provider",
+    "stub",
+    "--model",
+    "test-model",
+    "--session",
+    "{AGENT}/sessions/pre.jsonl",
+    "--mode",
+    "json",
+    "Continue"
+  ],
+  "responses": [
+    {
+      "type": "sse",
+      "chunks": [
+        {
+          "id": "c1",
+          "object": "chat.completion.chunk",
+          "created": 1,
+          "model": "test-model",
+          "choices": [
+            {
+              "index": 0,
+              "delta": {
+                "role": "assistant",
+                "content": "Done"
+              },
+              "finish_reason": "stop"
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 10,
+            "completion_tokens": 2,
+            "total_tokens": 12
+          }
+        }
+      ]
+    }
+  ]
+}
