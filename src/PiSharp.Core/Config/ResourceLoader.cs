@@ -2,6 +2,8 @@ using System.Text.Json.Nodes;
 using System.Text.RegularExpressions;
 using PiSharp.Core.Json;
 using PiSharp.Core.Paths;
+using PiSharp.Core.Terminal;
+using PiSharp.Core.Themes;
 
 namespace PiSharp.Core.Config;
 
@@ -13,6 +15,22 @@ public sealed class PromptTemplateInfo
     public required string Content { get; init; }
     public required string FilePath { get; init; }
     public required string BaseDir { get; init; }
+}
+
+public sealed class ResourceDiagnostic
+{
+    public required string Type { get; init; }
+    public required string Message { get; init; }
+    public string? Path { get; init; }
+    public JsonObject? Collision { get; init; }
+
+    public JsonObject ToJson()
+    {
+        var o = new JsonObject { ["type"] = Type, ["message"] = Message };
+        if (Path is not null) o["path"] = Path;
+        if (Collision is not null) o["collision"] = Collision.DeepClone();
+        return o;
+    }
 }
 
 public sealed class ResourceLoaderOptions
@@ -27,6 +45,9 @@ public sealed class ResourceLoaderOptions
     public List<string>? AppendSystemPrompt { get; init; }
     public List<string> AdditionalSkillPaths { get; init; } = new();
     public List<string> AdditionalPromptPaths { get; init; } = new();
+    public List<string> AdditionalThemePaths { get; init; } = new();
+    public bool NoThemes { get; init; }
+    public SettingsManager? SettingsManager { get; init; }
 }
 
 public sealed class ResourceLoader
@@ -35,21 +56,26 @@ public sealed class ResourceLoader
     public string AgentDir { get; }
     public List<SkillInfo> Skills { get; } = new();
     public List<PromptTemplateInfo> PromptTemplates { get; } = new();
+    public List<Theme> Themes { get; } = new();
+    public List<ResourceDiagnostic> ThemeDiagnostics { get; } = new();
     public List<(string Path, string Text)> ContextFiles { get; } = new();
     public string? SystemPrompt { get; private set; }
     public List<string> AppendSystemPrompt { get; } = new();
     public List<string> Diagnostics { get; } = new();
     public bool ProjectTrusted { get; }
+    public SettingsManager SettingsManager { get; }
 
     public ResourceLoader(ResourceLoaderOptions options)
     {
         Cwd = PiPaths.ResolvePath(options.Cwd);
         AgentDir = PiPaths.ResolvePath(options.AgentDir);
         ProjectTrusted = options.ProjectTrusted;
+        SettingsManager = options.SettingsManager ?? SettingsManager.Create(Cwd, AgentDir, ProjectTrusted);
         if (!options.NoContextFiles) LoadContextFiles();
         LoadSystemPromptFiles(options);
         if (!options.NoSkills) LoadSkills(options.AdditionalSkillPaths);
         if (!options.NoPromptTemplates) LoadPromptTemplates(options.AdditionalPromptPaths);
+        LoadThemeResources(options);
     }
 
     private static readonly string[] ContextNames = ["AGENTS.override.md", "AGENTS.md", "AGENTS.MD", "CLAUDE.md", "CLAUDE.MD"];
@@ -419,6 +445,310 @@ public sealed class ResourceLoader
             else if (Directory.Exists(path)) AddFromDir(path);
         }
         PromptTemplates.AddRange(ordered);
+    }
+
+    private static string ToPosixPath(string path) => path.Replace('\\', '/');
+
+    private static bool MatchesThemeGlob(string value, string pattern)
+    {
+        var regex = "^" + Regex.Escape(ToPosixPath(pattern))
+            .Replace("\\*\\*", ".*")
+            .Replace("\\*", "[^/]*")
+            .Replace("\\?", "[^/]") + "$";
+        return Regex.IsMatch(ToPosixPath(value), regex);
+    }
+
+    private static bool MatchesAnyThemePattern(string filePath, IEnumerable<string> patterns, string baseDir)
+    {
+        var rel = ToPosixPath(Path.GetRelativePath(baseDir, filePath));
+        var name = Path.GetFileName(filePath);
+        var abs = ToPosixPath(filePath);
+        return patterns.Any(pattern =>
+        {
+            var normalized = ToPosixPath(PiPaths.NormalizePath(pattern, trim: true));
+            if (normalized.StartsWith("./", StringComparison.Ordinal)) normalized = normalized[2..];
+            return MatchesThemeGlob(rel, normalized) || MatchesThemeGlob(name, normalized) || MatchesThemeGlob(abs, normalized);
+        });
+    }
+
+    private static bool MatchesAnyThemeExact(string filePath, IEnumerable<string> patterns, string baseDir)
+    {
+        var rel = ToPosixPath(Path.GetRelativePath(baseDir, filePath));
+        var abs = ToPosixPath(filePath);
+        var name = Path.GetFileName(filePath);
+        return patterns.Any(pattern =>
+        {
+            var normalized = ToPosixPath(PiPaths.NormalizePath(pattern, trim: true));
+            if (normalized.StartsWith("./", StringComparison.Ordinal)) normalized = normalized[2..];
+            return normalized == rel || normalized == abs || normalized == name;
+        });
+    }
+
+    private static bool IsEnabledByThemeOverrides(string filePath, IReadOnlyList<string> entries, string baseDir)
+    {
+        var overrides = entries.Where(p => p.StartsWith('!') || p.StartsWith('+') || p.StartsWith('-')).ToList();
+        var excludes = overrides.Where(p => p.StartsWith('!')).Select(p => p[1..]).ToList();
+        var forceIncludes = overrides.Where(p => p.StartsWith('+')).Select(p => p[1..]).ToList();
+        var forceExcludes = overrides.Where(p => p.StartsWith('-')).Select(p => p[1..]).ToList();
+        var enabled = true;
+        if (excludes.Count > 0 && MatchesAnyThemePattern(filePath, excludes, baseDir)) enabled = false;
+        if (forceIncludes.Count > 0 && MatchesAnyThemeExact(filePath, forceIncludes, baseDir)) enabled = true;
+        if (forceExcludes.Count > 0 && MatchesAnyThemeExact(filePath, forceExcludes, baseDir)) enabled = false;
+        return enabled;
+    }
+
+    private static List<string> CollectThemeFilesFromDir(string dir, string rootDir, List<IgnoreRule>? inheritedRules = null)
+    {
+        var files = new List<string>();
+        if (!Directory.Exists(dir)) return files;
+        rootDir = rootDir.Length == 0 ? dir : rootDir;
+        var rules = inheritedRules is null ? new List<IgnoreRule>() : new List<IgnoreRule>(inheritedRules);
+        LoadIgnoreRules(dir, rootDir, rules);
+        try
+        {
+            var entries = Directory.GetFileSystemEntries(dir)
+                .Select(p => (Full: p, Name: Path.GetFileName(p)!))
+                .OrderBy(e => e.Name, StringComparer.Ordinal)
+                .ToList();
+            foreach (var entry in entries)
+            {
+                if (entry.Name.StartsWith('.')) continue;
+                if (entry.Name == "node_modules") continue;
+                var isDir = Directory.Exists(entry.Full);
+                var isFile = File.Exists(entry.Full);
+                if (!isDir && !isFile)
+                {
+                    try
+                    {
+                        var info = new FileInfo(entry.Full);
+                        if (info.LinkTarget is not null)
+                        {
+                            var target = info.ResolveLinkTarget(true);
+                            if (target is not null)
+                            {
+                                isDir = Directory.Exists(target.FullName);
+                                isFile = File.Exists(target.FullName);
+                            }
+                        }
+                    }
+                    catch { continue; }
+                }
+                var rel = ToPosixPath(Path.GetRelativePath(rootDir, entry.Full));
+                if (IsIgnored(isDir ? rel + "/" : rel, isDir, rules)) continue;
+                if (isDir) files.AddRange(CollectThemeFilesFromDir(entry.Full, rootDir, rules));
+                else if (isFile && entry.Name.EndsWith(".json", StringComparison.Ordinal)) files.Add(entry.Full);
+            }
+        }
+        catch { }
+        return files;
+    }
+
+    private static List<string> CollectAutoThemeFiles(string dir, IReadOnlyList<string> overrides, string baseDir)
+    {
+        var result = new List<string>();
+        if (!Directory.Exists(dir)) return result;
+        var rules = new List<IgnoreRule>();
+        LoadIgnoreRules(dir, dir, rules);
+        try
+        {
+            foreach (var entry in Directory.GetFileSystemEntries(dir).OrderBy(p => Path.GetFileName(p), StringComparer.Ordinal))
+            {
+                var name = Path.GetFileName(entry);
+                if (name.StartsWith('.')) continue;
+                if (name == "node_modules") continue;
+                if (IsIgnored(name, false, rules)) continue;
+                var isFile = File.Exists(entry);
+                if (!isFile)
+                {
+                    try
+                    {
+                        var info = new FileInfo(entry);
+                        if (info.LinkTarget is not null) isFile = File.Exists(info.ResolveLinkTarget(true)?.FullName);
+                    }
+                    catch { continue; }
+                }
+                if (!isFile || !name.EndsWith(".json", StringComparison.Ordinal)) continue;
+                var full = PiPaths.ResolvePath(entry);
+                if (IsEnabledByThemeOverrides(full, overrides, baseDir)) result.Add(full);
+            }
+        }
+        catch { }
+        return result;
+    }
+
+    private static List<string> CollectThemeFilesFromLocalEntries(IReadOnlyList<string> entries, string baseDir)
+    {
+        var plain = entries.Where(e => !e.StartsWith('!') && !e.StartsWith('+') && !e.StartsWith('-') && !e.Contains('*') && !e.Contains('?')).ToList();
+        var patterns = entries.Where(e => e.StartsWith('!') || e.StartsWith('+') || e.StartsWith('-') || e.Contains('*') || e.Contains('?')).ToList();
+        var allFiles = new List<string>();
+        foreach (var raw in plain)
+        {
+            var resolved = PiPaths.ResolvePath(raw, baseDir, trim: true);
+            if (File.Exists(resolved)) allFiles.Add(PiPaths.ResolvePath(resolved));
+            else if (Directory.Exists(resolved)) allFiles.AddRange(CollectThemeFilesFromDir(resolved, resolved));
+        }
+        if (patterns.Count == 0) return allFiles.DistinctBy(p => PiPaths.ComparisonKey(p)).ToList();
+        // applyPatterns: includes pattern entries select, exclusions remove, force include/exclude.
+        var includes = patterns.Where(p => !p.StartsWith('!') && !p.StartsWith('+') && !p.StartsWith('-')).ToList();
+        var excludes = patterns.Where(p => p.StartsWith('!')).Select(p => p[1..]).ToList();
+        var forceIncludes = patterns.Where(p => p.StartsWith('+')).Select(p => p[1..]).ToList();
+        var forceExcludes = patterns.Where(p => p.StartsWith('-')).Select(p => p[1..]).ToList();
+        var result = includes.Count == 0
+            ? new List<string>(allFiles)
+            : allFiles.Where(f => MatchesAnyThemePattern(f, includes, baseDir)).ToList();
+        if (excludes.Count > 0) result = result.Where(f => !MatchesAnyThemePattern(f, excludes, baseDir)).ToList();
+        foreach (var f in allFiles)
+            if (!result.Contains(f) && forceIncludes.Count > 0 && MatchesAnyThemeExact(f, forceIncludes, baseDir)) result.Add(f);
+        if (forceExcludes.Count > 0) result = result.Where(f => !MatchesAnyThemeExact(f, forceExcludes, baseDir)).ToList();
+        return result.DistinctBy(p => PiPaths.ComparisonKey(p)).ToList();
+    }
+
+    private void LoadThemeResources(ResourceLoaderOptions options)
+    {
+        var rawThemePaths = new List<string>();
+        if (!options.NoThemes)
+        {
+            var projectBase = Path.Combine(Cwd, ".pi");
+            var projectSettings = ProjectTrusted ? SettingsManager.Project : new JsonObject();
+            var globalSettings = SettingsManager.Global;
+            var projectEntries = (projectSettings["themes"] as JsonArray)?.OfType<JsonValue>()
+                .Select(v => v.TryGetValue<string>(out var s) ? s : null).Where(s => s is not null).Cast<string>().ToList() ?? new List<string>();
+            var globalEntries = (globalSettings["themes"] as JsonArray)?.OfType<JsonValue>()
+                .Select(v => v.TryGetValue<string>(out var s) ? s : null).Where(s => s is not null).Cast<string>().ToList() ?? new List<string>();
+
+            // Precedence: project local, project auto, user local, user auto, package.
+            rawThemePaths.AddRange(CollectThemeFilesFromLocalEntries(projectEntries, projectBase));
+            if (ProjectTrusted)
+                rawThemePaths.AddRange(CollectAutoThemeFiles(Path.Combine(projectBase, "themes"), projectEntries, projectBase));
+            rawThemePaths.AddRange(CollectThemeFilesFromLocalEntries(globalEntries, AgentDir));
+            rawThemePaths.AddRange(CollectAutoThemeFiles(Path.Combine(AgentDir, "themes"), globalEntries, AgentDir));
+            foreach (var package in PackageResourceDiscovery.Discover(Cwd, AgentDir, ProjectTrusted))
+                rawThemePaths.AddRange(package.ThemeFiles);
+        }
+        foreach (var raw in options.AdditionalThemePaths)
+            rawThemePaths.Add(PiPaths.ResolvePath(raw, Cwd, trim: true));
+
+        // mergePaths deduplicates by resolved path preserving order.
+        var themePaths = new List<string>();
+        var seenPaths = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var p in rawThemePaths)
+        {
+            var resolved = PiPaths.ResolvePath(p, Cwd, trim: true);
+            var key = PiPaths.ComparisonKey(resolved);
+            if (!seenPaths.Add(key)) continue;
+            themePaths.Add(resolved);
+        }
+
+        if (options.NoThemes && themePaths.Count == 0)
+        {
+            return;
+        }
+
+        var detected = TerminalImage.DetectCapabilities(() => false);
+        var overrides = SettingsManager.GetTerminalCapabilityOverrides();
+        if (overrides.ImagesSet) detected.Images = overrides.Images;
+        if (overrides.TrueColor is not null) detected.TrueColor = overrides.TrueColor.Value;
+        if (overrides.HyperlinksSet) detected.Hyperlinks = overrides.Hyperlinks ?? false;
+        var colorMode = TerminalImage.GetTerminalColorMode(detected);
+
+        var loaded = new List<Theme>();
+        foreach (var resolved in themePaths)
+        {
+            if (!File.Exists(resolved) && !Directory.Exists(resolved))
+            {
+                ThemeDiagnostics.Add(new ResourceDiagnostic
+                {
+                    Type = "warning", Message = "theme path does not exist", Path = resolved,
+                });
+                continue;
+            }
+            try
+            {
+                if (Directory.Exists(resolved))
+                {
+                    foreach (var file in CollectThemeFilesFromDir(resolved, resolved))
+                        LoadThemeFile(file, loaded, colorMode);
+                }
+                else if (File.Exists(resolved) && resolved.EndsWith(".json", StringComparison.Ordinal))
+                {
+                    LoadThemeFile(resolved, loaded, colorMode);
+                }
+                else
+                {
+                    ThemeDiagnostics.Add(new ResourceDiagnostic
+                    {
+                        Type = "warning", Message = "theme path is not a json file", Path = resolved,
+                    });
+                }
+            }
+            catch (Exception ex)
+            {
+                ThemeDiagnostics.Add(new ResourceDiagnostic
+                {
+                    Type = "warning", Message = ex.Message, Path = resolved,
+                });
+            }
+        }
+
+        // dedupeThemes
+        var seenNames = new Dictionary<string, Theme>(StringComparer.Ordinal);
+        foreach (var theme in loaded)
+        {
+            var name = theme.Name ?? "unnamed";
+            if (seenNames.TryGetValue(name, out var existing))
+            {
+                var winner = existing.SourcePath ?? "<builtin>";
+                var loser = theme.SourcePath ?? "<builtin>";
+                ThemeDiagnostics.Add(new ResourceDiagnostic
+                {
+                    Type = "collision",
+                    Message = $"name \"{name}\" collision",
+                    Path = theme.SourcePath,
+                    Collision = new JsonObject
+                    {
+                        ["resourceType"] = "theme",
+                        ["name"] = name,
+                        ["winnerPath"] = winner,
+                        ["loserPath"] = loser,
+                    },
+                });
+            }
+            else
+            {
+                seenNames[name] = theme;
+                Themes.Add(theme);
+            }
+        }
+
+        // Additional theme paths that still do not exist get an error unless a diagnostic already names the path.
+        foreach (var p in options.AdditionalThemePaths)
+        {
+            var resolved = PiPaths.ResolvePath(p, Cwd, trim: true);
+            if (!File.Exists(resolved) && !Directory.Exists(resolved) && !ThemeDiagnostics.Any(d => d.Path == resolved))
+            {
+                ThemeDiagnostics.Add(new ResourceDiagnostic
+                {
+                    Type = "error", Message = "Theme path does not exist", Path = resolved,
+                });
+            }
+        }
+    }
+
+    private void LoadThemeFile(string filePath, List<Theme> themes, string colorMode)
+    {
+        try
+        {
+            themes.Add(ThemeLibrary.LoadThemeFromPath(filePath, colorMode));
+        }
+        catch (Exception ex)
+        {
+            ThemeDiagnostics.Add(new ResourceDiagnostic
+            {
+                Type = "warning",
+                Message = ex.Message,
+                Path = filePath,
+            });
+        }
     }
 
     public static (Dictionary<string, object?> Frontmatter, string Body) ParseFrontmatter(string content)

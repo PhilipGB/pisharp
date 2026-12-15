@@ -54,9 +54,9 @@ public static class PiPaths
         return $"{match.Groups[1].Value.ToUpperInvariant()}:\\{suffix}";
     }
 
-    public static string ResolvePath(string input, string? baseDir = null, bool expandTilde = true, string? homeDir = null)
+    public static string ResolvePath(string input, string? baseDir = null, bool expandTilde = true, string? homeDir = null, bool trim = false)
     {
-        var normalized = NormalizePath(input, expandTilde: expandTilde, homeDir: homeDir);
+        var normalized = NormalizePath(input, trim: trim, expandTilde: expandTilde, homeDir: homeDir);
         var normalizedBase = NormalizePath(baseDir ?? Directory.GetCurrentDirectory(), expandTilde: expandTilde, homeDir: homeDir);
         if (Path.IsPathRooted(normalized)) return CleanFullPath(normalized);
         return CleanFullPath(Path.Combine(normalizedBase, normalized));

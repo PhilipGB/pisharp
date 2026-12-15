@@ -10,6 +10,7 @@ using PiSharp.Core.Providers;
 using PiSharp.Core.Session;
 using PiSharp.Core.Telemetry;
 using PiSharp.Core.Terminal;
+using PiSharp.Core.Themes;
 using PiSharp.Core.Tools;
 
 static void WriteOutput(string path, JsonNode? node)
@@ -2245,6 +2246,570 @@ try
             result = outObj;
             break;
         }
+        case "themes":
+        {
+            var changeCount = 0;
+            InteractiveThemeController? controller = null;
+            ProbeThemeUi? fakeUi = null;
+            SettingsManager? controllerSettings = null;
+            var agentDirPath = Environment.GetEnvironmentVariable("PI_CODING_AGENT_DIR") ?? PiPaths.GetAgentDir();
+            static double Round9(double n, int digits = 9)
+            {
+                if (double.IsNaN(n) || double.IsInfinity(n)) return n;
+                var m = Math.Pow(10, digits);
+                return Math.Floor(n * m + 0.5) / m;
+            }
+            static JsonObject ColorJson(Color c)
+            {
+                if (c.Kind == ColorKind.Indexed)
+                    return new JsonObject { ["kind"] = "indexed", ["index"] = c.Index };
+                if (c.Kind == ColorKind.Rgb)
+                    return new JsonObject { ["kind"] = "rgb", ["r"] = Round9(c.R), ["g"] = Round9(c.G), ["b"] = Round9(c.B) };
+                return new JsonObject { ["kind"] = "oklch", ["l"] = Round9(c.L), ["c"] = Round9(c.C), ["h"] = Round9(c.H) };
+            }
+            static Color ParseColorNode(JsonNode? node)
+            {
+                if (node is JsonValue v)
+                {
+                    if (v.TryGetValue<string>(out var s)) return ThemeColors.ParseColor(s);
+                    if (v.TryGetValue<double>(out var d)) return ThemeColors.ParseColor(d);
+                    if (v.TryGetValue<long>(out var l)) return ThemeColors.ParseColor(l);
+                }
+                throw new InvalidOperationException("Invalid color value");
+            }
+            static RgbColor HexToRgb(string hex) => ThemeColors.ColorToRgb(ThemeColors.ParseColor(hex));
+            static RgbColor? ReadRgbNode(JsonNode? node)
+            {
+                if (node is null) return null;
+                if (node is JsonValue v && v.TryGetValue<string>(out var s)) return HexToRgb(s);
+                if (node is JsonObject o)
+                    return new RgbColor(
+                        PiJson.Double(o, "r") ?? 0,
+                        PiJson.Double(o, "g") ?? 0,
+                        PiJson.Double(o, "b") ?? 0);
+                return null;
+            }
+            TerminalColors ReadTerminalColors(JsonNode? node)
+            {
+                var colors = new TerminalColors();
+                if (node is not JsonObject o) return colors;
+                if (o.TryGetPropertyValue("foreground", out var fg) && fg is not null) colors.Foreground = ReadRgbNode(fg);
+                if (o.TryGetPropertyValue("background", out var bg) && bg is not null) colors.Background = ReadRgbNode(bg);
+                if (o.TryGetPropertyValue("palette", out var pal) && pal is JsonArray pa)
+                    colors.Palette = pa.Select(ReadRgbNode).Where(x => x is not null).Select(x => x!.Value).ToArray();
+                return colors;
+            }
+            static JsonObject? ExportColorsJson(ThemeExportColors r)
+            {
+                var o = new JsonObject();
+                if (r.PageBg is not null) o["pageBg"] = r.PageBg;
+                if (r.CardBg is not null) o["cardBg"] = r.CardBg;
+                if (r.InfoBg is not null) o["infoBg"] = r.InfoBg;
+                return o;
+            }
+            static JsonObject ThemeSummary(Theme t)
+            {
+                var colors = new JsonObject();
+                var fgAnsi = new JsonObject();
+                var bgAnsi = new JsonObject();
+                foreach (var descriptor in ThemeTokens.All)
+                {
+                    colors[descriptor.Name] = ThemeColors.ColorToHex(t.Colors[descriptor.Name]);
+                    if (descriptor.Slot == "foreground") fgAnsi[descriptor.Name] = t.GetFgAnsi(descriptor.Name);
+                    else bgAnsi[descriptor.Name] = t.GetBgAnsi(descriptor.Name);
+                }
+                return new JsonObject
+                {
+                    ["name"] = t.Name,
+                    ["sourcePath"] = t.SourcePath,
+                    ["appearance"] = t.Appearance,
+                    ["colorMode"] = t.GetColorMode(),
+                    ["colors"] = colors,
+                    ["fgAnsi"] = fgAnsi,
+                    ["bgAnsi"] = bgAnsi,
+                };
+            }
+            static JsonObject? AttemptValue(Func<JsonNode?> fn)
+            {
+                try { return new JsonObject { ["value"] = fn() }; }
+                catch (Exception ex) { return new JsonObject { ["error"] = ex.Message }; }
+            }
+            async Task<JsonObject?> AttemptAsync(Func<Task<JsonNode?>> fn)
+            {
+                try { return new JsonObject { ["value"] = await fn() }; }
+                catch (Exception ex) { return new JsonObject { ["error"] = ex.Message }; }
+            }
+            JsonNode? RunLifecycleCommand(JsonObject cmd)
+            {
+                var name = PiJson.Str(cmd, "cmd") ?? "";
+                switch (name)
+                {
+                    case "setValidator":
+                        ThemeLibrary.SetThemeJsonValidator(PiJson.Bool(cmd, "enabled") == false ? null : (label, json) => ThemeSchema.Validate(label, json));
+                        return null;
+                    case "setCapabilities":
+                        TerminalImage.SetCapabilities(new TerminalCapabilities { Images = null, TrueColor = PiJson.Bool(cmd, "trueColor") == true, Hyperlinks = false });
+                        return null;
+                    case "resetCapabilities":
+                        TerminalImage.ResetCapabilitiesCache();
+                        return null;
+                    case "setTerminalColors":
+                        ThemeLibrary.SetTerminalColors(ReadTerminalColors(cmd["colors"]));
+                        return null;
+                    case "setTerminalColorScheme":
+                        ThemeLibrary.SetTerminalColorScheme(PiJson.Str(cmd, "scheme"));
+                        return null;
+                    case "markPending":
+                        ThemeLibrary.MarkTerminalColorsPending();
+                        return null;
+                    case "setRegisteredThemes":
+                    {
+                        var themes = new List<Theme>();
+                        foreach (var pNode in PiJson.Arr(cmd, "paths") ?? new JsonArray())
+                        {
+                            var rel = pNode is JsonValue v && v.TryGetValue<string>(out var ps) ? ps : "";
+                            themes.Add(ThemeLibrary.LoadThemeFromPath(Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), rel))));
+                        }
+                        ThemeLibrary.SetRegisteredThemes(themes);
+                        return null;
+                    }
+                    case "onThemeChange":
+                        ThemeLibrary.OnThemeChange(() => changeCount++);
+                        return null;
+                    case "initTheme":
+                        ThemeLibrary.InitTheme(PiJson.Str(cmd, "name"), false);
+                        return null;
+                    case "setTheme":
+                    {
+                        var r = ThemeLibrary.SetTheme(PiJson.Str(cmd, "name") ?? "", false);
+                        var o = new JsonObject { ["success"] = r.Success };
+                        if (r.Error is not null) o["error"] = r.Error;
+                        return o;
+                    }
+                    case "setThemeInstance":
+                    {
+                        var rel = PiJson.Str(cmd, "path") ?? "";
+                        var t = ThemeLibrary.LoadThemeFromPath(Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), rel)));
+                        ThemeLibrary.SetThemeInstance(t);
+                        return null;
+                    }
+                    case "stopThemeWatcher":
+                        ThemeLibrary.StopThemeWatcher();
+                        return null;
+                    case "getThemeByName":
+                    {
+                        var t = ThemeLibrary.GetThemeByName(PiJson.Str(cmd, "name") ?? "");
+                        return t is null ? null : ThemeSummary(t);
+                    }
+                    case "loadThemeFromPath":
+                    {
+                        var rel = PiJson.Str(cmd, "path") ?? "";
+                        var t = ThemeLibrary.LoadThemeFromPath(Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), rel)), PiJson.Str(cmd, "mode"));
+                        return ThemeSummary(t);
+                    }
+                    case "getResolvedThemeColors":
+                    {
+                        var o = new JsonObject();
+                        foreach (var (k, v) in ThemeLibrary.GetResolvedThemeColors(PiJson.Str(cmd, "name")))
+                            o[k] = v;
+                        return o;
+                    }
+                    case "isLightTheme":
+                        return ThemeLibrary.IsLightTheme(PiJson.Str(cmd, "name"));
+                    case "getThemeExportColors":
+                        return ExportColorsJson(ThemeLibrary.GetThemeExportColors(PiJson.Str(cmd, "name")));
+                    case "availableThemes":
+                    {
+                        var themes = new JsonArray(ThemeLibrary.GetAvailableThemes().Select(t => (JsonNode?)JsonValue.Create(t)).ToArray());
+                        var withPaths = new JsonArray(ThemeLibrary.GetAvailableThemesWithPaths()
+                            .Select(t => (JsonNode?)new JsonObject { ["name"] = t.Name, ["path"] = t.Path }).ToArray());
+                        return new JsonObject { ["themes"] = themes, ["withPaths"] = withPaths };
+                    }
+                    case "currentTheme":
+                    {
+                        var t = ThemeLibrary.RequireTheme();
+                        return new JsonObject
+                        {
+                            ["initialized"] = true,
+                            ["name"] = t.Name,
+                            ["appearance"] = t.Appearance,
+                            ["colorMode"] = t.GetColorMode(),
+                            ["errorFg"] = t.GetFgAnsi("error"),
+                            ["style"] = t.Style("x", new ThemeStyle { Fg = "muted" }),
+                        };
+                    }
+                    case "currentThemeUninitialized":
+                    {
+                        try
+                        {
+                            var t = ThemeLibrary.RequireTheme();
+                            return new JsonObject { ["initialized"] = true, ["name"] = t.Name };
+                        }
+                        catch (Exception ex)
+                        {
+                            return new JsonObject { ["initialized"] = false, ["error"] = ex.Message };
+                        }
+                    }
+                    case "getTerminalTheme":
+                        return ThemeLibrary.GetTerminalTheme();
+                    case "changeCount":
+                        return changeCount;
+                    default:
+                        throw new InvalidOperationException($"unknown theme lifecycle command: {name}");
+                }
+            }
+            async Task<JsonNode?> RunControllerCommand(JsonObject cmd)
+            {
+                var name = PiJson.Str(cmd, "cmd") ?? "";
+                switch (name)
+                {
+                    case "create":
+                    {
+                        controllerSettings = SettingsManager.Create(Directory.GetCurrentDirectory(), agentDirPath, projectTrusted: true);
+                        fakeUi = new ProbeThemeUi();
+                        var ui = fakeUi;
+                        controller = new InteractiveThemeController(
+                            ui,
+                            () => controllerSettings,
+                            message => ui.Errors.Add(message),
+                            () => ui.ChangedCount++,
+                            PiJson.Str(cmd, "initialThemeSetting"));
+                        return null;
+                    }
+                    case "setQueryMode":
+                        fakeUi!.QueryMode = PiJson.Str(cmd, "mode") ?? "resolve";
+                        fakeUi.QueryColors = ReadTerminalColors(cmd["colors"]);
+                        return null;
+                    case "resolveQuery":
+                        fakeUi!.ResolveQuery(ReadTerminalColors(cmd["colors"]));
+                        return null;
+                    case "rejectQuery":
+                        fakeUi!.RejectQuery();
+                        return null;
+                    case "flush":
+                        await Task.Delay(5);
+                        return null;
+                    case "lateReply":
+                        fakeUi!.LateReply?.Invoke(ReadTerminalColors(cmd["colors"]));
+                        return null;
+                    case "applyFromSettings":
+                        controller!.ApplyFromSettings();
+                        return null;
+                    case "waitForTerminalColors":
+                        await controller!.WaitForTerminalColors();
+                        return null;
+                    case "setThemeName":
+                    {
+                        var r = controller!.SetThemeName(PiJson.Str(cmd, "name") ?? "", PiJson.Bool(cmd, "showError") == true);
+                        var o = new JsonObject { ["success"] = r.Success };
+                        if (r.Error is not null) o["error"] = r.Error;
+                        return o;
+                    }
+                    case "setThemeSetting":
+                        controller!.SetThemeSetting(PiJson.Str(cmd, "setting") ?? "");
+                        return null;
+                    case "setThemeInstance":
+                    {
+                        var rel = PiJson.Str(cmd, "path") ?? "";
+                        var t = ThemeLibrary.LoadThemeFromPath(Path.GetFullPath(Path.Combine(Directory.GetCurrentDirectory(), rel)));
+                        var r = controller!.SetThemeInstance(t);
+                        return new JsonObject { ["success"] = r.Success };
+                    }
+                    case "preview":
+                        controller!.Preview(PiJson.Str(cmd, "name") ?? "");
+                        return null;
+                    case "disableAutoSync":
+                        controller!.DisableAutoSync();
+                        return null;
+                    case "dispose":
+                        controller!.Dispose();
+                        return null;
+                    case "rebindTui":
+                        controller!.RebindTui();
+                        return null;
+                    case "emitScheme":
+                        foreach (var listener in fakeUi!.Listeners.ToArray()) listener(PiJson.Str(cmd, "scheme") ?? "dark");
+                        return null;
+                    case "snapshot":
+                    {
+                        var t = ThemeLibrary.RequireTheme();
+                        var kind = t.Colors["error"].Kind switch
+                        {
+                            ColorKind.Indexed => "indexed",
+                            ColorKind.Rgb => "rgb",
+                            _ => "oklch",
+                        };
+                        return new JsonObject
+                        {
+                            ["themeName"] = t.Name,
+                            ["appearance"] = t.Appearance,
+                            ["colorMode"] = t.GetColorMode(),
+                            ["errorFg"] = t.GetFgAnsi("error"),
+                            ["errorColorKind"] = kind,
+                            ["selection"] = controller!.GetThemeSelection(),
+                            ["terminalTheme"] = controller.GetTerminalTheme(),
+                            ["notifications"] = new JsonArray(fakeUi!.Notifications.Select(b => (JsonNode?)JsonValue.Create(b)).ToArray()),
+                            ["unsubscribeCount"] = fakeUi.UnsubscribeCount,
+                            ["invalidateCount"] = fakeUi.InvalidateCount,
+                            ["renderCount"] = fakeUi.RenderCount,
+                            ["queryCount"] = fakeUi.QueryCount,
+                            ["changedCount"] = fakeUi.ChangedCount,
+                            ["errors"] = new JsonArray(fakeUi.Errors.Select(e => (JsonNode?)JsonValue.Create(e)).ToArray()),
+                        };
+                    }
+                    default:
+                        throw new InvalidOperationException($"unknown theme controller command: {name}");
+                }
+            }
+            JsonNode? RunOp(JsonObject op)
+            {
+                var kind = PiJson.Str(op, "op") ?? "";
+                switch (kind)
+                {
+                    case "parseColor":
+                        return ColorJson(ParseColorNode(op["value"]));
+                    case "colorInfo":
+                    {
+                        var c = ParseColorNode(op["value"]);
+                        var rgb = ThemeColors.ColorToRgb(c);
+                        var oklch = ThemeColors.ColorToOklch(c);
+                        var okhsl = ThemeColors.ColorToOkhsl(c);
+                        return new JsonObject
+                        {
+                            ["color"] = ColorJson(c),
+                            ["rgb"] = new JsonObject { ["r"] = Round9(rgb.R), ["g"] = Round9(rgb.G), ["b"] = Round9(rgb.B) },
+                            ["hex"] = ThemeColors.ColorToHex(c),
+                            ["oklch"] = new JsonObject { ["l"] = Round9(oklch.L), ["c"] = Round9(oklch.C), ["h"] = Round9(oklch.H) },
+                            ["okhsl"] = new JsonObject { ["h"] = Round9(okhsl.H), ["s"] = Round9(okhsl.S), ["l"] = Round9(okhsl.L) },
+                        };
+                    }
+                    case "ansi":
+                    {
+                        var c = ParseColorNode(op["value"]);
+                        var mode = PiJson.Str(op, "mode") ?? "truecolor";
+                        return new JsonObject { ["fg"] = ThemeColors.ForegroundAnsi(c, mode), ["bg"] = ThemeColors.BackgroundAnsi(c, mode) };
+                    }
+                    case "mix":
+                    {
+                        var a = ParseColorNode(op["first"]);
+                        var b = ParseColorNode(op["second"]);
+                        var amount = PiJson.Double(op, "amount") ?? 0;
+                        var space = PiJson.Str(op, "space") ?? "oklch";
+                        var c = ThemeColors.MixColors(a, b, amount, srgb: space == "srgb");
+                        return new JsonObject { ["color"] = ColorJson(c), ["hex"] = ThemeColors.ColorToHex(c) };
+                    }
+                    case "style":
+                    {
+                        Color? fg = op.TryGetPropertyValue("fg", out var fgNode) && fgNode is not null ? ParseColorNode(fgNode) : null;
+                        Color? bg = op.TryGetPropertyValue("bg", out var bgNode) && bgNode is not null ? ParseColorNode(bgNode) : null;
+                        var options = PiJson.Obj(op, "options");
+                        var attrs = new TextAttributes
+                        {
+                            Bold = PiJson.Bool(options, "bold") == true,
+                            Dim = PiJson.Bool(options, "dim") == true,
+                            Italic = PiJson.Bool(options, "italic") == true,
+                            Underline = PiJson.Bool(options, "underline") == true,
+                            Inverse = PiJson.Bool(options, "inverse") == true,
+                            Strikethrough = PiJson.Bool(options, "strikethrough") == true,
+                        };
+                        return ThemeColors.StyleText(PiJson.Str(op, "text") ?? "", fg, bg, attrs, PiJson.Str(op, "mode") ?? "truecolor");
+                    }
+                    case "system":
+                    {
+                        var inp = PiJson.Obj(op, "input") ?? new JsonObject();
+                        var fgNode = inp["foreground"];
+                        var bgNode = inp["background"];
+                        var paletteNode = inp["palette"] as JsonArray;
+                        var result = ThemeSystem.GenerateSystemThemeColors(new SystemThemeInput
+                        {
+                            Foreground = fgNode is JsonValue fv && fv.TryGetValue<string>(out var fgs) ? HexToRgb(fgs) : null,
+                            Background = bgNode is JsonValue bv && bv.TryGetValue<string>(out var bgs) ? HexToRgb(bgs) : null,
+                            Palette = paletteNode?.OfType<JsonValue>().Select(v => HexToRgb(v.GetValue<string>())).ToArray(),
+                            Saturation = PiJson.Double(inp, "saturation"),
+                            AppearanceHint = PiJson.Str(inp, "appearanceHint"),
+                        });
+                        var colorsOut = new JsonObject();
+                        foreach (var (token, value) in result.Colors)
+                            colorsOut[token] = value.IsNumber ? JsonValue.Create(value.NumberValue!.Value) : JsonValue.Create(value.StringValue ?? "");
+                        var outObj = new JsonObject
+                        {
+                            ["colors"] = colorsOut,
+                            ["dim"] = new JsonArray(result.Dim.Select(d => (JsonNode?)JsonValue.Create(d)).ToArray()),
+                        };
+                        if (result.Appearance is not null) outObj["appearance"] = result.Appearance;
+                        return outObj;
+                    }
+                    case "wcag":
+                    {
+                        var a = HexToRgb(PiJson.Str(op, "a") ?? "#000");
+                        var b = HexToRgb(PiJson.Str(op, "b") ?? "#000");
+                        return new JsonObject
+                        {
+                            ["luminance"] = Round9(ThemeSystem.RelativeLuminance(a), 12),
+                            ["contrast"] = Round9(ThemeSystem.WcagContrast(a, b), 12),
+                        };
+                    }
+                    case "terminalAppearance":
+                    {
+                        var bg = HexToRgb(PiJson.Str(op, "background") ?? "#000");
+                        var fg = PiJson.Str(op, "foreground") is { } fgs ? HexToRgb(fgs) : (RgbColor?)null;
+                        return ThemeSystem.TerminalAppearance(bg, fg);
+                    }
+                    case "detectTheme":
+                    {
+                        var colorsObj = PiJson.Obj(op, "colors");
+                        var colors = new TerminalColors();
+                        if (colorsObj?["foreground"] is JsonValue fgv && fgv.TryGetValue<string>(out var fgs)) colors.Foreground = HexToRgb(fgs);
+                        if (colorsObj?["background"] is JsonValue bgv && bgv.TryGetValue<string>(out var bgs)) colors.Background = HexToRgb(bgs);
+                        var envObj = PiJson.Obj(op, "env");
+                        Dictionary<string, string?>? env = null;
+                        if (envObj is not null)
+                        {
+                            env = new Dictionary<string, string?>();
+                            foreach (var (k, v) in envObj)
+                                env[k] = v is JsonValue vv && vv.TryGetValue<string>(out var vs) ? vs : null;
+                        }
+                        return new JsonObject
+                        {
+                            ["detectColorFgBg"] = ThemeLibrary.DetectColorFgBgTheme(env),
+                            ["detectTerminal"] = ThemeLibrary.DetectTerminalTheme(colors, PiJson.Str(op, "reportedScheme"), env),
+                        };
+                    }
+                    case "autoTheme":
+                    {
+                        var setting = PiJson.Str(op, "setting");
+                        var auto = ThemeLibrary.ParseAutoThemeSetting(setting);
+                        var resolved = ThemeLibrary.ResolveThemeSetting(setting, PiJson.Str(op, "terminalTheme") ?? "dark");
+                        return new JsonObject
+                        {
+                            ["auto"] = auto is null ? null : new JsonObject { ["lightTheme"] = auto.LightTheme, ["darkTheme"] = auto.DarkTheme },
+                            ["resolved"] = resolved,
+                        };
+                    }
+                    case "schema":
+                    {
+                        var validated = ThemeSchema.Validate(PiJson.Str(op, "label") ?? "theme", op["json"]);
+                        var name = validated is JsonObject vo && vo["name"] is JsonValue nv && nv.TryGetValue<string>(out var ns) ? ns : null;
+                        return new JsonObject { ["name"] = name };
+                    }
+                    case "parseOsc":
+                    {
+                        var r = TerminalColorResponses.ParseOscColorResponse(PiJson.Str(op, "data") ?? "");
+                        if (r is null) return null;
+                        return new JsonObject
+                        {
+                            ["target"] = r.Target switch
+                            {
+                                string s => JsonValue.Create(s),
+                                int i => JsonValue.Create(i),
+                                _ => null,
+                            },
+                            ["rgb"] = r.Rgb is { } rgb
+                                ? new JsonObject { ["r"] = rgb.R, ["g"] = rgb.G, ["b"] = rgb.B }
+                                : null,
+                        };
+                    }
+                    case "parseScheme":
+                        return TerminalColorResponses.ParseTerminalColorSchemeReport(PiJson.Str(op, "data") ?? "");
+                    case "themeLifecycle":
+                    {
+                        var results = new JsonArray();
+                        foreach (var cmd in (PiJson.Arr(op, "commands") ?? new JsonArray()).OfType<JsonObject>())
+                            results.Add(AttemptValue(() => RunLifecycleCommand(cmd)));
+                        return new JsonObject { ["results"] = results };
+                    }
+                    case "resourceLoader":
+                    {
+                        var projectTrusted = PiJson.Bool(op, "projectTrusted") != false;
+                        var envObj = PiJson.Obj(op, "env");
+                        var oldEnv = new Dictionary<string, string?>();
+                        if (envObj is not null)
+                        {
+                            foreach (var (k, v) in envObj)
+                            {
+                                oldEnv[k] = Environment.GetEnvironmentVariable(k);
+                                Environment.SetEnvironmentVariable(k, v is JsonValue vv && vv.TryGetValue<string>(out var vs) ? vs : v?.ToJsonString().Trim('"'));
+                            }
+                        }
+                        try
+                        {
+                            var settingsManager = SettingsManager.Create(Directory.GetCurrentDirectory(), agentDirPath, projectTrusted);
+                            var additional = (PiJson.Arr(op, "additionalThemePaths") ?? new JsonArray())
+                                .OfType<JsonValue>().Select(v => v.TryGetValue<string>(out var s) ? s : null)
+                                .Where(s => s is not null).Cast<string>().ToList();
+                            var loader = new ResourceLoader(new ResourceLoaderOptions
+                            {
+                                Cwd = Directory.GetCurrentDirectory(),
+                                AgentDir = agentDirPath,
+                                ProjectTrusted = projectTrusted,
+                                NoContextFiles = true,
+                                NoSkills = true,
+                                NoPromptTemplates = true,
+                                NoThemes = PiJson.Bool(op, "noThemes") == true,
+                                AdditionalThemePaths = additional,
+                                SettingsManager = settingsManager,
+                            });
+                            var themesArr = new JsonArray(loader.Themes.Select(t => (JsonNode?)new JsonObject
+                            {
+                                ["name"] = t.Name,
+                                ["path"] = t.SourcePath,
+                                ["colorMode"] = t.GetColorMode(),
+                                ["appearance"] = t.Appearance,
+                            }).ToArray());
+                            var diagArr = new JsonArray(loader.ThemeDiagnostics.Select(d => (JsonNode?)d.ToJson()).ToArray());
+                            var settingsOut = new JsonObject
+                            {
+                                ["themeSetting"] = settingsManager.GetThemeSetting(),
+                                ["theme"] = settingsManager.GetTheme(),
+                                ["themePaths"] = new JsonArray(settingsManager.GetThemePaths().Select(p => (JsonNode?)JsonValue.Create(p)).ToArray()),
+                            };
+                            return new JsonObject
+                            {
+                                ["themes"] = themesArr,
+                                ["diagnostics"] = diagArr,
+                                ["settings"] = settingsOut,
+                            };
+                        }
+                        finally
+                        {
+                            foreach (var (k, v) in oldEnv) Environment.SetEnvironmentVariable(k, v);
+                        }
+                    }
+                    case "controller":
+                    {
+                        var results = new JsonArray();
+                        foreach (var cmd in (PiJson.Arr(op, "commands") ?? new JsonArray()).OfType<JsonObject>())
+                        {
+                            // Preserve completion order; controller commands script async query resolution.
+                            var attemptTask = AttemptAsync(async () => await RunControllerCommand(cmd));
+                            results.Add(attemptTask.GetAwaiter().GetResult());
+                        }
+                        return new JsonObject { ["results"] = results };
+                    }
+                    case "setValidator":
+                        ThemeLibrary.SetThemeJsonValidator(PiJson.Bool(op, "enabled") == false ? null : (label, json) => ThemeSchema.Validate(label, json));
+                        return null;
+                    default:
+                        throw new InvalidOperationException($"unknown themes op: {kind}");
+                }
+            }
+            var results = new JsonArray();
+            foreach (var op in (PiJson.Arr(input, "ops") ?? new JsonArray()).OfType<JsonObject>())
+            {
+                var opName = PiJson.Str(op, "name") ?? "";
+                try
+                {
+                    var value = RunOp(op);
+                    results.Add(new JsonObject { ["name"] = opName, ["ok"] = true, ["value"] = value });
+                }
+                catch (Exception ex)
+                {
+                    results.Add(new JsonObject { ["name"] = opName, ["ok"] = false, ["error"] = ex.Message });
+                }
+            }
+            result = new JsonObject { ["results"] = results };
+            break;
+        }
         default:
             throw new InvalidOperationException($"unknown probe: {probe}");
     }
@@ -2274,4 +2839,58 @@ sealed class ProbeScriptedTool : ITool
     public Func<string, JsonObject, ToolContext, Func<JsonObject, Task>?, CancellationToken, Task<ToolResult>> Execute { get; init; } = null!;
     public Task<ToolResult> ExecuteAsync(string toolCallId, JsonObject args, ToolContext ctx, Func<JsonObject, Task>? onUpdate, CancellationToken ct) =>
         Execute(toolCallId, args, ctx, onUpdate, ct);
+}
+
+
+sealed class ProbeThemeUi : IThemeControllerUi
+{
+    public int InvalidateCount;
+    public int RenderCount;
+    public List<bool> Notifications { get; } = new();
+    public int UnsubscribeCount;
+    public int QueryCount;
+    public string QueryMode = "resolve";
+    public PiSharp.Core.Themes.TerminalColors QueryColors { get; set; } = new();
+    public TaskCompletionSource<PiSharp.Core.Themes.TerminalColors>? Pending;
+    public Action<PiSharp.Core.Themes.TerminalColors>? LateReply;
+    public List<Action<string>> Listeners { get; } = new();
+    public int ChangedCount;
+    public List<string> Errors { get; } = new();
+
+    public void Invalidate() => InvalidateCount++;
+    public void RequestRender() => RenderCount++;
+    public void SetTerminalColorSchemeNotifications(bool enabled) => Notifications.Add(enabled);
+    public Action OnTerminalColorSchemeChange(Action<string> listener)
+    {
+        Listeners.Add(listener);
+        return () =>
+        {
+            UnsubscribeCount++;
+            Listeners.Remove(listener);
+        };
+    }
+    public Task<PiSharp.Core.Themes.TerminalColors> QueryTerminalColorsAsync(int timeoutMs, Action<PiSharp.Core.Themes.TerminalColors>? onLateReply)
+    {
+        QueryCount++;
+        LateReply = onLateReply;
+        if (QueryMode == "deferred")
+        {
+            Pending = new TaskCompletionSource<PiSharp.Core.Themes.TerminalColors>();
+            return Pending.Task;
+        }
+        if (QueryMode == "reject") return Task.FromException<PiSharp.Core.Themes.TerminalColors>(new InvalidOperationException("query failed"));
+        return Task.FromResult(QueryColors);
+    }
+    public void ResolveQuery(PiSharp.Core.Themes.TerminalColors colors)
+    {
+        var p = Pending;
+        Pending = null;
+        p?.TrySetResult(colors);
+    }
+    public void RejectQuery()
+    {
+        var p = Pending;
+        Pending = null;
+        p?.TrySetException(new InvalidOperationException("query failed"));
+    }
 }

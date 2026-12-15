@@ -15,5 +15,7 @@
     <EmbeddedResource Include="Resources/ExportHtml/vendor/marked.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.marked.min.js" />
     <EmbeddedResource Include="Resources/ExportHtml/vendor/marked-cjk-friendly.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.marked-cjk-friendly.min.js" />
     <EmbeddedResource Include="Resources/ExportHtml/vendor/highlight.min.js" LogicalName="PiSharp.Core.Resources.ExportHtml.vendor.highlight.min.js" />
+    <EmbeddedResource Include="Resources/Themes/dark.json" LogicalName="PiSharp.Core.Resources.Themes.dark.json" />
+    <EmbeddedResource Include="Resources/Themes/light.json" LogicalName="PiSharp.Core.Resources.Themes.light.json" />
   </ItemGroup>
 </Project>

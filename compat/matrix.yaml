@@ -831,7 +831,8 @@ rows:
     source: packages/coding-agent/src/modes/interactive/theme/, docs/themes.md
     spec: spec/themes.md
     tests: conformance/tests/test_themes.py
-    status: Open
+    evidence: ['conformance/fixtures/themes_contracts', 'conformance/fixtures/themes_lifecycle', 'conformance/fixtures/themes_settings']
+    status: Verified
   - id: CFG-009
     title: 'Keybindings defaults, platform variations and user keybindings.json merge/validation'
     package: coding-agent

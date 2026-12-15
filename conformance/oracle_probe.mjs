@@ -1471,6 +1471,365 @@ try {
     const records = text.split("\n").filter((line) => line.length > 0).map((line) => JSON.parse(line));
     const relativePath = relative(cwd, exported).split(sep).join("/");
     result = { path: relativePath, records, endsWithNewline: text.endsWith("\n") };
+  } else if (probe === "themes") {
+    const themeMod = await load("modes/interactive/theme/theme.js");
+    const schemaMod = await load("modes/interactive/theme/theme-schema.js");
+    const systemMod = await load("modes/interactive/theme/system-theme.js");
+    const tokensMod = await load("modes/interactive/theme/theme-tokens.js");
+    const controllerMod = await load("modes/interactive/theme/theme-controller.js");
+    const colorsMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/colors.js")).href);
+    const terminalColorsMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/terminal-colors.js")).href);
+    const terminalImageMod = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/tui/dist/terminal-image.js")).href);
+    const resourceLoaderMod = await load("core/resource-loader.js");
+    const settingsMod = await load("core/settings-manager.js");
+    const agentDir = process.env.PI_CODING_AGENT_DIR;
+    const round = (n, digits = 9) => {
+      if (typeof n !== "number" || !Number.isFinite(n)) return n;
+      const m = 10 ** digits;
+      return Math.round(n * m) / m;
+    };
+    const colorJson = (c) => {
+      if (c.kind === "indexed") return { kind: "indexed", index: c.index };
+      if (c.kind === "rgb") return { kind: "rgb", r: round(c.r), g: round(c.g), b: round(c.b) };
+      return { kind: "oklch", l: round(c.l), c: round(c.c), h: round(c.h) };
+    };
+    const hexToRgb = (hex) => {
+      const parsed = colorsMod.parseColor(hex);
+      const rgb = colorsMod.colorToRgb(parsed);
+      return { r: rgb.r, g: rgb.g, b: rgb.b };
+    };
+    const rgbToHexRgb = (value) => {
+      if (value === null || value === undefined) return undefined;
+      if (typeof value === "string") return hexToRgb(value);
+      return { r: value.r, g: value.g, b: value.b };
+    };
+    const terminalColorsFrom = (c) => {
+      if (!c) return {};
+      const out = {};
+      if (c.foreground !== undefined && c.foreground !== null) out.foreground = rgbToHexRgb(c.foreground);
+      if (c.background !== undefined && c.background !== null) out.background = rgbToHexRgb(c.background);
+      if (c.palette !== undefined && c.palette !== null) out.palette = c.palette.map(rgbToHexRgb);
+      return out;
+    };
+    const exportColorsJson = (r) => {
+      const o = {};
+      for (const k of ["pageBg", "cardBg", "infoBg"]) if (r && r[k] !== undefined) o[k] = r[k];
+      return o;
+    };
+    const tokenLists = Object.entries(tokensMod.THEME_TOKENS);
+    const fgTokens = tokenLists.filter(([, d]) => d.slot === "foreground").map(([k]) => k);
+    const bgTokens = tokenLists.filter(([, d]) => d.slot === "background").map(([k]) => k);
+    const themeSummary = (t) => {
+      const colors = {};
+      for (const [token] of tokenLists) colors[token] = colorsMod.colorToHex(t.colors[token]);
+      const fgAnsi = {};
+      for (const token of fgTokens) fgAnsi[token] = t.getFgAnsi(token);
+      const bgAnsi = {};
+      for (const token of bgTokens) bgAnsi[token] = t.getBgAnsi(token);
+      return {
+        name: t.name ?? null,
+        sourcePath: t.sourcePath ?? null,
+        appearance: t.appearance,
+        colorMode: t.getColorMode(),
+        colors,
+        fgAnsi,
+        bgAnsi,
+      };
+    };
+    const setValidator = (on) => themeMod.setThemeJsonValidator(on ? schemaMod.validateThemeJson : undefined);
+    const attempt = async (fn) => {
+      try { return { value: await fn() }; }
+      catch (error) { return { error: error instanceof Error ? error.message : String(error) }; }
+    };
+    let changeCount = 0;
+    let currentController = null;
+    let fakeUi = null;
+    const makeFakeUi = () => {
+      const state = {
+        invalidateCount: 0, renderCount: 0, notifications: [], unsubscribeCount: 0,
+        listeners: [], queryCount: 0, queryMode: "resolve", queryColors: {},
+        pendingResolve: null, pendingReject: null, lateReply: null,
+      };
+      const ui = {
+        invalidate() { state.invalidateCount++; },
+        requestRender() { state.renderCount++; },
+        setTerminalColorSchemeNotifications(enabled) { state.notifications.push(enabled); },
+        onTerminalColorSchemeChange(listener) {
+          state.listeners.push(listener);
+          return () => { state.unsubscribeCount++; state.listeners = state.listeners.filter((l) => l !== listener); };
+        },
+        queryTerminalColors(options) {
+          state.queryCount++;
+          state.lateReply = options.onLateReply ?? null;
+          if (state.queryMode === "deferred") {
+            return new Promise((resolve, reject) => { state.pendingResolve = resolve; state.pendingReject = reject; });
+          }
+          if (state.queryMode === "reject") return Promise.reject(new Error("query failed"));
+          return Promise.resolve(state.queryColors);
+        },
+      };
+      return { ui, state };
+    };
+    const runLifecycleCommand = async (cmd) => {
+      switch (cmd.cmd) {
+        case "setValidator": setValidator(cmd.enabled !== false); return null;
+        case "setCapabilities": terminalImageMod.setCapabilities({ images: null, trueColor: !!cmd.trueColor, hyperlinks: false }); return null;
+        case "resetCapabilities": terminalImageMod.resetCapabilitiesCache(); return null;
+        case "setTerminalColors": themeMod.setTerminalColors(terminalColorsFrom(cmd.colors)); return null;
+        case "setTerminalColorScheme": themeMod.setTerminalColorScheme(cmd.scheme ?? undefined); return null;
+        case "markPending": themeMod.markTerminalColorsPending(); return null;
+        case "setRegisteredThemes": {
+          const themes = (cmd.paths ?? []).map((p) => themeMod.loadThemeFromPath(resolve(process.cwd(), p)));
+          themeMod.setRegisteredThemes(themes);
+          return null;
+        }
+        case "onThemeChange": themeMod.onThemeChange(() => { changeCount++; }); return null;
+        case "initTheme": themeMod.initTheme(cmd.name ?? undefined, false); return null;
+        case "setTheme": {
+          const r = themeMod.setTheme(cmd.name, false);
+          return r.error === undefined ? { success: r.success } : { success: r.success, error: r.error };
+        }
+        case "setThemeInstance": {
+          const t = themeMod.loadThemeFromPath(resolve(process.cwd(), cmd.path));
+          themeMod.setThemeInstance(t);
+          return null;
+        }
+        case "stopThemeWatcher": themeMod.stopThemeWatcher(); return null;
+        case "getThemeByName": {
+          const t = themeMod.getThemeByName(cmd.name);
+          return t ? themeSummary(t) : null;
+        }
+        case "loadThemeFromPath": {
+          const t = themeMod.loadThemeFromPath(resolve(process.cwd(), cmd.path), cmd.mode ?? undefined);
+          return themeSummary(t);
+        }
+        case "getResolvedThemeColors": return themeMod.getResolvedThemeColors(cmd.name ?? undefined);
+        case "isLightTheme": return themeMod.isLightTheme(cmd.name ?? undefined);
+        case "getThemeExportColors": return exportColorsJson(themeMod.getThemeExportColors(cmd.name ?? undefined));
+        case "availableThemes": {
+          const themes = themeMod.getAvailableThemes();
+          const withPaths = themeMod.getAvailableThemesWithPaths().map((t) => ({ name: t.name, path: t.path ?? null }));
+          return { themes, withPaths };
+        }
+        case "currentTheme": {
+          const t = themeMod.theme;
+          return { initialized: true, name: t.name ?? null, appearance: t.appearance, colorMode: t.getColorMode(), errorFg: t.getFgAnsi("error"), style: t.style("x", { fg: "muted" }) };
+        }
+        case "currentThemeUninitialized": {
+          try { return { initialized: true, name: themeMod.theme.name ?? null }; }
+          catch (error) { return { initialized: false, error: error instanceof Error ? error.message : String(error) }; }
+        }
+        case "getTerminalTheme": return themeMod.getTerminalTheme();
+        case "changeCount": return changeCount;
+        default: throw new Error(`unknown theme lifecycle command: ${cmd.cmd}`);
+      }
+    };
+    const runControllerCommand = async (cmd) => {
+      switch (cmd.cmd) {
+        case "create": {
+          const settingsManager = settingsMod.SettingsManager.create(process.cwd(), agentDir, { projectTrusted: true });
+          fakeUi = makeFakeUi();
+          currentController = new controllerMod.InteractiveThemeController(fakeUi.ui, {
+            getSettingsManager: () => settingsManager,
+            showError: (message) => { fakeUi.state.errors = fakeUi.state.errors ?? []; fakeUi.state.errors.push(message); },
+            onChanged: () => { fakeUi.state.changedCount = (fakeUi.state.changedCount ?? 0) + 1; },
+            initialThemeSetting: cmd.initialThemeSetting,
+          });
+          return null;
+        }
+        case "setQueryMode": fakeUi.state.queryMode = cmd.mode; fakeUi.state.queryColors = terminalColorsFrom(cmd.colors); return null;
+        case "resolveQuery": {
+          const r = fakeUi.state.pendingResolve;
+          fakeUi.state.pendingResolve = null;
+          if (r) r(terminalColorsFrom(cmd.colors));
+          return null;
+        }
+        case "rejectQuery": {
+          const r = fakeUi.state.pendingReject;
+          fakeUi.state.pendingReject = null;
+          if (r) r(new Error("query failed"));
+          return null;
+        }
+        case "flush": await new Promise((resolve) => setTimeout(resolve, 0)); return null;
+        case "lateReply": if (fakeUi.state.lateReply) fakeUi.state.lateReply(terminalColorsFrom(cmd.colors)); return null;
+        case "applyFromSettings": currentController.applyFromSettings(); return null;
+        case "waitForTerminalColors": await currentController.waitForTerminalColors(); return null;
+        case "setThemeName": {
+          const r = currentController.setThemeName(cmd.name, !!cmd.showError);
+          return r.error === undefined ? { success: r.success } : { success: r.success, error: r.error };
+        }
+        case "setThemeSetting": currentController.setThemeSetting(cmd.setting); return null;
+        case "setThemeInstance": {
+          const t = themeMod.loadThemeFromPath(resolve(process.cwd(), cmd.path));
+          const r = currentController.setThemeInstance(t);
+          return { success: r.success };
+        }
+        case "preview": currentController.preview(cmd.name); return null;
+        case "disableAutoSync": currentController.disableAutoSync(); return null;
+        case "dispose": currentController.dispose(); return null;
+        case "rebindTui": currentController.rebindTui(); return null;
+        case "emitScheme": for (const l of [...fakeUi.state.listeners]) l(cmd.scheme); return null;
+        case "snapshot": {
+          const t = themeMod.theme;
+          return {
+            themeName: t.name ?? null,
+            appearance: t.appearance,
+            colorMode: t.getColorMode(),
+            errorFg: t.getFgAnsi("error"),
+            errorColorKind: t.colors.error.kind,
+            selection: currentController.getThemeSelection() ?? null,
+            terminalTheme: currentController.getTerminalTheme(),
+            notifications: [...fakeUi.state.notifications],
+            unsubscribeCount: fakeUi.state.unsubscribeCount,
+            invalidateCount: fakeUi.state.invalidateCount,
+            renderCount: fakeUi.state.renderCount,
+            queryCount: fakeUi.state.queryCount,
+            changedCount: fakeUi.state.changedCount ?? 0,
+            errors: [...(fakeUi.state.errors ?? [])],
+          };
+        }
+        default: throw new Error(`unknown theme controller command: ${cmd.cmd}`);
+      }
+    };
+    const runOp = async (op) => {
+      switch (op.op) {
+        case "parseColor": return colorJson(colorsMod.parseColor(op.value));
+        case "colorInfo": {
+          const c = colorsMod.parseColor(op.value);
+          const rgb = colorsMod.colorToRgb(c);
+          const oklch = colorsMod.colorToOklch(c);
+          const okhsl = colorsMod.colorToOkhsl(c);
+          return {
+            color: colorJson(c), rgb: { r: round(rgb.r), g: round(rgb.g), b: round(rgb.b) },
+            hex: colorsMod.colorToHex(c),
+            oklch: { l: round(oklch.l), c: round(oklch.c), h: round(oklch.h) },
+            okhsl: { h: round(okhsl.h), s: round(okhsl.s), l: round(okhsl.l) },
+          };
+        }
+        case "ansi": {
+          const c = colorsMod.parseColor(op.value);
+          return { fg: colorsMod.foregroundAnsi(c, op.mode), bg: colorsMod.backgroundAnsi(c, op.mode) };
+        }
+        case "mix": {
+          const a = colorsMod.parseColor(op.first);
+          const b = colorsMod.parseColor(op.second);
+          const c = colorsMod.mixColors(a, b, op.amount, op.space ?? "oklch");
+          return { color: colorJson(c), hex: colorsMod.colorToHex(c) };
+        }
+        case "style": {
+          const fg = op.fg === undefined || op.fg === null ? undefined : colorsMod.parseColor(op.fg);
+          const bg = op.bg === undefined || op.bg === null ? undefined : colorsMod.parseColor(op.bg);
+          const options = { ...(op.options ?? {}) };
+          if (fg !== undefined) options.fg = fg;
+          if (bg !== undefined) options.bg = bg;
+          return colorsMod.styleText(op.text, options, op.mode);
+        }
+        case "system": {
+          const inp = op.input ?? {};
+          const input = {};
+          if (inp.foreground !== undefined) input.foreground = hexToRgb(inp.foreground);
+          if (inp.background !== undefined) input.background = hexToRgb(inp.background);
+          if (inp.palette !== undefined) input.palette = inp.palette.map(hexToRgb);
+          if (inp.saturation !== undefined) input.saturation = inp.saturation;
+          if (inp.appearanceHint !== undefined) input.appearanceHint = inp.appearanceHint;
+          const out = systemMod.generateSystemThemeColors(input);
+          const result = { colors: out.colors, dim: out.dim };
+          if (out.appearance !== undefined) result.appearance = out.appearance;
+          return result;
+        }
+        case "wcag": {
+          const a = hexToRgb(op.a);
+          const b = hexToRgb(op.b);
+          return { luminance: round(systemMod.relativeLuminance(a), 12), contrast: round(systemMod.wcagContrast(a, b), 12) };
+        }
+        case "terminalAppearance": {
+          const background = hexToRgb(op.background);
+          const foreground = op.foreground === undefined ? undefined : hexToRgb(op.foreground);
+          return systemMod.terminalAppearance(background, foreground);
+        }
+        case "detectTheme": {
+          const colors = {};
+          if (op.colors?.foreground) colors.foreground = hexToRgb(op.colors.foreground);
+          if (op.colors?.background) colors.background = hexToRgb(op.colors.background);
+          const env = op.env ?? {};
+          const out = {};
+          out.detectColorFgBg = themeMod.detectColorFgBgTheme(env) ?? null;
+          out.detectTerminal = themeMod.detectTerminalTheme(colors, op.reportedScheme ?? undefined, env);
+          return out;
+        }
+        case "autoTheme": {
+          const auto = themeMod.parseAutoThemeSetting(op.setting);
+          return {
+            auto: auto ? { lightTheme: auto.lightTheme, darkTheme: auto.darkTheme } : null,
+            resolved: themeMod.resolveThemeSetting(op.setting, op.terminalTheme) ?? null,
+          };
+        }
+        case "schema": return { name: schemaMod.validateThemeJson(op.label, op.json).name ?? null };
+        case "parseOsc": {
+          const r = terminalColorsMod.parseOscColorResponse(op.data);
+          if (!r) return null;
+          const out = { target: r.target, rgb: r.rgb ?? null };
+          return out;
+        }
+        case "parseScheme": return terminalColorsMod.parseTerminalColorSchemeReport(op.data) ?? null;
+        case "themeLifecycle": {
+          const results = [];
+          for (const cmd of op.commands ?? []) results.push(await attempt(() => runLifecycleCommand(cmd)));
+          return { results };
+        }
+        case "resourceLoader": {
+          const projectTrusted = op.projectTrusted !== false;
+          const oldEnv = {};
+          const keys = Object.keys(op.env ?? {});
+          for (const k of keys) { oldEnv[k] = process.env[k]; process.env[k] = String(op.env[k]); }
+          try {
+            const settingsManager = settingsMod.SettingsManager.create(process.cwd(), agentDir, { projectTrusted });
+            const loader = new resourceLoaderMod.DefaultResourceLoader({
+              cwd: process.cwd(), agentDir, settingsManager,
+              additionalThemePaths: op.additionalThemePaths ?? [],
+              noThemes: !!op.noThemes,
+              noExtensions: true, noSkills: true, noPromptTemplates: true, noContextFiles: true,
+            });
+            await loader.reload();
+            const res = loader.getThemes();
+            const themes = res.themes.map((t) => ({ name: t.name ?? null, path: t.sourcePath ?? null, colorMode: t.getColorMode(), appearance: t.appearance }));
+            const diagnostics = res.diagnostics.map((d) => {
+              const o = { type: d.type, message: d.message };
+              if (d.path !== undefined) o.path = d.path;
+              if (d.collision !== undefined) o.collision = d.collision;
+              return o;
+            });
+            return {
+              themes, diagnostics,
+              settings: {
+                themeSetting: settingsManager.getThemeSetting() ?? null,
+                theme: settingsManager.getTheme() ?? null,
+                themePaths: settingsManager.getThemePaths(),
+              },
+            };
+          } finally {
+            for (const k of keys) { if (oldEnv[k] === undefined) delete process.env[k]; else process.env[k] = oldEnv[k]; }
+          }
+        }
+        case "controller": {
+          const results = [];
+          for (const cmd of op.commands ?? []) results.push(await attempt(() => runControllerCommand(cmd)));
+          return { results };
+        }
+        case "setValidator": setValidator(op.enabled !== false); return null;
+        default: throw new Error(`unknown themes op: ${op.op}`);
+      }
+    };
+    const results = [];
+    for (const op of input.ops ?? []) {
+      try {
+        const value = await runOp(op);
+        results.push({ name: op.name ?? "", ok: true, value });
+      } catch (error) {
+        results.push({ name: op.name ?? "", ok: false, error: error instanceof Error ? error.message : String(error) });
+      }
+    }
+    result = { results };
   } else {
     throw new Error(`unknown probe: ${probe}`);
   }

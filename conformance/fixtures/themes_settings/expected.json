@@ -1,0 +1,130 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "name": "",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "resource_settings",
+        "ok": true,
+        "value": {
+          "diagnostics": [],
+          "settings": {
+            "theme": null,
+            "themePaths": [],
+            "themeSetting": "light/dark"
+          },
+          "themes": []
+        }
+      },
+      {
+        "name": "reset",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_auto",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 0,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;234;127;129m",
+                "errors": [],
+                "invalidateCount": 0,
+                "notifications": [],
+                "queryCount": 0,
+                "renderCount": 0,
+                "selection": "light/dark",
+                "terminalTheme": "dark",
+                "themeName": "dark",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 1,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;234;127;129m",
+                "errors": [],
+                "invalidateCount": 2,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "light/dark",
+                "terminalTheme": "dark",
+                "themeName": "dark",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "light",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;200;37;61m",
+                "errors": [],
+                "invalidateCount": 4,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 2,
+                "renderCount": 2,
+                "selection": "light/dark",
+                "terminalTheme": "light",
+                "themeName": "light",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

@@ -1,0 +1,84 @@
+{
+  "category": "themes",
+  "probe": "themes",
+  "probe_input": {
+    "ops": [
+      {
+        "op": "setValidator",
+        "enabled": true
+      },
+      {
+        "name": "resource_settings",
+        "op": "resourceLoader"
+      },
+      {
+        "name": "reset",
+        "op": "themeLifecycle",
+        "commands": [
+          {
+            "cmd": "setCapabilities",
+            "trueColor": true
+          },
+          {
+            "cmd": "setTerminalColors",
+            "colors": {}
+          },
+          {
+            "cmd": "setTerminalColorScheme",
+            "scheme": null
+          }
+        ]
+      },
+      {
+        "name": "controller_auto",
+        "op": "controller",
+        "commands": [
+          {
+            "cmd": "create"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {
+              "foreground": "#f8f8f2",
+              "background": "#282a36"
+            }
+          },
+          {
+            "cmd": "applyFromSettings"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          },
+          {
+            "cmd": "setQueryMode",
+            "mode": "resolve",
+            "colors": {
+              "foreground": "#1e1e1e",
+              "background": "#fafafa"
+            }
+          },
+          {
+            "cmd": "emitScheme",
+            "scheme": "light"
+          },
+          {
+            "cmd": "flush"
+          },
+          {
+            "cmd": "snapshot"
+          }
+        ]
+      }
+    ]
+  },
+  "agent_files": {
+    "settings.json": "{\"theme\": \"light/dark\"}"
+  }
+}

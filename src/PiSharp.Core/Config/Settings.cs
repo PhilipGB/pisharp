@@ -199,4 +199,49 @@ public sealed class SettingsManager
     }
     public string? GetShellPath() => PiJson.Str(Settings, "shellPath");
     public string? GetShellCommandPrefix() => PiJson.Str(Settings, "shellCommandPrefix");
+
+    public string? GetThemeSetting() => PiJson.Str(Settings, "theme");
+    public string? GetTheme()
+    {
+        var theme = GetThemeSetting();
+        return theme is not null && theme.Contains('/') ? null : theme;
+    }
+
+    public List<string> GetThemePaths()
+    {
+        return (PiJson.Arr(Settings, "themes") ?? new JsonArray())
+            .OfType<JsonValue>()
+            .Select(v => v.TryGetValue<string>(out var s) ? s : null)
+            .Where(s => s is not null)
+            .Cast<string>()
+            .ToList();
+    }
+
+    public PiSharp.Core.Terminal.CapabilityOverrides GetTerminalCapabilityOverrides()
+    {
+        var overrides = new PiSharp.Core.Terminal.CapabilityOverrides();
+        if (Settings["terminal"] is not JsonObject terminal) return overrides;
+        if (terminal["images"] is JsonValue iv)
+        {
+            if (iv.TryGetValue<string>(out var images) && images is "kitty" or "iterm2")
+            {
+                overrides.ImagesSet = true;
+                overrides.Images = images;
+            }
+            else if (iv.TryGetValue<bool>(out var imageBool) && !imageBool)
+            {
+                overrides.ImagesSet = true;
+                overrides.Images = null;
+            }
+        }
+        var trueColor = PiJson.Bool(terminal, "trueColor");
+        if (trueColor is not null) overrides.TrueColor = trueColor;
+        var hyperlinks = PiJson.Bool(terminal, "hyperlinks");
+        if (hyperlinks is not null)
+        {
+            overrides.HyperlinksSet = true;
+            overrides.Hyperlinks = hyperlinks;
+        }
+        return overrides;
+    }
 }

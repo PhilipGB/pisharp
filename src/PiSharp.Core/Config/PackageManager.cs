@@ -279,6 +279,7 @@ public sealed class LocalPackageResources
     public List<string> PromptFiles { get; } = new();
     public List<string> PromptDirs { get; } = new();
     public List<string> ExtensionFiles { get; } = new();
+    public List<string> ThemeFiles { get; } = new();
 }
 
 public static class PackageResourceDiscovery
@@ -439,7 +440,7 @@ public static class PackageResourceDiscovery
     {
         var manifest = ReadManifest(root);
         var res = new LocalPackageResources { Root = root };
-        foreach (var type in new[] { "extensions", "skills", "prompts" })
+        foreach (var type in new[] { "extensions", "skills", "prompts", "themes" })
         {
             List<string> files;
             if (filter is not null && filter.ContainsKey(type) && filter[type] is JsonArray filterArr)
@@ -470,13 +471,18 @@ public static class PackageResourceDiscovery
                 foreach (var f in files)
                     if (f.EndsWith(".md", StringComparison.OrdinalIgnoreCase)) res.PromptFiles.Add(f);
             }
+            else if (type == "themes")
+            {
+                foreach (var f in files)
+                    if (f.EndsWith(".json", StringComparison.OrdinalIgnoreCase)) res.ThemeFiles.Add(f);
+            }
             else
             {
                 foreach (var f in files)
                     if (Regex.IsMatch(Path.GetFileName(f), @"\.(ts|js|mjs|cjs|tsx|jsx)$")) res.ExtensionFiles.Add(f);
             }
         }
-        return res.SkillFiles.Count + res.PromptFiles.Count + res.ExtensionFiles.Count > 0 ? res : res;
+        return res;
     }
 
     private static bool IsFilterEnabled(string relPath, List<string> patterns)

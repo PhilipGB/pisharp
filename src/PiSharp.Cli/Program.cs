@@ -10,6 +10,7 @@ using PiSharp.Core.Paths;
 using PiSharp.Core.Providers;
 using PiSharp.Core.Session;
 using PiSharp.Core.Tools;
+using PiSharp.Core.Themes;
 
 namespace PiSharp.Cli;
 
@@ -35,6 +36,7 @@ public static class Program
 
     private static async Task<int> RunAsync(string[] rawArgs)
     {
+        ThemeLibrary.SetThemeJsonValidator((label, json) => ThemeSchema.Validate(label, json));
         var (args, agentDirArg, agentDirError) = ArgsParser.ApplyAgentDirArg(rawArgs);
         if (agentDirError is not null)
         {
@@ -283,6 +285,9 @@ public static class Program
             AppendSystemPrompt = parsed.AppendSystemPrompt,
             AdditionalSkillPaths = resolvedSkills,
             AdditionalPromptPaths = resolvedPrompts,
+            AdditionalThemePaths = ResolveCliPaths(cwd, parsed.Themes),
+            NoThemes = parsed.NoThemes,
+            SettingsManager = settingsManager,
         });
 
         // Tools selection

@@ -1,0 +1,2216 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "name": "",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "lifecycle_load",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": {
+                "error": "Theme not initialized. Call initTheme() first.",
+                "initialized": false
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "bgAnsi": {
+                  "customMessageBg": "\u001b[48;2;58;48;85m",
+                  "searchMatchBg": "\u001b[48;2;78;47;27m",
+                  "selectedBg": "\u001b[48;2;33;59;73m",
+                  "toolErrorBg": "\u001b[48;2;91;40;42m",
+                  "toolPendingBg": "\u001b[48;2;52;56;58m",
+                  "toolSuccessBg": "\u001b[48;2;37;65;49m",
+                  "userMessageBg": "\u001b[49m"
+                },
+                "colorMode": "truecolor",
+                "colors": {
+                  "accent": "#4e88c2",
+                  "bashMode": "#5eb286",
+                  "border": "#5fa8cc",
+                  "borderAccent": "#a08ed5",
+                  "borderMuted": "#768186",
+                  "customMessageBg": "#3a3055",
+                  "customMessageLabel": "#a798d7",
+                  "customMessageText": "#9da5a9",
+                  "dim": "#7e888e",
+                  "error": "#f24e5c",
+                  "mdCode": "#a798d7",
+                  "mdCodeBlock": "#68b78d",
+                  "mdCodeBlockBorder": "#9da5a9",
+                  "mdHeading": "#cd9a22",
+                  "mdHr": "#9da5a9",
+                  "mdLink": "#69add0",
+                  "mdLinkUrl": "#9da5a9",
+                  "mdListBullet": "#a798d7",
+                  "mdQuote": "#9da5a9",
+                  "mdQuoteBorder": "#9da5a9",
+                  "muted": "#9da5a9",
+                  "scrollbarThumb": "#97a0a5",
+                  "scrollbarTrack": "#484e52",
+                  "searchMatchBg": "#4e2f1b",
+                  "searchMatchText": "#9da5a9",
+                  "selectedBg": "#213b49",
+                  "success": "#68b78d",
+                  "syntaxComment": "#9da5a9",
+                  "syntaxFunction": "#cd9a22",
+                  "syntaxKeyword": "#69add0",
+                  "syntaxNumber": "#68b78d",
+                  "syntaxOperator": "#9da5a9",
+                  "syntaxPunctuation": "#9da5a9",
+                  "syntaxString": "#de8d5a",
+                  "syntaxType": "#a798d7",
+                  "syntaxVariable": "#5db3ba",
+                  "text": "#e5e5e7",
+                  "thinkingHigh": "#9776e5",
+                  "thinkingLow": "#5489a4",
+                  "thinkingMax": "#fe5462",
+                  "thinkingMedium": "#6185cc",
+                  "thinkingMinimal": "#68808d",
+                  "thinkingOff": "#6c767b",
+                  "thinkingText": "#96a0a4",
+                  "thinkingXhigh": "#de54c1",
+                  "toolDiffAdded": "#68b78d",
+                  "toolDiffContext": "#9da5a9",
+                  "toolDiffRemoved": "#ea7f81",
+                  "toolErrorBg": "#5b282a",
+                  "toolOutput": "#9da5a9",
+                  "toolPendingBg": "#34383a",
+                  "toolSuccessBg": "#254131",
+                  "toolTitle": "#dee0e1",
+                  "userMessageBg": "#000000",
+                  "userMessageText": "#dee0e1",
+                  "warning": "#cd9a22"
+                },
+                "fgAnsi": {
+                  "accent": "\u001b[38;2;78;136;194m",
+                  "bashMode": "\u001b[38;2;94;178;134m",
+                  "border": "\u001b[38;2;95;168;204m",
+                  "borderAccent": "\u001b[38;2;160;142;213m",
+                  "borderMuted": "\u001b[38;2;118;129;134m",
+                  "customMessageLabel": "\u001b[38;2;167;152;215m",
+                  "customMessageText": "\u001b[38;2;157;165;169m",
+                  "dim": "\u001b[38;2;126;136;142m",
+                  "error": "\u001b[38;2;242;78;92m",
+                  "mdCode": "\u001b[38;2;167;152;215m",
+                  "mdCodeBlock": "\u001b[38;2;104;183;141m",
+                  "mdCodeBlockBorder": "\u001b[38;2;157;165;169m",
+                  "mdHeading": "\u001b[38;2;205;154;34m",
+                  "mdHr": "\u001b[38;2;157;165;169m",
+                  "mdLink": "\u001b[38;2;105;173;208m",
+                  "mdLinkUrl": "\u001b[38;2;157;165;169m",
+                  "mdListBullet": "\u001b[38;2;167;152;215m",
+                  "mdQuote": "\u001b[38;2;157;165;169m",
+                  "mdQuoteBorder": "\u001b[38;2;157;165;169m",
+                  "muted": "\u001b[38;2;157;165;169m",
+                  "scrollbarThumb": "\u001b[38;2;151;160;165m",
+                  "scrollbarTrack": "\u001b[38;2;72;78;82m",
+                  "searchMatchText": "\u001b[38;2;157;165;169m",
+                  "success": "\u001b[38;2;104;183;141m",
+                  "syntaxComment": "\u001b[38;2;157;165;169m",
+                  "syntaxFunction": "\u001b[38;2;205;154;34m",
+                  "syntaxKeyword": "\u001b[38;2;105;173;208m",
+                  "syntaxNumber": "\u001b[38;2;104;183;141m",
+                  "syntaxOperator": "\u001b[38;2;157;165;169m",
+                  "syntaxPunctuation": "\u001b[38;2;157;165;169m",
+                  "syntaxString": "\u001b[38;2;222;141;90m",
+                  "syntaxType": "\u001b[38;2;167;152;215m",
+                  "syntaxVariable": "\u001b[38;2;93;179;186m",
+                  "text": "\u001b[39m",
+                  "thinkingHigh": "\u001b[38;2;151;118;229m",
+                  "thinkingLow": "\u001b[38;2;84;137;164m",
+                  "thinkingMax": "\u001b[38;2;254;84;98m",
+                  "thinkingMedium": "\u001b[38;2;97;133;204m",
+                  "thinkingMinimal": "\u001b[38;2;104;128;141m",
+                  "thinkingOff": "\u001b[38;2;108;118;123m",
+                  "thinkingText": "\u001b[38;2;150;160;164m",
+                  "thinkingXhigh": "\u001b[38;2;222;84;193m",
+                  "toolDiffAdded": "\u001b[38;2;104;183;141m",
+                  "toolDiffContext": "\u001b[38;2;157;165;169m",
+                  "toolDiffRemoved": "\u001b[38;2;234;127;129m",
+                  "toolOutput": "\u001b[38;2;157;165;169m",
+                  "toolTitle": "\u001b[38;2;222;224;225m",
+                  "userMessageText": "\u001b[38;2;222;224;225m",
+                  "warning": "\u001b[38;2;205;154;34m"
+                },
+                "name": "customTheme",
+                "sourcePath": "<PROJ>/custom.json"
+              }
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "bgAnsi": {
+                  "customMessageBg": "\u001b[48;5;59m",
+                  "searchMatchBg": "\u001b[48;5;52m",
+                  "selectedBg": "\u001b[48;5;23m",
+                  "toolErrorBg": "\u001b[48;5;52m",
+                  "toolPendingBg": "\u001b[48;5;237m",
+                  "toolSuccessBg": "\u001b[48;5;23m",
+                  "userMessageBg": "\u001b[49m"
+                },
+                "colorMode": "256color",
+                "colors": {
+                  "accent": "#4e88c2",
+                  "bashMode": "#5eb286",
+                  "border": "#5fa8cc",
+                  "borderAccent": "#a08ed5",
+                  "borderMuted": "#768186",
+                  "customMessageBg": "#3a3055",
+                  "customMessageLabel": "#a798d7",
+                  "customMessageText": "#9da5a9",
+                  "dim": "#7e888e",
+                  "error": "#f24e5c",
+                  "mdCode": "#a798d7",
+                  "mdCodeBlock": "#68b78d",
+                  "mdCodeBlockBorder": "#9da5a9",
+                  "mdHeading": "#cd9a22",
+                  "mdHr": "#9da5a9",
+                  "mdLink": "#69add0",
+                  "mdLinkUrl": "#9da5a9",
+                  "mdListBullet": "#a798d7",
+                  "mdQuote": "#9da5a9",
+                  "mdQuoteBorder": "#9da5a9",
+                  "muted": "#9da5a9",
+                  "scrollbarThumb": "#97a0a5",
+                  "scrollbarTrack": "#484e52",
+                  "searchMatchBg": "#4e2f1b",
+                  "searchMatchText": "#9da5a9",
+                  "selectedBg": "#213b49",
+                  "success": "#68b78d",
+                  "syntaxComment": "#9da5a9",
+                  "syntaxFunction": "#cd9a22",
+                  "syntaxKeyword": "#69add0",
+                  "syntaxNumber": "#68b78d",
+                  "syntaxOperator": "#9da5a9",
+                  "syntaxPunctuation": "#9da5a9",
+                  "syntaxString": "#de8d5a",
+                  "syntaxType": "#a798d7",
+                  "syntaxVariable": "#5db3ba",
+                  "text": "#e5e5e7",
+                  "thinkingHigh": "#9776e5",
+                  "thinkingLow": "#5489a4",
+                  "thinkingMax": "#fe5462",
+                  "thinkingMedium": "#6185cc",
+                  "thinkingMinimal": "#68808d",
+                  "thinkingOff": "#6c767b",
+                  "thinkingText": "#96a0a4",
+                  "thinkingXhigh": "#de54c1",
+                  "toolDiffAdded": "#68b78d",
+                  "toolDiffContext": "#9da5a9",
+                  "toolDiffRemoved": "#ea7f81",
+                  "toolErrorBg": "#5b282a",
+                  "toolOutput": "#9da5a9",
+                  "toolPendingBg": "#34383a",
+                  "toolSuccessBg": "#254131",
+                  "toolTitle": "#dee0e1",
+                  "userMessageBg": "#000000",
+                  "userMessageText": "#dee0e1",
+                  "warning": "#cd9a22"
+                },
+                "fgAnsi": {
+                  "accent": "\u001b[38;5;67m",
+                  "bashMode": "\u001b[38;5;72m",
+                  "border": "\u001b[38;5;74m",
+                  "borderAccent": "\u001b[38;5;140m",
+                  "borderMuted": "\u001b[38;5;102m",
+                  "customMessageLabel": "\u001b[38;5;140m",
+                  "customMessageText": "\u001b[38;5;145m",
+                  "dim": "\u001b[38;5;102m",
+                  "error": "\u001b[38;5;203m",
+                  "mdCode": "\u001b[38;5;140m",
+                  "mdCodeBlock": "\u001b[38;5;72m",
+                  "mdCodeBlockBorder": "\u001b[38;5;145m",
+                  "mdHeading": "\u001b[38;5;172m",
+                  "mdHr": "\u001b[38;5;145m",
+                  "mdLink": "\u001b[38;5;74m",
+                  "mdLinkUrl": "\u001b[38;5;145m",
+                  "mdListBullet": "\u001b[38;5;140m",
+                  "mdQuote": "\u001b[38;5;145m",
+                  "mdQuoteBorder": "\u001b[38;5;145m",
+                  "muted": "\u001b[38;5;145m",
+                  "scrollbarThumb": "\u001b[38;5;109m",
+                  "scrollbarTrack": "\u001b[38;5;59m",
+                  "searchMatchText": "\u001b[38;5;145m",
+                  "success": "\u001b[38;5;72m",
+                  "syntaxComment": "\u001b[38;5;145m",
+                  "syntaxFunction": "\u001b[38;5;172m",
+                  "syntaxKeyword": "\u001b[38;5;74m",
+                  "syntaxNumber": "\u001b[38;5;72m",
+                  "syntaxOperator": "\u001b[38;5;145m",
+                  "syntaxPunctuation": "\u001b[38;5;145m",
+                  "syntaxString": "\u001b[38;5;173m",
+                  "syntaxType": "\u001b[38;5;140m",
+                  "syntaxVariable": "\u001b[38;5;73m",
+                  "text": "\u001b[39m",
+                  "thinkingHigh": "\u001b[38;5;104m",
+                  "thinkingLow": "\u001b[38;5;67m",
+                  "thinkingMax": "\u001b[38;5;203m",
+                  "thinkingMedium": "\u001b[38;5;68m",
+                  "thinkingMinimal": "\u001b[38;5;66m",
+                  "thinkingOff": "\u001b[38;5;66m",
+                  "thinkingText": "\u001b[38;5;109m",
+                  "thinkingXhigh": "\u001b[38;5;169m",
+                  "toolDiffAdded": "\u001b[38;5;72m",
+                  "toolDiffContext": "\u001b[38;5;145m",
+                  "toolDiffRemoved": "\u001b[38;5;174m",
+                  "toolOutput": "\u001b[38;5;145m",
+                  "toolTitle": "\u001b[38;5;254m",
+                  "userMessageText": "\u001b[38;5;254m",
+                  "warning": "\u001b[38;5;172m"
+                },
+                "name": "customTheme",
+                "sourcePath": "<PROJ>/custom.json"
+              }
+            },
+            {
+              "value": {}
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "colorMode": "truecolor",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "initialized": true,
+                "name": "system",
+                "style": "\u001b[38;2;157;165;169mx\u001b[39m"
+              }
+            },
+            {
+              "error": "Theme not found: customTheme"
+            },
+            {
+              "error": "Theme not found: customTheme"
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "light",
+                "colorMode": "truecolor",
+                "errorFg": "\u001b[38;2;200;37;61m",
+                "initialized": true,
+                "name": "light",
+                "style": "\u001b[38;2;103;113;118mx\u001b[39m"
+              }
+            },
+            {
+              "value": true
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "success": true
+              }
+            },
+            {
+              "value": 1
+            },
+            {
+              "value": {
+                "error": "Theme not found: no-such-theme",
+                "success": false
+              }
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "colorMode": "truecolor",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "initialized": true,
+                "name": "system",
+                "style": "\u001b[38;2;157;165;169mx\u001b[39m"
+              }
+            },
+            {
+              "value": 1
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "colorMode": "truecolor",
+                "errorFg": "\u001b[38;2;242;78;92m",
+                "initialized": true,
+                "name": "customTheme",
+                "style": "\u001b[38;2;157;165;169mx\u001b[39m"
+              }
+            },
+            {
+              "value": 2
+            },
+            {
+              "value": {
+                "themes": [
+                  "system",
+                  "Beta",
+                  "dark",
+                  "dupTheme",
+                  "light",
+                  "paletteOnly",
+                  "skipTheme",
+                  "userTheme"
+                ],
+                "withPaths": [
+                  {
+                    "name": "system",
+                    "path": null
+                  },
+                  {
+                    "name": "Beta",
+                    "path": "<AGENT>/themes/Beta.json"
+                  },
+                  {
+                    "name": "dark",
+                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/dark.json"
+                  },
+                  {
+                    "name": "dupTheme",
+                    "path": "<AGENT>/themes/dup.json"
+                  },
+                  {
+                    "name": "light",
+                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/light.json"
+                  },
+                  {
+                    "name": "paletteOnly",
+                    "path": "<AGENT>/themes/palette.json"
+                  },
+                  {
+                    "name": "skipTheme",
+                    "path": "<AGENT>/themes/skip.json"
+                  },
+                  {
+                    "name": "userTheme",
+                    "path": "<AGENT>/themes/user.json"
+                  }
+                ]
+              }
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "bgAnsi": {
+                  "customMessageBg": "\u001b[48;5;0m",
+                  "searchMatchBg": "\u001b[48;5;0m",
+                  "selectedBg": "\u001b[48;5;0m",
+                  "toolErrorBg": "\u001b[48;5;0m",
+                  "toolPendingBg": "\u001b[48;5;0m",
+                  "toolSuccessBg": "\u001b[48;5;0m",
+                  "userMessageBg": "\u001b[48;5;0m"
+                },
+                "colorMode": "truecolor",
+                "colors": {
+                  "accent": "#c0c0c0",
+                  "bashMode": "#c0c0c0",
+                  "border": "#c0c0c0",
+                  "borderAccent": "#c0c0c0",
+                  "borderMuted": "#c0c0c0",
+                  "customMessageBg": "#000000",
+                  "customMessageLabel": "#c0c0c0",
+                  "customMessageText": "#c0c0c0",
+                  "dim": "#c0c0c0",
+                  "error": "#c0c0c0",
+                  "mdCode": "#c0c0c0",
+                  "mdCodeBlock": "#c0c0c0",
+                  "mdCodeBlockBorder": "#c0c0c0",
+                  "mdHeading": "#c0c0c0",
+                  "mdHr": "#c0c0c0",
+                  "mdLink": "#c0c0c0",
+                  "mdLinkUrl": "#c0c0c0",
+                  "mdListBullet": "#c0c0c0",
+                  "mdQuote": "#c0c0c0",
+                  "mdQuoteBorder": "#c0c0c0",
+                  "muted": "#c0c0c0",
+                  "scrollbarThumb": "#c0c0c0",
+                  "scrollbarTrack": "#c0c0c0",
+                  "searchMatchBg": "#000000",
+                  "searchMatchText": "#c0c0c0",
+                  "selectedBg": "#000000",
+                  "success": "#c0c0c0",
+                  "syntaxComment": "#c0c0c0",
+                  "syntaxFunction": "#c0c0c0",
+                  "syntaxKeyword": "#c0c0c0",
+                  "syntaxNumber": "#c0c0c0",
+                  "syntaxOperator": "#c0c0c0",
+                  "syntaxPunctuation": "#c0c0c0",
+                  "syntaxString": "#c0c0c0",
+                  "syntaxType": "#c0c0c0",
+                  "syntaxVariable": "#c0c0c0",
+                  "text": "#c0c0c0",
+                  "thinkingHigh": "#c0c0c0",
+                  "thinkingLow": "#c0c0c0",
+                  "thinkingMax": "#c0c0c0",
+                  "thinkingMedium": "#c0c0c0",
+                  "thinkingMinimal": "#c0c0c0",
+                  "thinkingOff": "#c0c0c0",
+                  "thinkingText": "#c0c0c0",
+                  "thinkingXhigh": "#c0c0c0",
+                  "toolDiffAdded": "#c0c0c0",
+                  "toolDiffContext": "#c0c0c0",
+                  "toolDiffRemoved": "#c0c0c0",
+                  "toolErrorBg": "#000000",
+                  "toolOutput": "#c0c0c0",
+                  "toolPendingBg": "#000000",
+                  "toolSuccessBg": "#000000",
+                  "toolTitle": "#c0c0c0",
+                  "userMessageBg": "#000000",
+                  "userMessageText": "#c0c0c0",
+                  "warning": "#c0c0c0"
+                },
+                "fgAnsi": {
+                  "accent": "\u001b[38;5;7m",
+                  "bashMode": "\u001b[38;5;7m",
+                  "border": "\u001b[38;5;7m",
+                  "borderAccent": "\u001b[38;5;7m",
+                  "borderMuted": "\u001b[38;5;7m",
+                  "customMessageLabel": "\u001b[38;5;7m",
+                  "customMessageText": "\u001b[38;5;7m",
+                  "dim": "\u001b[38;5;7m",
+                  "error": "\u001b[38;5;7m",
+                  "mdCode": "\u001b[38;5;7m",
+                  "mdCodeBlock": "\u001b[38;5;7m",
+                  "mdCodeBlockBorder": "\u001b[38;5;7m",
+                  "mdHeading": "\u001b[38;5;7m",
+                  "mdHr": "\u001b[38;5;7m",
+                  "mdLink": "\u001b[38;5;7m",
+                  "mdLinkUrl": "\u001b[38;5;7m",
+                  "mdListBullet": "\u001b[38;5;7m",
+                  "mdQuote": "\u001b[38;5;7m",
+                  "mdQuoteBorder": "\u001b[38;5;7m",
+                  "muted": "\u001b[38;5;7m",
+                  "scrollbarThumb": "\u001b[38;5;7m",
+                  "scrollbarTrack": "\u001b[38;5;7m",
+                  "searchMatchText": "\u001b[38;5;7m",
+                  "success": "\u001b[38;5;7m",
+                  "syntaxComment": "\u001b[38;5;7m",
+                  "syntaxFunction": "\u001b[38;5;7m",
+                  "syntaxKeyword": "\u001b[38;5;7m",
+                  "syntaxNumber": "\u001b[38;5;7m",
+                  "syntaxOperator": "\u001b[38;5;7m",
+                  "syntaxPunctuation": "\u001b[38;5;7m",
+                  "syntaxString": "\u001b[38;5;7m",
+                  "syntaxType": "\u001b[38;5;7m",
+                  "syntaxVariable": "\u001b[38;5;7m",
+                  "text": "\u001b[38;5;7m",
+                  "thinkingHigh": "\u001b[38;5;7m",
+                  "thinkingLow": "\u001b[38;5;7m",
+                  "thinkingMax": "\u001b[38;5;7m",
+                  "thinkingMedium": "\u001b[38;5;7m",
+                  "thinkingMinimal": "\u001b[38;5;7m",
+                  "thinkingOff": "\u001b[38;5;7m",
+                  "thinkingText": "\u001b[38;5;7m",
+                  "thinkingXhigh": "\u001b[38;5;7m",
+                  "toolDiffAdded": "\u001b[38;5;7m",
+                  "toolDiffContext": "\u001b[38;5;7m",
+                  "toolDiffRemoved": "\u001b[38;5;7m",
+                  "toolOutput": "\u001b[38;5;7m",
+                  "toolTitle": "\u001b[38;5;7m",
+                  "userMessageText": "\u001b[38;5;7m",
+                  "warning": "\u001b[38;5;7m"
+                },
+                "name": "Beta",
+                "sourcePath": null
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "themes": [
+                  "system",
+                  "Beta",
+                  "dark",
+                  "dupTheme",
+                  "light",
+                  "paletteOnly",
+                  "registeredTheme",
+                  "skipTheme",
+                  "userTheme"
+                ],
+                "withPaths": [
+                  {
+                    "name": "system",
+                    "path": null
+                  },
+                  {
+                    "name": "Beta",
+                    "path": "<AGENT>/themes/Beta.json"
+                  },
+                  {
+                    "name": "dark",
+                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/dark.json"
+                  },
+                  {
+                    "name": "dupTheme",
+                    "path": "<AGENT>/themes/dup.json"
+                  },
+                  {
+                    "name": "light",
+                    "path": "/home/philip/Projects/PiSharp/.verify/pi-package/dist/modes/interactive/theme/light.json"
+                  },
+                  {
+                    "name": "paletteOnly",
+                    "path": "<AGENT>/themes/palette.json"
+                  },
+                  {
+                    "name": "registeredTheme",
+                    "path": "<PROJ>/registered.json"
+                  },
+                  {
+                    "name": "skipTheme",
+                    "path": "<AGENT>/themes/skip.json"
+                  },
+                  {
+                    "name": "userTheme",
+                    "path": "<AGENT>/themes/user.json"
+                  }
+                ]
+              }
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "bgAnsi": {
+                  "customMessageBg": "\u001b[48;5;0m",
+                  "searchMatchBg": "\u001b[48;5;0m",
+                  "selectedBg": "\u001b[48;5;0m",
+                  "toolErrorBg": "\u001b[48;5;0m",
+                  "toolPendingBg": "\u001b[48;5;0m",
+                  "toolSuccessBg": "\u001b[48;5;0m",
+                  "userMessageBg": "\u001b[48;5;0m"
+                },
+                "colorMode": "truecolor",
+                "colors": {
+                  "accent": "#c0c0c0",
+                  "bashMode": "#c0c0c0",
+                  "border": "#c0c0c0",
+                  "borderAccent": "#c0c0c0",
+                  "borderMuted": "#c0c0c0",
+                  "customMessageBg": "#000000",
+                  "customMessageLabel": "#c0c0c0",
+                  "customMessageText": "#c0c0c0",
+                  "dim": "#c0c0c0",
+                  "error": "#c0c0c0",
+                  "mdCode": "#c0c0c0",
+                  "mdCodeBlock": "#c0c0c0",
+                  "mdCodeBlockBorder": "#c0c0c0",
+                  "mdHeading": "#c0c0c0",
+                  "mdHr": "#c0c0c0",
+                  "mdLink": "#c0c0c0",
+                  "mdLinkUrl": "#c0c0c0",
+                  "mdListBullet": "#c0c0c0",
+                  "mdQuote": "#c0c0c0",
+                  "mdQuoteBorder": "#c0c0c0",
+                  "muted": "#c0c0c0",
+                  "scrollbarThumb": "#c0c0c0",
+                  "scrollbarTrack": "#c0c0c0",
+                  "searchMatchBg": "#000000",
+                  "searchMatchText": "#c0c0c0",
+                  "selectedBg": "#000000",
+                  "success": "#c0c0c0",
+                  "syntaxComment": "#c0c0c0",
+                  "syntaxFunction": "#c0c0c0",
+                  "syntaxKeyword": "#c0c0c0",
+                  "syntaxNumber": "#c0c0c0",
+                  "syntaxOperator": "#c0c0c0",
+                  "syntaxPunctuation": "#c0c0c0",
+                  "syntaxString": "#c0c0c0",
+                  "syntaxType": "#c0c0c0",
+                  "syntaxVariable": "#c0c0c0",
+                  "text": "#c0c0c0",
+                  "thinkingHigh": "#c0c0c0",
+                  "thinkingLow": "#c0c0c0",
+                  "thinkingMax": "#c0c0c0",
+                  "thinkingMedium": "#c0c0c0",
+                  "thinkingMinimal": "#c0c0c0",
+                  "thinkingOff": "#c0c0c0",
+                  "thinkingText": "#c0c0c0",
+                  "thinkingXhigh": "#c0c0c0",
+                  "toolDiffAdded": "#c0c0c0",
+                  "toolDiffContext": "#c0c0c0",
+                  "toolDiffRemoved": "#c0c0c0",
+                  "toolErrorBg": "#000000",
+                  "toolOutput": "#c0c0c0",
+                  "toolPendingBg": "#000000",
+                  "toolSuccessBg": "#000000",
+                  "toolTitle": "#c0c0c0",
+                  "userMessageBg": "#000000",
+                  "userMessageText": "#c0c0c0",
+                  "warning": "#c0c0c0"
+                },
+                "fgAnsi": {
+                  "accent": "\u001b[38;5;7m",
+                  "bashMode": "\u001b[38;5;7m",
+                  "border": "\u001b[38;5;7m",
+                  "borderAccent": "\u001b[38;5;7m",
+                  "borderMuted": "\u001b[38;5;7m",
+                  "customMessageLabel": "\u001b[38;5;7m",
+                  "customMessageText": "\u001b[38;5;7m",
+                  "dim": "\u001b[38;5;7m",
+                  "error": "\u001b[38;5;7m",
+                  "mdCode": "\u001b[38;5;7m",
+                  "mdCodeBlock": "\u001b[38;5;7m",
+                  "mdCodeBlockBorder": "\u001b[38;5;7m",
+                  "mdHeading": "\u001b[38;5;7m",
+                  "mdHr": "\u001b[38;5;7m",
+                  "mdLink": "\u001b[38;5;7m",
+                  "mdLinkUrl": "\u001b[38;5;7m",
+                  "mdListBullet": "\u001b[38;5;7m",
+                  "mdQuote": "\u001b[38;5;7m",
+                  "mdQuoteBorder": "\u001b[38;5;7m",
+                  "muted": "\u001b[38;5;7m",
+                  "scrollbarThumb": "\u001b[38;5;7m",
+                  "scrollbarTrack": "\u001b[38;5;7m",
+                  "searchMatchText": "\u001b[38;5;7m",
+                  "success": "\u001b[38;5;7m",
+                  "syntaxComment": "\u001b[38;5;7m",
+                  "syntaxFunction": "\u001b[38;5;7m",
+                  "syntaxKeyword": "\u001b[38;5;7m",
+                  "syntaxNumber": "\u001b[38;5;7m",
+                  "syntaxOperator": "\u001b[38;5;7m",
+                  "syntaxPunctuation": "\u001b[38;5;7m",
+                  "syntaxString": "\u001b[38;5;7m",
+                  "syntaxType": "\u001b[38;5;7m",
+                  "syntaxVariable": "\u001b[38;5;7m",
+                  "text": "\u001b[38;5;7m",
+                  "thinkingHigh": "\u001b[38;5;7m",
+                  "thinkingLow": "\u001b[38;5;7m",
+                  "thinkingMax": "\u001b[38;5;7m",
+                  "thinkingMedium": "\u001b[38;5;7m",
+                  "thinkingMinimal": "\u001b[38;5;7m",
+                  "thinkingOff": "\u001b[38;5;7m",
+                  "thinkingText": "\u001b[38;5;7m",
+                  "thinkingXhigh": "\u001b[38;5;7m",
+                  "toolDiffAdded": "\u001b[38;5;7m",
+                  "toolDiffContext": "\u001b[38;5;7m",
+                  "toolDiffRemoved": "\u001b[38;5;7m",
+                  "toolOutput": "\u001b[38;5;7m",
+                  "toolTitle": "\u001b[38;5;7m",
+                  "userMessageText": "\u001b[38;5;7m",
+                  "warning": "\u001b[38;5;7m"
+                },
+                "name": "registeredTheme",
+                "sourcePath": "<PROJ>/registered.json"
+              }
+            },
+            {
+              "error": "Invalid theme name \"bad/name\": theme names cannot contain \"/\" because it is reserved for automatic light/dark theme settings."
+            },
+            {
+              "value": null
+            },
+            {
+              "error": "Invalid theme name \"bad/name\": theme names cannot contain \"/\" because it is reserved for automatic light/dark theme settings."
+            },
+            {
+              "value": null
+            },
+            {
+              "error": "Failed to parse theme <PROJ>/empty.json: SyntaxError: Unexpected end of JSON input"
+            },
+            {
+              "error": "Failed to parse theme <PROJ>/comma.json: SyntaxError: Expected double-quoted property name in JSON at position 13 (line 1 column 14)"
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "bgAnsi": {
+                  "customMessageBg": "\u001b[48;5;0m",
+                  "searchMatchBg": "\u001b[48;5;0m",
+                  "selectedBg": "\u001b[48;5;0m",
+                  "toolErrorBg": "\u001b[48;5;0m",
+                  "toolPendingBg": "\u001b[48;5;0m",
+                  "toolSuccessBg": "\u001b[48;5;0m",
+                  "userMessageBg": "\u001b[48;5;0m"
+                },
+                "colorMode": "truecolor",
+                "colors": {
+                  "accent": "#c0c0c0",
+                  "bashMode": "#c0c0c0",
+                  "border": "#c0c0c0",
+                  "borderAccent": "#c0c0c0",
+                  "borderMuted": "#c0c0c0",
+                  "customMessageBg": "#000000",
+                  "customMessageLabel": "#c0c0c0",
+                  "customMessageText": "#c0c0c0",
+                  "dim": "#c0c0c0",
+                  "error": "#c0c0c0",
+                  "mdCode": "#c0c0c0",
+                  "mdCodeBlock": "#c0c0c0",
+                  "mdCodeBlockBorder": "#c0c0c0",
+                  "mdHeading": "#c0c0c0",
+                  "mdHr": "#c0c0c0",
+                  "mdLink": "#c0c0c0",
+                  "mdLinkUrl": "#c0c0c0",
+                  "mdListBullet": "#c0c0c0",
+                  "mdQuote": "#c0c0c0",
+                  "mdQuoteBorder": "#c0c0c0",
+                  "muted": "#c0c0c0",
+                  "scrollbarThumb": "#c0c0c0",
+                  "scrollbarTrack": "#c0c0c0",
+                  "searchMatchBg": "#000000",
+                  "searchMatchText": "#c0c0c0",
+                  "selectedBg": "#000000",
+                  "success": "#c0c0c0",
+                  "syntaxComment": "#c0c0c0",
+                  "syntaxFunction": "#c0c0c0",
+                  "syntaxKeyword": "#c0c0c0",
+                  "syntaxNumber": "#c0c0c0",
+                  "syntaxOperator": "#c0c0c0",
+                  "syntaxPunctuation": "#c0c0c0",
+                  "syntaxString": "#c0c0c0",
+                  "syntaxType": "#c0c0c0",
+                  "syntaxVariable": "#c0c0c0",
+                  "text": "#c0c0c0",
+                  "thinkingHigh": "#c0c0c0",
+                  "thinkingLow": "#c0c0c0",
+                  "thinkingMax": "#c0c0c0",
+                  "thinkingMedium": "#c0c0c0",
+                  "thinkingMinimal": "#c0c0c0",
+                  "thinkingOff": "#c0c0c0",
+                  "thinkingText": "#c0c0c0",
+                  "thinkingXhigh": "#c0c0c0",
+                  "toolDiffAdded": "#c0c0c0",
+                  "toolDiffContext": "#c0c0c0",
+                  "toolDiffRemoved": "#c0c0c0",
+                  "toolErrorBg": "#000000",
+                  "toolOutput": "#c0c0c0",
+                  "toolPendingBg": "#000000",
+                  "toolSuccessBg": "#000000",
+                  "toolTitle": "#c0c0c0",
+                  "userMessageBg": "#000000",
+                  "userMessageText": "#c0c0c0",
+                  "warning": "#c0c0c0"
+                },
+                "fgAnsi": {
+                  "accent": "\u001b[38;5;7m",
+                  "bashMode": "\u001b[38;5;7m",
+                  "border": "\u001b[38;5;7m",
+                  "borderAccent": "\u001b[38;5;7m",
+                  "borderMuted": "\u001b[38;5;7m",
+                  "customMessageLabel": "\u001b[38;5;7m",
+                  "customMessageText": "\u001b[38;5;7m",
+                  "dim": "\u001b[38;5;7m",
+                  "error": "\u001b[38;5;7m",
+                  "mdCode": "\u001b[38;5;7m",
+                  "mdCodeBlock": "\u001b[38;5;7m",
+                  "mdCodeBlockBorder": "\u001b[38;5;7m",
+                  "mdHeading": "\u001b[38;5;7m",
+                  "mdHr": "\u001b[38;5;7m",
+                  "mdLink": "\u001b[38;5;7m",
+                  "mdLinkUrl": "\u001b[38;5;7m",
+                  "mdListBullet": "\u001b[38;5;7m",
+                  "mdQuote": "\u001b[38;5;7m",
+                  "mdQuoteBorder": "\u001b[38;5;7m",
+                  "muted": "\u001b[38;5;7m",
+                  "scrollbarThumb": "\u001b[38;5;7m",
+                  "scrollbarTrack": "\u001b[38;5;7m",
+                  "searchMatchText": "\u001b[38;5;7m",
+                  "success": "\u001b[38;5;7m",
+                  "syntaxComment": "\u001b[38;5;7m",
+                  "syntaxFunction": "\u001b[38;5;7m",
+                  "syntaxKeyword": "\u001b[38;5;7m",
+                  "syntaxNumber": "\u001b[38;5;7m",
+                  "syntaxOperator": "\u001b[38;5;7m",
+                  "syntaxPunctuation": "\u001b[38;5;7m",
+                  "syntaxString": "\u001b[38;5;7m",
+                  "syntaxType": "\u001b[38;5;7m",
+                  "syntaxVariable": "\u001b[38;5;7m",
+                  "text": "\u001b[38;5;7m",
+                  "thinkingHigh": "\u001b[38;5;7m",
+                  "thinkingLow": "\u001b[38;5;7m",
+                  "thinkingMax": "\u001b[38;5;7m",
+                  "thinkingMedium": "\u001b[38;5;7m",
+                  "thinkingMinimal": "\u001b[38;5;7m",
+                  "thinkingOff": "\u001b[38;5;7m",
+                  "thinkingText": "\u001b[38;5;7m",
+                  "thinkingXhigh": "\u001b[38;5;7m",
+                  "toolDiffAdded": "\u001b[38;5;7m",
+                  "toolDiffContext": "\u001b[38;5;7m",
+                  "toolDiffRemoved": "\u001b[38;5;7m",
+                  "toolOutput": "\u001b[38;5;7m",
+                  "toolTitle": "\u001b[38;5;7m",
+                  "userMessageText": "\u001b[38;5;7m",
+                  "warning": "\u001b[38;5;7m"
+                },
+                "name": "bomTheme",
+                "sourcePath": "<PROJ>/bom.json"
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": "light"
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "bgAnsi": {
+                  "customMessageBg": "\u001b[48;5;59m",
+                  "searchMatchBg": "\u001b[48;5;52m",
+                  "selectedBg": "\u001b[48;5;23m",
+                  "toolErrorBg": "\u001b[48;5;52m",
+                  "toolPendingBg": "\u001b[48;5;237m",
+                  "toolSuccessBg": "\u001b[48;5;23m",
+                  "userMessageBg": "\u001b[48;5;23m"
+                },
+                "colorMode": "256color",
+                "colors": {
+                  "accent": "#a798d7",
+                  "bashMode": "#5eb286",
+                  "border": "#5fa8cc",
+                  "borderAccent": "#a08ed5",
+                  "borderMuted": "#768186",
+                  "customMessageBg": "#3a3055",
+                  "customMessageLabel": "#a798d7",
+                  "customMessageText": "#9da5a9",
+                  "dim": "#7e888e",
+                  "error": "#ea7f81",
+                  "mdCode": "#a798d7",
+                  "mdCodeBlock": "#68b78d",
+                  "mdCodeBlockBorder": "#9da5a9",
+                  "mdHeading": "#cd9a22",
+                  "mdHr": "#9da5a9",
+                  "mdLink": "#69add0",
+                  "mdLinkUrl": "#9da5a9",
+                  "mdListBullet": "#a798d7",
+                  "mdQuote": "#9da5a9",
+                  "mdQuoteBorder": "#9da5a9",
+                  "muted": "#9da5a9",
+                  "scrollbarThumb": "#97a0a5",
+                  "scrollbarTrack": "#484e52",
+                  "searchMatchBg": "#4e2f1b",
+                  "searchMatchText": "#9da5a9",
+                  "selectedBg": "#213b49",
+                  "success": "#68b78d",
+                  "syntaxComment": "#9da5a9",
+                  "syntaxFunction": "#cd9a22",
+                  "syntaxKeyword": "#69add0",
+                  "syntaxNumber": "#68b78d",
+                  "syntaxOperator": "#9da5a9",
+                  "syntaxPunctuation": "#9da5a9",
+                  "syntaxString": "#de8d5a",
+                  "syntaxType": "#a798d7",
+                  "syntaxVariable": "#5db3ba",
+                  "text": "#dee0e1",
+                  "thinkingHigh": "#9776e5",
+                  "thinkingLow": "#5489a4",
+                  "thinkingMax": "#fe5462",
+                  "thinkingMedium": "#6185cc",
+                  "thinkingMinimal": "#68808d",
+                  "thinkingOff": "#6c767b",
+                  "thinkingText": "#96a0a4",
+                  "thinkingXhigh": "#de54c1",
+                  "toolDiffAdded": "#68b78d",
+                  "toolDiffContext": "#9da5a9",
+                  "toolDiffRemoved": "#ea7f81",
+                  "toolErrorBg": "#5b282a",
+                  "toolOutput": "#9da5a9",
+                  "toolPendingBg": "#34383a",
+                  "toolSuccessBg": "#254131",
+                  "toolTitle": "#dee0e1",
+                  "userMessageBg": "#213b49",
+                  "userMessageText": "#dee0e1",
+                  "warning": "#cd9a22"
+                },
+                "fgAnsi": {
+                  "accent": "\u001b[38;5;140m",
+                  "bashMode": "\u001b[38;5;72m",
+                  "border": "\u001b[38;5;74m",
+                  "borderAccent": "\u001b[38;5;140m",
+                  "borderMuted": "\u001b[38;5;102m",
+                  "customMessageLabel": "\u001b[38;5;140m",
+                  "customMessageText": "\u001b[38;5;145m",
+                  "dim": "\u001b[38;5;102m",
+                  "error": "\u001b[38;5;174m",
+                  "mdCode": "\u001b[38;5;140m",
+                  "mdCodeBlock": "\u001b[38;5;72m",
+                  "mdCodeBlockBorder": "\u001b[38;5;145m",
+                  "mdHeading": "\u001b[38;5;172m",
+                  "mdHr": "\u001b[38;5;145m",
+                  "mdLink": "\u001b[38;5;74m",
+                  "mdLinkUrl": "\u001b[38;5;145m",
+                  "mdListBullet": "\u001b[38;5;140m",
+                  "mdQuote": "\u001b[38;5;145m",
+                  "mdQuoteBorder": "\u001b[38;5;145m",
+                  "muted": "\u001b[38;5;145m",
+                  "scrollbarThumb": "\u001b[38;5;109m",
+                  "scrollbarTrack": "\u001b[38;5;59m",
+                  "searchMatchText": "\u001b[38;5;145m",
+                  "success": "\u001b[38;5;72m",
+                  "syntaxComment": "\u001b[38;5;145m",
+                  "syntaxFunction": "\u001b[38;5;172m",
+                  "syntaxKeyword": "\u001b[38;5;74m",
+                  "syntaxNumber": "\u001b[38;5;72m",
+                  "syntaxOperator": "\u001b[38;5;145m",
+                  "syntaxPunctuation": "\u001b[38;5;145m",
+                  "syntaxString": "\u001b[38;5;173m",
+                  "syntaxType": "\u001b[38;5;140m",
+                  "syntaxVariable": "\u001b[38;5;73m",
+                  "text": "\u001b[38;5;254m",
+                  "thinkingHigh": "\u001b[38;5;104m",
+                  "thinkingLow": "\u001b[38;5;67m",
+                  "thinkingMax": "\u001b[38;5;203m",
+                  "thinkingMedium": "\u001b[38;5;68m",
+                  "thinkingMinimal": "\u001b[38;5;66m",
+                  "thinkingOff": "\u001b[38;5;66m",
+                  "thinkingText": "\u001b[38;5;109m",
+                  "thinkingXhigh": "\u001b[38;5;169m",
+                  "toolDiffAdded": "\u001b[38;5;72m",
+                  "toolDiffContext": "\u001b[38;5;145m",
+                  "toolDiffRemoved": "\u001b[38;5;174m",
+                  "toolOutput": "\u001b[38;5;145m",
+                  "toolTitle": "\u001b[38;5;254m",
+                  "userMessageText": "\u001b[38;5;254m",
+                  "warning": "\u001b[38;5;172m"
+                },
+                "name": "dark",
+                "sourcePath": null
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "resource_defaults",
+        "ok": true,
+        "value": {
+          "diagnostics": [
+            {
+              "collision": {
+                "loserPath": "<AGENT>/themes/dup.json",
+                "name": "dupTheme",
+                "resourceType": "theme",
+                "winnerPath": "<PROJ>/.pi/themes/dup.json"
+              },
+              "message": "name \"dupTheme\" collision",
+              "path": "<AGENT>/themes/dup.json",
+              "type": "collision"
+            }
+          ],
+          "settings": {
+            "theme": null,
+            "themePaths": [
+              "-themes/proj.json"
+            ],
+            "themeSetting": null
+          },
+          "themes": [
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "dupTheme",
+              "path": "<PROJ>/.pi/themes/dup.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "Beta",
+              "path": "<AGENT>/themes/Beta.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "invalidTheme",
+              "path": "<AGENT>/themes/invalid.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "paletteOnly",
+              "path": "<AGENT>/themes/palette.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "userTheme",
+              "path": "<AGENT>/themes/user.json"
+            }
+          ]
+        }
+      },
+      {
+        "name": "resource_env_true",
+        "ok": true,
+        "value": {
+          "diagnostics": [
+            {
+              "collision": {
+                "loserPath": "<AGENT>/themes/dup.json",
+                "name": "dupTheme",
+                "resourceType": "theme",
+                "winnerPath": "<PROJ>/.pi/themes/dup.json"
+              },
+              "message": "name \"dupTheme\" collision",
+              "path": "<AGENT>/themes/dup.json",
+              "type": "collision"
+            }
+          ],
+          "settings": {
+            "theme": null,
+            "themePaths": [
+              "-themes/proj.json"
+            ],
+            "themeSetting": null
+          },
+          "themes": [
+            {
+              "appearance": "dark",
+              "colorMode": "truecolor",
+              "name": "dupTheme",
+              "path": "<PROJ>/.pi/themes/dup.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "truecolor",
+              "name": "Beta",
+              "path": "<AGENT>/themes/Beta.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "truecolor",
+              "name": "invalidTheme",
+              "path": "<AGENT>/themes/invalid.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "truecolor",
+              "name": "paletteOnly",
+              "path": "<AGENT>/themes/palette.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "truecolor",
+              "name": "userTheme",
+              "path": "<AGENT>/themes/user.json"
+            }
+          ]
+        }
+      },
+      {
+        "name": "resource_env_false",
+        "ok": true,
+        "value": {
+          "diagnostics": [
+            {
+              "collision": {
+                "loserPath": "<AGENT>/themes/dup.json",
+                "name": "dupTheme",
+                "resourceType": "theme",
+                "winnerPath": "<PROJ>/.pi/themes/dup.json"
+              },
+              "message": "name \"dupTheme\" collision",
+              "path": "<AGENT>/themes/dup.json",
+              "type": "collision"
+            }
+          ],
+          "settings": {
+            "theme": null,
+            "themePaths": [
+              "-themes/proj.json"
+            ],
+            "themeSetting": null
+          },
+          "themes": [
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "dupTheme",
+              "path": "<PROJ>/.pi/themes/dup.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "Beta",
+              "path": "<AGENT>/themes/Beta.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "invalidTheme",
+              "path": "<AGENT>/themes/invalid.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "paletteOnly",
+              "path": "<AGENT>/themes/palette.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "userTheme",
+              "path": "<AGENT>/themes/user.json"
+            }
+          ]
+        }
+      },
+      {
+        "name": "resource_additional",
+        "ok": true,
+        "value": {
+          "diagnostics": [
+            {
+              "message": "theme path does not exist",
+              "path": "<PROJ>/missing.json",
+              "type": "warning"
+            },
+            {
+              "message": "theme path is not a json file",
+              "path": "<PROJ>/notjson.txt",
+              "type": "warning"
+            },
+            {
+              "collision": {
+                "loserPath": "<AGENT>/themes/dup.json",
+                "name": "dupTheme",
+                "resourceType": "theme",
+                "winnerPath": "<PROJ>/.pi/themes/dup.json"
+              },
+              "message": "name \"dupTheme\" collision",
+              "path": "<AGENT>/themes/dup.json",
+              "type": "collision"
+            }
+          ],
+          "settings": {
+            "theme": null,
+            "themePaths": [
+              "-themes/proj.json"
+            ],
+            "themeSetting": null
+          },
+          "themes": [
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "dupTheme",
+              "path": "<PROJ>/.pi/themes/dup.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "Beta",
+              "path": "<AGENT>/themes/Beta.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "invalidTheme",
+              "path": "<AGENT>/themes/invalid.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "paletteOnly",
+              "path": "<AGENT>/themes/palette.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "userTheme",
+              "path": "<AGENT>/themes/user.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "extraOne",
+              "path": "<PROJ>/extra/theme1.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "dirA",
+              "path": "<PROJ>/dir/a.json"
+            }
+          ]
+        }
+      },
+      {
+        "name": "resource_no_themes_empty",
+        "ok": true,
+        "value": {
+          "diagnostics": [],
+          "settings": {
+            "theme": null,
+            "themePaths": [
+              "-themes/proj.json"
+            ],
+            "themeSetting": null
+          },
+          "themes": []
+        }
+      },
+      {
+        "name": "resource_no_themes_add",
+        "ok": true,
+        "value": {
+          "diagnostics": [],
+          "settings": {
+            "theme": null,
+            "themePaths": [
+              "-themes/proj.json"
+            ],
+            "themeSetting": null
+          },
+          "themes": [
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "extraOne",
+              "path": "<PROJ>/extra/theme1.json"
+            }
+          ]
+        }
+      },
+      {
+        "name": "resource_untrusted",
+        "ok": true,
+        "value": {
+          "diagnostics": [],
+          "settings": {
+            "theme": null,
+            "themePaths": [
+              "-themes/skip.json"
+            ],
+            "themeSetting": null
+          },
+          "themes": [
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "Beta",
+              "path": "<AGENT>/themes/Beta.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "dupTheme",
+              "path": "<AGENT>/themes/dup.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "invalidTheme",
+              "path": "<AGENT>/themes/invalid.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "paletteOnly",
+              "path": "<AGENT>/themes/palette.json"
+            },
+            {
+              "appearance": "dark",
+              "colorMode": "256color",
+              "name": "userTheme",
+              "path": "<AGENT>/themes/user.json"
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c1",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c1",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "light",
+                "changedCount": 0,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;200;37;61m",
+                "errors": [],
+                "invalidateCount": 0,
+                "notifications": [],
+                "queryCount": 0,
+                "renderCount": 0,
+                "selection": "light",
+                "terminalTheme": "dark",
+                "themeName": "light",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "light",
+                "changedCount": 1,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;200;37;61m",
+                "errors": [],
+                "invalidateCount": 2,
+                "notifications": [],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "light",
+                "terminalTheme": "dark",
+                "themeName": "light",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": {
+                "success": true
+              }
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;234;127;129m",
+                "errors": [],
+                "invalidateCount": 3,
+                "notifications": [],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "dark",
+                "terminalTheme": "dark",
+                "themeName": "dark",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c2",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c2",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 0,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[39m",
+                "errors": [],
+                "invalidateCount": 0,
+                "notifications": [],
+                "queryCount": 0,
+                "renderCount": 0,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 1,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[39m",
+                "errors": [],
+                "invalidateCount": 1,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 0,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "errors": [],
+                "invalidateCount": 3,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c3",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c3",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "indexed",
+                "errorFg": "\u001b[38;5;1m",
+                "errors": [],
+                "invalidateCount": 3,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "errors": [],
+                "invalidateCount": 5,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 2,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c4",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c4",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "light",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;200;37;61m",
+                "errors": [],
+                "invalidateCount": 3,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "light/dark",
+                "terminalTheme": "light",
+                "themeName": "light",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;234;127;129m",
+                "errors": [],
+                "invalidateCount": 5,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 2,
+                "renderCount": 2,
+                "selection": "light/dark",
+                "terminalTheme": "dark",
+                "themeName": "dark",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c5",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c5",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "indexed",
+                "errorFg": "\u001b[38;5;1m",
+                "errors": [],
+                "invalidateCount": 3,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "light",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "indexed",
+                "errorFg": "\u001b[38;5;1m",
+                "errors": [],
+                "invalidateCount": 4,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 2,
+                "renderCount": 1,
+                "selection": "system",
+                "terminalTheme": "light",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c6",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c6",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "errors": [],
+                "invalidateCount": 3,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "errors": [],
+                "invalidateCount": 4,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 2,
+                "renderCount": 1,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 4,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "errors": [],
+                "invalidateCount": 5,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 3,
+                "renderCount": 1,
+                "selection": "system",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c7",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c7",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 1,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "errors": [],
+                "invalidateCount": 3,
+                "notifications": [],
+                "queryCount": 1,
+                "renderCount": 2,
+                "selection": "dark",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": {
+                "error": "Theme not found: no-such-theme",
+                "success": false
+              }
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;235;127;129m",
+                "errors": [
+                  "Failed to load theme \"no-such-theme\": Theme not found: no-such-theme\nFell back to the system theme."
+                ],
+                "invalidateCount": 4,
+                "notifications": [],
+                "queryCount": 1,
+                "renderCount": 2,
+                "selection": "dark",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": {
+                "success": true
+              }
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;242;78;92m",
+                "errors": [
+                  "Failed to load theme \"no-such-theme\": Theme not found: no-such-theme\nFell back to the system theme."
+                ],
+                "invalidateCount": 5,
+                "notifications": [],
+                "queryCount": 1,
+                "renderCount": 2,
+                "selection": "dark",
+                "terminalTheme": "dark",
+                "themeName": "customTheme",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;242;78;92m",
+                "errors": [
+                  "Failed to load theme \"no-such-theme\": Theme not found: no-such-theme\nFell back to the system theme."
+                ],
+                "invalidateCount": 5,
+                "notifications": [
+                  false
+                ],
+                "queryCount": 1,
+                "renderCount": 2,
+                "selection": "dark",
+                "terminalTheme": "dark",
+                "themeName": "customTheme",
+                "unsubscribeCount": 1
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;242;78;92m",
+                "errors": [
+                  "Failed to load theme \"no-such-theme\": Theme not found: no-such-theme\nFell back to the system theme."
+                ],
+                "invalidateCount": 5,
+                "notifications": [
+                  false
+                ],
+                "queryCount": 1,
+                "renderCount": 2,
+                "selection": "dark",
+                "terminalTheme": "dark",
+                "themeName": "customTheme",
+                "unsubscribeCount": 2
+              }
+            }
+          ]
+        }
+      },
+      {
+        "name": "reset_for_c8",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            }
+          ]
+        }
+      },
+      {
+        "name": "controller_c8",
+        "ok": true,
+        "value": {
+          "results": [
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 0,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[39m",
+                "errors": [],
+                "invalidateCount": 0,
+                "notifications": [],
+                "queryCount": 0,
+                "renderCount": 0,
+                "selection": "missing",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 2,
+                "colorMode": "truecolor",
+                "errorColorKind": "indexed",
+                "errorFg": "\u001b[38;5;1m",
+                "errors": [
+                  "Failed to load theme \"missing\": Theme not found: missing\nFell back to the system theme."
+                ],
+                "invalidateCount": 3,
+                "notifications": [],
+                "queryCount": 1,
+                "renderCount": 1,
+                "selection": "missing",
+                "terminalTheme": "dark",
+                "themeName": "system",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 3,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;234;127;129m",
+                "errors": [
+                  "Failed to load theme \"missing\": Theme not found: missing\nFell back to the system theme."
+                ],
+                "invalidateCount": 4,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 2,
+                "renderCount": 1,
+                "selection": "light/dark",
+                "terminalTheme": "dark",
+                "themeName": "dark",
+                "unsubscribeCount": 0
+              }
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": null
+            },
+            {
+              "value": {
+                "appearance": "dark",
+                "changedCount": 4,
+                "colorMode": "truecolor",
+                "errorColorKind": "rgb",
+                "errorFg": "\u001b[38;2;234;127;129m",
+                "errors": [
+                  "Failed to load theme \"missing\": Theme not found: missing\nFell back to the system theme."
+                ],
+                "invalidateCount": 5,
+                "notifications": [
+                  true
+                ],
+                "queryCount": 3,
+                "renderCount": 1,
+                "selection": "light/dark",
+                "terminalTheme": "dark",
+                "themeName": "dark",
+                "unsubscribeCount": 0
+              }
+            }
+          ]
+        }
+      }
+    ]
+  },
+  "stderr": ""
+}

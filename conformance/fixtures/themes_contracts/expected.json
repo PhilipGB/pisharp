@@ -1,0 +1,1743 @@
+{
+  "exit_code": 0,
+  "output": {
+    "results": [
+      {
+        "name": "parse_0",
+        "ok": true,
+        "value": {
+          "b": 204,
+          "g": 187,
+          "kind": "rgb",
+          "r": 170
+        }
+      },
+      {
+        "name": "parse_1",
+        "ok": true,
+        "value": {
+          "b": 255,
+          "g": 170,
+          "kind": "rgb",
+          "r": 0
+        }
+      },
+      {
+        "name": "parse_2",
+        "ok": true,
+        "value": {
+          "b": 255,
+          "g": 255,
+          "kind": "rgb",
+          "r": 255
+        }
+      },
+      {
+        "name": "parse_3",
+        "ok": true,
+        "value": {
+          "c": 0.1,
+          "h": 200,
+          "kind": "oklch",
+          "l": 0.62
+        }
+      },
+      {
+        "name": "parse_4",
+        "ok": true,
+        "value": {
+          "c": 0.2,
+          "h": 30,
+          "kind": "oklch",
+          "l": 0.5
+        }
+      },
+      {
+        "name": "parse_5",
+        "ok": true,
+        "value": {
+          "b": 194,
+          "g": 136,
+          "kind": "rgb",
+          "r": 78
+        }
+      },
+      {
+        "name": "parse_6",
+        "ok": true,
+        "value": {
+          "b": 194,
+          "g": 136,
+          "kind": "rgb",
+          "r": 78
+        }
+      },
+      {
+        "name": "parse_7",
+        "ok": true,
+        "value": {
+          "c": 0.3,
+          "h": 150,
+          "kind": "oklch",
+          "l": 1
+        }
+      },
+      {
+        "name": "parse_8",
+        "ok": true,
+        "value": {
+          "c": 0.3,
+          "h": 150,
+          "kind": "oklch",
+          "l": 0
+        }
+      },
+      {
+        "name": "parse_9",
+        "ok": true,
+        "value": {
+          "c": 0.2,
+          "h": 330,
+          "kind": "oklch",
+          "l": 0.625
+        }
+      },
+      {
+        "name": "parse_10",
+        "ok": true,
+        "value": {
+          "index": 39,
+          "kind": "indexed"
+        }
+      },
+      {
+        "name": "parse_11",
+        "ok": true,
+        "value": {
+          "index": 0,
+          "kind": "indexed"
+        }
+      },
+      {
+        "name": "parse_12",
+        "ok": true,
+        "value": {
+          "index": 255,
+          "kind": "indexed"
+        }
+      },
+      {
+        "name": "parse_13",
+        "ok": true,
+        "value": {
+          "b": 0,
+          "g": 0,
+          "kind": "rgb",
+          "r": 255
+        }
+      },
+      {
+        "error": "Invalid color value: ",
+        "name": "parse_err_0",
+        "ok": false
+      },
+      {
+        "error": "Invalid color value: red",
+        "name": "parse_err_1",
+        "ok": false
+      },
+      {
+        "error": "Invalid color value: #abcd",
+        "name": "parse_err_2",
+        "ok": false
+      },
+      {
+        "error": "Invalid color value: #ggg",
+        "name": "parse_err_3",
+        "ok": false
+      },
+      {
+        "error": "Invalid color value: oklch(62% 0.1 200) x",
+        "name": "parse_err_4",
+        "ok": false
+      },
+      {
+        "error": "Invalid color value: oklch(62% 0.1 200)\n",
+        "name": "parse_err_5",
+        "ok": false
+      },
+      {
+        "error": "s must be between 0 and 1: 60",
+        "name": "parse_err_6",
+        "ok": false
+      },
+      {
+        "error": "ANSI color index must be an integer from 0 to 255: 1.5",
+        "name": "parse_err_7",
+        "ok": false
+      },
+      {
+        "error": "ANSI color index must be an integer from 0 to 255: -1",
+        "name": "parse_err_8",
+        "ok": false
+      },
+      {
+        "error": "ANSI color index must be an integer from 0 to 255: 256",
+        "name": "parse_err_9",
+        "ok": false
+      },
+      {
+        "error": "s must be between 0 and 1: 1.6",
+        "name": "parse_err_10",
+        "ok": false
+      },
+      {
+        "error": "l must be between 0 and 1: 1.2",
+        "name": "parse_err_11",
+        "ok": false
+      },
+      {
+        "error": "c must not be negative: -0.1",
+        "name": "parse_err_12",
+        "ok": false
+      },
+      {
+        "name": "info_0",
+        "ok": true,
+        "value": {
+          "color": {
+            "b": 179,
+            "g": 142,
+            "kind": "rgb",
+            "r": 79
+          },
+          "hex": "#4f8eb3",
+          "okhsl": {
+            "h": 236.197176565,
+            "l": 0.558462406,
+            "s": 0.540661618
+          },
+          "oklch": {
+            "c": 0.085851261,
+            "h": 236.197176565,
+            "l": 0.619614068
+          },
+          "rgb": {
+            "b": 179,
+            "g": 142,
+            "r": 79
+          }
+        }
+      },
+      {
+        "name": "info_1",
+        "ok": true,
+        "value": {
+          "color": {
+            "b": 42,
+            "g": 36,
+            "kind": "rgb",
+            "r": 32
+          },
+          "hex": "#20242a",
+          "okhsl": {
+            "h": 258.372441854,
+            "l": 0.155524404,
+            "s": 0.125628949
+          },
+          "oklch": {
+            "c": 0.012717574,
+            "h": 258.372441854,
+            "l": 0.258836213
+          },
+          "rgb": {
+            "b": 42,
+            "g": 36,
+            "r": 32
+          }
+        }
+      },
+      {
+        "name": "info_2",
+        "ok": true,
+        "value": {
+          "color": {
+            "b": 250,
+            "g": 249,
+            "kind": "rgb",
+            "r": 248
+          },
+          "hex": "#f8f9fa",
+          "okhsl": {
+            "h": 247.839453621,
+            "l": 0.97861024,
+            "s": 0.124272926
+          },
+          "oklch": {
+            "c": 0.001707372,
+            "h": 247.839453621,
+            "l": 0.98163895
+          },
+          "rgb": {
+            "b": 250,
+            "g": 249,
+            "r": 248
+          }
+        }
+      },
+      {
+        "name": "info_3",
+        "ok": true,
+        "value": {
+          "color": {
+            "c": 0.1,
+            "h": 200,
+            "kind": "oklch",
+            "l": 0.62
+          },
+          "hex": "#1c989e",
+          "okhsl": {
+            "h": 200.090265446,
+            "l": 0.559247546,
+            "s": 0.88810181
+          },
+          "oklch": {
+            "c": 0.1,
+            "h": 200,
+            "l": 0.62
+          },
+          "rgb": {
+            "b": 158,
+            "g": 152,
+            "r": 28
+          }
+        }
+      },
+      {
+        "name": "info_4",
+        "ok": true,
+        "value": {
+          "color": {
+            "b": 194,
+            "g": 136,
+            "kind": "rgb",
+            "r": 78
+          },
+          "hex": "#4e88c2",
+          "okhsl": {
+            "h": 249.982777348,
+            "l": 0.550302116,
+            "s": 0.59927281
+          },
+          "oklch": {
+            "c": 0.107655503,
+            "h": 249.982777348,
+            "l": 0.612536906
+          },
+          "rgb": {
+            "b": 194,
+            "g": 136,
+            "r": 78
+          }
+        }
+      },
+      {
+        "name": "info_5",
+        "ok": true,
+        "value": {
+          "color": {
+            "index": 196,
+            "kind": "indexed"
+          },
+          "hex": "#ff0000",
+          "okhsl": {
+            "h": 29.23388028,
+            "l": 0.568084656,
+            "s": 1
+          },
+          "oklch": {
+            "c": 0.257683304,
+            "h": 29.23388028,
+            "l": 0.627955364
+          },
+          "rgb": {
+            "b": 0,
+            "g": 0,
+            "r": 255
+          }
+        }
+      },
+      {
+        "name": "info_6",
+        "ok": true,
+        "value": {
+          "color": {
+            "b": 255,
+            "g": 255,
+            "kind": "rgb",
+            "r": 255
+          },
+          "hex": "#ffffff",
+          "okhsl": {
+            "h": 0,
+            "l": 1,
+            "s": 0
+          },
+          "oklch": {
+            "c": 0,
+            "h": 180,
+            "l": 1
+          },
+          "rgb": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          }
+        }
+      },
+      {
+        "name": "info_7",
+        "ok": true,
+        "value": {
+          "color": {
+            "b": 0,
+            "g": 0,
+            "kind": "rgb",
+            "r": 0
+          },
+          "hex": "#000000",
+          "okhsl": {
+            "h": 0,
+            "l": 0,
+            "s": 0
+          },
+          "oklch": {
+            "c": 0,
+            "h": 0,
+            "l": 0
+          },
+          "rgb": {
+            "b": 0,
+            "g": 0,
+            "r": 0
+          }
+        }
+      },
+      {
+        "name": "ansi_0",
+        "ok": true,
+        "value": {
+          "bg": "\u001b[48;5;16m",
+          "fg": "\u001b[38;5;16m"
+        }
+      },
+      {
+        "name": "ansi_1",
+        "ok": true,
+        "value": {
+          "bg": "\u001b[48;5;231m",
+          "fg": "\u001b[38;5;231m"
+        }
+      },
+      {
+        "name": "ansi_2",
+        "ok": true,
+        "value": {
+          "bg": "\u001b[48;5;244m",
+          "fg": "\u001b[38;5;244m"
+        }
+      },
+      {
+        "name": "ansi_3",
+        "ok": true,
+        "value": {
+          "bg": "\u001b[48;5;236m",
+          "fg": "\u001b[38;5;236m"
+        }
+      },
+      {
+        "name": "ansi_4",
+        "ok": true,
+        "value": {
+          "bg": "\u001b[48;5;67m",
+          "fg": "\u001b[38;5;67m"
+        }
+      },
+      {
+        "name": "ansi_5",
+        "ok": true,
+        "value": {
+          "bg": "\u001b[48;5;196m",
+          "fg": "\u001b[38;5;196m"
+        }
+      },
+      {
+        "name": "ansi_6",
+        "ok": true,
+        "value": {
+          "bg": "\u001b[48;2;79;142;179m",
+          "fg": "\u001b[38;2;79;142;179m"
+        }
+      },
+      {
+        "name": "mix_0",
+        "ok": true,
+        "value": {
+          "color": {
+            "c": 0.285448846,
+            "h": 326.642951448,
+            "kind": "oklch",
+            "l": 0.539984541
+          },
+          "hex": "#b200b8"
+        }
+      },
+      {
+        "name": "mix_1",
+        "ok": true,
+        "value": {
+          "color": {
+            "b": 127.5,
+            "g": 0,
+            "kind": "rgb",
+            "r": 127.5
+          },
+          "hex": "#800080"
+        }
+      },
+      {
+        "name": "mix_2",
+        "ok": true,
+        "value": {
+          "color": {
+            "c": 0,
+            "h": 180,
+            "kind": "oklch",
+            "l": 0.25
+          },
+          "hex": "#222222"
+        }
+      },
+      {
+        "name": "mix_3",
+        "ok": true,
+        "value": {
+          "color": {
+            "c": 0.052193706,
+            "h": 240.854087388,
+            "kind": "oklch",
+            "l": 0.764424021
+          },
+          "hex": "#95b7d1"
+        }
+      },
+      {
+        "name": "style_0",
+        "ok": true,
+        "value": "\u001b[38;2;18;52;86m\u001b[48;5;9m\u001b[1m\u001b[3mReady\u001b[23m\u001b[22m\u001b[49m\u001b[39m"
+      },
+      {
+        "name": "style_1",
+        "ok": true,
+        "value": "\u001b[48;2;0;0;0m\u001b[2mx\u001b[22m\u001b[49m"
+      },
+      {
+        "name": "style_2",
+        "ok": true,
+        "value": "\u001b[38;2;255;255;255m\u001b[4m\u001b[7m\u001b[9mx\u001b[29m\u001b[27m\u001b[24m\u001b[39m"
+      },
+      {
+        "name": "style_3",
+        "ok": true,
+        "value": "\u001b[38;5;67mx\u001b[39m"
+      },
+      {
+        "name": "system_dracula",
+        "ok": true,
+        "value": {
+          "appearance": "dark",
+          "colors": {
+            "accent": "#f16cb9",
+            "bashMode": "#38b959",
+            "border": "#ae85e9",
+            "borderAccent": "#ea66b3",
+            "borderMuted": "#6c7daf",
+            "customMessageBg": "#670447",
+            "customMessageLabel": "#f16dba",
+            "customMessageText": "#96a2c7",
+            "dim": "#7484b5",
+            "error": "#f9756f",
+            "mdCode": "#f16dba",
+            "mdCodeBlock": "#39c15c",
+            "mdCodeBlockBorder": "#96a2c7",
+            "mdHeading": "#a4ab3b",
+            "mdHr": "#96a2c7",
+            "mdLink": "#b58bf0",
+            "mdLinkUrl": "#96a2c7",
+            "mdListBullet": "#f16dba",
+            "mdQuote": "#96a2c7",
+            "mdQuoteBorder": "#96a2c7",
+            "muted": "#96a2c7",
+            "scrollbarThumb": "#8f9cc4",
+            "scrollbarTrack": "#424d6e",
+            "searchMatchBg": "#393c04",
+            "searchMatchText": "#96a2c7",
+            "selectedBg": "#45236c",
+            "success": "#39c15c",
+            "syntaxComment": "#96a2c7",
+            "syntaxFunction": "#a4ab3b",
+            "syntaxKeyword": "#b58bf0",
+            "syntaxNumber": "#f16dba",
+            "syntaxOperator": "#96a2c7",
+            "syntaxPunctuation": "#96a2c7",
+            "syntaxString": "#39c15c",
+            "syntaxType": "#f16dba",
+            "syntaxVariable": "#53b2c6",
+            "text": "",
+            "thinkingHigh": "#d856a3",
+            "thinkingLow": "#9268ca",
+            "thinkingMax": "#ff5555",
+            "thinkingMedium": "#3296a8",
+            "thinkingMinimal": "#8c62c3",
+            "thinkingOff": "#6272a4",
+            "thinkingText": "#8e9cc3",
+            "thinkingXhigh": "#d068b3",
+            "toolDiffAdded": "#39c15c",
+            "toolDiffContext": "#96a2c7",
+            "toolDiffRemoved": "#f9756f",
+            "toolErrorBg": "#5f2220",
+            "toolOutput": "#96a2c7",
+            "toolPendingBg": "#31384c",
+            "toolSuccessBg": "#11441e",
+            "toolTitle": "",
+            "userMessageBg": "#45236c",
+            "userMessageText": "",
+            "warning": "#a4ab3b"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "system_solarized_light",
+        "ok": true,
+        "value": {
+          "appearance": "light",
+          "colors": {
+            "accent": "#755ab5",
+            "bashMode": "#3f966b",
+            "border": "#3c8db2",
+            "borderAccent": "#8a70ca",
+            "borderMuted": "#9aa3a7",
+            "customMessageBg": "#e6e4ee",
+            "customMessageLabel": "#755ab5",
+            "customMessageText": "#677075",
+            "dim": "#869095",
+            "error": "#c6253c",
+            "mdCode": "#765bb6",
+            "mdCodeBlock": "#337f59",
+            "mdCodeBlockBorder": "#677176",
+            "mdHeading": "#8e6701",
+            "mdHr": "#677075",
+            "mdLink": "#2f7899",
+            "mdLinkUrl": "#677176",
+            "mdListBullet": "#765bb6",
+            "mdQuote": "#677176",
+            "mdQuoteBorder": "#677075",
+            "muted": "#677075",
+            "scrollbarThumb": "#97a0a5",
+            "scrollbarTrack": "#e1e2e3",
+            "searchMatchBg": "#ede3de",
+            "searchMatchText": "#677075",
+            "selectedBg": "#dfe7eb",
+            "success": "#337f59",
+            "syntaxComment": "#677075",
+            "syntaxFunction": "#8e6701",
+            "syntaxKeyword": "#2f7798",
+            "syntaxNumber": "#337f59",
+            "syntaxOperator": "#677075",
+            "syntaxPunctuation": "#677075",
+            "syntaxString": "#a65517",
+            "syntaxType": "#755ab5",
+            "syntaxVariable": "#287c82",
+            "text": "#4a5a60",
+            "thinkingHigh": "#b4a4e8",
+            "thinkingLow": "#9ec1d4",
+            "thinkingMax": "#fe7177",
+            "thinkingMedium": "#a1b6df",
+            "thinkingMinimal": "#b6c3cb",
+            "thinkingOff": "#c3c7c9",
+            "thinkingText": "#7b858a",
+            "thinkingXhigh": "#e583cc",
+            "toolDiffAdded": "#337f59",
+            "toolDiffContext": "#677075",
+            "toolDiffRemoved": "#c6253c",
+            "toolErrorBg": "#eee3e2",
+            "toolOutput": "#677075",
+            "toolPendingBg": "#e4e6e6",
+            "toolSuccessBg": "#dee8e2",
+            "toolTitle": "#49595f",
+            "userMessageBg": "#dfe7eb",
+            "userMessageText": "#4a5a60",
+            "warning": "#8e6701"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "system_background_only",
+        "ok": true,
+        "value": {
+          "appearance": "dark",
+          "colors": {
+            "accent": "#a493d6",
+            "bashMode": "#57ad80",
+            "border": "#57a3c8",
+            "borderAccent": "#9d8bd4",
+            "borderMuted": "#727c81",
+            "customMessageBg": "#332b49",
+            "customMessageLabel": "#a493d6",
+            "customMessageText": "#99a1a6",
+            "dim": "#7a8489",
+            "error": "#eb777a",
+            "mdCode": "#a493d6",
+            "mdCodeBlock": "#61b487",
+            "mdCodeBlockBorder": "#98a1a6",
+            "mdHeading": "#c9961c",
+            "mdHr": "#99a1a6",
+            "mdLink": "#62aacd",
+            "mdLinkUrl": "#98a1a6",
+            "mdListBullet": "#a493d6",
+            "mdQuote": "#98a1a6",
+            "mdQuoteBorder": "#99a1a6",
+            "muted": "#99a1a6",
+            "scrollbarThumb": "#929ba0",
+            "scrollbarTrack": "#44494c",
+            "searchMatchBg": "#432a1b",
+            "searchMatchText": "#98a1a6",
+            "selectedBg": "#1f343f",
+            "success": "#61b487",
+            "syntaxComment": "#99a1a6",
+            "syntaxFunction": "#ca961d",
+            "syntaxKeyword": "#62aacd",
+            "syntaxNumber": "#61b487",
+            "syntaxOperator": "#99a1a6",
+            "syntaxPunctuation": "#99a1a6",
+            "syntaxString": "#dd8751",
+            "syntaxType": "#a493d6",
+            "syntaxVariable": "#55b0b7",
+            "text": "#dddfe0",
+            "thinkingHigh": "#926fe2",
+            "thinkingLow": "#50849e",
+            "thinkingMax": "#fe475a",
+            "thinkingMedium": "#5d81c9",
+            "thinkingMinimal": "#627a86",
+            "thinkingOff": "#677176",
+            "thinkingText": "#919a9f",
+            "thinkingXhigh": "#dc4abd",
+            "toolDiffAdded": "#61b487",
+            "toolDiffContext": "#99a1a6",
+            "toolDiffRemoved": "#eb777a",
+            "toolErrorBg": "#4a2425",
+            "toolOutput": "#99a1a6",
+            "toolPendingBg": "#2e3133",
+            "toolSuccessBg": "#21372a",
+            "toolTitle": "#dbddde",
+            "userMessageBg": "#1f343f",
+            "userMessageText": "#dadcde",
+            "warning": "#ca961d"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "system_mid_gray",
+        "ok": true,
+        "value": {
+          "appearance": "light",
+          "colors": {
+            "accent": "#000000",
+            "bashMode": "#000000",
+            "border": "#000000",
+            "borderAccent": "#000000",
+            "borderMuted": "#000000",
+            "customMessageBg": "#7f65c1",
+            "customMessageLabel": "#000000",
+            "customMessageText": "#000000",
+            "dim": "#000000",
+            "error": "#000000",
+            "mdCode": "#000000",
+            "mdCodeBlock": "#000000",
+            "mdCodeBlockBorder": "#000000",
+            "mdHeading": "#000000",
+            "mdHr": "#000000",
+            "mdLink": "#000000",
+            "mdLinkUrl": "#000000",
+            "mdListBullet": "#000000",
+            "mdQuote": "#000000",
+            "mdQuoteBorder": "#000000",
+            "muted": "#000000",
+            "scrollbarThumb": "#000000",
+            "scrollbarTrack": "#60696e",
+            "searchMatchBg": "#b45d19",
+            "searchMatchText": "#000000",
+            "selectedBg": "#317c9e",
+            "success": "#000000",
+            "syntaxComment": "#000000",
+            "syntaxFunction": "#000000",
+            "syntaxKeyword": "#000000",
+            "syntaxNumber": "#000000",
+            "syntaxOperator": "#000000",
+            "syntaxPunctuation": "#000000",
+            "syntaxString": "#000000",
+            "syntaxType": "#000000",
+            "syntaxVariable": "#000000",
+            "text": "#000000",
+            "thinkingHigh": "#000000",
+            "thinkingLow": "#1f313a",
+            "thinkingMax": "#000000",
+            "thinkingMedium": "#172133",
+            "thinkingMinimal": "#303a40",
+            "thinkingOff": "#3e4345",
+            "thinkingText": "#000000",
+            "thinkingXhigh": "#000000",
+            "toolDiffAdded": "#000000",
+            "toolDiffContext": "#000000",
+            "toolDiffRemoved": "#000000",
+            "toolErrorBg": "#dc2d45",
+            "toolOutput": "#000000",
+            "toolPendingBg": "#6c767b",
+            "toolSuccessBg": "#35835b",
+            "toolTitle": "#000000",
+            "userMessageBg": "#317c9e",
+            "userMessageText": "#000000",
+            "warning": "#000000"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "system_frappe",
+        "ok": true,
+        "value": {
+          "appearance": "dark",
+          "colors": {
+            "accent": "#cc92bd",
+            "bashMode": "#86b069",
+            "border": "#82a0e3",
+            "borderAccent": "#c58cb6",
+            "borderMuted": "#7c839c",
+            "customMessageBg": "#5d2b52",
+            "customMessageLabel": "#cc92bd",
+            "customMessageText": "#a2a7b9",
+            "dim": "#8389a2",
+            "error": "#e6898a",
+            "mdCode": "#cc92bd",
+            "mdCodeBlock": "#8db770",
+            "mdCodeBlockBorder": "#a2a7b9",
+            "mdHeading": "#c0a46d",
+            "mdHr": "#a2a7b9",
+            "mdLink": "#88a6ea",
+            "mdLinkUrl": "#a2a7b9",
+            "mdListBullet": "#cc92bd",
+            "mdQuote": "#a2a7b9",
+            "mdQuoteBorder": "#a2a7b9",
+            "muted": "#a2a7b9",
+            "scrollbarThumb": "#9ca1b5",
+            "scrollbarTrack": "#4f5467",
+            "searchMatchBg": "#4e3e1c",
+            "searchMatchText": "#a2a7b9",
+            "selectedBg": "#283d73",
+            "success": "#8db770",
+            "syntaxComment": "#a2a7b9",
+            "syntaxFunction": "#c0a46d",
+            "syntaxKeyword": "#88a6ea",
+            "syntaxNumber": "#cc92bd",
+            "syntaxOperator": "#a2a7b9",
+            "syntaxPunctuation": "#a2a7b9",
+            "syntaxString": "#8db770",
+            "syntaxType": "#cc92bd",
+            "syntaxVariable": "#70b7ad",
+            "text": "",
+            "thinkingHigh": "#b57da6",
+            "thinkingLow": "#6884c5",
+            "thinkingMax": "#e07c7e",
+            "thinkingMedium": "#589a91",
+            "thinkingMinimal": "#627ebe",
+            "thinkingOff": "#727891",
+            "thinkingText": "#9ba1b5",
+            "thinkingXhigh": "#c67bb0",
+            "toolDiffAdded": "#8db770",
+            "toolDiffContext": "#a2a7b9",
+            "toolDiffRemoved": "#e6898a",
+            "toolErrorBg": "#662b2e",
+            "toolOutput": "#a2a7b9",
+            "toolPendingBg": "#3c404c",
+            "toolSuccessBg": "#324723",
+            "toolTitle": "",
+            "userMessageBg": "#283d73",
+            "userMessageText": "",
+            "warning": "#c0a46d"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "system_indexed_light",
+        "ok": true,
+        "value": {
+          "appearance": "light",
+          "colors": {
+            "accent": 5,
+            "bashMode": 2,
+            "border": 4,
+            "borderAccent": 5,
+            "borderMuted": "",
+            "customMessageBg": "",
+            "customMessageLabel": 5,
+            "customMessageText": "",
+            "dim": "",
+            "error": 1,
+            "mdCode": 5,
+            "mdCodeBlock": 2,
+            "mdCodeBlockBorder": "",
+            "mdHeading": 3,
+            "mdHr": "",
+            "mdLink": 4,
+            "mdLinkUrl": "",
+            "mdListBullet": 5,
+            "mdQuote": "",
+            "mdQuoteBorder": "",
+            "muted": "",
+            "scrollbarThumb": "",
+            "scrollbarTrack": "",
+            "searchMatchBg": "",
+            "searchMatchText": "",
+            "selectedBg": "",
+            "success": 2,
+            "syntaxComment": "",
+            "syntaxFunction": 3,
+            "syntaxKeyword": 4,
+            "syntaxNumber": 5,
+            "syntaxOperator": "",
+            "syntaxPunctuation": "",
+            "syntaxString": 2,
+            "syntaxType": 5,
+            "syntaxVariable": 6,
+            "text": "",
+            "thinkingHigh": 5,
+            "thinkingLow": 4,
+            "thinkingMax": 1,
+            "thinkingMedium": 6,
+            "thinkingMinimal": 4,
+            "thinkingOff": "",
+            "thinkingText": "",
+            "thinkingXhigh": 13,
+            "toolDiffAdded": 2,
+            "toolDiffContext": "",
+            "toolDiffRemoved": 1,
+            "toolErrorBg": "",
+            "toolOutput": "",
+            "toolPendingBg": "",
+            "toolSuccessBg": "",
+            "toolTitle": "",
+            "userMessageBg": "",
+            "userMessageText": "",
+            "warning": 3
+          },
+          "dim": [
+            "customMessageText",
+            "syntaxOperator",
+            "syntaxPunctuation",
+            "muted",
+            "dim",
+            "thinkingText",
+            "toolOutput",
+            "mdLinkUrl",
+            "mdQuote",
+            "mdQuoteBorder",
+            "mdHr",
+            "mdCodeBlockBorder",
+            "toolDiffContext",
+            "syntaxComment",
+            "scrollbarTrack",
+            "scrollbarThumb",
+            "searchMatchText",
+            "borderMuted",
+            "thinkingOff"
+          ]
+        }
+      },
+      {
+        "name": "system_indexed_gray",
+        "ok": true,
+        "value": {
+          "colors": {
+            "accent": "",
+            "bashMode": "",
+            "border": "",
+            "borderAccent": "",
+            "borderMuted": "",
+            "customMessageBg": "",
+            "customMessageLabel": "",
+            "customMessageText": "",
+            "dim": "",
+            "error": "",
+            "mdCode": "",
+            "mdCodeBlock": "",
+            "mdCodeBlockBorder": "",
+            "mdHeading": "",
+            "mdHr": "",
+            "mdLink": "",
+            "mdLinkUrl": "",
+            "mdListBullet": "",
+            "mdQuote": "",
+            "mdQuoteBorder": "",
+            "muted": "",
+            "scrollbarThumb": "",
+            "scrollbarTrack": "",
+            "searchMatchBg": "",
+            "searchMatchText": "",
+            "selectedBg": "",
+            "success": "",
+            "syntaxComment": "",
+            "syntaxFunction": "",
+            "syntaxKeyword": "",
+            "syntaxNumber": "",
+            "syntaxOperator": "",
+            "syntaxPunctuation": "",
+            "syntaxString": "",
+            "syntaxType": "",
+            "syntaxVariable": "",
+            "text": "",
+            "thinkingHigh": "",
+            "thinkingLow": "",
+            "thinkingMax": "",
+            "thinkingMedium": "",
+            "thinkingMinimal": "",
+            "thinkingOff": "",
+            "thinkingText": "",
+            "thinkingXhigh": "",
+            "toolDiffAdded": "",
+            "toolDiffContext": "",
+            "toolDiffRemoved": "",
+            "toolErrorBg": "",
+            "toolOutput": "",
+            "toolPendingBg": "",
+            "toolSuccessBg": "",
+            "toolTitle": "",
+            "userMessageBg": "",
+            "userMessageText": "",
+            "warning": ""
+          },
+          "dim": [
+            "customMessageText",
+            "syntaxOperator",
+            "syntaxPunctuation",
+            "muted",
+            "dim",
+            "thinkingText",
+            "toolOutput",
+            "mdLinkUrl",
+            "mdQuote",
+            "mdQuoteBorder",
+            "mdHr",
+            "mdCodeBlockBorder",
+            "toolDiffContext",
+            "syntaxComment",
+            "scrollbarTrack",
+            "scrollbarThumb",
+            "searchMatchText",
+            "borderMuted",
+            "thinkingOff"
+          ]
+        }
+      },
+      {
+        "name": "system_dracula_gray",
+        "ok": true,
+        "value": {
+          "appearance": "dark",
+          "colors": {
+            "accent": "#a3a3a3",
+            "bashMode": "#9d9d9d",
+            "border": "#9d9d9d",
+            "borderAccent": "#9d9d9d",
+            "borderMuted": "#7f7f7f",
+            "customMessageBg": "#393939",
+            "customMessageLabel": "#a3a3a3",
+            "customMessageText": "#a3a3a3",
+            "dim": "#868686",
+            "error": "#a3a3a3",
+            "mdCode": "#a3a3a3",
+            "mdCodeBlock": "#a3a3a3",
+            "mdCodeBlockBorder": "#a3a3a3",
+            "mdHeading": "#a3a3a3",
+            "mdHr": "#a3a3a3",
+            "mdLink": "#a3a3a3",
+            "mdLinkUrl": "#a3a3a3",
+            "mdListBullet": "#a3a3a3",
+            "mdQuote": "#a3a3a3",
+            "mdQuoteBorder": "#a3a3a3",
+            "muted": "#a3a3a3",
+            "scrollbarThumb": "#9d9d9d",
+            "scrollbarTrack": "#4e4e4e",
+            "searchMatchBg": "#393939",
+            "searchMatchText": "#a3a3a3",
+            "selectedBg": "#393939",
+            "success": "#a3a3a3",
+            "syntaxComment": "#a3a3a3",
+            "syntaxFunction": "#a3a3a3",
+            "syntaxKeyword": "#a3a3a3",
+            "syntaxNumber": "#a3a3a3",
+            "syntaxOperator": "#a3a3a3",
+            "syntaxPunctuation": "#a3a3a3",
+            "syntaxString": "#a3a3a3",
+            "syntaxType": "#a3a3a3",
+            "syntaxVariable": "#a3a3a3",
+            "text": "",
+            "thinkingHigh": "#8d8d8d",
+            "thinkingLow": "#818181",
+            "thinkingMax": "#999999",
+            "thinkingMedium": "#878787",
+            "thinkingMinimal": "#7b7b7b",
+            "thinkingOff": "#747474",
+            "thinkingText": "#9d9d9d",
+            "thinkingXhigh": "#939393",
+            "toolDiffAdded": "#a3a3a3",
+            "toolDiffContext": "#a3a3a3",
+            "toolDiffRemoved": "#a3a3a3",
+            "toolErrorBg": "#393939",
+            "toolOutput": "#a3a3a3",
+            "toolPendingBg": "#393939",
+            "toolSuccessBg": "#393939",
+            "toolTitle": "",
+            "userMessageBg": "#393939",
+            "userMessageText": "",
+            "warning": "#a3a3a3"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "system_palette_short",
+        "ok": true,
+        "value": {
+          "appearance": "dark",
+          "colors": {
+            "accent": "#a798d7",
+            "bashMode": "#5db184",
+            "border": "#5ea7cb",
+            "borderAccent": "#a190d5",
+            "borderMuted": "#778186",
+            "customMessageBg": "#3b3256",
+            "customMessageLabel": "#a798d7",
+            "customMessageText": "#9da5a9",
+            "dim": "#7e888d",
+            "error": "#eb7f81",
+            "mdCode": "#a798d7",
+            "mdCodeBlock": "#67b78c",
+            "mdCodeBlockBorder": "#9da5a9",
+            "mdHeading": "#ce9a22",
+            "mdHr": "#9da5a9",
+            "mdLink": "#69add0",
+            "mdLinkUrl": "#9da5a9",
+            "mdListBullet": "#a798d7",
+            "mdQuote": "#9da5a9",
+            "mdQuoteBorder": "#9da5a9",
+            "muted": "#9da5a9",
+            "scrollbarThumb": "#969fa4",
+            "scrollbarTrack": "#495053",
+            "searchMatchBg": "#4f301d",
+            "searchMatchText": "#9ca5a9",
+            "selectedBg": "#223d4a",
+            "success": "#67b78c",
+            "syntaxComment": "#9da5a9",
+            "syntaxFunction": "#ce9a22",
+            "syntaxKeyword": "#69add0",
+            "syntaxNumber": "#67b78c",
+            "syntaxOperator": "#9da5a9",
+            "syntaxPunctuation": "#9da5a9",
+            "syntaxString": "#df8d59",
+            "syntaxType": "#a798d7",
+            "syntaxVariable": "#5cb3ba",
+            "text": "",
+            "thinkingHigh": "#9675e4",
+            "thinkingLow": "#5489a4",
+            "thinkingMax": "#fe5462",
+            "thinkingMedium": "#6286cd",
+            "thinkingMinimal": "#677f8c",
+            "thinkingOff": "#6c767b",
+            "thinkingText": "#969ea3",
+            "thinkingXhigh": "#df53c0",
+            "toolDiffAdded": "#67b78c",
+            "toolDiffContext": "#9da5a9",
+            "toolDiffRemoved": "#eb7f80",
+            "toolErrorBg": "#592729",
+            "toolOutput": "#9da5a9",
+            "toolPendingBg": "#36393c",
+            "toolSuccessBg": "#244030",
+            "toolTitle": "",
+            "userMessageBg": "#223d4a",
+            "userMessageText": "",
+            "warning": "#ce9a22"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "system_dracula_half_sat",
+        "ok": true,
+        "value": {
+          "appearance": "dark",
+          "colors": {
+            "accent": "#ce8caf",
+            "bashMode": "#78ac7f",
+            "border": "#a592c4",
+            "borderAccent": "#c785a8",
+            "borderMuted": "#767e97",
+            "customMessageBg": "#512a40",
+            "customMessageLabel": "#ce8caf",
+            "customMessageText": "#9ca3b6",
+            "dim": "#7d869e",
+            "error": "#d2908a",
+            "mdCode": "#ce8caf",
+            "mdCodeBlock": "#7fb385",
+            "mdCodeBlockBorder": "#9ca3b6",
+            "mdHeading": "#a3a877",
+            "mdHr": "#9ca3b6",
+            "mdLink": "#ac99cb",
+            "mdLinkUrl": "#9ca3b6",
+            "mdListBullet": "#ce8caf",
+            "mdQuote": "#9ca3b6",
+            "mdQuoteBorder": "#9ca3b6",
+            "muted": "#9ca3b6",
+            "scrollbarThumb": "#969db1",
+            "scrollbarTrack": "#494e5e",
+            "searchMatchBg": "#393b1e",
+            "searchMatchText": "#9ca3b6",
+            "selectedBg": "#3e3250",
+            "success": "#7fb385",
+            "syntaxComment": "#9ca3b6",
+            "syntaxFunction": "#a3a877",
+            "syntaxKeyword": "#ac99cb",
+            "syntaxNumber": "#ce8caf",
+            "syntaxOperator": "#9ca3b6",
+            "syntaxPunctuation": "#9ca3b6",
+            "syntaxString": "#7fb385",
+            "syntaxType": "#ce8caf",
+            "syntaxVariable": "#82abb5",
+            "text": "",
+            "thinkingHigh": "#b67698",
+            "thinkingLow": "#8976a6",
+            "thinkingMax": "#ce817b",
+            "thinkingMedium": "#668f98",
+            "thinkingMinimal": "#8370a0",
+            "thinkingOff": "#6b748c",
+            "thinkingText": "#959cb1",
+            "thinkingXhigh": "#b480a3",
+            "toolDiffAdded": "#7fb385",
+            "toolDiffContext": "#9ca3b6",
+            "toolDiffRemoved": "#d2908a",
+            "toolErrorBg": "#4e302d",
+            "toolOutput": "#9ca3b6",
+            "toolPendingBg": "#353942",
+            "toolSuccessBg": "#27402a",
+            "toolTitle": "",
+            "userMessageBg": "#3e3250",
+            "userMessageText": "",
+            "warning": "#a3a877"
+          },
+          "dim": []
+        }
+      },
+      {
+        "name": "wcag_0",
+        "ok": true,
+        "value": {
+          "contrast": 21,
+          "luminance": 0
+        }
+      },
+      {
+        "name": "wcag_1",
+        "ok": true,
+        "value": {
+          "contrast": 7.69730758898,
+          "luminance": 0.032564668848
+        }
+      },
+      {
+        "name": "wcag_2",
+        "ok": true,
+        "value": {
+          "contrast": 3.949439648049,
+          "luminance": 0.215860500114
+        }
+      },
+      {
+        "name": "terminal_appearance_0",
+        "ok": true,
+        "value": "light"
+      },
+      {
+        "name": "terminal_appearance_1",
+        "ok": true,
+        "value": "light"
+      },
+      {
+        "name": "terminal_appearance_2",
+        "ok": true,
+        "value": "light"
+      },
+      {
+        "name": "terminal_appearance_3",
+        "ok": true,
+        "value": "dark"
+      },
+      {
+        "name": "terminal_appearance_4",
+        "ok": true,
+        "value": "light"
+      },
+      {
+        "name": "detect_theme_0",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": "dark",
+          "detectTerminal": "dark"
+        }
+      },
+      {
+        "name": "detect_theme_1",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": "light",
+          "detectTerminal": "light"
+        }
+      },
+      {
+        "name": "detect_theme_2",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": "dark",
+          "detectTerminal": "dark"
+        }
+      },
+      {
+        "name": "detect_theme_3",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": null,
+          "detectTerminal": "dark"
+        }
+      },
+      {
+        "name": "detect_theme_4",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": null,
+          "detectTerminal": "dark"
+        }
+      },
+      {
+        "name": "detect_theme_5",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": null,
+          "detectTerminal": "dark"
+        }
+      },
+      {
+        "name": "detect_theme_6",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": "light",
+          "detectTerminal": "light"
+        }
+      },
+      {
+        "name": "detect_theme_7",
+        "ok": true,
+        "value": {
+          "detectColorFgBg": "light",
+          "detectTerminal": "dark"
+        }
+      },
+      {
+        "name": "auto_theme_0",
+        "ok": true,
+        "value": {
+          "auto": {
+            "darkTheme": "dark",
+            "lightTheme": "light"
+          },
+          "resolved": "light"
+        }
+      },
+      {
+        "name": "auto_theme_1",
+        "ok": true,
+        "value": {
+          "auto": {
+            "darkTheme": "dark",
+            "lightTheme": "light"
+          },
+          "resolved": "dark"
+        }
+      },
+      {
+        "name": "auto_theme_2",
+        "ok": true,
+        "value": {
+          "auto": null,
+          "resolved": "dark"
+        }
+      },
+      {
+        "name": "auto_theme_3",
+        "ok": true,
+        "value": {
+          "auto": null,
+          "resolved": null
+        }
+      },
+      {
+        "name": "auto_theme_4",
+        "ok": true,
+        "value": {
+          "auto": null,
+          "resolved": null
+        }
+      },
+      {
+        "name": "auto_theme_5",
+        "ok": true,
+        "value": {
+          "auto": null,
+          "resolved": ""
+        }
+      },
+      {
+        "name": "auto_theme_6",
+        "ok": true,
+        "value": {
+          "auto": {
+            "darkTheme": "b",
+            "lightTheme": "a"
+          },
+          "resolved": "a"
+        }
+      },
+      {
+        "name": "schema_valid",
+        "ok": true,
+        "value": {
+          "name": "custom"
+        }
+      },
+      {
+        "error": "Invalid theme name \"invalid/name\": theme names cannot contain \"/\" because it is reserved for automatic light/dark theme settings.",
+        "name": "schema_slash_name",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"missing_tokens\":\n\nMissing required color tokens:\n  - bashMode\n  - border\n  - borderAccent\n  - borderMuted\n  - customMessageBg\n  - customMessageLabel\n  - customMessageText\n  - dim\n  - error\n  - mdCode\n  - mdCodeBlock\n  - mdCodeBlockBorder\n  - mdHeading\n  - mdHr\n  - mdLink\n  - mdLinkUrl\n  - mdListBullet\n  - mdQuote\n  - mdQuoteBorder\n  - muted\n  - selectedBg\n  - success\n  - syntaxComment\n  - syntaxFunction\n  - syntaxKeyword\n  - syntaxNumber\n  - syntaxOperator\n  - syntaxPunctuation\n  - syntaxString\n  - syntaxType\n  - syntaxVariable\n  - text\n  - thinkingHigh\n  - thinkingLow\n  - thinkingMedium\n  - thinkingMinimal\n  - thinkingOff\n  - thinkingText\n  - thinkingXhigh\n  - toolDiffAdded\n  - toolDiffContext\n  - toolDiffRemoved\n  - toolErrorBg\n  - toolOutput\n  - toolPendingBg\n  - toolSuccessBg\n  - toolTitle\n  - userMessageBg\n  - userMessageText\n  - warning\n\nPlease add these colors to your theme's \"colors\" object.\nSee the built-in themes (dark.json, light.json) for reference values.",
+        "name": "schema_missing_tokens",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"missing_colors\":\n\n\nOther errors:\n  - /: must have required properties colors",
+        "name": "schema_missing_colors",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"missing_root_name\":\n\n\nOther errors:\n  - /: must have required properties name",
+        "name": "schema_missing_root_name",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"missing_both\":\n\n\nOther errors:\n  - /: must have required properties name, colors",
+        "name": "schema_missing_both",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"extra_root\":\n\n\nOther errors:\n  - /unexpected: schema is false\n  - /: must not have additional properties",
+        "name": "schema_extra_root",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"extra_color\":\n\n\nOther errors:\n  - /colors/scrollbarThmb: schema is false\n  - /colors: must not have additional properties",
+        "name": "schema_extra_color",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"extra_export\":\n\n\nOther errors:\n  - /export/unexpected: schema is false\n  - /export: must not have additional properties",
+        "name": "schema_extra_export",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_color_bool\":\n\n\nOther errors:\n  - /colors/accent: must be string\n  - /colors/accent: must be integer\n  - /colors/accent: must match a schema in anyOf",
+        "name": "schema_bad_color_bool",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_color_float\":\n\n\nOther errors:\n  - /colors/accent: must be string\n  - /colors/accent: must be integer\n  - /colors/accent: must match a schema in anyOf",
+        "name": "schema_bad_color_float",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_color_neg\":\n\n\nOther errors:\n  - /colors/accent: must be string\n  - /colors/accent: must be >= 0\n  - /colors/accent: must match a schema in anyOf",
+        "name": "schema_bad_color_neg",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_color_high\":\n\n\nOther errors:\n  - /colors/accent: must be string\n  - /colors/accent: must be <= 255\n  - /colors/accent: must match a schema in anyOf",
+        "name": "schema_bad_color_high",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_color_null\":\n\n\nOther errors:\n  - /colors/accent: must be string\n  - /colors/accent: must be integer\n  - /colors/accent: must match a schema in anyOf",
+        "name": "schema_bad_color_null",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_appearance\":\n\n\nOther errors:\n  - /appearance: must be equal to constant\n  - /appearance: must be equal to constant\n  - /appearance: must match a schema in anyOf",
+        "name": "schema_bad_appearance",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"appearance_null\":\n\n\nOther errors:\n  - /appearance: must be string\n  - /appearance: must be equal to constant\n  - /appearance: must be string\n  - /appearance: must be equal to constant\n  - /appearance: must match a schema in anyOf",
+        "name": "schema_appearance_null",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_name_type\":\n\n\nOther errors:\n  - /name: must be string",
+        "name": "schema_bad_name_type",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_name_empty\":\n\n\nOther errors:\n  - /name: must match pattern \"^[^/]+$\"",
+        "name": "schema_bad_name_empty",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_vars\":\n\n\nOther errors:\n  - /vars/a: must be string\n  - /vars/a: must be integer\n  - /vars/a: must match a schema in anyOf",
+        "name": "schema_bad_vars",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_vars_root\":\n\n\nOther errors:\n  - /vars: must be object",
+        "name": "schema_bad_vars_root",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"vars_number\":\n\n\nOther errors:\n  - /vars: must be object",
+        "name": "schema_vars_number",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_export_root\":\n\n\nOther errors:\n  - /export: must be object",
+        "name": "schema_bad_export_root",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_colors_root\":\n\n\nOther errors:\n  - /colors: must be object",
+        "name": "schema_bad_colors_root",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"bad_schema\":\n\n\nOther errors:\n  - /$schema: must be string",
+        "name": "schema_bad_schema",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"root_array\":\n\n\nOther errors:\n  - /: must be object",
+        "name": "schema_root_array",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"root_string\":\n\n\nOther errors:\n  - /: must be object",
+        "name": "schema_root_string",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"root_null\":\n\n\nOther errors:\n  - /: must be object",
+        "name": "schema_root_null",
+        "ok": false
+      },
+      {
+        "name": "schema_missing_optional",
+        "ok": true,
+        "value": {
+          "name": "dark"
+        }
+      },
+      {
+        "error": "Invalid theme \"mixed_order\":\n\n\nOther errors:\n  - /unexpected: schema is false\n  - /: must not have additional properties\n  - /colors/accent: must be string\n  - /colors/accent: must be integer\n  - /colors/accent: must match a schema in anyOf\n  - /colors/border: must be string\n  - /colors/border: must be integer\n  - /colors/border: must match a schema in anyOf",
+        "name": "schema_mixed_order",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"mixed_many\":\n\nMissing required color tokens:\n  - bashMode\n  - borderAccent\n  - borderMuted\n  - customMessageBg\n  - customMessageLabel\n  - customMessageText\n  - dim\n  - error\n  - mdCode\n  - mdCodeBlock\n  - mdCodeBlockBorder\n  - mdHeading\n  - mdHr\n  - mdLink\n  - mdLinkUrl\n  - mdListBullet\n  - mdQuote\n  - mdQuoteBorder\n  - muted\n  - selectedBg\n  - success\n  - syntaxComment\n  - syntaxFunction\n  - syntaxKeyword\n  - syntaxNumber\n  - syntaxOperator\n  - syntaxPunctuation\n  - syntaxString\n  - syntaxType\n  - syntaxVariable\n  - text\n  - thinkingHigh\n  - thinkingLow\n  - thinkingMedium\n  - thinkingMinimal\n  - thinkingOff\n  - thinkingText\n  - thinkingXhigh\n  - toolDiffAdded\n  - toolDiffContext\n  - toolDiffRemoved\n  - toolErrorBg\n  - toolOutput\n  - toolPendingBg\n  - toolSuccessBg\n  - toolTitle\n  - userMessageBg\n  - userMessageText\n  - warning\n\nPlease add these colors to your theme's \"colors\" object.\nSee the built-in themes (dark.json, light.json) for reference values.\n\nOther errors:\n  - /name: must be string\n  - /appearance: must be equal to constant\n  - /appearance: must be equal to constant\n  - /appearance: must match a schema in anyOf\n  - /vars/a: must be string\n  - /vars/a: must be integer\n  - /vars/a: must match a schema in anyOf",
+        "name": "schema_mixed_many",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"missing_and_extra\":\n\n\nOther errors:\n  - /: must have required properties name\n  - /unexpected: schema is false\n  - /: must not have additional properties\n  - /colors/extra: schema is false\n  - /colors: must not have additional properties",
+        "name": "schema_missing_and_extra",
+        "ok": false
+      },
+      {
+        "error": "Invalid theme \"missing_tokens_and_extra\":\n\nMissing required color tokens:\n  - bashMode\n  - border\n  - borderAccent\n  - borderMuted\n  - customMessageBg\n  - customMessageLabel\n  - customMessageText\n  - dim\n  - error\n  - mdCode\n  - mdCodeBlock\n  - mdCodeBlockBorder\n  - mdHeading\n  - mdHr\n  - mdLink\n  - mdLinkUrl\n  - mdListBullet\n  - mdQuote\n  - mdQuoteBorder\n  - muted\n  - selectedBg\n  - success\n  - syntaxComment\n  - syntaxFunction\n  - syntaxKeyword\n  - syntaxNumber\n  - syntaxOperator\n  - syntaxPunctuation\n  - syntaxString\n  - syntaxType\n  - syntaxVariable\n  - text\n  - thinkingHigh\n  - thinkingLow\n  - thinkingMedium\n  - thinkingMinimal\n  - thinkingOff\n  - thinkingText\n  - thinkingXhigh\n  - toolDiffAdded\n  - toolDiffContext\n  - toolDiffRemoved\n  - toolErrorBg\n  - toolOutput\n  - toolPendingBg\n  - toolSuccessBg\n  - toolTitle\n  - userMessageBg\n  - userMessageText\n  - warning\n\nPlease add these colors to your theme's \"colors\" object.\nSee the built-in themes (dark.json, light.json) for reference values.\n\nOther errors:\n  - /colors/extra: schema is false\n  - /colors: must not have additional properties",
+        "name": "schema_missing_tokens_and_extra",
+        "ok": false
+      },
+      {
+        "name": "parse_osc_0",
+        "ok": true,
+        "value": {
+          "rgb": {
+            "b": 255,
+            "g": 255,
+            "r": 255
+          },
+          "target": "foreground"
+        }
+      },
+      {
+        "name": "parse_osc_1",
+        "ok": true,
+        "value": {
+          "rgb": {
+            "b": 128,
+            "g": 0,
+            "r": 255
+          },
+          "target": 13
+        }
+      },
+      {
+        "name": "parse_osc_2",
+        "ok": true,
+        "value": {
+          "rgb": null,
+          "target": 1
+        }
+      },
+      {
+        "name": "parse_osc_3",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "parse_osc_4",
+        "ok": true,
+        "value": {
+          "rgb": {
+            "b": 0,
+            "g": 0,
+            "r": 0
+          },
+          "target": "background"
+        }
+      },
+      {
+        "name": "parse_osc_5",
+        "ok": true,
+        "value": {
+          "rgb": null,
+          "target": "foreground"
+        }
+      },
+      {
+        "name": "parse_osc_6",
+        "ok": true,
+        "value": {
+          "rgb": {
+            "b": 52,
+            "g": 238,
+            "r": 171
+          },
+          "target": "foreground"
+        }
+      },
+      {
+        "name": "parse_osc_7",
+        "ok": true,
+        "value": {
+          "rgb": {
+            "b": 0,
+            "g": 128,
+            "r": 255
+          },
+          "target": "foreground"
+        }
+      },
+      {
+        "name": "parse_osc_8",
+        "ok": true,
+        "value": {
+          "rgb": {
+            "b": 128,
+            "g": 0,
+            "r": 255
+          },
+          "target": 123
+        }
+      },
+      {
+        "name": "parse_osc_9",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "parse_osc_10",
+        "ok": true,
+        "value": {
+          "rgb": {
+            "b": 18,
+            "g": 0,
+            "r": 255
+          },
+          "target": "foreground"
+        }
+      },
+      {
+        "name": "parse_scheme_0",
+        "ok": true,
+        "value": "dark"
+      },
+      {
+        "name": "parse_scheme_1",
+        "ok": true,
+        "value": "light"
+      },
+      {
+        "name": "parse_scheme_2",
+        "ok": true,
+        "value": "dark"
+      },
+      {
+        "name": "parse_scheme_3",
+        "ok": true,
+        "value": "light"
+      },
+      {
+        "name": "parse_scheme_4",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "parse_scheme_5",
+        "ok": true,
+        "value": null
+      },
+      {
+        "name": "parse_scheme_6",
+        "ok": true,
+        "value": null
+      }
+    ]
+  },
+  "stderr": ""
+}
