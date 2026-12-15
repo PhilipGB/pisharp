@@ -532,6 +532,202 @@ try
             result = results;
             break;
         }
+        case "agent-tool-runner":
+        {
+            var hookCalls = new JsonArray();
+            var executed = new JsonArray();
+            var updates = new JsonArray();
+            var echoSchema = new JsonObject
+            {
+                ["type"] = "object",
+                ["properties"] = new JsonObject { ["value"] = new JsonObject { ["type"] = "string" } },
+                ["required"] = new JsonArray("value"),
+                ["additionalProperties"] = false,
+            };
+            JsonObject MakeDecl(string name, string desc, JsonObject? schema = null) => new()
+            {
+                ["name"] = name,
+                ["description"] = desc,
+                ["parameters"] = schema ?? new JsonObject { ["type"] = "object", ["properties"] = new JsonObject() },
+            };
+            var echo = new ProbeScriptedTool
+            {
+                Name = "echo",
+                Declaration = MakeDecl("echo", "Echo tool", echoSchema),
+                Execute = async (id, args, ctx, onUpdate, ct) =>
+                {
+                    var valueNode = args["value"]?.DeepClone();
+                    var valueText = valueNode is JsonValue vv && vv.TryGetValue<string>(out var s) ? s : PiJson.Stringify(valueNode);
+                    executed.Add(valueText);
+                    if (onUpdate is not null)
+                    {
+                        await onUpdate(new JsonObject
+                        {
+                            ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "partial" }),
+                            ["details"] = new JsonObject(),
+                        });
+                    }
+                    return new ToolResult
+                    {
+                        Content = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = valueNode?.DeepClone() }),
+                        Details = new JsonObject(),
+                        StructuredContent = new JsonObject { ["value"] = valueNode?.DeepClone() },
+                    };
+                },
+            };
+            var failing = new ProbeScriptedTool
+            {
+                Name = "failing",
+                Declaration = MakeDecl("failing", "Returns an error result"),
+                Execute = (id, args, ctx, onUpdate, ct) =>
+                {
+                    executed.Add("failing");
+                    return Task.FromResult(new ToolResult
+                    {
+                        Content = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "bad" }),
+                        Details = new JsonObject { ["partial"] = true },
+                        IsError = true,
+                    });
+                },
+            };
+            var throwing = new ProbeScriptedTool
+            {
+                Name = "throwing",
+                Declaration = MakeDecl("throwing", "Throws"),
+                Execute = (id, args, ctx, onUpdate, ct) =>
+                {
+                    executed.Add("throwing");
+                    throw new InvalidOperationException("boom");
+                },
+            };
+            var terminating = new ProbeScriptedTool
+            {
+                Name = "terminating",
+                Declaration = MakeDecl("terminating", "Terminates"),
+                Execute = (id, args, ctx, onUpdate, ct) =>
+                {
+                    executed.Add("terminating");
+                    return Task.FromResult(new ToolResult
+                    {
+                        Content = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "done" }),
+                        Details = new JsonObject(),
+                        Terminate = true,
+                    });
+                },
+            };
+            var tools = new List<ITool> { echo, failing, throwing, terminating };
+            var assistantMessage = new JsonObject
+            {
+                ["role"] = "assistant", ["content"] = new JsonArray(), ["api"] = "openai-responses",
+                ["provider"] = "openai", ["model"] = "mock",
+                ["usage"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["totalTokens"] = 0,
+                    ["cost"] = new JsonObject { ["input"] = 0, ["output"] = 0, ["cacheRead"] = 0, ["cacheWrite"] = 0, ["total"] = 0 } },
+                ["stopReason"] = "stop", ["timestamp"] = 1,
+            };
+            var runContext = new JsonObject { ["messages"] = new JsonArray(), ["tools"] = new JsonArray() };
+            Task<JsonObject?> Before(JsonObject ctx)
+            {
+                var toolCall = PiJson.Obj(ctx, "toolCall")!;
+                var id = PiJson.Str(toolCall, "id") ?? "";
+                hookCalls.Add($"before {id}");
+                var args = PiJson.Obj(ctx, "args") ?? new JsonObject();
+                var value = PiJson.Str(args, "value");
+                if (value == "blocked") return Task.FromResult<JsonObject?>(new JsonObject { ["block"] = true, ["reason"] = "nope" });
+                if (value == "blocked-default") return Task.FromResult<JsonObject?>(new JsonObject { ["block"] = true });
+                if (value == "blocked-terminate") return Task.FromResult<JsonObject?>(new JsonObject { ["block"] = true, ["reason"] = "stop", ["terminate"] = true });
+                if (value == "mutate") args["value"] = 123;
+                if (value == "throw-before") throw new InvalidOperationException("before boom");
+                return Task.FromResult<JsonObject?>(null);
+            }
+            Task<JsonObject?> After(JsonObject ctx)
+            {
+                var toolCall = PiJson.Obj(ctx, "toolCall")!;
+                var id = PiJson.Str(toolCall, "id") ?? "";
+                hookCalls.Add($"after {id}:{(PiJson.Bool(ctx, "isError") == true ? "true" : "false")}");
+                if (id == "redact") return Task.FromResult<JsonObject?>(new JsonObject { ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "redacted" }) });
+                if (id == "structured-replace") return Task.FromResult<JsonObject?>(new JsonObject { ["structuredContent"] = new JsonObject { ["value"] = "replaced" } });
+                if (id == "both") return Task.FromResult<JsonObject?>(new JsonObject
+                {
+                    ["content"] = new JsonArray(new JsonObject { ["type"] = "text", ["text"] = "redacted" }),
+                    ["structuredContent"] = new JsonObject { ["value"] = "both" },
+                });
+                if (id == "details-note") return Task.FromResult<JsonObject?>(new JsonObject { ["details"] = new JsonObject { ["note"] = "kept" } });
+                if (id == "throw-after") throw new InvalidOperationException("after boom");
+                if (id == "terminate-after") return Task.FromResult<JsonObject?>(new JsonObject { ["terminate"] = true });
+                if (id == "unfail") return Task.FromResult<JsonObject?>(new JsonObject { ["isError"] = false });
+                return Task.FromResult<JsonObject?>(null);
+            }
+            JsonObject Call(string id, string name, JsonObject args, bool aborted = false)
+            {
+                var o = new JsonObject { ["type"] = "toolCall", ["id"] = id, ["name"] = name, ["arguments"] = args };
+                if (aborted) o["aborted"] = true;
+                return o;
+            }
+            var calls = new[]
+            {
+                Call("normal", "echo", new() { ["value"] = "a" }),
+                Call("invalid", "echo", new() { ["value"] = new JsonObject { ["nested"] = true } }),
+                Call("blocked", "echo", new() { ["value"] = "blocked" }),
+                Call("missing", "missing", new()),
+                Call("fail", "failing", new()),
+                Call("throw", "throwing", new()),
+                Call("blocked-default", "echo", new() { ["value"] = "blocked-default" }),
+                Call("blocked-terminate", "echo", new() { ["value"] = "blocked-terminate" }),
+                Call("mutate", "echo", new() { ["value"] = "mutate" }),
+                Call("redact", "echo", new() { ["value"] = "x" }),
+                Call("structured-replace", "echo", new() { ["value"] = "x" }),
+                Call("both", "echo", new() { ["value"] = "x" }),
+                Call("details-note", "echo", new() { ["value"] = "x" }),
+                Call("throw-before", "echo", new() { ["value"] = "throw-before" }),
+                Call("terminate-after", "echo", new() { ["value"] = "x" }),
+                Call("unfail", "failing", new()),
+                Call("throw-after", "throwing", new()),
+                Call("terminating", "terminating", new()),
+                Call("aborted", "echo", new() { ["value"] = "a" }, true),
+            };
+            var casesOut = new JsonArray();
+            foreach (var call in calls)
+            {
+                var aborted = PiJson.Bool(call, "aborted") == true;
+                call.Remove("aborted");
+                using var cts = new CancellationTokenSource();
+                if (aborted) cts.Cancel();
+                var outcome = await AgentToolRunner.RunToolCallAsync(call, new AgentToolCallOptions
+                {
+                    Tools = tools,
+                    AssistantMessage = assistantMessage,
+                    Context = runContext,
+                    BeforeToolCall = Before,
+                    AfterToolCall = After,
+                    OnUpdate = p => { updates.Add(p.DeepClone()); return Task.CompletedTask; },
+                    Signal = cts.Token,
+                });
+                var resultOut = new JsonObject { ["content"] = outcome.Result.Content.DeepClone() };
+                if (outcome.Result.Details is not null) resultOut["details"] = outcome.Result.Details.DeepClone();
+                if (outcome.Result.StructuredContent is not null) resultOut["structuredContent"] = outcome.Result.StructuredContent.DeepClone();
+                if (outcome.Result.Usage is not null) resultOut["usage"] = outcome.Result.Usage.DeepClone();
+                if (outcome.Result.Terminate) resultOut["terminate"] = true;
+                casesOut.Add(new JsonObject
+                {
+                    ["id"] = PiJson.Str(call, "id"),
+                    ["toolCall"] = outcome.ToolCall.DeepClone(),
+                    ["isError"] = outcome.IsError,
+                    ["result"] = resultOut,
+                });
+            }
+            var batchRule = new JsonArray(
+                AgentToolRunner.ShouldTerminateToolBatch([new ToolResult { Terminate = true }, new ToolResult()]),
+                AgentToolRunner.ShouldTerminateToolBatch([new ToolResult { Terminate = true }, new ToolResult { Terminate = true }]));
+            result = new JsonObject
+            {
+                ["cases"] = casesOut,
+                ["hookCalls"] = hookCalls,
+                ["executed"] = executed,
+                ["updates"] = updates,
+                ["batchRule"] = batchRule,
+            };
+            break;
+        }
         case "powershell-tool":
         {
             var invocation = new JsonArray();
@@ -2067,4 +2263,15 @@ sealed class NoopTelemetryContextProbe : TelemetryContext
     public TelemetryMetrics? Metrics => null;
     public TelemetryPropagation? Propagation => null;
     public Task<T> StartSpanAsync<T>(SpanOptions options, Func<TelemetrySpan, Task<T>> callback) => Task.FromResult(default(T)!);
+}
+
+sealed class ProbeScriptedTool : ITool
+{
+    public required string Name { get; init; }
+    public required JsonObject Declaration { get; init; }
+    public string? PromptSnippet => null;
+    public IReadOnlyList<string> PromptGuidelines => [];
+    public Func<string, JsonObject, ToolContext, Func<JsonObject, Task>?, CancellationToken, Task<ToolResult>> Execute { get; init; } = null!;
+    public Task<ToolResult> ExecuteAsync(string toolCallId, JsonObject args, ToolContext ctx, Func<JsonObject, Task>? onUpdate, CancellationToken ct) =>
+        Execute(toolCallId, args, ctx, onUpdate, ct);
 }

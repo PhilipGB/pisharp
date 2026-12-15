@@ -68,8 +68,45 @@ oracle fixtures for hook-triggered aborts remain pending.
 
 ## Tool hooks / validation (`AGENT-005`)
 
-Schema preparation/validation and termination rules are covered above; custom extension/SDK
-`beforeToolCall`/`afterToolCall` hook wiring and abort-in-hook fixtures remain pending.
+Tool arguments pass through prepareArguments (edit conversion as in `spec/tools.md#edit`),
+then pi-schema coercion/validation. `argumentsError` fails immediately with
+`Invalid arguments for tool "<name>": <error>`; schema failures format as
+`Validation failed for tool "<name>":\n  - <path>: <message>\n\nReceived arguments:\n<pretty JSON>`
+with JSON-pointer paths converted to dotted paths (`/edits/0/oldText` -> `edits.0.oldText`,
+empty -> `root`). Each tool call is a standalone `runToolCall(toolCall, options)`:
+
+- An already-aborted signal returns an error result `Operation aborted` before any hook or tool.
+- Unknown tool returns `Tool <name> not found`; validation failures and unknown tools never invoke
+  hooks and are reported as error outcomes with `details:{}`.
+- `beforeToolCall({assistantMessage, toolCall, args, context})` receives the validated/coerced args.
+  The args object is mutable: mutations apply to the executed arguments without revalidation
+  (while the returned `toolCall` keeps the prepared call arguments). Returning `{block:true}`
+  skips execution and `afterToolCall`, producing an error result whose content text is
+  `reason` or `Tool execution was blocked`; `terminate:true` marks that result as terminating.
+  Abort after the hook returns `Operation aborted`; a thrown hook error becomes an error result
+  with the error message.
+- Tool `execute` receives `(toolCallId, args, signal, onUpdate)` and may stream partial results to
+  `onUpdate`; thrown errors become error results with the error message and `details:{}`.
+- `afterToolCall({assistantMessage, toolCall, args, result, isError, context})` runs only for
+  executed tools (including tools that throw), before termination checks. Overrides merge
+  field-by-field: `content` replaces the full content array, `details`/`usage`/`structuredContent`
+  replace when provided, `isError` and `terminate` override when provided; when `content` is
+  replaced without `structuredContent`, structured content is dropped (empty content arrays still
+  count as provided); otherwise omitted fields keep their executed values. A thrown after-hook
+  error replaces the result with an error result carrying the hook error message.
+- A batch terminates only when every finalized tool result sets `terminate:true`; a mixed batch
+  continues to the next model turn. Blocked results count as finalized results for this rule.
+  Tool results with `terminate:true` include `terminate:true` in `tool_execution_end` JSON.
+- A response with `stopReason == "length"` fails all tool calls before hooks/execution with
+  `Tool call "<name>" was not executed: the response hit the output token limit, so its arguments
+  may be truncated. Re-issue the tool call with complete arguments.`
+
+Probe fixture `agent_tool_runner_contracts` covers validation/coercion failure formatting, hook
+ordering and args mutation, blocked/default/terminate outcomes, unknown/throwing/failing tools,
+pre-aborted signals, update streaming, after-hook replacement semantics (content drop, structured
+content, both, details, unfail, terminate, throwing after-hook) and batch termination rule.
+Fixtures `tool_validation`, `provider_length_tool_calls`, `provider_multi_tools` cover schema
+validation through the CLI, truncated length tool calls and parallel tool batching.
 
 ## Turn hooks / continuation (`AGENT-006`, `AGENT-007`)
 

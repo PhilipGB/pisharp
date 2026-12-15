@@ -58,6 +58,109 @@ try {
       }
       result = { cases };
     }
+  } else if (probe === "agent-tool-runner") {
+    const agent = await import(pathToFileURL(resolve(root, ".oracle/pi/packages/agent/dist/agent-loop.js")).href);
+    const usage = { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, totalTokens: 0, cost: { input: 0, output: 0, cacheRead: 0, cacheWrite: 0, total: 0 } };
+    const assistantMessage = { role: "assistant", content: [], api: "openai-responses", provider: "openai", model: "mock", usage, stopReason: "stop", timestamp: 1 };
+    const echoSchema = { type: "object", properties: { value: { type: "string" } }, required: ["value"], additionalProperties: false };
+    const hookCalls = [];
+    const executed = [];
+    const updates = [];
+    const echo = {
+      name: "echo", label: "Echo", description: "Echo tool", parameters: echoSchema,
+      async execute(_toolCallId, params, _signal, onUpdate) {
+        executed.push(String(params.value));
+        onUpdate?.({ content: [{ type: "text", text: "partial" }], details: {} });
+        return { content: [{ type: "text", text: params.value }], details: {}, structuredContent: { value: params.value } };
+      },
+    };
+    const failing = {
+      name: "failing", label: "Failing", description: "Returns an error result", parameters: { type: "object", properties: {} },
+      async execute() { executed.push("failing"); return { content: [{ type: "text", text: "bad" }], details: { partial: true }, isError: true }; },
+    };
+    const throwing = {
+      name: "throwing", label: "Throwing", description: "Throws", parameters: { type: "object", properties: {} },
+      async execute() { executed.push("throwing"); throw new Error("boom"); },
+    };
+    const terminating = {
+      name: "terminating", label: "Terminating", description: "Terminates", parameters: { type: "object", properties: {} },
+      async execute() { executed.push("terminating"); return { content: [{ type: "text", text: "done" }], details: {}, terminate: true }; },
+    };
+    const tools = [echo, failing, throwing, terminating];
+    const context = { messages: [], tools: [] };
+    const beforeToolCall = async ({ toolCall, args }) => {
+      hookCalls.push(`before ${toolCall.id}`);
+      const value = args.value;
+      if (value === "blocked") return { block: true, reason: "nope" };
+      if (value === "blocked-default") return { block: true };
+      if (value === "blocked-terminate") return { block: true, reason: "stop", terminate: true };
+      if (value === "mutate") args.value = 123;
+      if (value === "throw-before") throw new Error("before boom");
+      return undefined;
+    };
+    const afterToolCall = async ({ toolCall, result, isError }) => {
+      hookCalls.push(`after ${toolCall.id}:${isError}`);
+      const id = toolCall.id;
+      if (id === "redact") return { content: [{ type: "text", text: "redacted" }] };
+      if (id === "structured-replace") return { structuredContent: { value: "replaced" } };
+      if (id === "both") return { content: [{ type: "text", text: "redacted" }], structuredContent: { value: "both" } };
+      if (id === "details-note") return { details: { note: "kept" } };
+      if (id === "throw-after") throw new Error("after boom");
+      if (id === "terminate-after") return { terminate: true };
+      if (id === "unfail") return { isError: false };
+      return undefined;
+    };
+    const call = (id, name, args, extra = {}) => ({ type: "toolCall", id, name, arguments: args, ...extra });
+    const calls = [
+      call("normal", "echo", { value: "a" }),
+      call("invalid", "echo", { value: { nested: true } }),
+      call("blocked", "echo", { value: "blocked" }),
+      call("missing", "missing", {}),
+      call("fail", "failing", {}),
+      call("throw", "throwing", {}),
+      call("blocked-default", "echo", { value: "blocked-default" }),
+      call("blocked-terminate", "echo", { value: "blocked-terminate" }),
+      call("mutate", "echo", { value: "mutate" }),
+      call("redact", "echo", { value: "x" }),
+      call("structured-replace", "echo", { value: "x" }),
+      call("both", "echo", { value: "x" }),
+      call("details-note", "echo", { value: "x" }),
+      call("throw-before", "echo", { value: "throw-before" }),
+      call("terminate-after", "echo", { value: "x" }),
+      call("unfail", "failing", {}),
+      call("throw-after", "throwing", {}),
+      call("terminating", "terminating", {}),
+      call("aborted", "echo", { value: "a" }, { aborted: true }),
+    ];
+    const cases = [];
+    for (const rawCall of calls) {
+      const aborted = rawCall.aborted === true;
+      const c = { ...rawCall };
+      delete c.aborted;
+      const ac = new AbortController();
+      if (aborted) ac.abort();
+      const outcome = await agent.runToolCall(c, {
+        tools, assistantMessage, context, beforeToolCall, afterToolCall,
+        onUpdate: (partial) => updates.push(partial), signal: ac.signal,
+      });
+      const result = outcome.result ?? {};
+      const resultOut = { content: result.content ?? [] };
+      if (result.details !== undefined) resultOut.details = result.details;
+      if (result.structuredContent !== undefined) resultOut.structuredContent = result.structuredContent;
+      if (result.usage !== undefined) resultOut.usage = result.usage;
+      if (result.terminate !== undefined) resultOut.terminate = result.terminate;
+      cases.push({
+        id: c.id,
+        toolCall: outcome.toolCall,
+        isError: outcome.isError,
+        result: resultOut,
+      });
+    }
+    const batchRule = [false, true].map((terminate) => {
+      const results = terminate ? [{ content: [], details: {}, terminate: true }, { content: [], details: {}, terminate: true }] : [{ content: [], details: {}, terminate: true }, { content: [], details: {} }];
+      return results.length > 0 && results.every((r) => r.terminate === true);
+    });
+    result = { cases, hookCalls, executed, updates, batchRule };
   } else if (probe === "powershell-tool") {
     const { createRequire, syncBuiltinESMExports } = await import("node:module");
     const { EventEmitter } = await import("node:events");

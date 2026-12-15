@@ -300,7 +300,8 @@ rows:
     source: packages/agent/src/agent-loop.ts, packages/coding-agent/src/core/extensions/
     spec: spec/agent-loop.md#tool-hooks
     tests: conformance/tests/test_agent.py
-    status: Open
+    evidence: ['conformance/fixtures/agent_tool_runner_contracts', 'conformance/fixtures/tool_validation', 'conformance/fixtures/provider_length_tool_calls', 'conformance/fixtures/provider_multi_tools']
+    status: Verified
   - id: AGENT-006
     title: 'finishTurn/prepareRequest/prepareNextTurn hooks and explicit continuation'
     package: agent

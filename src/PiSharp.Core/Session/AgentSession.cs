@@ -752,13 +752,24 @@ public sealed partial class AgentSession
                         var terminate = false;
                         if (BeforeToolCallHook is not null)
                         {
-                            var before = await BeforeToolCallHook(new JsonObject
+                            var beforeContext = new JsonObject
                             {
                                 ["assistantMessage"] = assistantForHooks(final),
                                 ["toolCall"] = tc.DeepClone(),
                                 ["args"] = validated.DeepClone(),
                                 ["context"] = new JsonObject { ["messages"] = new JsonArray(context.Select(m => (JsonNode?)m.DeepClone()).ToArray()) },
-                            });
+                            };
+                            var before = await BeforeToolCallHook(beforeContext);
+                            // Hooks may mutate args in place; execute the mutated object without revalidation.
+                            if (PiJson.Obj(beforeContext, "args") is { } mutatedArgs)
+                                validated = (JsonObject)mutatedArgs.DeepClone();
+                            if (ct.IsCancellationRequested)
+                            {
+                                var aborted = MakeImmediateError(toolCallId, toolName, "Operation aborted", false);
+                                EmitToolEnd(aborted);
+                                slots.Add(aborted);
+                                continue;
+                            }
                             if (PiJson.Bool(before, "block") == true)
                             {
                                 terminate = PiJson.Bool(before, "terminate") == true;
@@ -874,21 +885,24 @@ public sealed partial class AgentSession
             isError = result.IsError;
             if (AfterToolCallHook is not null)
             {
-                var after = await AfterToolCallHook(new JsonObject
+                try
                 {
-                    ["assistantMessage"] = assistant.DeepClone(),
-                    ["toolCall"] = tc.DeepClone(),
-                    ["args"] = args.DeepClone(),
-                    ["result"] = result.ToJson(false),
-                    ["isError"] = result.IsError,
-                    ["context"] = new JsonObject(),
-                });
-                if (after is not null)
+                    var after = await AfterToolCallHook(new JsonObject
+                    {
+                        ["assistantMessage"] = assistant.DeepClone(),
+                        ["toolCall"] = tc.DeepClone(),
+                        ["args"] = args.DeepClone(),
+                        ["result"] = result.ToJson(true),
+                        ["isError"] = isError,
+                        ["context"] = new JsonObject(),
+                    });
+                    if (after is not null)
+                        (result, isError) = AgentToolRunner.ApplyAfterResult(result, isError, after);
+                }
+                catch (Exception ex)
                 {
-                    if (after["content"] is JsonArray ac) result = new ToolResult { Content = (JsonArray)ac.DeepClone(), Details = after["details"]?.DeepClone() ?? result.Details, IsError = PiJson.Bool(after, "isError") ?? result.IsError, StructuredContent = after["structuredContent"]?.DeepClone(), Usage = after["usage"] as JsonObject, Terminate = PiJson.Bool(after, "terminate") ?? result.Terminate };
-                    else if (PiJson.Bool(after, "isError") is { } ie) result = new ToolResult { Content = result.Content, Details = after["details"]?.DeepClone() ?? result.Details, IsError = ie, StructuredContent = after["structuredContent"]?.DeepClone() ?? result.StructuredContent, Usage = after["usage"] as JsonObject ?? result.Usage, Terminate = PiJson.Bool(after, "terminate") ?? result.Terminate };
-                    else if (PiJson.Bool(after, "terminate") is { } term) result = new ToolResult { Content = result.Content, Details = result.Details, IsError = result.IsError, StructuredContent = result.StructuredContent, Usage = result.Usage, Terminate = term };
-                    isError = result.IsError;
+                    result = new ToolResult { Content = Transcript.TextContent(ex.Message), IsError = true, Details = new JsonObject() };
+                    isError = true;
                 }
             }
         }

@@ -1,0 +1,537 @@
+{
+  "exit_code": 0,
+  "output": {
+    "batchRule": [
+      false,
+      true
+    ],
+    "cases": [
+      {
+        "id": "normal",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "a",
+              "type": "text"
+            }
+          ],
+          "details": {},
+          "structuredContent": {
+            "value": "a"
+          }
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "a"
+          },
+          "id": "normal",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "invalid",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "Validation failed for tool \"echo\":\n  - value: expected string, got object\n\nReceived arguments:\n{\n  \"value\": {\n    \"nested\": true\n  }\n}",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {
+            "value": {
+              "nested": true
+            }
+          },
+          "id": "invalid",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "blocked",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "nope",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "blocked"
+          },
+          "id": "blocked",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "missing",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "Tool missing not found",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {},
+          "id": "missing",
+          "name": "missing",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "fail",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "bad",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "partial": true
+          }
+        },
+        "toolCall": {
+          "arguments": {},
+          "id": "fail",
+          "name": "failing",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "throw",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "boom",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {},
+          "id": "throw",
+          "name": "throwing",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "blocked-default",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "Tool execution was blocked",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "blocked-default"
+          },
+          "id": "blocked-default",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "blocked-terminate",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "stop",
+              "type": "text"
+            }
+          ],
+          "details": {},
+          "terminate": true
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "blocked-terminate"
+          },
+          "id": "blocked-terminate",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "mutate",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": 123,
+              "type": "text"
+            }
+          ],
+          "details": {},
+          "structuredContent": {
+            "value": 123
+          }
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "mutate"
+          },
+          "id": "mutate",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "redact",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "redacted",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "x"
+          },
+          "id": "redact",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "structured-replace",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "x",
+              "type": "text"
+            }
+          ],
+          "details": {},
+          "structuredContent": {
+            "value": "replaced"
+          }
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "x"
+          },
+          "id": "structured-replace",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "both",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "redacted",
+              "type": "text"
+            }
+          ],
+          "details": {},
+          "structuredContent": {
+            "value": "both"
+          }
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "x"
+          },
+          "id": "both",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "details-note",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "x",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "note": "kept"
+          },
+          "structuredContent": {
+            "value": "x"
+          }
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "x"
+          },
+          "id": "details-note",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "throw-before",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "before boom",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "throw-before"
+          },
+          "id": "throw-before",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "terminate-after",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "x",
+              "type": "text"
+            }
+          ],
+          "details": {},
+          "structuredContent": {
+            "value": "x"
+          },
+          "terminate": true
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "x"
+          },
+          "id": "terminate-after",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "unfail",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "bad",
+              "type": "text"
+            }
+          ],
+          "details": {
+            "partial": true
+          }
+        },
+        "toolCall": {
+          "arguments": {},
+          "id": "unfail",
+          "name": "failing",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "throw-after",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "after boom",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {},
+          "id": "throw-after",
+          "name": "throwing",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "terminating",
+        "isError": false,
+        "result": {
+          "content": [
+            {
+              "text": "done",
+              "type": "text"
+            }
+          ],
+          "details": {},
+          "terminate": true
+        },
+        "toolCall": {
+          "arguments": {},
+          "id": "terminating",
+          "name": "terminating",
+          "type": "toolCall"
+        }
+      },
+      {
+        "id": "aborted",
+        "isError": true,
+        "result": {
+          "content": [
+            {
+              "text": "Operation aborted",
+              "type": "text"
+            }
+          ],
+          "details": {}
+        },
+        "toolCall": {
+          "arguments": {
+            "value": "a"
+          },
+          "id": "aborted",
+          "name": "echo",
+          "type": "toolCall"
+        }
+      }
+    ],
+    "executed": [
+      "a",
+      "failing",
+      "throwing",
+      "123",
+      "x",
+      "x",
+      "x",
+      "x",
+      "x",
+      "failing",
+      "throwing",
+      "terminating"
+    ],
+    "hookCalls": [
+      "before normal",
+      "after normal:false",
+      "before blocked",
+      "before fail",
+      "after fail:true",
+      "before throw",
+      "after throw:true",
+      "before blocked-default",
+      "before blocked-terminate",
+      "before mutate",
+      "after mutate:false",
+      "before redact",
+      "after redact:false",
+      "before structured-replace",
+      "after structured-replace:false",
+      "before both",
+      "after both:false",
+      "before details-note",
+      "after details-note:false",
+      "before throw-before",
+      "before terminate-after",
+      "after terminate-after:false",
+      "before unfail",
+      "after unfail:true",
+      "before throw-after",
+      "after throw-after:true",
+      "before terminating",
+      "after terminating:false"
+    ],
+    "updates": [
+      {
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      },
+      {
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      },
+      {
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      },
+      {
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      },
+      {
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      },
+      {
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      },
+      {
+        "content": [
+          {
+            "text": "partial",
+            "type": "text"
+          }
+        ],
+        "details": {}
+      }
+    ]
+  },
+  "stderr": ""
+}
