@@ -272,8 +272,9 @@ rows:
     package: agent
     source: packages/agent/src/agent-loop.ts, packages/coding-agent/src/core/agent-session.ts
     spec: spec/agent-loop.md#abort
-    tests: conformance/tests/test_agent.py
-    status: Open
+    tests: conformance/fixtures/rpc_abort_stream
+    evidence: ['conformance/fixtures/rpc_abort_stream', 'conformance/fixtures/rpc_abort_tool', 'conformance/fixtures/rpc_abort_queue', 'conformance/fixtures/rpc_retry_abort']
+    status: Verified
   - id: AGENT-005
     title: 'Tool call validation/coercion, beforeToolCall/afterToolCall hooks, terminate batch rule, truncated-length failure'
     package: agent
@@ -519,8 +520,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/bash.ts, packages/coding-agent/src/core/tools/output-accumulator.ts
     spec: spec/tools.md#bash
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_bash_cases
+    evidence: ['conformance/fixtures/tool_bash_cases', 'conformance/fixtures/tool_bash_edges', 'conformance/fixtures/rpc_abort_tool']
+    status: Verified
   - id: TOOL-003
     title: 'powershell tool on Windows with shared shell tool contract'
     package: coding-agent
@@ -534,6 +536,7 @@ rows:
     source: packages/coding-agent/src/core/tools/edit.ts, packages/coding-agent/src/core/tools/edit-diff.ts
     spec: spec/tools.md#edit
     tests: conformance/fixtures/tool_edit_errors
+    evidence: ['conformance/fixtures/tool_edit_errors', 'conformance/fixtures/tool_edit_fuzzy_bom', 'conformance/fixtures/tool_edit_extra', 'conformance/fixtures/tool_bash_edges']
     evidence: ['conformance/fixtures/tool_edit_errors', 'conformance/fixtures/tool_edit_fuzzy_bom', 'conformance/fixtures/tool_bash_edges']
     status: Verified
   - id: TOOL-005
@@ -571,8 +574,9 @@ rows:
     package: coding-agent
     source: packages/coding-agent/src/core/tools/index.ts
     spec: spec/tools.md#definitions
-    tests: conformance/tests/test_tools.py
-    status: Open
+    tests: conformance/fixtures/tool_validation
+    evidence: ['conformance/fixtures/tool_validation', 'conformance/fixtures/basic_json_stream']
+    status: Verified
   - id: TOOL-010
     title: 'File mutation queue serialization for edit/write'
     package: coding-agent

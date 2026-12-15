@@ -234,6 +234,14 @@ def run_rpc_scenario(scenario: dict[str, Any], runner: str, request_delay: float
                 elif rec[k] != v: return False
             return True
         for item in scenario["rpc_script"]:
+            if "wait_file" in item:
+                import time as _time
+                deadline = _time.time() + scenario.get("timeout", 30)
+                target = proj / item["wait_file"]
+                while not target.exists():
+                    if _time.time() > deadline:
+                        raise RuntimeError(f"timed out waiting for file {item['wait_file']}")
+                    _time.sleep(0.01)
             if "send" in item:
                 assert proc.stdin is not None
                 proc.stdin.write((json.dumps(repl(item["send"]), ensure_ascii=False) + "\n").encode("utf-8"))

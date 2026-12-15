@@ -429,7 +429,9 @@ public sealed class OpenAiCompletionsClient : ILlmClient
             }
             var isAbort = ct.IsCancellationRequested || ex is OperationCanceledException;
             output["stopReason"] = isAbort ? "aborted" : "error";
-            output["errorMessage"] = isAbort ? "Request was aborted" : (errorStatus > 0 ? errorText : ex.Message);
+            output["errorMessage"] = isAbort
+                ? (response is null && errorStatus == 0 && errorText is null ? "This operation was aborted" : "Request was aborted")
+                : (errorStatus > 0 ? errorText : ex.Message);
             output["durationMs"] = (int)Math.Round(started.Elapsed.TotalMilliseconds);
             Write(new ProviderEvent {
                 Type = "error",
